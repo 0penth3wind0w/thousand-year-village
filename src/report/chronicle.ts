@@ -1,4 +1,5 @@
 import type { TrueEvent, WorldState } from '../engine/types.ts';
+import { lifeLines, lives } from './lives.ts';
 import { causesText, describe, SEASONS } from './words.ts';
 
 /** Weight of an event plus the weight of what grew out of it. */
@@ -46,13 +47,18 @@ export function chronicle(w: WorldState, perCentury = PER_CENTURY): string {
     const c = w.census.slice(from - 1, to);
     out.push(`Years ${from}-${to}. Population ${from === 1 ? 20 : w.census[from - 2]} to ${c[c.length - 1]} (low ${Math.min(...c)}, high ${Math.max(...c)}).`);
     let above: TrueEvent | null = null;
-    for (const e of highlights(w, from, to, perCentury)) {
+    const chosen = highlights(w, from, to, perCentury);
+    for (const e of chosen) {
       out.push(`  ${String(e.year).padStart(4)} ${SEASONS[e.season].padEnd(6)}  ${describe(w, e)}`);
       // The line above is an obvious cause, so it is not repeated.
       const why = causesText(w, { ...e, causes: e.causes.filter((c) => !(c.kind === 'event' && c.event === above?.id)) }).slice(0, 3);
       above = e;
       if (why.length > 0) out.push(`                 why: ${why.join('; ')}`);
     }
+    // One person to follow, told through what the list above left out.
+    const shown = new Set(chosen.map((e) => e.id));
+    const life = lives(w, from, to).slice(0, 12).find((l) => l.events.filter((e) => !shown.has(e.id)).length >= 3);
+    if (life) out.push('', ...lifeLines(w, life, 5, shown).map((l, i) => (i === 0 ? `       A LIFE. ${l}` : `       ${l}`)));
     out.push('');
   }
   const families = w.families.filter((f) => f.ended === null).map((f) => f.name);
