@@ -7,14 +7,13 @@ may become relics, laws, religions or causes of war. After 10 days the true
 history is shown beside the villagers' version.
 
 ## Current stage
-**Stages 1 (text simulation) and 2 (memory and distortion) are done.** Engine
-0.8.0. Only the engine, text reports and command-line tools exist.
+**Stages 1 (text simulation) and 2 (memory and distortion) are done, and so is
+the story round before Stage 3.** Engine 0.9.0. Only the engine, text reports and
+command-line tools exist.
 
-**Next step is not decided.** The owner was offered a round of story
-improvements first (recommended) or Stage 3, and has not chosen. Ask before
-starting either. Do not build UI, newspaper, map, art, sound or daily objects
-until the owner asks for them. Read ROADMAP.md for known problems, test results
-and what comes next.
+**Next is Stage 3. The owner has not said what it contains.** Ask before starting.
+Do not build UI, newspaper, map, art, sound or daily objects until the owner asks
+for them. Read ROADMAP.md for known problems, test results and what comes next.
 
 ## Rules
 - TypeScript strict, Node 22.18+ (runs `.ts` directly), Vitest. No runtime dependencies.
@@ -27,7 +26,7 @@ and what comes next.
 - Same seed + inputs + `ENGINE_VERSION` = identical history. Bump the version in
   `src/engine/core.ts` when a change alters histories. Report-only changes do not.
 - `WorldState` is plain JSON. Records refer to each other by id.
-- True events are always natural. Spirits and curses exist only in beliefs.
+- True events are always natural. Spirits, curses and marvels exist only in beliefs.
 - True events (`state.events`) and beliefs (`state.versions`, `person.memory`,
   `family.lore`) stay separate.
 - Every belief version must trace back to a true event.
@@ -39,11 +38,12 @@ and what comes next.
 - `src/engine/step.ts`: the season and year loop. `create.ts`: island and founders.
   `save.ts`: save, load, add an input.
 - `src/engine/systems/`: land, sea, health, family, secrets, conflict, politics,
-  making (crafts, monuments, arrivals), season.
-- `src/engine/memory/`: `claims.ts` (event to first account), `retell.ts` (the five
-  distortions), `spread.ts` (telling, hearing, forgetting), `customs.ts` (holidays,
+  making (crafts, monuments, arrivals), wonders (rare natural events, feats), season.
+- `src/engine/memory/`: `claims.ts` (event to first account), `retell.ts` (the seven
+  distortions), `marvels.ts` (which story can become which marvel), `spread.ts` (telling, hearing, forgetting), `customs.ts` (holidays,
   taboos, laws, religions, scapegoats).
 - `src/report/`: all wording. `words.ts` (true events), `tell.ts` (beliefs),
+  `marvels.ts` (wording of marvels), `lives.ts` (following one person),
   `chronicle.ts`, `legend.ts` (ranking, verdicts), `metrics.ts` (batch numbers).
 - `src/cli/`: thin wrappers.
 
@@ -55,6 +55,9 @@ should retell it.
 - `npm install` first in a new checkout.
 - `npm run sim -- --seed 42 --years 1000`: chronicle (`--events` for more or fewer per century)
 - `npm run legend -- --seed 42`: best legend (`--rank 2` for the next one)
+- `npm run life -- --seed 42`: the most eventful life (`--rank 2` for the next one)
+- `npm run browser`: checks that a browser gives the same histories as Node. Uses
+  Playwright if installed. `--open 1` prints a link to open in any browser on this computer.
 - `npm run batch -- --runs 100`: survival and quality report, about 30 seconds
   (`--from 1001` for other seeds)
 - `npm run check`: type check and tests
