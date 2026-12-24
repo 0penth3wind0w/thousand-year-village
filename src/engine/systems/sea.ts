@@ -11,7 +11,7 @@ export function storms(w: WorldState): void {
   if (roll(w, STORM[w.season]! * (1 - w.climate * 0.5))) {
     const r = rnd(w);
     const power = r * r;
-    if (power > 0.12) storm(w, power);
+    if (power > 0.2) storm(w, power);
   }
   const grounds = placesOf(w, 'cove', 'reef').filter((p) => !closed(w, p));
   if (w.season !== 3 && grounds.length > 0 && roll(w, 0.009 * (knows(w, 'keel') ? 0.5 : 1) * (knows(w, 'stars') ? 0.7 : 1))) boat(w, pick(w.rng, grounds).id);

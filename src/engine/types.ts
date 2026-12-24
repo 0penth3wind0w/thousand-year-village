@@ -87,7 +87,7 @@ export interface Place {
 
 export type ConditionKind =
   | 'hunger' | 'plenty' | 'crowding' | 'cold-years' | 'warm-years' | 'land-shortage' | 'overfishing'
-  | 'bare-woods' | 'trait' | 'want' | 'age' | 'chance-weather' | 'kinship' | 'law-of-the-elder' | 'poverty' | 'desire';
+  | 'bare-woods' | 'trait' | 'want' | 'age' | 'chance-weather' | 'kinship' | 'law-of-the-elder' | 'poverty' | 'desire' | 'accident';
 export type Cause =
   | { kind: 'event'; event: Id }
   | { kind: 'condition'; is: ConditionKind; person?: Id; trait?: Trait; want?: WantKind }

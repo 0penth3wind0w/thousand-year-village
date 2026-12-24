@@ -23,9 +23,9 @@ export function discover(w: WorldState): void {
   const p = weighted(w.rng, adults(w), (x) => (has(x, 'curious') ? 5 : 0.5) * (x.want.kind === 'knowledge' ? 3 : 1));
   if (!p) return;
   const lost = w.lostCrafts[def.id];
+  const reasons: Cause[] = [...because(spur[def.need]), ...because(lost), ...trait(p, 'curious'), ...wants(p, 'knowledge')];
   const ev = emit(w, {
-    type: 'discovery', weight: 4.5, who: [[p, 'finder']],
-    causes: [...because(spur[def.need]), ...because(lost), ...trait(p, 'curious'), ...wants(p, 'knowledge')],
+    type: 'discovery', weight: 4.5, who: [[p, 'finder']], causes: reasons.length > 0 ? reasons : [condition('accident', p)],
     effects: [{ kind: 'skill', tech: def.id, gained: true }], data: { craft: def.id, again: lost !== undefined ? 1 : 0 },
   });
   delete w.lostCrafts[def.id];
@@ -38,10 +38,10 @@ export function discover(w: WorldState): void {
 export function teach(w: WorldState): void {
   for (const def of CRAFTS) {
     const c = w.crafts[def.id];
-    if (!c || c.knowers.length >= 6) continue;
+    if (!c || c.knowers.length >= 5) continue;
     for (const k of c.knowers.slice()) {
       const p = person(w, k);
-      if (!roll(w, (has(p, 'greedy') || has(p, 'sly') ? 0.05 : 0.12) * (has(p, 'generous') ? 1.6 : 1))) continue;
+      if (!roll(w, (has(p, 'greedy') || has(p, 'sly') ? 0.04 : 0.09) * (has(p, 'generous') ? 1.6 : 1))) continue;
       const pupil = weighted(w.rng, adults(w), (x) => (c.knowers.includes(x.id) || age(w, x) > 40 ? 0
         : (x.household === p.household || p.children.includes(x.id) ? 8 : 1) * (has(x, 'curious') ? 2 : 1)));
       if (pupil) c.knowers.push(pupil.id);

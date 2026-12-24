@@ -104,7 +104,7 @@ function branchOut(w: WorldState, p: Person, h: Household): void {
   const share = kin / w.alive.length;
   if (kin < 9 || h.family !== p.family || p.children.length > 0) return;
   const drive = (has(p, 'proud') || has(p, 'restless') || has(p, 'bold') ? 0.3 : 0.06) + (p.want.kind === 'lead' || p.want.kind === 'remembered' ? 0.15 : 0);
-  if (!roll(w, drive * share * 1.6)) return;
+  if (!roll(w, drive * share)) return;
   const from = w.families[p.family]!.name;
   h.family = newFamily(w, p, p.family);
   p.family = h.family;

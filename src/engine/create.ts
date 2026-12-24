@@ -31,7 +31,7 @@ function makeIsland(w: WorldState): void {
   const add = (kind: PlaceKind, size: number, stock: number): void => {
     w.places.push({ id: w.places.length, name: placeName(w.rng, kind, used), kind, size, stock });
   };
-  const richness = range(w.rng, 0.9, 1.12);
+  const richness = range(w.rng, 0.84, 1);
   for (let i = 0; i < 3; i++) add('field', Math.round(range(w.rng, 24, 32) * richness), range(w.rng, 0.85, 1.1));
   const grounds = int(w.rng, 3, 4);
   for (let i = 0; i < grounds; i++) add(i % 2 === 0 ? 'cove' : 'reef', Math.round((range(w.rng, 170, 230) * richness) / grounds), 1);

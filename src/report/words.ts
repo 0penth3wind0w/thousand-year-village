@@ -185,7 +185,7 @@ export function brief(w: WorldState, e: TrueEvent): string {
 const CONDITIONS: Record<string, string> = {
   hunger: 'hunger', plenty: 'a good store of food', crowding: 'too many people for the land', 'cold-years': 'cold years', 'warm-years': 'warm years',
   'land-shortage': 'a shortage of land', overfishing: 'overfishing', 'bare-woods': 'bare woods', 'chance-weather': 'the weather', kinship: 'blood ties',
-  poverty: 'poverty', desire: 'love', age: 'old age',
+  poverty: 'poverty', accident: 'a lucky accident', desire: 'love', age: 'old age',
 };
 const WANT_TEXT: Record<string, string> = {
   land: 'wanted land', wealth: 'wanted to be rich', love: 'was in love', revenge: 'wanted revenge', lead: 'wanted to lead', children: 'wanted children',

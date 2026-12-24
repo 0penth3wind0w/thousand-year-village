@@ -36,7 +36,7 @@ const SEA_SEASON = [0.9, 1.2, 0.8, 0.45];
 export function work(w: WorldState, weather: number): void {
   const grounds = placesOf(w, 'cove', 'reef').filter((p) => !closed(w, p));
   const woods = placesOf(w, 'wood').filter((p) => !closed(w, p));
-  const seaSkill = (1 + (knows(w, 'nets') ? 0.15 : 0) + (knows(w, 'traps') ? 0.1 : 0) + (knows(w, 'stars') ? 0.05 : 0))
+  const seaSkill = (1 + (knows(w, 'nets') ? 0.1 : 0) + (knows(w, 'traps') ? 0.06 : 0) + (knows(w, 'stars') ? 0.05 : 0))
     * (customOf(w, 'shun-food', (c) => c.moral.food === 'fish') ? 0.45 : 1);
   const woodSkill = 1 + (knows(w, 'acorns') ? 0.4 : 0) + (knows(w, 'goats') ? 0.5 : 0);
   const farming = w.season === 0 || w.season === 2;
@@ -66,7 +66,7 @@ export function work(w: WorldState, weather: number): void {
 function harvestHouse(w: WorldState, h: Household, tilling: number, weather: number): void {
   const field = w.places[h.field]!;
   const worked = Math.min(1, tilling / (h.plots * 0.45));
-  const skill = 1 + (knows(w, 'plough') ? 0.1 : 0) + (knows(w, 'terraces') ? 0.1 : 0);
+  const skill = 1 + (knows(w, 'plough') ? 0.06 : 0) + (knows(w, 'terraces') ? 0.06 : 0);
   const spoiled = closed(w, field) ? 0.35 : 1;
   h.food += h.plots * 1.12 * field.stock * worked * skill * spoiled * weather;
 }
@@ -193,7 +193,7 @@ function starve(w: WorldState): void {
 /** Kin and generous neighbours give; others lend. Loans become debts. */
 export function share(w: WorldState): void {
   for (const h of shuffle(w.rng, homes(w))) {
-    if (!w.households[h.id] || stores(w, h) >= 0.6 || grown(w, h).length === 0) continue;
+    if (!w.households[h.id] || stores(w, h) >= 0.45 || grown(w, h).length === 0) continue;
     const head = person(w, h.head);
     const mustShare = customOf(w, 'share-food');
     const giver = weighted(w.rng, homes(w), (o) => {
