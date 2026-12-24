@@ -1,0 +1,24 @@
+{
+  "name": "thousand-year-village",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "sim": "node src/cli/sim.ts",
+    "legend": "node src/cli/legend.ts",
+    "life": "node src/cli/life.ts",
+    "batch": "node src/cli/batch.ts",
+    "browser": "node --disable-warning=ExperimentalWarning src/cli/browser.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.engine.json && tsc -p tsconfig.json",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
