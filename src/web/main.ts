@@ -7,7 +7,7 @@ import { choicePanel } from './choice.ts';
 import { Game } from './game.ts';
 import { blankSheet, layPaper, waitingSheet } from './paper.ts';
 
-const DEFAULT_SEED = 91003;
+const DEFAULT_SEED = 33006;
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const sheet = $('paper'), previous = $<HTMLButtonElement>('previous'), next = $<HTMLButtonElement>('next'), where = $('where');
 
