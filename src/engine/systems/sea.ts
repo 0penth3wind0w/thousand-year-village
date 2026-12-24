@@ -7,6 +7,9 @@ import { closed, fishers } from './land.ts';
 
 const STORM = [0.02, 0.012, 0.05, 0.065];
 
+/** Fewer people means fewer boats at sea and fewer in harm's way. */
+const exposure = (w: WorldState): number => Math.min(1, w.alive.length / 65);
+
 export function storms(w: WorldState): void {
   if (roll(w, STORM[w.season]! * (1 - w.climate * 0.5))) {
     const r = rnd(w);
@@ -14,7 +17,7 @@ export function storms(w: WorldState): void {
     if (power > 0.2) storm(w, power);
   }
   const grounds = placesOf(w, 'cove', 'reef').filter((p) => !closed(w, p));
-  if (w.season !== 3 && grounds.length > 0 && roll(w, 0.009 * (knows(w, 'keel') ? 0.5 : 1) * (knows(w, 'stars') ? 0.7 : 1))) boat(w, pick(w.rng, grounds).id);
+  if (w.season !== 3 && grounds.length > 0 && roll(w, 0.009 * exposure(w) * (knows(w, 'keel') ? 0.5 : 1) * (knows(w, 'stars') ? 0.7 : 1))) boat(w, pick(w.rng, grounds).id);
 }
 
 function storm(w: WorldState, power: number): void {
@@ -31,7 +34,7 @@ function storm(w: WorldState, power: number): void {
   }
   ev.consequences.push({ kind: 'food', household: -1, amount: -Math.round(lost) });
   const people = shuffle(w.rng, adults(w));
-  const deaths = Math.min(Math.floor(people.length / 8), Math.floor(power * power * 7 * rnd(w) + power * 1.6));
+  const deaths = Math.min(Math.floor(people.length / 8), Math.floor((power * power * 7 * rnd(w) + power * 1.6) * exposure(w)));
   const dead = people.slice(0, deaths);
   for (const p of dead) kill(w, p, 'storm', because(ev.id));
   ev.data['deaths'] = dead.length;

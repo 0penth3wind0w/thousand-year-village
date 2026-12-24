@@ -1,5 +1,5 @@
 /** Finding the best legends and printing their whole path from truth to custom. */
-import { BAD, familyOf } from '../engine/memory/claims.ts';
+import { BAD, BAD_DEEDS, DISASTER } from '../engine/memory/claims.ts';
 import type { Custom, Id, TrueEvent, Version, WorldState } from '../engine/types.ts';
 import { changeText, customEffect, customKind, customName, tell, who, whyText } from './tell.ts';
 import { capital, causesText, describe, full, num, SEASONS, traitText } from './words.ts';
@@ -34,7 +34,7 @@ export function legends(w: WorldState): Legend[] {
     const effects = new Map<Id, TrueEvent>();
     for (const x of chain) for (const e of byStory.get(x.id) ?? []) effects.set(e.id, e);
     for (const c of customs) for (const e of byCustom.get(c.id) ?? []) effects.set(e.id, e);
-    const after = [...effects.values()].filter((e) => !['custom', 'custom-end', 'custom-changed', 'elder'].includes(e.type)).sort((a, b) => a.id - b.id);
+    const after = [...effects.values()].filter((e) => !['custom', 'custom-end', 'custom-changed', 'elder', 'religion'].includes(e.type)).sort((a, b) => a.id - b.id);
     const score = rate(w, v, chain, customs, after);
     const old = best.get(v.thread);
     if (!old || score > old.score) best.set(v.thread, { version: v, chain, customs, effects: after, score });
@@ -45,7 +45,7 @@ export function legends(w: WorldState): Legend[] {
 function rate(w: WorldState, v: Version, chain: Version[], customs: Custom[], effects: TrueEvent[]): number {
   const kinds = new Set(chain.map((x) => x.change?.op).filter(Boolean)).size;
   const root = w.events[v.roots[0]!]!, first = chain[0]!.claim, last = v.claim;
-  let s = kinds * 2 + Math.min(6, v.depth) * 0.6 + Math.max(...chain.map((x) => x.peakShare)) * 5 + root.weight * 0.4;
+  let s = kinds * 2 + Math.min(6, v.depth) * 0.6 + Math.min(0.7, Math.max(...chain.map((x) => x.peakShare))) * 6 + Math.min(7, root.weight) * 0.4;
   s += Math.min(3, customs.length) * 2.5 + Math.min(4, effects.reduce((n, e) => n + e.weight * 0.2, 0));
   s += Math.min(2, (v.year - root.year) / 100);
   // Real injustice: an innocent person is remembered as guilty.
@@ -53,9 +53,38 @@ function rate(w: WorldState, v: Version, chain: Version[], customs: Custom[], ef
   if (BAD.has(last.act) && last.who?.person !== undefined && last.who.person !== first.who?.person) s += truly.has(last.who.person) ? 4 : 2.5;
   if (last.because) s += 2;
   // People make better legends than numbers.
-  if (last.who?.person !== undefined) s += 2;
+  if (last.who?.person !== undefined && !DISASTER.has(last.act)) s += 3;
+  if (verdict(w, v).length > 0) s += 3;
   if (chain.filter((x) => x.change?.op === 'swap-name').length > 2) s -= 2;
   return s;
+}
+
+const INJURED = ['victim', 'target', 'wronged', 'debtor'], GUILTY = ['killer', 'thief', 'aggressor', 'lender', 'keeper', 'guilty', 'breaker'];
+
+/** Where the legend is unjust: the innocent blamed, the guilty praised, or credit taken. */
+export function verdict(w: WorldState, v: Version): string[] {
+  const c = v.claim, out: string[] = [];
+  const events = v.roots.map((r) => w.events[r]!);
+  const check = (id: Id, said: 'bad' | 'good'): void => {
+    const name = full(w, id);
+    const parts = events.flatMap((e) => e.who.filter((x) => x.person === id).map((x) => ({ e, role: x.role })));
+    const hurt = parts.find((x) => INJURED.includes(x.role)), did = parts.find((x) => GUILTY.includes(x.role));
+    if (said === 'bad' && hurt && !did) out.push(`${name} was the one who was wronged, not the one who did it.`);
+    else if (said === 'bad' && parts.length === 0) out.push(`${name} had nothing to do with it.`);
+    else if (said === 'good' && did) out.push(`${name} did real harm, which the story leaves out.`);
+    else if (said === 'good' && parts.length === 0) {
+      const p = w.people[id]!, at = events[0]!.year;
+      out.push(p.born > at ? `${name} was not yet born.` : p.died !== null && p.died < at ? `${name} was already dead.` : `${name} had no part in it.`);
+    }
+  };
+  const bad = BAD.has(c.act);
+  if (c.who?.person !== undefined && !DISASTER.has(c.act)) check(c.who.person, bad ? 'bad' : 'good');
+  if (c.act === 'plague' && c.to?.person !== undefined) check(c.to.person, 'bad');
+  if (c.because) {
+    if (c.because.who.person !== undefined) check(c.because.who.person, BAD_DEEDS.has(c.because.deed) ? 'bad' : 'good');
+    else out.push(`Nothing in the true record supports what is said of ${who(w, c.because.who)}.`);
+  }
+  return out;
 }
 
 const wrap = (text: string, indent: string, width = 96): string => {
@@ -84,7 +113,7 @@ export function legendText(w: WorldState, l: Legend): string {
     const about = `${full(w, t.id)}, aged ${x.year - t.born}`;
     if (i === 0) out.push(`  Year ${x.year}. First told by those who were there, among them ${about}.`);
     else {
-      out.push(`  Year ${x.year}, ${num(x.year - root.year)} years after. Retold by ${about}: ${t.traits.map(traitText).join(', ')}.`);
+      out.push(`  Year ${x.year}, ${x.year === root.year ? 'the same year' : `${num(x.year - root.year)} year${x.year - root.year === 1 ? '' : 's'} after`}. Retold by ${about}: ${t.traits.map(traitText).join(', ')}.`);
       out.push(wrap(`Changed: ${changeText(w, x)}.`, '    '));
       out.push(wrap(`Why: ${x.change!.why.map((y) => whyText(w, x, y)).join('; ')}.`, '    '));
       if (x.change!.op === 'merge') {
@@ -115,7 +144,7 @@ export function legendText(w: WorldState, l: Legend): string {
   const other = v.roots.slice(1).map((r) => describe(w, w.events[r]!));
   out.push(wrap(`Truth:  ${describe(w, root)}${other.length > 0 ? ` Separately: ${other.join(' ')}` : ''}`, '  '));
   out.push(wrap(`Legend: ${tell(w, v.claim)}`, '  '));
-  const wronged = familyOf(w, v.claim.because?.who ?? null);
-  if (wronged !== null && v.claim.because?.year === null) out.push(wrap(`Nothing in the true record supports what is said of ${who(w, v.claim.because!.who)}.`, '  '));
+  const judged = verdict(w, v);
+  if (judged.length > 0) out.push(wrap(`Verdict: ${judged.join(' ')}`, '  '));
   return out.join('\n');
 }

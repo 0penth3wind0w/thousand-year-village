@@ -1,6 +1,6 @@
 /** Turning true events into plain sentences. Pure: never uses the generator. */
 import { CRAFTS } from '../engine/crafts.ts';
-import { customName, describeCustomEvent, tell } from './tell.ts';
+import { customName, describeCustomEvent, storyClause } from './tell.ts';
 import type { Cause, Id, Person, Trait, TrueEvent, WorldState } from '../engine/types.ts';
 
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
@@ -20,8 +20,6 @@ export const place = (w: WorldState, id: Id | null): string => (id === null ? 't
 export const list = (xs: string[]): string =>
   xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
-/** Lower the first letter only when it starts an ordinary word. */
-const lower = (s: string): string => (/^(An?|The) /.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const SMALL = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 export const num = (n: number): string => SMALL[n] ?? String(n);
 export const people = (n: number): string => (n === 1 ? 'one person' : `${num(n)} people`);
@@ -46,7 +44,7 @@ const TRAIT_TEXT: Record<Trait, string> = {
   forgetful: 'forgetful', loyal: 'loyal', restless: 'restless',
 };
 export const traitText = (t: Trait): string => TRAIT_TEXT[t];
-const crimeText = (c: unknown): string => ({ murder: 'murder', theft: 'theft', arson: 'burning a house', beating: 'a beating' })[String(c)] ?? 'the crime';
+const crimeText = (c: unknown): string => ({ murder: 'murder', theft: 'theft', arson: 'burning a house', 'deadly-arson': 'a deadly fire', beating: 'a beating' })[String(c)] ?? 'the crime';
 
 /** One full sentence about a true event. */
 export function describe(w: WorldState, e: TrueEvent): string {
@@ -215,8 +213,9 @@ export function causeText(w: WorldState, c: Cause, year: number): string {
     case 'condition':
       if (c.is === 'trait') return `${first(w, c.person!)} was ${TRAIT_TEXT[c.trait!]}`;
       if (c.is === 'want') return `${first(w, c.person!)} ${WANT_TEXT[c.want!]}`;
+      if (c.is === 'crowding' && (w.census[year - 2] ?? 0) > 60) return `${w.census[year - 2]} people were too many for the land`;
       return CONDITIONS[c.is] ?? c.is;
-    case 'belief': return `the story that ${lower(tell(w, w.versions[c.version]!.claim).split('. ')[0]!.replace(/\.$/, ''))}`;
+    case 'belief': return `the story that ${storyClause(w, w.versions[c.version]!.claim)}`;
     case 'custom': return customName(w, w.customs[c.custom]!, year);
     case 'input': return 'an object left on the shore';
   }

@@ -91,7 +91,7 @@ export function appeal(w: WorldState, v: Version): number {
   const c = v.claim;
   // Old stories lose their grip, or nothing new would ever be told.
   const fresh = 1 / (1 + Math.max(0, w.year - rootYear(w, v) - 40) / 260);
-  return (0.6 + Math.min(7, weight) * 0.14 + (c.moral ? 0.45 : 0) + (c.because ? 0.6 : 0) + Math.min(0.5, (c.count ?? 0) / 120) + Math.min(0.5, v.depth * 0.12)) * fresh;
+  return (0.6 + Math.min(7, weight) * 0.14 + (c.moral ? 0.45 : 0) + (c.because ? 0.6 : 0) + (c.who?.person !== undefined && (BAD.has(c.act) || GOOD.has(c.act)) ? 0.4 : 0) + Math.min(0.5, (c.count ?? 0) / 120) + Math.min(0.5, v.depth * 0.12)) * fresh;
 }
 export const inStory = (w: WorldState, family: Id, c: Claim): boolean =>
   familyOf(w, c.who) === family || familyOf(w, c.to) === family || familyOf(w, c.because?.who) === family;

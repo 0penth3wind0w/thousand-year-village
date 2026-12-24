@@ -55,7 +55,8 @@ function form(w: WorldState, grown: Person[]): void {
     if (w.year - tide.since < YEARS_NEEDED || !roll(w, 0.25) || !allowed(w, t.moral)) continue;
     const id = w.customs.length, story = favourite(t), kind = KIND_OF[t.moral.kind];
     const root = version(w, story).roots;
-    const keen = weighted(w.rng, grown.filter((p) => p.memory.some((m) => m.thread === t.thread)), (p) => (has(p, 'pious') || has(p, 'stern') ? 4 : 1) + p.standing * 0.3) ?? grown[0]!;
+    const keen = weighted(w.rng, grown.filter((p) => p.family !== t.moral.figure?.family && p.memory.some((m) => m.thread === t.thread)), (p) => (has(p, 'pious') || has(p, 'stern') ? 4 : 1) + p.standing * 0.3);
+    if (!keen) continue;
     const ev = emit(w, {
       type: 'custom', weight: 5, who: [[keen, 'champion']], place: t.moral.place ?? null,
       causes: [{ kind: 'belief', version: story }, ...because(root[0])], effects: [{ kind: 'custom', custom: id, active: true }], data: { kind, custom: id },
@@ -225,7 +226,7 @@ function faith(w: WorldState, grown: Person[]): void {
     const claim = version(w, c.story).claim;
     return (claim.because !== null || c.moral.kind === 'honor') && grown.filter((p) => p.memory.some((m) => m.thread === c.thread)).length >= grown.length * 0.42;
   });
-  if (!core || active(w).length < 2 || !roll(w, 0.05)) return;
+  if (!core || w.customs.some((c) => c.kind === 'religion' && c.ended !== null && w.year - c.ended < 60) || active(w).length < 2 || !roll(w, 0.05)) return;
   const prophet = weighted(w.rng, grown.filter((p) => p.memory.some((m) => m.thread === core.thread)), (p) => (has(p, 'pious') ? 8 : has(p, 'boastful') ? 1.5 : 0.4) * (age(w, p) > 25 ? 1 : 0.2));
   if (!prophet) return;
   const id = w.customs.length;

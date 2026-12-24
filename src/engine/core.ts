@@ -4,7 +4,7 @@ import type {
   Cause, Consequence, EventType, Household, Id, Participant, Person, Trait, TrueEvent, WantKind, WorldState,
 } from './types.ts';
 
-export const ENGINE_VERSION = '0.3.0';
+export const ENGINE_VERSION = '0.6.0';
 export const ADULT = 15;
 
 export const roll = (w: WorldState, p: number): boolean => chance(w.rng, p);
@@ -138,4 +138,4 @@ export const somewhere = (w: WorldState, ...kinds: string[]): Id => pick(w.rng, 
 
 /** Is there a living taboo or law of this sort? */
 export const customOf = (w: WorldState, kind: string, test?: (c: WorldState['customs'][number]) => boolean) =>
-  w.customs.find((c) => c.ended === null && c.moral.kind === kind && (!test || test(c))) ?? null;
+  w.customs.find((c) => c.ended === null && c.kind !== 'religion' && c.moral.kind === kind && (!test || test(c))) ?? null;

@@ -12,7 +12,7 @@ const HAD: Record<Deed, string> = {
   'left-to-drown': 'had left a friend to drown', 'took-land': 'had taken a poor neighbor\'s land', 'shared-food': 'shared the last food', 'made-peace': 'made peace', 'saved-life': 'risked everything to save another', 'gave-craft': 'taught the village a new craft',
 };
 const GOOD_DEEDS: Deed[] = ['shared-food', 'made-peace', 'saved-life', 'gave-craft'];
-const FOR: Record<string, string> = { murder: 'murder', theft: 'theft', arson: 'burning a house', beating: 'a beating' };
+const FOR: Record<string, string> = { murder: 'murder', theft: 'theft', arson: 'burning a house', 'deadly-arson': 'a deadly fire', beating: 'a beating' };
 const ORIGIN: Record<string, string> = { wreck: 'out of a wrecked ship', war: 'away from a war', banished: 'after they were banished', hunger: 'out of a starving land', drifted: 'after days adrift', debt: 'away from their debts' };
 const FAILED: Record<string, string> = { frost: 'Frost', drought: 'Drought', rain: 'Rain', blight: 'Blight' };
 const BLOW: Record<string, string> = { plague: 'a sickness', storm: 'a storm', famine: 'a famine', 'boat-lost': 'a lost boat' };
@@ -63,6 +63,15 @@ export function tell(w: WorldState, c: Claim): string {
   }
   if (c.moral) s += ` ${capital(moralText(w, c.moral))}.`;
   return s;
+}
+
+/** The story as a clause, for "because of the story that ...". Keeps the accusation, drops the moral. */
+export function storyClause(w: WorldState, c: Claim): string {
+  const clean = (s: string): string => s.trim().replace(/\.$/, '').replace(/^(An?|The|Someone|It) /, (x) => x.toLowerCase());
+  const main = clean(tell(w, { ...c, because: null, moral: null }));
+  if (!c.because) return main;
+  const f = who(w, c.because.who);
+  return GOOD_DEEDS.includes(c.because.deed) ? `${main} until ${f} ${HAD[c.because.deed]}` : `${main} because ${f} ${HAD[c.because.deed]}`;
 }
 
 export function moralText(w: WorldState, m: Moral): string {

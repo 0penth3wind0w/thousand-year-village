@@ -188,7 +188,7 @@ export function judge(w: WorldState, guilty: Person, crime: TrueEvent, cause: Tr
   const r = harsh + (rnd(w) - 0.5) * 1.6;
   const base = {
     who: [[elder, 'elder'], [guilty, 'guilty'], ...(wronged ? [[wronged.person, 'wronged'] as [number, string]] : [])] as [Person | number, string][],
-    data: { crime: crime.type },
+    data: { crime: crime.type === 'arson' && blood ? 'deadly-arson' : crime.type },
   };
   const causes: Cause[] = [...because(cause.id), ...because(crime.id), ...law, ...trait(elder, 'stern')];
   if (r > 2.9) {

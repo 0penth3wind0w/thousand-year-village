@@ -15,12 +15,14 @@ const shunned = (w: WorldState, a: Person, b: Person) =>
   });
 
 export function courtship(w: WorldState): void {
+  // With few people to choose from, a wide age gap matters less.
+  const gap = w.alive.length < 40 ? 24 : 16;
   for (const p of shuffle(w.rng, adults(w))) {
     const a = age(w, p);
     if (p.spouse !== null || !isHere(p) || a > 55) continue;
     if (!roll(w, a < 18 ? 0.12 : a < 40 ? 0.42 : 0.12)) continue;
     const match = weighted(w.rng, adults(w), (o) => {
-      if (o.spouse !== null || !suits(p, o) || Math.abs(age(w, o) - a) > 16 || tooClose(w, p, o)) return 0;
+      if (o.spouse !== null || !suits(p, o) || Math.abs(age(w, o) - a) > gap || tooClose(w, p, o)) return 0;
       if (p.grudges.some((g) => g.against === o.id && g.weight > 3)) return 0;
       const love = (p.want.kind === 'love' && p.want.person === o.id ? 12 : 0) + (o.want.kind === 'love' && o.want.person === p.id ? 6 : 0)
         + (p.secret.kind === 'love' && p.secret.person === o.id ? 6 : 0);
@@ -124,7 +126,7 @@ export function births(w: WorldState): void {
     const h = home(w, m);
     const fertile = (a < 18 ? 0.5 : a < 26 ? 1 : a < 33 ? 0.92 : a < 39 ? 0.6 : 0.22);
     const small = m.children.filter((c) => isHere(person(w, c))).length;
-    const fed = clamp(1 - h.hunger * 2.2, 0.05, 1) * clamp(0.1 + stores(w, h) * 0.32, 0.1, 1.05);
+    const fed = clamp(1 - h.hunger * 2.2, 0.05, 1) * clamp(0.1 + stores(w, h) * 0.32, 0.1, 1.25);
     const base = 0.33 * fertile * fed * (small >= 6 ? 0.35 : small >= 4 ? 0.7 : 1) * (m.want.kind === 'children' ? 1.15 : 1);
     let father: Person | null = null;
     if (lover && isHere(lover) && lover.sex === 'm' && roll(w, base * 0.35)) father = lover;

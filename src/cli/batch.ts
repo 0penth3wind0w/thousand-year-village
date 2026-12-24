@@ -62,6 +62,10 @@ function report(all: RunMetrics[], from: number, years: number): void {
   row('Effective variety of kinds', (m) => m.variety, 1);
   row('Repetition in the chronicle', (m) => m.repetition * 100, 0, '%');
   row('Longest dull period, years', (m) => m.dullest);
+  row('Traceable legends', (m) => m.traceable);
+  row('Customs formed', (m) => m.customs);
   const dull = [...all].sort((a, b) => b.dullest - a.dullest)[0]!;
-  console.log(`\nLongest dull period overall: ${dull.dullest} years, seed ${dull.seed}, from year ${dull.dullestFrom}`);
+  const told = all.reduce((n, m) => n + m.legends, 0), traced = all.reduce((n, m) => n + m.traceable, 0);
+  console.log(`\nLegends that trace back to a true event: ${traced} of ${told}`);
+  console.log(`Longest dull period overall: ${dull.dullest} years, seed ${dull.seed}, from year ${dull.dullestFrom}`);
 }

@@ -40,7 +40,7 @@ export function work(w: WorldState, weather: number): void {
   const grounds = placesOf(w, 'cove', 'reef').filter((p) => !closed(w, p));
   const woods = placesOf(w, 'wood').filter((p) => !closed(w, p));
   const seaSkill = (1 + (knows(w, 'nets') ? 0.1 : 0) + (knows(w, 'traps') ? 0.06 : 0) + (knows(w, 'stars') ? 0.05 : 0))
-    * (1 - Math.min(0.5, w.customs.reduce((sum, c) => sum + (c.ended === null && c.moral.kind === 'shun-food' ? FOODS[c.moral.food ?? ''] ?? 0 : 0), 0)));
+    * (1 - Math.min(0.5, w.customs.reduce((sum, c) => sum + (c.ended === null && c.kind === 'taboo' && c.moral.kind === 'shun-food' ? FOODS[c.moral.food ?? ''] ?? 0 : 0), 0)));
   const woodSkill = 1 + (knows(w, 'acorns') ? 0.4 : 0) + (knows(w, 'goats') ? 0.5 : 0);
   const farming = w.season === 0 || w.season === 2;
   for (const h of homes(w)) {
@@ -162,7 +162,7 @@ export function eat(w: WorldState): void {
       causes: [
         ...(w.lastFailure !== null && w.year - w.events[w.lastFailure]!.year <= 2 ? because(w.lastFailure) : [condition('crowding')]),
         ...(w.lastStorm !== null && w.year - w.events[w.lastStorm]!.year <= 1 ? because(w.lastStorm) : []),
-        ...w.customs.filter((c) => c.ended === null && (c.moral.kind === 'shun-place' || c.moral.kind === 'shun-food')
+        ...w.customs.filter((c) => c.ended === null && c.kind === 'taboo' && (c.moral.kind === 'shun-place' || c.moral.kind === 'shun-food')
           && feeds(w, c.moral.place)).map((c): Cause => ({ kind: 'custom', custom: c.id })),
       ],
     });

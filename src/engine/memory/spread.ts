@@ -75,9 +75,10 @@ function witnesses(w: WorldState, e: TrueEvent): Person[] {
 function accuse(w: WorldState, e: TrueEvent, v: Version): void {
   const by = e.who.find((x) => x.role === 'accuser')!, on = e.who.find((x) => x.role === 'accused')!;
   const teller = person(w, by.person);
-  const g = teller.grudges.find((x) => x.against === on.person);
+  // The older grievance behind the suspicion is the accusation's second cause.
+  const older = e.causes.filter((c) => c.kind === 'event')[1];
   const false1 = addVersion(w, teller, { ...v.claim, who: { person: on.person } }, v.roots, [v.id],
-    { op: 'blame', why: [{ kind: 'grudge', against: on.person, event: g ? g.event : e.id }] });
+    { op: 'blame', why: [{ kind: 'grudge', against: on.person, event: older ? older.event : e.id }] });
   for (const p of adults(w)) if (p.memory.some((m) => m.version === v.id) && p.id !== on.person) learn(w, p, false1, 0.6);
 }
 

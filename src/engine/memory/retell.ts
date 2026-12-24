@@ -9,7 +9,7 @@ import type {
 import { BAD, DEED_OF, DISASTER, familyLives, familyOf, GOOD, rootYear, sameFigure } from './claims.ts';
 
 export interface Retelling { op: Distortion; claim: Claim; why: Why[]; other?: Version }
-const LIMIT: Record<Distortion, number> = { 'swap-name': 3, exaggerate: 3, moral: 1, merge: 2, blame: 2 };
+const LIMIT: Record<Distortion, number> = { 'swap-name': 2, exaggerate: 2, moral: 1, merge: 2, blame: 2 };
 
 const traitWhy = (p: Person, ...ts: Trait[]): Why[] => p.traits.filter((t) => ts.includes(t)).slice(0, 1).map((trait) => ({ kind: 'trait', trait }));
 
@@ -55,11 +55,11 @@ export function distort(w: WorldState, teller: Person, v: Version): Retelling | 
 // ---------- the five changes ----------
 
 /** Counts grow in steps people actually say aloud. */
-const STEPS = [2, 3, 5, 7, 9, 12, 20, 30, 40, 60, 80, 100, 200, 300];
+const STEPS = [2, 3, 5, 7, 9, 12, 15, 20, 30, 40, 50, 60, 80, 100, 150, 200, 300];
 function exaggerate(w: WorldState, teller: Person, v: Version): Retelling | null {
   const n = v.claim.count;
   if (n === null || n >= 300) return null;
-  const goal = n * (1.6 + rnd(w) * 1.8);
+  const goal = n * (1.3 + rnd(w) * 1.3);
   const count = STEPS.find((s) => s >= goal && s > n) ?? 300;
   const why = traitWhy(teller, 'boastful', 'fearful');
   return { op: 'exaggerate', claim: { ...v.claim, count }, why: why.length > 0 ? why : [{ kind: 'age', years: w.year - rootYear(w, v) }] };
@@ -83,7 +83,7 @@ function swapName(w: WorldState, teller: Person, v: Version, age: number): Retel
   const now = person(w, c.who.person);
   if (age < 25) return null;
   const put = (who: Figure, why: Why[]): Retelling | null =>
-    sameFigure(who, c.to) || sameFigure(who, c.who) ? null : { op: 'swap-name', claim: { ...c, who, moral: follow(c, c.who!, who) }, why };
+    sameFigure(who, c.to) || sameFigure(who, c.who) ? null : { op: 'swap-name', claim: { ...c, who, moral: follow(w, c, c.who!, who) }, why };
   const vain = traitWhy(teller, 'proud', 'boastful');
   if (GOOD.has(c.act) && vain.length > 0) {
     const kin = forebears(w, teller, 6).filter((p) => p.died !== null && p.id !== now.id && Math.abs(p.born - now.born) < 70 && p.died - p.born >= ADULT);
@@ -93,7 +93,7 @@ function swapName(w: WorldState, teller: Person, v: Version, age: number): Retel
   const namesake = w.people.filter((p) => p.name === now.name && p.id !== now.id && p.died !== null && p.died - p.born >= ADULT);
   if (namesake.length > 0) return put({ person: namesake[namesake.length - 1]!.id }, [...forgets, { kind: 'same-name', other: now.id }]);
   if (c.to?.person !== undefined && REVERSIBLE.has(c.act) && age > 45 && (forgets.length > 0 || rnd(w) < 0.4)) {
-    return { op: 'swap-name', claim: { ...c, who: c.to, to: c.who, moral: follow(c, c.who, c.to) }, why: [...forgets, { kind: 'age', years: age }] };
+    return { op: 'swap-name', claim: { ...c, who: c.to, to: c.who, moral: follow(w, c, c.who, c.to) }, why: [...forgets, { kind: 'age', years: age }] };
   }
   // Loose stories drift towards people everyone already talks about.
   const famous = weighted(w.rng, teller.memory.map((m) => w.versions[m.version]!).filter((o) => o.thread !== v.thread && o.claim.who?.person !== undefined
@@ -103,8 +103,14 @@ function swapName(w: WorldState, teller: Person, v: Version, age: number): Retel
 }
 
 /** A moral about the old figure moves to the new one. */
-const follow = (c: Claim, old: Figure, next: Figure): Moral | null =>
-  c.moral?.figure && sameFigure(c.moral.figure, old) ? { ...c.moral, figure: next } : c.moral;
+function follow(w: WorldState, c: Claim, old: Figure, next: Figure): Moral | null {
+  const f = c.moral?.figure;
+  if (!c.moral || !f) return c.moral;
+  if (sameFigure(f, old)) return { ...c.moral, figure: next };
+  // A rule against a family moves with the guilt.
+  const from = familyOf(w, old), to = familyOf(w, next);
+  return f.family !== undefined && f.family === from && to !== null ? { ...c.moral, figure: { family: to } } : c.moral;
+}
 
 function addMoral(w: WorldState, teller: Person, v: Version): Retelling | null {
   if (v.claim.moral) return null;
@@ -167,7 +173,7 @@ function merge(w: WorldState, teller: Person, v: Version, age: number): Retellin
       opts.push({ o, claim: { ...c, count: roughly(c.count + d.count), because: c.because ?? d.because, moral: c.moral ?? d.moral }, why: [...link, { kind: 'same-kind' }], n: (0.35 + link.length) / (1 + gap / 80) });
     }
   }
-  const got = weighted(w.rng, opts, (x) => x.n);
+  const got = weighted(w.rng, opts.filter((x) => JSON.stringify(x.claim) !== JSON.stringify(c)), (x) => x.n);
   if (!got) return null;
   const why: Why[] = [...got.why, ...traitWhy(teller, 'forgetful', 'pious')];
   return { op: 'merge', claim: got.claim, why: why.length > 0 ? why : [{ kind: 'age', years: age }], other: got.o };
@@ -201,12 +207,12 @@ function blame(w: WorldState, teller: Person, v: Version): Retelling | null {
   const then = [rival, ...forebears(w, rival, 8)].filter((p) => p.family === rival.family && year - p.born >= ADULT && (p.died === null || p.died >= year));
   const f: Figure = then.length > 0 ? { person: pick(w.rng, then).id } : { family: rival.family };
   const taken = (x: Figure | null): boolean => familyOf(w, x) === rival.family;
-  if (BAD.has(c.act) && !taken(c.who) && !taken(c.to)) return { op: 'blame', claim: { ...c, who: f, moral: c.who ? follow(c, c.who, f) : c.moral }, why };
+  if (BAD.has(c.act) && !taken(c.who) && !taken(c.to)) return { op: 'blame', claim: { ...c, who: f, moral: c.who ? follow(w, c, c.who, f) : c.moral }, why };
   if (c.act === 'plague' && c.to && !taken(c.to)) return { op: 'blame', claim: { ...c, to: f }, why };
   const deeds = SUSPICIONS[c.act];
   if (deeds && !c.because && !taken(c.who)) return { op: 'blame', claim: { ...c, because: { deed: deeds[int(w.rng, 0, deeds.length - 1)]!, who: f, year: null } }, why };
   if (deeds && c.because && !taken(c.because.who) && c.because.deed !== 'shared-food' && c.because.deed !== 'saved-life') {
-    return { op: 'blame', claim: { ...c, because: { ...c.because, who: f } }, why };
+    return { op: 'blame', claim: { ...c, because: { ...c.because, who: f }, moral: follow(w, c, c.because.who, f) }, why };
   }
   return null;
 }

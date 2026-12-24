@@ -8,6 +8,9 @@ export function importance(w: WorldState, e: TrueEvent): number {
   return e.weight + Math.min(3, after);
 }
 
+/** Disasters share one allowance, so a century is mostly about what people did. */
+const KIND = (e: TrueEvent): string => (['famine', 'storm', 'plague', 'boat-lost', 'harvest-failure'].includes(e.type) ? 'disaster' : e.type);
+
 export const PER_CENTURY = 10;
 
 /** The most important events of a century, avoiding too many of one kind. */
@@ -21,12 +24,13 @@ export function highlights(w: WorldState, from: number, to: number, count: numbe
       const near = taken.some((t) => Math.abs(t.year - e.year) < 4) ? 0.8 : 1;
       // An event that continues a chosen one makes the page read as a story.
       const linked = taken.some((t) => e.causes.some((c) => c.kind === 'event' && c.event === t.id) || t.causes.some((c) => c.kind === 'event' && c.event === e.id)) ? 1.6 : 1;
-      const score = (s * linked * near) / (1 + (seen[e.type] ?? 0) * 0.8);
+      const score = (s * linked * near) / (1 + (seen[e.type] ?? 0) * 0.8 + (KIND(e) === 'disaster' ? (seen['disaster'] ?? 0) * 0.35 : 0));
       if (score > bestScore) { bestScore = score; best = i; }
     });
     const [got] = pool.splice(best, 1);
     taken.push(got!.e);
     seen[got!.e.type] = (seen[got!.e.type] ?? 0) + 1;
+    if (KIND(got!.e) === 'disaster') seen['disaster'] = (seen['disaster'] ?? 0) + 1;
   }
   return taken.sort((a, b) => a.id - b.id);
 }
