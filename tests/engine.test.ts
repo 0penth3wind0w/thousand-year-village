@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { addInput, createWorld, load, runThrough, save, stepSeason, type WorldState } from '../src/engine/index.ts';
+import { addInput, createWorld, engineOf, load, replay, runThrough, save, saveRecipe, stepSeason, type WorldState } from '../src/engine/index.ts';
 import { random, seedRng } from '../src/engine/rng.ts';
 import { chronicle } from '../src/report/chronicle.ts';
 import { measure } from '../src/report/metrics.ts';
@@ -49,6 +49,18 @@ describe('save and resume', () => {
     let w = createWorld(11);
     for (let day = 1; day <= 5; day++) w = load(save(runThrough(w, day * 100)));
     expect(save(w)).toBe(save(run(11, 500)));
+  });
+  it('rebuilds a game exactly from its short recipe', () => {
+    const w = runThrough(createWorld(12), 300);
+    addInput(w, { year: 320, kind: 'object', object: 'mirror' });
+    runThrough(w, 450);
+    stepSeason(w); stepSeason(w);
+    const recipe = saveRecipe(w);
+    expect(recipe.length).toBeLessThan(500);
+    expect(save(replay(recipe))).toBe(save(w));
+    expect(save(runThrough(replay(recipe), 600))).toBe(save(runThrough(w, 600)));
+    expect(engineOf(recipe)).toBe(w.engine);
+    expect(() => replay(recipe.replace(w.engine, '0.0.1'))).toThrow(/engine 0.0.1/);
   });
   it('refuses a save from another engine version', () => {
     const w = createWorld(1);

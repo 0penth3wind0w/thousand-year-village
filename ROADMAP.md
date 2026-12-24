@@ -12,7 +12,7 @@ Done: Stage 1 (simulation), Stage 2 (memory and distortion), and a round on the 
 | 1001-1100 | 100 | 0 | 170 | 10% | 31 years (seed 1032) |
 | 6001-6100 | 100 | 0 | 169 | 11% | 30 years (seed 6082) |
 
-Every legend traced back to a true event. All 38 tests pass. The first two sets were
+Every legend traced back to a true event. All 39 tests pass. The first two sets were
 used for tuning. 6001-6100 was not, so it was the fair test. Seeds 2001-2100,
 3001-3032, 4001-4100 and 5001-5100 have also been looked at. Use new ones next time.
 
@@ -20,10 +20,10 @@ Compared with 0.8.0: variety of events rose from about 15.5 to 21, and the longe
 dull period fell from 53 to 31 years. Legends (15 to 12) and customs (14 to 12) per
 village fell slightly.
 
-**Browser check:** Chromium gave exactly the same histories, reports and resumed saves
-as Node on 14 seeds. Chromium and Node share a JavaScript engine, so **Firefox and
-Safari are still untested**. Run `npm run browser -- --open 1` and open the link in each.
-1,000 years took 0.5 to 1.8 seconds.
+**Browser check: passed.** These gave exactly the same histories, reports and resumed
+saves as Node: Chromium 159 (14 seeds), Firefox 162 (20 seeds) and WebKitGTK 2.52,
+which uses Safari's engine (20 seeds). Safari itself, on a Mac or iPhone, has not been
+run. 1,000 years took 0.5 to 2 seconds on this machine; phones will be slower.
 
 **Are the stories good?** Much better than 0.8.0. Good ones to read:
 - `--seed 16 --rank 2`: a murderer's family retells the killing as a sacrifice, and it
@@ -66,11 +66,11 @@ Histories change with the engine version, so these examples only fit 0.9.0.
   free man is left.** Before this, small villages died out for lack of couples (93 of 100
   survived). It adds no migrants.
 - **Save the recipe, not the world:** seed, dated inputs and engine version. Replaying
-  1,000 years takes under 2 seconds. A finished world is up to 6 million characters, too
+  1,000 years takes about 2 seconds or less. `saveRecipe` and `replay` do this. A finished world is up to 6 million characters, too
   big for localStorage.
 - **Keep old engine builds.** A game lasts 10 real days, so each game should load the
   engine version it started with (for example `/engine/0.9.0/`). No migration is needed.
-  Both this and the recipe save are decided but not built.
+  `engineOf` reads the version from a save. Hosting the old builds comes with the browser game.
 
 ## Known problems
 
@@ -84,7 +84,6 @@ Stories:
 - Names are hard to tell apart, because families intermarry and reuse them.
 
 Technical:
-- Firefox and Safari are untested (see above).
 - One village reached 193 people. Nothing clamps the number, so a rare seed could pass 200.
 - Villagers do not react to player inputs yet.
 
@@ -94,7 +93,6 @@ Stage 3, once the owner says what it contains. Suggested first: daily objects, b
 they are the player's only action and everything else shows their effects.
 
 ### Later stages (order is a suggestion; the owner has not specified them)
-- Early check: run `npm run browser -- --open 1` in Firefox and Safari.
 - Daily objects: turn `inputs` into items that villagers find, misunderstand and
   retell. They should seed beliefs through the same memory system.
 - Newspaper for each century.

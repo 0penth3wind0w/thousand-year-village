@@ -36,7 +36,7 @@ for them. Read ROADMAP.md for known problems, test results and what comes next.
 ## Where things are
 - `src/engine/types.ts`: every record. Start here.
 - `src/engine/step.ts`: the season and year loop. `create.ts`: island and founders.
-  `save.ts`: save, load, add an input.
+  `save.ts`: full save, short recipe save (use this for the game), load, add an input.
 - `src/engine/systems/`: land, sea, health, family, secrets, conflict, politics,
   making (crafts, monuments, arrivals), wonders (rare natural events, feats), season.
 - `src/engine/memory/`: `claims.ts` (event to first account), `retell.ts` (the seven
