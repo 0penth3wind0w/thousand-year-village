@@ -7,19 +7,19 @@ may become relics, laws, religions or causes of war. After 10 days the true
 history is shown beside the villagers' version.
 
 ## Current stage
-**Stages 1 (text simulation) and 2 (memory and distortion) are done, and so is
-the story round before Stage 3.** Engine 0.9.0. Only the engine, text reports and
-command-line tools exist.
+**Stages 1 (text simulation), 2 (memory and distortion) and 3 (the newspaper) are done.**
+Engine 0.9.0. A static page shows ten issues, one per century, with Previous and Next.
 
-**Next is Stage 3. The owner has not said what it contains.** Ask before starting.
-Do not build UI, newspaper, map, art, sound or daily objects until the owner asks
-for them. Read ROADMAP.md for known problems, test results and what comes next.
+**Next is Stage 4: the object the player leaves each century.** The prompt for it is
+`docs/stage-4-prompt.md`. Do not start it, or build the real-day timer, map, art, sound,
+saved games or finale, until the owner asks. Read ROADMAP.md for known problems and
+DECISIONS.md for why things are as they are.
 
 ## Rules
 - TypeScript strict, Node 22.18+ (runs `.ts` directly), Vitest. No runtime dependencies.
 - The finished game runs entirely in the browser on static hosting: no backend,
   API keys or AI calls at runtime.
-- `src/engine` and `src/report` are pure: no DOM, files, network or clock.
+- `src/engine`, `src/report` and `src/news` are pure: no DOM, files, network or clock.
 - One seeded generator, stored in the state (`src/engine/rng.ts`). Never `Math.random`.
 - In the engine use only `+ - * /`, `Math.floor/round/min/max/abs/sqrt/imul`.
   `Math.pow`, `**`, `exp`, `log`, `sin` can differ between browsers.
@@ -31,7 +31,14 @@ for them. Read ROADMAP.md for known problems, test results and what comes next.
   `family.lore`) stay separate.
 - Every belief version must trace back to a true event.
 - No immortality, no rescue migrants, no hard population clamp.
-- Reporting never uses the generator and never changes the state.
+- Reporting never uses the generator and never changes the state. The same goes for the paper.
+- The paper prints what villagers believe. It never reveals the truth, never calls a story
+  false, and never points out that two issues disagree. That is for the finale.
+- Everything the paper prints goes through `survey` and `standing` in `src/news/known.ts`
+  and cites a belief, event, custom or person.
+- Fragments are hand-written whole sentences with specific details and dry humor. No generic
+  fantasy prose and no em dashes. Never state a fact the world does not hold (a number of
+  dead, who was there); small harmless details are fine.
 
 ## Where things are
 - `src/engine/types.ts`: every record. Start here.
@@ -45,17 +52,32 @@ for them. Read ROADMAP.md for known problems, test results and what comes next.
 - `src/report/`: all wording. `words.ts` (true events), `tell.ts` (beliefs),
   `marvels.ts` (wording of marvels), `lives.ts` (following one person),
   `chronicle.ts`, `legend.ts` (ranking, verdicts), `metrics.ts` (batch numbers).
+- `src/news/`: the newspaper. `press.ts` (start here: prints one issue, or all ten),
+  `known.ts` (what the village knows), `angles.ts` (finds, ranks and writes stories),
+  `chain.ts` (causes and consequences), `voice.ts` (editor, name, eight voices), `items.ts`
+  (small print), `vars.ts` (values for the holes), `write.ts` (picks unused fragments, fills
+  holes), `text.ts` (plain text), `variety.ts` (repetition measures).
+- `src/news/bank/`: every fragment, as data. A slot is a name and a list of lines. A line is
+  skipped when a hole in it has no value.
+- `src/web/`: the page. `main.ts` (address, buttons), `paper.ts` (HTML), `style.css` (one look
+  per voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/cli/`: thin wrappers.
+- `docs/`: plans and the prompt for the next stage.
 
 To add an event type: `types.ts`, `emit` it in a system with its people and causes,
 word it in `words.ts` or `tell.ts`, and give it an account in `claims.ts` if people
-should retell it.
+should retell it. For the paper, add its lines to `src/news/bank/` (`ev.*` when it is a cause or
+consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 
 ## Commands
 - `npm install` first in a new checkout.
 - `npm run sim -- --seed 42 --years 1000`: chronicle (`--events` for more or fewer per century)
 - `npm run legend -- --seed 42`: best legend (`--rank 2` for the next one)
 - `npm run life -- --seed 42`: the most eventful life (`--rank 2` for the next one)
+- `npm run paper -- --seed 42`: all ten issues as text (`--issue 3`, `--notes 1` for sources)
+- `npm run variety -- --runs 100`: repeated fragments and story variety, about 50 seconds
+- `npm run dev`: the page while working. `npm run build`: type check and `dist/index.html`.
+  Address: `?seed=42&century=3`
 - `npm run browser`: checks that a browser gives the same histories as Node. Uses
   Playwright if installed. `--open 1` prints a link to open in any browser on this computer.
 - `npm run batch -- --runs 100`: survival and quality report, about 30 seconds
@@ -66,5 +88,8 @@ should retell it.
 - After changing balance, run the batch on seeds 1-100 and on seeds never used for tuning.
 - Read real chronicles and legends. Fix the simulation before the wording.
 - Passing tests is not enough: the stories have to be worth reading.
+- After changing the paper, read all ten issues of a few seeds that were never read before, run
+  `variety`, and look at the page at phone, tablet and desktop size in several voices.
 - Report failures plainly, such as villages that die out.
-- Keep this file and ROADMAP.md up to date when a stage, decision or known problem changes.
+- Keep this file, ROADMAP.md and DECISIONS.md up to date when a stage, decision or known problem
+  changes.

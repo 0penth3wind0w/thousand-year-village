@@ -1,8 +1,52 @@
 # Roadmap
 
-Done: Stage 1 (simulation), Stage 2 (memory and distortion), and a round on the stories.
+Done: Stage 1 (simulation), Stage 2 (memory and distortion), a round on the stories, and
+Stage 3 (the newspaper). Next: Stage 4 (the daily object).
 
-## Where it stands (engine 0.9.0)
+## Stage 3: the newspaper
+
+One static page with ten issues, one per century. How to view it is in README.md.
+
+100 villages (`npm run variety -- --runs 100`), 1,000 issues, 4,514 stories:
+
+| Measure | Result |
+|---|---|
+| Issues with 3, 4 and 5 stories | 80, 326, 594 |
+| Kinds of story per village (median) | 19 |
+| Kinds of lead per village (median) | 7 |
+| Names the paper goes by per village (median) | 8 |
+| Stories per village that follow up an earlier one (median) | 7 |
+| Fragments used again within a village, stories | 4.3% (worst village 10.0%) |
+| Fragments used again within a village, small print | 14.9% (worst 18.8%) |
+| Words per issue | about 1,000 |
+
+The bank holds 2,316 hand-written fragments, of which 1,974 were printed at least once.
+
+All ten issues were read for 12 seeds, apart from parts of 42 and 202, with fixes after each
+round. Last read, and new at the time: 611, 1204, 1777, 2468, 9999, then 3141 and 8080.
+
+Good ones to read:
+- Seed 7: Momed Nadell, a killer, is blamed for plague and hunger for centuries.
+- Seed 2468: a killing becomes a ghost, then a name nobody may say, then a faith that splits.
+- Seed 8080: one bay is a murder scene, then forbidden, then the source of a plague.
+- Seed 303: a rescue from drowning becomes a raising from the dead.
+
+Weak:
+- **The jokes are the same jokes in every village.** By the third village a reader will know the
+  aunt who charges to show people round, and the sheep that is well.
+- Routine hunger, sickness and storm stories differ in wording more than in substance.
+- Many killings have no known cause, and those stories stop short.
+- One family often fills a late village, so four people in a story can share a surname.
+- A few first issues lead with something slight, such as a rumor about the elder (seed 3141).
+- "How we began" becomes a shrug in villages that forget their founding early.
+- 118 of 860 slots were never printed in 100 villages, mostly legends about deeds that seldom
+  become legends.
+
+Not checked: the page on a real phone, in Safari or in Firefox. It was checked in Chromium at
+widths from 320 to 1920 pixels.
+
+
+## The engine (0.9.0)
 
 100 villages per batch, 1,000 years each:
 
@@ -12,7 +56,7 @@ Done: Stage 1 (simulation), Stage 2 (memory and distortion), and a round on the 
 | 1001-1100 | 100 | 0 | 170 | 10% | 31 years (seed 1032) |
 | 6001-6100 | 100 | 0 | 169 | 11% | 30 years (seed 6082) |
 
-Every legend traced back to a true event. All 39 tests pass. The first two sets were
+Every legend traced back to a true event. The first two sets were
 used for tuning. 6001-6100 was not, so it was the fair test. Seeds 2001-2100,
 3001-3032, 4001-4100 and 5001-5100 have also been looked at. Use new ones next time.
 
@@ -85,19 +129,34 @@ Stories:
 
 Technical:
 - One village reached 193 people. Nothing clamps the number, so a rare seed could pass 200.
-- Villagers do not react to player inputs yet.
+- Villagers do not react to player inputs yet (Stage 4).
 
 ## What comes next
 
-Stage 3, once the owner says what it contains. Suggested first: daily objects, because
-they are the player's only action and everything else shows their effects.
+### Stage 4: the daily object
+
+After reading an issue, the player leaves one object on the island for the next century.
+Villagers find it, do not know what it is, and explain it to each other. Over generations it
+may become a tool, a relic, a law, a feast, a religion or a cause of war. The next issues
+report what they believe about it. This is the player's only action, so it must be felt.
+
+- The engine already accepts dated objects (`PlayerInput`, `addInput`) and logs them as true
+  events. Nobody reacts to them yet.
+- Objects should work through the memory system that exists: a true find, a first account by
+  the finder, then the seven distortions, then customs.
+- The object itself is true and plain. Any power it has is only believed.
+- The paper never explains the object. It may not even use its name, since villagers have none.
+- Histories change, so the engine version goes up. A village given nothing should still be
+  worth reading.
+- The page prints later centuries ahead of the reader. That has to stop once a choice can
+  change them.
+
+The full prompt is in `docs/stage-4-prompt.md`.
 
 ### Later stages (order is a suggestion; the owner has not specified them)
-- Daily objects: turn `inputs` into items that villagers find, misunderstand and
-  retell. They should seed beliefs through the same memory system.
-- Newspaper for each century.
-- Browser UI, saving, map, art, sound.
+- Saved games and the real-day timer (one century per real day).
 - Final reveal: the true history beside the villagers' version.
+- Map, art, sound. Hosting, with old engine builds kept.
 
 ## Out of scope for now
 Multiplayer, combat systems, villager chat, 3D.

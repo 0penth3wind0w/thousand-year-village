@@ -148,7 +148,7 @@ describe('events', () => {
 
 describe('purity', () => {
   it('uses nothing outside the engine and no engine-dependent maths', () => {
-    const files = ['src/engine', 'src/engine/systems', 'src/engine/memory', 'src/report'].flatMap((d) => {
+    const files = ['src/engine', 'src/engine/systems', 'src/engine/memory', 'src/report', 'src/news'].flatMap((d) => {
       try { return readdirSync(d).filter((f) => f.endsWith('.ts')).map((f) => `${d}/${f}`); } catch { return []; }
     });
     expect(files.length).toBeGreaterThan(12);

@@ -1,0 +1,49 @@
+/** Counting repetition over the ten papers of one seed. */
+import type { Issue } from './types.ts';
+
+export interface Variety {
+  seed: number; issues: number; stories: number[]; words: number[];
+  /** Story kind to how many times it ran, and how many times it led. */
+  kinds: Record<string, number>; leads: Record<string, number>; voices: Record<string, number>;
+  /** Fragment id to uses. */
+  used: Record<string, number>;
+  /** Uses beyond the first, as a share of all uses: in stories, and in the small print. */
+  repeatStories: number; repeatItems: number;
+  /** Whole sentences that appear word for word more than once, outside headlines and quoted old headlines. */
+  sameSentences: number; sameWithin: number;
+  /** Stories that take up something an earlier issue printed. */
+  followed: number; names: number;
+}
+
+const share = (ids: string[]): number => (ids.length === 0 ? 0 : (ids.length - new Set(ids).size) / ids.length);
+const add = (o: Record<string, number>, k: string): void => { o[k] = (o[k] ?? 0) + 1; };
+
+export function variety(seed: number, run: readonly (Issue | null)[]): Variety {
+  const issues = run.filter((i): i is Issue => i !== null);
+  const kinds: Record<string, number> = {}, leads: Record<string, number> = {}, voices: Record<string, number> = {}, used: Record<string, number> = {};
+  const inStories: string[] = [], inItems: string[] = [], sentences: string[] = [];
+  const seen = new Set<string>();
+  let followed = 0, sameWithin = 0;
+  for (const i of issues) {
+    add(voices, i.paper.voice);
+    const here: string[] = [];
+    i.stories.forEach((s, k) => {
+      add(kinds, s.kind);
+      if (k === 0) add(leads, s.kind);
+      if (seen.has(s.id)) followed++;
+      const real = s.fragments.filter((f) => !f.startsWith('kicker'));
+      inStories.push(...real); here.push(...real);
+      sentences.push(...s.paragraphs.flatMap((p) => p.split(/(?<=[.!?]\u201d?) /)).filter((x) => x.split(' ').length > 5));
+    });
+    for (const s of i.stories) seen.add(s.id);
+    sameWithin += here.length - new Set(here).size;
+    for (const x of i.items) inItems.push(...x.fragments.filter((f) => !f.startsWith('head.')));
+  }
+  for (const f of [...inStories, ...inItems]) add(used, f);
+  return {
+    seed, issues: issues.length, stories: issues.map((i) => i.stories.length), kinds, leads, voices, used,
+    words: issues.map((i) => [...i.stories.flatMap((s) => [s.headline, ...s.paragraphs]), ...i.items.flatMap((x) => x.lines)].join(' ').split(' ').length),
+    repeatStories: share(inStories), repeatItems: share(inItems), sameSentences: share(sentences), sameWithin,
+    followed, names: new Set(issues.map((i) => i.paper.name)).size,
+  };
+}
