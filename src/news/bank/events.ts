@@ -518,7 +518,7 @@ export const EVENTS: Bank = {
   'public.turned-away.lead': [
     `{when} a broken boat came in with {people} in it. The village stood along the shore and would not let them land. {gatekeeper} did most of the talking.`,
   ],
-  'public.turned-away.more': [`They asked for water. They were told about {custom}. It was explained to them twice, with gestures, and then they pushed off.`, `A shoe was found on the beach the next day, small. It has been put on a post, in case.`],
+  'public.turned-away.more': [`They asked for water. They were told about {custom}. It was explained to them twice, with gestures, and then they pushed off.`, `A boot was found on the beach the next day, small. It has been put on a post, in case.`],
   'public.fish-gone.head': [`Nothing left in the water at {place}`, `{place} is fished out`],
   'public.fish-gone.lead': [`The nets came up empty at {place} {when}, and have come up empty since. Everybody had said it could not last, and everybody had gone out again the next day.`],
   'public.fish-gone.more': [`A single flounder was landed in the autumn. People came to see it.`],

@@ -1,7 +1,7 @@
 /** Theft, debts, violence, judgement, feuds. All of it starts from need, a grudge or an earlier event. */
 import {
   addGrudge, adults, age, because, condition, customOf, emit, feudBetween, giveSecret, grown, grudgeAgainst, has, home, homes,
-  isAdult, isHere, living, nearKin, outdoors, person, placesOf, rnd, roll, stores, strongestGrudge, trait, wants,
+  isAdult, isHere, living, nearKin, outdoors, person, placesOf, rnd, roll, stores, strongestGrudge, trait, wants, openItems,
 } from '../core.ts';
 import { kill, leave } from '../people.ts';
 import { pick, shuffle, weighted } from '../rng.ts';
@@ -28,7 +28,7 @@ export function thefts(w: WorldState): void {
   }
 }
 
-function steal(w: WorldState, thief: Person, headId: number, lawCause: Cause[]): void {
+export function steal(w: WorldState, thief: Person, headId: number, lawCause: Cause[]): void {
   const victim = person(w, headId), from = home(w, victim), to = home(w, thief);
   const g = thief.grudges.find((x) => x.against === victim.id);
   const hungry = to.hunger > 0.1;
@@ -36,15 +36,17 @@ function steal(w: WorldState, thief: Person, headId: number, lawCause: Cause[]):
     ...(hungry ? hungerCause(w, thief) : []), ...trait(thief, 'greedy', 'sly', 'bold'), ...wants(thief, 'wealth'), ...because(g?.event),
   ];
   if (causes.length === 0) causes.push(condition('envy', thief));
-  const item = !hungry && from.items.length > 0 ? from.items.shift()! : null;
+  const item = !hungry && from.items.length > 0 ? from.items.shift()! : null, t = item?.thing === undefined ? null : w.things[item.thing]!;
+  if (t) causes.push(...because(t.last ?? t.left));
   const amount = item ? 0 : from.food * 0.3;
   if (item) to.items.push(item); else { from.food -= amount; to.food += amount; }
   const caught = roll(w, has(thief, 'sly') ? 0.3 : 0.55);
   const ev = emit(w, {
     type: 'theft', weight: (caught ? 2 : 1.6) + (item ? 1.5 : 0), who: [[thief, 'thief'], [victim, 'victim']], causes,
     effects: [item ? { kind: 'item', household: to.id, item: item.id } : { kind: 'food', household: to.id, amount: Math.round(amount) }],
-    data: { caught: caught ? 1 : 0, what: item ? item.name : 'food' },
+    data: { caught: caught ? 1 : 0, what: item ? item.name : 'food', ...(item?.thing === undefined ? {} : { thing: item.thing }) },
   });
+  if (t) { t.last = ev.id; t.fought = w.year; t.hidden = caught ? null : ev.id; }
   if (caught) {
     addGrudge(w, victim, thief, item ? 5 : 3.5, ev);
     thief.standing *= 0.5;
@@ -126,16 +128,17 @@ export function collectDebts(w: WorldState): void {
       if (old < 4) continue;
       const hard = (has(lender, 'greedy') ? 3 : has(lender, 'stern') ? 2 : has(lender, 'generous') ? 0.15 : 1) * (1 + grudgeAgainst(lender, p.id) * 0.3);
       if (!roll(w, 0.02 * hard)) continue;
-      const item = h.items[0];
+      const item = openItems(w, h)[0], t = item?.thing === undefined ? null : w.things[item.thing]!;
       const plots = item ? 0 : Math.min(2, h.plots);
       if (!item && plots === 0) continue;
-      if (item) { h.items = h.items.slice(1); lh.items.push(item); } else { h.plots -= plots; lh.plots += plots; }
+      if (item) { h.items = h.items.filter((i) => i !== item); lh.items.push(item); } else { h.plots -= plots; lh.plots += plots; }
       const ev = emit(w, {
         type: 'seizure', weight: item ? 3.2 : 3, who: [[lender, 'lender'], [p, 'debtor']],
-        causes: [...because(d.event), ...trait(lender, 'greedy', 'stern'), condition('poverty', p)],
+        causes: [...because(d.event), ...trait(lender, 'greedy', 'stern'), condition('poverty', p), ...(t ? because(t.last ?? t.left) : [])],
         effects: [item ? { kind: 'item', household: lh.id, item: item.id } : { kind: 'land', household: lh.id, plots }],
-        data: { what: item ? item.name : 'land', years: old },
+        data: { what: item ? item.name : 'land', years: old, ...(item?.thing === undefined ? {} : { thing: item.thing }) },
       });
+      if (t) t.last = ev.id;
       p.debts = p.debts.filter((x) => x !== d);
       addGrudge(w, p, lender, 5, ev);
     }

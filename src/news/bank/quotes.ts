@@ -74,7 +74,7 @@ export const QUOTES: Bank = {
     `"I'd just mended that coat," said {q}, {qage}. "It's a stupid thing to keep thinking. I keep thinking it."`,
     `"Nobody was brave," said {q}, {qage}. "We were just there."`,
     
-    `"You don't cry at the time," said {q}, {qage}. "You cry three years on, over a shoe."`,
+    `"You don't cry at the time," said {q}, {qage}. "You cry three years on, over a boot."`,
     `"I remember what I was cooking," said {q}, {qage}. "I've not cooked it since. It was good, too."`,
     `"People were kind," said {q}, {qage}. "It was awful how kind they were."`,
     `{q}, {qage}, was asked what got people through. "Stubbornness," said {q}, "and somebody had to feed the goats."`,
@@ -206,7 +206,7 @@ export const QUOTES: Bank = {
     `"One of them smiled at me once," said {q}, {qage}. "I've never found out what was meant by it."`,
     `"It's something to do in the winter," said {q}, {qage}, and would not be drawn further.`,
   ],
-  'quote.politics': [`"I don't mind who it is," said {q}, {qage}, "so long as it isn't them."`, `"It's always the ones who bring a cushion," said {q}, {qage}.`, `"I was asked to stand," said {q}, {qage}. "It turned out they wanted the chair."`, `"The bench is hard," said {q}, {qage}. "I think that's how anything gets decided."`, `"They listened to everyone," said {q}, {qage}. "I watched them do it. It didn't go in."`, `"I voted for whoever would make it shorter," said {q}, {qage}.`, 
+  'quote.politics': [`"I don't mind who it is," said {q}, {qage}, "so long as it isn't them."`, `"It's always the ones who bring a blanket to sit on," said {q}, {qage}.`, `"I was asked to stand," said {q}, {qage}. "It turned out they wanted the chair."`, `"The bench is hard," said {q}, {qage}. "I think that's how anything gets decided."`, `"They listened to everyone," said {q}, {qage}. "I watched them do it. It didn't go in."`, `"I voted for whoever would make it shorter," said {q}, {qage}.`, 
     `"They asked my opinion," said {q}, {qage}, "and then they had the meeting."`,
     `"I'd do it better," said {q}, {qage}, "but I'd have to stop saying so."`,
     
@@ -233,7 +233,7 @@ export const QUOTES: Bank = {
     `"There was no need for it at all," said {q}, {qage}. "I haven't been so happy in years."`,
     
     `"What was it for?" said {q}, {qage}. "I've asked that all my life. I'd give my good leg to have done it."`,
-    `"I nearly did that once," said {q}, {qage}. "I had the shoes on."`,
+    `"I nearly did that once," said {q}, {qage}. "I had the boots on."`,
     `"My boy wants to try," said {q}, {qage}. "I've hidden his boots."`,
     `"You couldn't stop watching," said {q}, {qage}. "The porridge burned in every house in the village."`,
   ],

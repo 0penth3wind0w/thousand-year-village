@@ -66,7 +66,38 @@ export interface Family {
   lore: Memory[];
 }
 
-export interface Item { id: Id; name: string; maker: Id; made: number; event: Id }
+export interface Item { id: Id; name: string; maker: Id; made: number; event: Id; /** Set when this is something the player left. */ thing?: Id }
+
+/**
+ * Something the player left, as it truly is. `held` is in a house, `common` belongs to everyone,
+ * `lying`, `buried` and `sunk` wait to be found, `gone` no longer exists.
+ */
+export type ThingState = 'lying' | 'held' | 'common' | 'buried' | 'sunk' | 'gone';
+export interface Thing {
+  id: Id;
+  /** Which object, from `objects.ts`. */
+  kind: string;
+  /** The event of its being left, its latest find, and the event that moved or ended it. */
+  left: Id; found: Id | null; last: Id | null;
+  state: ThingState;
+  /** Where it lies or stands. Null when a house or the elder keeps it. */
+  place: Id | null;
+  /** The household that has it, when held. */
+  holder: Id | null;
+  /** Its story, once people tell one. */
+  thread: Id | null;
+  /** How its keepers understand it now, and what they use it for. */
+  reading: string; use: number | null;
+  works: boolean; copies: number;
+  /** The unsolved theft that brought it where it is, while its keeper hides it. */
+  hidden: Id | null;
+  /** Year it was first found, and since when nobody has told its story. */
+  since: number | null; silent: number | null;
+  /** Year it was last stolen or quarreled over. */
+  fought: number | null;
+  /** Latest year anybody told its story, and how many years it was kept under each sort of reading. */
+  heard: number | null; years: Record<'use' | 'awe' | 'dread' | 'delight', number>;
+}
 
 export interface Household {
   id: Id; family: Id; head: Id; members: Id[];
@@ -131,6 +162,8 @@ export type EventType =
   // craft and movement
   | 'discovery' | 'lost-craft' | 'heirloom' | 'monument' | 'castaway' | 'return' | 'departure'
   | 'input'
+  // what becomes of the things a player leaves (Stage 4)
+  | 'find' | 'thing-woke' | 'thing-quarrel' | 'thing-given' | 'thing-copied' | 'thing-end'
   // customs (Stage 2)
   | 'custom' | 'custom-changed' | 'custom-end' | 'slander' | 'taboo-broken' | 'scapegoat' | 'defended' | 'schism' | 'religion' | 'feast-blood';
 
@@ -152,7 +185,7 @@ export interface Feud { a: Id; b: Id; event: Id; start: number; deaths: number; 
 export interface Craft { event: Id; knowers: Id[] }
 export interface Disease { id: Id; name: string; event: Id }
 
-/** Inputs carry player objects later. For now the engine only logs them. */
+/** An object left on the island. Unknown objects are logged and otherwise ignored. */
 export interface PlayerInput { year: number; kind: 'object'; object: string; place?: Id }
 
 // ---------- Beliefs (Stage 2) ----------
@@ -162,6 +195,8 @@ export type Act =
   | 'fed' | 'saved' | 'wed' | 'betrayed' | 'banished' | 'put-to-death' | 'spared' | 'warred' | 'made-peace' | 'taught'
   | 'raised-stone' | 'arrived' | 'left' | 'overthrew' | 'split' | 'seized' | 'hoarded' | 'abandoned' | 'broke-taboo' | 'blamed'
   | 'sign' | 'ashore' | 'feat' | 'buried'
+  // something the player left
+  | 'found'
   // only ever reached by a turnabout
   | 'sacrificed' | 'martyred' | 'guarded' | 'took-for-poor';
 export interface Figure { person?: Id; family?: Id }
@@ -169,13 +204,26 @@ export type Deed =
   | 'stole-food' | 'shed-blood' | 'broke-oath' | 'turned-away-guest' | 'fouled-spring' | 'cursed' | 'hid-food'
   | 'shared-food' | 'made-peace' | 'saved-life' | 'crossed-taboo' | 'burned-house' | 'left-to-drown' | 'took-land' | 'gave-craft' | 'omen'
   // endings that families invent for one of their own
-  | 'nursed' | 'gave-self' | 'stood-watch';
-export interface Because { deed: Deed; /** Empty for an omen. */ who: Figure; year: number | null; craft?: string; sign?: string }
+  | 'nursed' | 'gave-self' | 'stood-watch'
+  // a strange object, brought into the village before a disaster or before its end
+  | 'woke-thing' | 'raised-thing';
+export interface Because { deed: Deed; /** Empty for an omen. */ who: Figure; year: number | null; craft?: string; sign?: string; /** The object, and what it was taken for. */ thing?: Id; reading?: string }
 export type MoralKind =
   | 'shun-place' | 'shun-food' | 'shun-family' | 'share-food' | 'punish-theft' | 'punish-blood' | 'forgive-debts'
   | 'honor' | 'remember' | 'bar-from-rule' | 'welcome-strangers' | 'keep-peace'
-  | 'offering' | 'keep-fire' | 'close-doors' | 'wash' | 'unname' | 'shun-act' | 'empty-seat';
-export interface Moral { kind: MoralKind; place?: Id; figure?: Figure; food?: string; /** The forbidden habit of a `shun-act`. */ act?: string }
+  | 'offering' | 'keep-fire' | 'close-doors' | 'wash' | 'unname' | 'shun-act' | 'empty-seat'
+  // rules about a strange object
+  | 'must-act' | 'thing-feast';
+export interface Moral { kind: MoralKind; place?: Id; figure?: Figure; food?: string; /** The forbidden habit of a `shun-act`, the duty of a `must-act`, what is done at a `thing-feast`. */ act?: string; name?: string; thing?: Id }
+/** The last thing that happened to an object, as its story tells it. */
+export type TurnKind = 'woke' | 'stopped' | 'broke' | 'worn' | 'stolen' | 'quarrel' | 'given' | 'sunk' | 'buried' | 'burned' | 'grave' | 'lost' | 'copied' | 'back';
+export interface Turn { how: TurnKind; who: Figure | null; year: number }
+/** What a story says about an object: what it is, what became of it, and what it has been mixed up with. */
+export interface Lore {
+  thing: Id; reading: string; turn: Turn | null;
+  mate: { thing: Id; reading: string; bond: 'pair' | 'foes' | 'parts' | 'kin' } | null;
+  brought: { act: Act; thing: string | null; year: number; good: boolean } | null;
+}
 export interface Claim {
   act: Act;
   who: Figure | null;
@@ -188,6 +236,8 @@ export interface Claim {
   thing: string | null;
   /** The marvel the story has gained, if any. Marvels exist only in beliefs. */
   marvel: string | null;
+  /** Only in stories about an object. */
+  lore?: Lore;
 }
 export type Distortion = 'swap-name' | 'exaggerate' | 'moral' | 'merge' | 'blame' | 'marvel' | 'turnabout';
 export type Why =
@@ -204,8 +254,11 @@ export type Why =
   | { kind: 'deserved' }
   | { kind: 'omen' }
   | { kind: 'forbidden-name'; custom: Id }
-  | { kind: 'present-trouble'; event: Id };
-export interface Change { op: Distortion; why: Why[] }
+  | { kind: 'present-trouble'; event: Id }
+  | { kind: 'happened'; event: Id }
+  | { kind: 'same-years'; years: number };
+/** A `sequel` is no distortion: something more happened, and the story now includes it. */
+export interface Change { op: Distortion | 'sequel'; why: Why[] }
 /** One unchangeable form of a story. Only changed retellings create a new one. */
 export interface Version {
   id: Id;
@@ -219,7 +272,7 @@ export interface Version {
   teller: Id;
   year: number;
   change: Change | null;
-  /** Number of changes since the true event. */
+  /** Number of distortions since the true event. */
   depth: number;
   /** Most living adults who ever held this exact version, and when. */
   peak: number; peakYear: number; peakShare: number;
@@ -251,6 +304,8 @@ export interface WorldState {
   over: number | null;
   inputs: PlayerInput[];
   nextInput: number;
+  /** Everything the player has left so far. */
+  things: Thing[];
   island: string; village: string;
   tongue: { onsets: string[]; vowels: string[]; codas: string[] };
   names: Record<string, number>;

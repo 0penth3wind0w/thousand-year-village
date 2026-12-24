@@ -14,7 +14,7 @@ const canSay = (v: Village, e: TrueEvent): boolean => {
 export interface Chain { before: TrueEvent[]; after: TrueEvent[]; /** An earlier cause existed, but nobody remembers it as it was. */ lost: boolean; root: TrueEvent }
 
 /** Consequences worth telling; the rest is housekeeping. */
-const MATTERS = new Set(['murder', 'arson', 'beating', 'exile', 'execution', 'pardon', 'fine', 'feud', 'feud-end', 'war', 'reconciled', 'rescue', 'seizure', 'theft', 'moved-stones', 'secret-out', 'famine', 'plague', 'elder-fall', 'elder-contest', 'inheritance-quarrel', 'elopement', 'scapegoat', 'defended', 'slander', 'schism', 'feast-blood', 'quarrel', 'monument', 'discovery', 'departure', 'house-split', 'return', 'taboo-broken']);
+const MATTERS = new Set(['murder', 'arson', 'beating', 'exile', 'execution', 'pardon', 'fine', 'feud', 'feud-end', 'war', 'reconciled', 'rescue', 'seizure', 'theft', 'moved-stones', 'secret-out', 'famine', 'plague', 'elder-fall', 'elder-contest', 'inheritance-quarrel', 'elopement', 'scapegoat', 'defended', 'slander', 'schism', 'feast-blood', 'quarrel', 'monument', 'discovery', 'departure', 'house-split', 'return', 'taboo-broken', 'thing-quarrel', 'thing-end']);
 
 export function chainOf(v: Village, root: TrueEvent, taken: ReadonlySet<Id>, limits: { before: number; after: number }): Chain {
   const w = v.w;

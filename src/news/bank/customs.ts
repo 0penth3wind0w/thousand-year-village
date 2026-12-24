@@ -232,7 +232,7 @@ export const CUSTOMS: Bank = {
     `{prophet} stood up {when} and explained that everything the village did, it did for one reason. It took three evenings. At the end of it there was {custom}, and {prophet} was asked to sit in the good chair.`,
   ],
   'faith.keeps': [`{keeper} has charge of {custom}, and of the lamp, and of who sits where.`, 
-    `{keeper} looks after {custom} these days, and has the only key, though there is no door.`,
+    `{keeper} looks after {custom} these days, and has the only bell, though it has no tongue.`,
     `Questions about {custom} go to {keeper}. Answers have been known to take a week.`,
     
     `{custom} has a keeper now, {keeper}, who is brought eggs, and problems.`,

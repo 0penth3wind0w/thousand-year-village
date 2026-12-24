@@ -1,27 +1,28 @@
-/** Runs many seeds, one worker per processor core, and reports how they went. */
+/** Runs many seeds, one worker per processor core, and reports how they went. `--objects 1` leaves objects too. */
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker } from 'node:worker_threads';
 import { createWorld, runThrough } from '../engine/index.ts';
 import { measure, NOTABLE, POPULATION_LIMIT, type RunMetrics } from '../report/metrics.ts';
+import { playWorld } from '../news/play.ts';
 import { args } from './args.ts';
 
-interface Job { seed: number; years: number }
+interface Job { seed: number; years: number; objects: number }
 
 if (isMainThread) {
-  const options = args({ runs: 100, years: 1000, from: 1 });
-  report(await runAll(options.from, options.runs, options.years), options.from, options.years);
+  const options = args({ runs: 100, years: 1000, from: 1, objects: 0 });
+  report(await runAll(options), options.from, options.years);
 } else {
-  parentPort!.on('message', ({ seed, years }: Job) => parentPort!.postMessage(measure(runThrough(createWorld(seed), years))));
+  parentPort!.on('message', ({ seed, years, objects }: Job) => parentPort!.postMessage(measure(objects ? playWorld(seed, years) : runThrough(createWorld(seed), years))));
 }
 
-function runAll(from: number, runs: number, years: number): Promise<RunMetrics[]> {
+function runAll({ from, runs, years, objects }: { from: number; runs: number; years: number; objects: number }): Promise<RunMetrics[]> {
   return new Promise((resolve, reject) => {
     const done: RunMetrics[] = [];
     let next = from;
     for (let i = 0; i < Math.min(runs, availableParallelism()); i++) {
       const worker = new Worker(new URL(import.meta.url));
       const give = (): void => {
-        if (next < from + runs) worker.postMessage({ seed: next++, years } satisfies Job);
+        if (next < from + runs) worker.postMessage({ seed: next++, years, objects } satisfies Job);
         else void worker.terminate();
       };
       worker.on('error', reject);

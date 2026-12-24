@@ -5,7 +5,7 @@ export const FACTS: Bank = {
   // ---------- a killing: who the two were to each other ----------
   'kill.spouses': [
     `They were married. They had been to every feast on the same bench.`,
-    `{a} and {b} were husband and wife, and had one key.`,
+    `{a} and {b} were husband and wife, and had one latch.`,
     `They were married to each other, and that was the first thing anyone said, and the last.`,
   ],
   'kill.siblings': [
@@ -115,7 +115,7 @@ export const FACTS: Bank = {
   ],
   'toll.witness': [
     `One person alive was here for it: {x}, who is {xage}, and is tired of being asked.`,
-    `Only {x}, {xage}, can remember it now, and {x} says that it is mostly the shoes.`,
+    `Only {x}, {xage}, can remember it now, and {x} says that it is mostly the boots.`,
     `Of those who came through it one is left. That is {x}, {xage}, and {x} tells it to the fire, not to people.`,
     `When {x} goes there will be nobody left who saw it. {x} is {xage}, and says there is no hurry.`,
   ],

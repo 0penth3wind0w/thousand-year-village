@@ -22,7 +22,7 @@ export interface Story {
   fragments: string[];
 }
 export type ItemKind =
-  | 'founding' | 'obituary' | 'notice' | 'weather' | 'prices' | 'rumor' | 'wanted' | 'census' | 'old-pages' | 'unsettled' | 'editor';
+  | 'founding' | 'obituary' | 'notice' | 'weather' | 'prices' | 'rumor' | 'wanted' | 'census' | 'old-pages' | 'unsettled' | 'editor' | 'things';
 export interface Item { kind: ItemKind; heading: string; lines: string[]; sources: Source[]; fragments: string[] }
 
 export interface Paper {
@@ -39,7 +39,9 @@ export interface Issue {
   items: Item[];
 }
 
-export interface Printed { id: string; kind: string; issue: number; year: number; headline: string; version: Id | null; families: Id[]; lead: boolean }
+export interface Printed { id: string; kind: string; issue: number; year: number; headline: string; version: Id | null; families: Id[]; lead: boolean; /** For a story about an object, what was said of it. */ lore?: PrintedLore }
+/** Old versions are not kept by the world, so the press remembers this much itself. */
+export interface PrintedLore { name: string; reading: string; marvel: string | null; brought: boolean; mate: boolean }
 /** Everything the press must remember between issues. Plain JSON, so a saved game can keep it. */
 export interface Archive {
   /** Fragment id to the issue that last used it, and how often it has been used. */

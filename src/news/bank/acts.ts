@@ -211,7 +211,7 @@ export const ACTS: Bank = {
   'new.wed.head': [`{a} and {b} marry against all advice`, `{a} weds {b}; two families stay home`, `A wedding with eleven empty chairs`, `Married, and nobody can stop them now`],
   'new.wed.lead': [
     `{a} and {b} were married {when}. Both families had forbidden it, which saved the couple the trouble of inviting them.`,
-    `{when} {a} and {b} walked to the shore before breakfast, said the words, and were married before anyone had found their shoes.`,
+    `{when} {a} and {b} walked to the shore before breakfast, said the words, and were married before anyone had found their boots.`,
     `Everyone was against it, and {when} it happened. {a} and {b} are married, and the two families are united in not speaking about it.`,
   ],
   'new.wed.more': [
@@ -347,7 +347,7 @@ export const ACTS: Bank = {
     `Older people touch it on the way past. Younger ones sit on it.`,
   ],
   'new.arrived.head': [`Somebody new, and it is {a}`, `{a} was not expected`, `Room has been found for {a}`, `The sea gives {a} to {place}`, `{a} came out of the sea at {place}`, `A stranger at {place}, and the stranger stayed`, `{a}: washed up, dried off, still here`],
-  'new.arrived.lead': [`There was a stranger asleep under the nets at {place} {when}. It was {a}, and it was a day before {a} woke up, and by then there had been three meetings.`, `Out of the weather {when} came {a}, on what was left of a boat, at {place}. {a} said thank you before anyone had done anything, and after that something had to be done.`, `{a} came ashore at {place} {when}, holding a door. There was no house with it. The door is in use.`, `They took {a} for a seal at first. That was at {place}, {when}. It was the sneezing that settled it.`, `{when} {a} walked up the beach at {place} with one shoe on and asked if anyone had seen the other. That was how we met.`, 
+  'new.arrived.lead': [`There was a stranger asleep under the nets at {place} {when}. It was {a}, and it was a day before {a} woke up, and by then there had been three meetings.`, `Out of the weather {when} came {a}, on what was left of a boat, at {place}. {a} said thank you before anyone had done anything, and after that something had to be done.`, `{a} came ashore at {place} {when}, holding a door. There was no house with it. The door is in use.`, `They took {a} for a seal at first. That was at {place}, {when}. It was the sneezing that settled it.`, `{when} {a} walked up the beach at {place} with one boot on and asked if anyone had seen the other. That was how we met.`, 
     `{when} there was somebody on the beach at {place} who had not been there the day before. It was {a}, very wet, asking what sort of place this was. People looked at each other.`,
     `{a} came in on a hatch cover at {place} {when}. The dogs found {ahim} first, and were for keeping {ahim}.`,
    
@@ -485,7 +485,7 @@ export const ACTS: Bank = {
     `{dhe} had been told not to worry.`,
   ],
   'dead.trait-greedy': [
-    `{dhe} still had the store key on a string.`,
+    `{dhe} still had the store latch on a string.`,
     `{dhe} owed nobody, and was owed by eleven.`,
   ],
   'dead.trait-generous': [

@@ -4,8 +4,9 @@ import type { Claim, Custom, Figure, Id, Moral, TrueEvent } from '../engine/type
 import { signName } from '../report/marvels.ts';
 import { customName, moralText, storyClause, tell } from '../report/tell.ts';
 import { craftName } from '../report/words.ts';
-import type { Village } from './known.ts';
-import { familyName, figure, hash, mark, type Vars } from './write.ts';
+import { readingAs } from '../report/things.ts';
+import { storyOfThing, type Village } from './known.ts';
+import { familyName, figure, hash, mark, plainName as plainOf, type Vars } from './write.ts';
 
 const ONES = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
@@ -78,6 +79,12 @@ const place = (v: Village, id: Id | null): Vars => {
   return { place: p.name, ...(['cove', 'reef'].includes(p.kind) ? { sea: p.name } : { land: p.name }) };
 };
 
+/** What an object is called and held to be. `pre` keeps two readings apart. */
+export const readingVars = (v: Village, thing: Id, key: string, pre = ''): Vars => {
+  const r = readingAs(v.w, thing, key);
+  return { [`${pre}name`]: r.name, [`${pre}gloss`]: r.gloss };
+};
+
 export function claimVars(v: Village, c: Claim, root: TrueEvent): Vars {
   const n = c.count, w = v.w, thing = c.thing ?? '';
   const isNew = root.year >= v.from;
@@ -91,19 +98,27 @@ export function claimVars(v: Village, c: Claim, root: TrueEvent): Vars {
     craft: craftName(thing), first: CRAFTS.find((x) => x.id === thing)?.first, sick: c.act === 'plague' ? thing : undefined,
     how: HOW[thing], crime: CRIME[thing] ?? 'a crime', origin: ORIGIN[thing], blow: BLOW[thing], blowword: BLOW[thing]?.replace('the ', ''),
     ...(['sign', 'ashore', 'feat'].includes(c.act) ? { sign: tell(w, { ...c, because: null, moral: null, marvel: null, to: null }).replace(/\.$/, '') } : {}),
-    ...(c.because ? { f: figure(v, c.because.who), ...pronouns(v, c.because.who, 'f'), fcraft: c.because.craft ? craftName(c.because.craft) : undefined, omen: signName(c.because.sign) } : {}),
+    ...(c.because ? { f: figure(v, c.because.who), ...pronouns(v, c.because.who, 'f'), fcraft: c.because.craft ? craftName(c.because.craft) : undefined, omen: signName(c.because.sign), ...(c.because.thing === undefined ? {} : { thingname: readingAs(w, c.because.thing, c.because.reading!).name }) } : {}),
+    ...(c.lore ? readingVars(v, c.lore.thing, c.lore.reading) : {}),
   };
 }
 /** The story as a clause. Names keep their capital, other first words lose it, and numbers are spelled out. */
 export function storyOf(v: Village, c: Claim): string {
+  // The full account of an object runs to several sentences. This is the short of it.
+  if (c.lore && !c.marvel) return `${c.who?.person !== undefined ? plainOf(v, c.who.person) : c.who?.family !== undefined ? `the ${familyName(v, c.who.family)} family` : 'somebody'} found the ${readingAs(v.w, c.lore.thing, c.lore.reading).name}${c.place === null ? '' : ` at ${v.w.places[c.place]!.name}`}`;
   const text = storyClause(v.w, { ...c, because: null }).replace(/\b\d+\b/g, (n) => num(Number(n)));
   const names = [c.who, c.to].flatMap((f) => (f?.person !== undefined ? [v.w.people[f.person]!.name] : [])).concat(c.place === null ? [] : [v.w.places[c.place]!.name.split(' ')[0]!]);
   return names.includes(text.split(' ')[0]!) ? text : text.charAt(0).toLowerCase() + text.slice(1);
 }
 
 export function moralVars(v: Village, m: Moral): Vars {
-  return { ...place(v, m.place ?? null), food: m.food, act: m.act, fig: figure(v, m.figure), figfam: famOf(v, m.figure), ...pronouns(v, m.figure, 'fig') };
+  return { ...place(v, m.place ?? null), food: m.food, act: m.act, ...(m.thing === undefined ? {} : { name: thingCalled(v, m.thing) }), fig: figure(v, m.figure), figfam: famOf(v, m.figure), ...pronouns(v, m.figure, 'fig') };
 }
+/** An object's usual name at the moment. */
+export const thingCalled = (v: Village, thing: Id): string => {
+  const l = storyOfThing(v, thing)?.version.claim.lore;
+  return readingAs(v.w, thing, l?.reading ?? v.w.things[thing]!.reading).name;
+};
 export const moralWords = (v: Village, m: Moral): string => moralText(v.w, m);
 
 /** Two living families, chosen by the seed, for turns and duties. */
@@ -130,6 +145,10 @@ export function eventKey(e: TrueEvent): string | null {
   switch (e.type) {
     case 'murder': return d['hidden'] ? 'ev.murder-unknown' : 'ev.murder';
     case 'moved-stones': return 'ev.stones';
+    case 'theft': return d['thing'] === undefined ? 'ev.theft' : 'ev.theft-thing';
+    case 'find': return d['why'] === 'visiting' ? (d['then'] === 'returned' ? 'ev.find-returned' : null) : 'ev.find';
+    case 'thing-quarrel': return `ev.thing-quarrel-${d['over']}`;
+    case 'thing-end': return `ev.thing-end-${d['how']}`;
     case 'secret-out': return `ev.secret-${d['secret']}`;
     case 'feud-end': return `ev.feud-end-${d['how']}`;
     case 'famine': case 'plague': case 'storm': return Number(d['deaths'] ?? 0) > 0 ? `ev.${e.type}-dead` : `ev.${e.type}`;
@@ -160,7 +179,8 @@ export function eventVars(v: Village, e: TrueEvent, from?: TrueEvent, again = fa
   const custom = d['custom'] === undefined ? undefined : v.w.customs[Number(d['custom'])]!;
   return {
     ...out,
-    what: what === 'food' ? 'food' : what === 'land' ? 'land' : what === undefined ? undefined : `the ${what}`,
+    name: d['thing'] === undefined ? undefined : thingCalled(v, Number(d['thing'])),
+    what: d['thing'] !== undefined ? `the ${thingCalled(v, Number(d['thing']))}` : what === 'food' ? 'food' : what === 'land' ? 'land' : what === undefined ? undefined : `the ${what}`,
     item: d['item'] === undefined ? undefined : `the ${d['item']}`,
     crime: CRIME[String(d['crime'])] ?? 'a crime', how: HOW[String(d['how'])], sick: e.type === 'plague' ? String(d['name']) : undefined,
     people: d['count'] !== undefined && e.type === 'turned-away' ? people(Number(d['count'])) : dead > 0 ? people(dead) : undefined,

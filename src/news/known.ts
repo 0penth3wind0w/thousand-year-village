@@ -23,6 +23,8 @@ export interface Village {
   beliefs: Map<Id, Belief>;
   /** Beliefs by the event they grew from. */
   byRoot: Map<Id, Belief>;
+  /** The best known story about each object. */
+  lore: Map<Id, Belief>;
 }
 
 /** `year` is the last finished year. */
@@ -49,7 +51,12 @@ export function survey(w: WorldState, year: number, editor: Person): Village {
     beliefs.set(thread, b);
     byRoot.set(b.root.id, b);
   }
-  return { w, year, from: year - 99, adults, editor, beliefs, byRoot };
+  const lore = new Map<Id, Belief>();
+  for (const b of beliefs.values()) {
+    const thing = b.version.claim.lore?.thing;
+    if (thing !== undefined && b.n >= (lore.get(thing)?.n ?? 0)) lore.set(thing, b);
+  }
+  return { w, year, from: year - 99, adults, editor, beliefs, byRoot, lore };
 }
 
 const same = (a: Figure | null, b: Figure | null): boolean => a?.person === b?.person && a?.family === b?.family;
@@ -73,6 +80,20 @@ export function standing(v: Village, e: TrueEvent): Standing {
     case 'birth': if (e.data['hidden']) return 'secret'; break;
     default: break;
   }
+  if (e.data['thing'] !== undefined) {
+    // The life of an object is remembered as long as its story is, and as that story has it.
+    const b = storyOfThing(v, Number(e.data['thing']));
+    if (!b) return v.year - e.year > 12 ? 'forgotten' : e.type === 'find' && e.data['why'] !== 'visiting' ? 'known' : 'forgotten';
+    const c = b.version.claim, t = c.lore!.turn;
+    if (b.root.id === e.id) return unchanged(c, v.w.versions[b.thread]!.claim) ? 'known' : 'changed';
+    if (e.id < b.root.id) return 'forgotten';
+    // A claim by the finder's kin would give away who that was.
+    if (e.type === 'thing-quarrel' && ['kin', 'field'].includes(String(e.data['over'])) && !unchanged({ ...c, marvel: null }, v.w.versions[b.thread]!.claim)) return 'changed';
+    const main = e.who[0]!.person;
+    if (t && t.year === e.year && t.who?.person !== undefined && !e.who.some((x) => x.person === t.who!.person)) return 'changed';
+    // Whoever is now said to have found it cannot also be seen finding it again.
+    return e.type === 'find' && c.who?.person === main ? 'changed' : 'known';
+  }
   const b = v.byRoot.get(e.id);
   if (b) {
     const first = v.w.versions[b.thread]!.claim;
@@ -85,6 +106,9 @@ export function standing(v: Village, e: TrueEvent): Standing {
   if (e.type === 'murder' && e.data['hidden']) return 'secret';
   return 'known';
 }
+
+/** The story most people tell about an object, if anyone still tells one. */
+export const storyOfThing = (v: Village, thing: Id): Belief | null => v.lore.get(thing) ?? null;
 
 /** Families a claim speaks of. */
 export function familiesOf(v: Village, c: Claim): Id[] {

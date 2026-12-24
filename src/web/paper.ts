@@ -1,8 +1,8 @@
 /** Lays out one issue as a page. Only text goes in, never markup. */
 import type { Issue, Item, Story } from '../news/types.ts';
 
-type Child = Node | string | null | undefined | false;
-function el(tag: string, attrs: Record<string, string> = {}, ...children: Child[]): HTMLElement {
+export type Child = Node | string | null | undefined | false;
+export function el(tag: string, attrs: Record<string, string> = {}, ...children: Child[]): HTMLElement {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
   e.append(...children.filter((c): c is Node | string => !!c));
@@ -43,7 +43,8 @@ function besideLead(issue: Issue): Item[] {
   return best;
 }
 
-export function layPaper(issue: Issue, seed: number): Node[] {
+/** `after` goes below the paper's own matter: the choice, or what was chosen. */
+export function layPaper(issue: Issue, seed: number, after: Node | null): Node[] {
   const { paper: p } = issue, [lead, ...rest] = issue.stories;
   const beside = besideLead(issue), small = issue.items.filter((x) => !beside.includes(x));
   return [
@@ -55,10 +56,11 @@ export function layPaper(issue: Issue, seed: number): Node[] {
         el('span', {}, `Number ${issue.number}`), el('span', { class: 'date' }, `Year ${issue.year}`), el('span', {}, p.price))),
     el('div', { class: 'front' }, story(lead!, 0), el('aside', { class: 'beside', 'aria-label': 'Also in this number' }, ...beside.map(item))),
     el('div', { class: `more of-${rest.length}` }, ...rest.map((s, i) => story(s, i + 1))),
-    // Stage 4: the object left behind this century is chosen here, after the reading is done.
     el('div', { class: 'small' }, ...small.map(item)),
+    ...(after ? [after] : []),
     el('footer', { class: 'colophon' },
       el('p', {}, `Edited by ${p.editorName} for the village of ${issue.village}, on the island of ${issue.island}.`),
+      el('p', {}, 'The address of this page holds the whole game. Copy it to keep it or to pass it on.'),
       el('p', {}, `This is village ${seed}. `, el('a', { href: `?seed=${seed + 1}` }, 'Read the papers of another'))),
   ];
 }

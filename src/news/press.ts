@@ -4,6 +4,7 @@ import type { Id, Person, PlayerInput, WorldState } from '../engine/types.ts';
 import { angles, faithName, writeStory, type Angle, type Context } from './angles.ts';
 import { writeItems } from './items.ts';
 import { survey } from './known.ts';
+import { MOST } from './things.ts';
 import type { Archive, Issue, Story } from './types.ts';
 import { chooseEditor, paperFor, temper } from './voice.ts';
 import { Desk, hash } from './write.ts';
@@ -36,7 +37,8 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     if (p) quoted.add(p.id);
     return p;
   };
-  const taken = new Set<Id>(), threads = new Set<Id>(), marvels = new Set<string>(), kinds: Record<string, number> = {}, topics: Record<string, number> = {};
+  let objects = 0;
+  const about = new Set<Id>(), taken = new Set<Id>(), threads = new Set<Id>(), marvels = new Set<string>(), kinds: Record<string, number> = {}, topics: Record<string, number> = {};
   const lastKinds = new Set(archive.printed.filter((p) => p.issue === issue - 1).map((p) => p.kind));
   const lastLead = archive.printed.filter((p) => p.lead).at(-1);
   // What has led before, and what has run often, makes way for the rest.
@@ -56,7 +58,7 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     let best = 0;
     pool.forEach((a, i) => { if (worth(a) > worth(pool[best]!)) best = i; });
     const a = pool.splice(best, 1)[0]!;
-    if (a.roots.some((r) => taken.has(r)) || (a.thread !== null && threads.has(a.thread)) || (a.marvel && marvels.has(a.marvel))) continue;
+    if (a.roots.some((r) => taken.has(r)) || (a.thread !== null && threads.has(a.thread)) || (a.marvel && marvels.has(a.marvel)) || (a.thing !== undefined && (objects === MOST || about.has(a.thing)))) continue;
     // Three stories always; a fourth and fifth only if they earn their place.
     if (stories.length >= 3 && worth(a) < (stories.length === 3 ? 5.6 : 6.2)) break;
     for (const r of a.roots) taken.add(r);
@@ -66,11 +68,12 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     if (!story) continue;
     if (a.thread !== null) threads.add(a.thread);
     if (a.marvel) marvels.add(a.marvel);
+    if (a.thing !== undefined) { objects++; about.add(a.thing); }
     kinds[a.kind] = (kinds[a.kind] ?? 0) + 1;
     topics[a.topic] = (topics[a.topic] ?? 0) + 1;
     for (const f of a.families) families.add(f);
     stories.push(story);
-    archive.printed.push({ id: a.id, kind: a.kind, issue, year, headline: story.headline, version: a.version, families: a.families, lead: stories.length === 1 });
+    archive.printed.push({ id: a.id, kind: a.kind, issue, year, headline: story.headline, version: a.version, families: a.families, lead: stories.length === 1, ...(a.lore ? { lore: a.lore } : {}) });
   }
   archive.open = [];
   const items = writeItems(v, desk, stories, paper, speakers);

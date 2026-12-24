@@ -1,10 +1,10 @@
 /** Shared helpers: looking people up, recording events, handling grudges and stores. */
 import { chance, pick, random } from './rng.ts';
 import type {
-  Cause, Consequence, EventType, Household, Id, Participant, Person, Trait, TrueEvent, WantKind, WorldState,
+  Cause, Consequence, EventType, Household, Id, Item, Participant, Person, Trait, TrueEvent, WantKind, WorldState,
 } from './types.ts';
 
-export const ENGINE_VERSION = '0.10.0';
+export const ENGINE_VERSION = '0.11.0';
 export const ADULT = 15;
 
 export const roll = (w: WorldState, p: number): boolean => chance(w.rng, p);
@@ -149,3 +149,6 @@ export const somewhere = (w: WorldState, ...kinds: string[]): Id => pick(w.rng, 
 /** Is there a living taboo or law of this sort? */
 export const customOf = (w: WorldState, kind: string, test?: (c: WorldState['customs'][number]) => boolean) =>
   w.customs.find((c) => c.ended === null && c.kind !== 'religion' && c.moral.kind === kind && (!test || test(c))) ?? null;
+
+/** What a house owns openly. Something stolen and hidden is not shown to lenders, heirs or neighbors. */
+export const openItems = (w: WorldState, h: Household): Item[] => h.items.filter((i) => i.thing === undefined || w.things[i.thing]!.hidden === null);

@@ -6,6 +6,7 @@ import { BAD, GOOD } from '../engine/memory/claims.ts';
 import type { Speakers } from './chain.ts';
 import { activeCustoms, childrenOf, slur, standing, type Belief, type Village } from './known.ts';
 import type { Item, ItemKind, Paper, Source, Story } from './types.ts';
+import { thingNotes, thingQuestions } from './things.ts';
 import { claimVars, customVars, eventVars, moralVars, num, SLUR, storyOf } from './vars.ts';
 import { type Desk, Draft, familyName, figure, hash, mark, nameAll, plainName, type Vars } from './write.ts';
 
@@ -65,7 +66,7 @@ export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Pape
     const lie = slur(v);
     if (lie && lie.who.some((x) => x.role === 'elder' && x.person === w.elder) && !printed.has(`event-${lie.id}`)) { d.cite({ kind: 'event', event: lie.id }); lines.push(d.say('rumor.elder', { elder: mark(w.elder!), slur: SLUR[String(lie.data['lie'])] })); }
     // Only versions that differ in what happened, told by a few.
-    const odd = [...v.beliefs.values()].flatMap((b) => b.rivals.filter((r) => r.n <= Math.max(3, v.adults.length * 0.12) && storyOf(v, r.version.claim) !== storyOf(v, b.version.claim)).map((r) => ({ b, r })))
+    const odd = [...v.beliefs.values()].flatMap((b) => (b.version.claim.lore ? [] : b.rivals).filter((r) => r.n <= Math.max(3, v.adults.length * 0.12) && storyOf(v, r.version.claim) !== storyOf(v, b.version.claim)).map((r) => ({ b, r })))
       .filter(({ b }) => !stories.some((s) => s.id === `thread-${b.thread}`)).sort((x, y) => (y.r.version.claim.marvel ? 1 : 0) - (x.r.version.claim.marvel ? 1 : 0) || hash(w.seed, v.year, x.r.version.id) - hash(w.seed, v.year, y.r.version.id));
     for (const { r } of odd.slice(0, 2)) {
       const p = v.adults.find((x) => x.memory.some((m) => m.version === r.version.id));
@@ -74,6 +75,7 @@ export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Pape
     }
     return lines.length > 0 ? lines : roll(3, 'none') === 0 ? [d.say('rumor.none')] : [];
   });
+  if (w.things.length > 0) item('things', (d) => thingNotes(v, d, desk, stories));
   item('wanted', (d) => {
     const vars = (p: Person): Vars => ({ p: mark(p.id), page: String(v.year - p.born), pfam: familyName(v, p.family), phe: p.sex === 'f' ? 'she' : 'he' });
     const lines: Line[] = [];
@@ -86,8 +88,8 @@ export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Pape
       lines.push(d.say(`wanted.${p.want.kind}`, vars(p)));
     }
     const known = Object.keys(w.crafts).filter((c) => w.crafts[c]!.knowers.some((k) => w.alive.includes(k))).sort((a, b) => hash(w.seed, v.year, a) - hash(w.seed, v.year, b))[0];
-    const house = Object.values(w.households).filter((h) => h.items.length > 0).sort((a, b) => hash(w.seed, v.year, 'item', a.id) - hash(w.seed, v.year, 'item', b.id))[0];
-    if (house && roll(3, 'lost') === 0) lines.push(d.say('lost.item', { ...vars(w.people[house.head]!), item: `the ${house.items[0]!.name}` }));
+    const house = Object.values(w.households).filter((h) => h.items.some((i) => i.thing === undefined)).sort((a, b) => hash(w.seed, v.year, 'item', a.id) - hash(w.seed, v.year, 'item', b.id))[0];
+    if (house && roll(3, 'lost') === 0) lines.push(d.say('lost.item', { ...vars(w.people[house.head]!), item: `the ${house.items.find((i) => i.thing === undefined)!.name}` }));
     else if (known && roll(2, 'craft') === 0) lines.push(d.say('offered.craft', { ...vars(w.people[w.crafts[known]!.knowers.find((k) => w.alive.includes(k))!]!), craft: craftName(known) }));
     else { const p = speakers(() => true, 'step'); lines.push(d.say('offered.any', p ? vars(p) : {})); }
     return lines;
@@ -155,6 +157,7 @@ function unsettled(v: Village, d: Draft, desk: Desk, speakers: Speakers): Line[]
   for (const f of w.feuds) add(3 + f.deaths * 0.3, { kind: 'event', event: f.event }, () => d.say('unsettled.feud', { famA: familyName(v, f.a), famB: familyName(v, f.b), feudspan: v.year - f.start > 1 ? `${num(v.year - f.start)} years` : undefined }), `feud-${Math.min(f.a, f.b)}-${Math.max(f.a, f.b)}`);
   for (const b of v.beliefs.values()) {
     const c = b.version.claim, r = b.rivals[0];
+    if (c.lore) continue;
     if (r && c.who?.person !== undefined && r.version.claim.who?.person !== undefined && r.version.claim.who.person !== c.who.person && r.n >= v.adults.length * 0.08) {
       add(2.6, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.rival', { a: figure(v, c.who), ra: figure(v, r.version.claim.who) }), `thread-${b.thread}`);
     }
@@ -162,6 +165,7 @@ function unsettled(v: Village, d: Draft, desk: Desk, speakers: Speakers): Line[]
     if (c.act === 'left' && b.share > 0.04) add(c.marvel === 'sleeper' ? 2.8 : 1.8, { kind: 'belief', version: b.version.id }, () => d.say(c.marvel === 'sleeper' ? 'unsettled.sleeper' : 'unsettled.left', claimVars(v, c, b.root)), `thread-${b.thread}`);
   }
   for (const c of activeCustoms(v)) if (c.kind === 'religion' && c.keeper !== null) add(2.4, { kind: 'custom', custom: c.id }, () => d.say('unsettled.faith', { custom: customName(w, c), keeper: mark(c.keeper!), keeperage: String(v.year - w.people[c.keeper!]!.born) }), `faith-${c.id}`);
+  thingQuestions(v, d, speakers, add);
   if (w.famine) add(3.4, { kind: 'event', event: w.famine.event }, () => d.say('unsettled.hunger'));
   if (w.elder !== null && v.year - w.people[w.elder]!.born > 66) add(1.9, { kind: 'person', person: w.elder }, () => d.say('unsettled.elder', { elder: mark(w.elder!), elderage: String(v.year - w.people[w.elder!]!.born) }));
   for (const [id, c] of Object.entries(w.crafts)) {

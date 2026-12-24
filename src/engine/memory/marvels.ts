@@ -1,4 +1,5 @@
 /** Uncanny forms a story can grow into. The wording lives in the report; here is only which story can become what. */
+import { objectKind, type ObjectKind } from '../objects.ts';
 import type { Act, Claim, WorldState } from '../types.ts';
 
 type Test = (w: WorldState, c: Claim) => boolean;
@@ -6,6 +7,8 @@ const byWater: Test = (w, c) => c.place !== null && ['cove', 'reef', 'spring', '
 const placed: Test = (_, c) => c.place !== null;
 const named: Test = (_, c) => c.who?.person !== undefined;
 const both: Test = (_, c) => c.who !== null && c.to !== null;
+
+const is = (test: (o: ObjectKind) => boolean): Test => (w, c) => c.lore !== undefined && test(objectKind(w.things[c.lore.thing]!.kind)!);
 
 const MARVELS: Partial<Record<Act, [string, Test?][]>> = {
   founded: [['whale-mouth'], ['walked-water'], ['followed-bird'], ['grew-in-rows', named]],
@@ -35,5 +38,9 @@ const MARVELS: Partial<Record<Act, [string, Test?][]>> = {
   sign: [['watching-eye', (_, c) => ['comet', 'eclipse', 'red-moon'].includes(c.thing ?? '')], ['sea-heart', (_, c) => ['glow', 'red-sea'].includes(c.thing ?? '')], ['first-man', (_, c) => c.thing === 'old-bones'], ['fire-bird', (_, c) => c.thing === 'fire']],
   ashore: [['giant', (_, c) => c.thing === 'whale'], ['dead-crew', (_, c) => c.thing === 'ship']],
   feat: [['helped-by-sea', (w, c) => named(w, c) && /^(swim|row)/.test(c.thing ?? '')], ['never-tired', named]],
+  found: [
+    ['fell-from-moon', is((o) => !!o.shines)], ['walks', named], ['grows'], ['three-times', is((o) => !!o.floats)], ['chose', named], ['warm', is((o) => !!o.shines || !!o.heavy)],
+    ['keeps-young', named], ['older-than-island'], ['weeps', is((o) => !o.burns)], ['knows-names'], ['hums', is((o) => !!o.loud)], ['twin'], ['heavier', is((o) => !!o.heavy)], ['dreamed-first', named], ['no-shadow'],
+  ],
 };
 export const marvelsFor = (w: WorldState, c: Claim): string[] => (MARVELS[c.act] ?? []).filter(([, ok]) => !ok || ok(w, c)).map(([id]) => id);

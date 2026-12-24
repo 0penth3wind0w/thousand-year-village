@@ -5,8 +5,9 @@ import { customName } from '../report/tell.ts';
 import { chainOf, fewNames, sayAfter, sayBefore, sayEvent, speakerVars, type Speakers } from './chain.ts';
 import { sayKilling, sayToll } from './facts.ts';
 import { activeCustoms, type Belief, familiesOf, slur, standing, type Village } from './known.ts';
-import type { Archive, Story, Voice } from './types.ts';
+import type { Archive, PrintedLore, Story, Voice } from './types.ts';
 import { claimVars, customVars, eventVars, moralVars, moralWords, num, storyOf, when } from './vars.ts';
+import { thingAngles } from './things.ts';
 import { type Desk, Draft, familyName, figure, hash, mark, nameAll, type Vars } from './write.ts';
 
 export interface Angle {
@@ -16,6 +17,8 @@ export interface Angle {
   families: Id[]; people: Id[];
   /** Two stories of the same wonder in one issue would spoil both. */
   marvel?: string | null;
+  /** The object it is about, if any. */
+  thing?: Id; lore?: PrintedLore;
   write: (d: Draft, ctx: Context) => { head: string; deck: string | null } | null;
 }
 export interface Context { desk: Desk; lead: boolean; speakers: Speakers; taken: Set<Id>; /** Lets a story take over events it mentions. */ use: (e: TrueEvent) => void }
@@ -87,6 +90,7 @@ export function angles(v: Village, archive: Archive, voice: Voice, issue: number
 
   for (const b of v.beliefs.values()) {
     const c = b.version.claim;
+    if (c.lore) continue;
     // Someone who rowed away is remembered by few, and those few never stop.
     if (b.share < (c.act === 'left' ? 0.04 : 0.1)) continue;
     const isNew = b.root.year >= v.from;
@@ -147,10 +151,12 @@ export function angles(v: Village, archive: Archive, voice: Voice, issue: number
     const mode = split ? 'schism' : c.begun >= v.from ? 'begins' : c.ended !== null ? 'end' : null;
     if (!mode) continue;
     out.push({
-      id, kind: 'faith', topic: 'faith', score: (mode === 'schism' ? 7.2 : mode === 'begins' ? 7 : 4.2) + bias(voice, 'faith'), roots: [start.id, ...(split ? [split.id] : [])], thread: c.thread, version: c.story,
+      id, kind: 'faith', topic: 'faith', score: (mode === 'schism' ? 7.2 : mode === 'begins' ? 7 : 4.2) + bias(voice, 'faith'), roots: [start.id, ...(split ? [split.id] : [])], thread: c.thread, version: c.story, ...(v.w.versions[c.story]!.claim.lore ? { thing: v.w.versions[c.story]!.claim.lore!.thing } : {}),
       families: [], people: [], marvel: v.w.versions[c.story]!.claim.marvel, write: (d, ctx) => writeFaith(v, d, ctx, c, mode, split, before),
     });
   }
+
+  out.push(...thingAngles(v, archive, issue));
 
   for (const e of v.w.events) {
     if (e.year < v.from) continue;
@@ -357,7 +363,7 @@ function over(v: Village, e: TrueEvent, known: boolean): string | undefined {
     if (c.kind !== 'event') continue;
     const x = v.w.events[c.event]!;
     if (standing(v, x) !== 'known') continue;
-    const t = ({ seizure: 'over a debt', quarrel: 'over an insult', theft: 'over a theft', beating: 'after a beating', 'inheritance-quarrel': 'over an inheritance', 'moved-stones': 'over a furrow of land', arson: 'after a fire', 'elder-contest': 'over the elder\'s chair', elopement: 'over a wedding', slander: 'over an old story', 'secret-out': 'after a secret comes out' } as Record<string, string>)[x.type];
+    const t = ({ 'thing-quarrel': `over the ${eventVars(v, x)['name']}`, seizure: 'over a debt', quarrel: 'over an insult', theft: 'over a theft', beating: 'after a beating', 'inheritance-quarrel': 'over an inheritance', 'moved-stones': 'over a furrow of land', arson: 'after a fire', 'elder-contest': 'over the elder\'s chair', elopement: 'over a wedding', slander: 'over an old story', 'secret-out': 'after a secret comes out' } as Record<string, string>)[x.type];
     if (t) return t;
   }
   return undefined;
@@ -487,7 +493,7 @@ export function writeStory(v: Village, a: Angle, ctx: Context): Story | null {
 export const faithName = (v: Village): string | undefined => {
   const f = activeCustoms(v).find((c) => c.kind === 'religion');
   if (!f) return undefined;
-  const marvel = v.w.versions[f.founding]!.claim.marvel;
-  return marvel ? MARVEL_FAITH[marvel] : customName(v.w, f).replace('the Faith of ', '');
+  const { marvel, lore } = v.w.versions[f.founding]!.claim;
+  return marvel && !lore ? MARVEL_FAITH[marvel] : customName(v.w, f).replace('the Faith of ', '');
 };
 export const ageOf = (v: Village, p: Person): number => v.year - p.born;
