@@ -68,7 +68,8 @@ export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Pape
     // Only versions that differ in what happened, told by a few.
     const odd = [...v.beliefs.values()].flatMap((b) => (b.version.claim.lore ? [] : b.rivals).filter((r) => r.n <= Math.max(3, v.adults.length * 0.12) && storyOf(v, r.version.claim) !== storyOf(v, b.version.claim)).map((r) => ({ b, r })))
       .filter(({ b }) => !stories.some((s) => s.id === `thread-${b.thread}`)).sort((x, y) => (y.r.version.claim.marvel ? 1 : 0) - (x.r.version.claim.marvel ? 1 : 0) || hash(w.seed, v.year, x.r.version.id) - hash(w.seed, v.year, y.r.version.id));
-    for (const { r } of odd.slice(0, 2)) {
+    // Not the same tale twice with another number in it.
+    for (const { r } of odd.filter((x, i) => odd.findIndex((y) => y.b.thread === x.b.thread) === i).slice(0, 2)) {
       const p = v.adults.find((x) => x.memory.some((m) => m.version === r.version.id));
       d.cite({ kind: 'belief', version: r.version.id });
       lines.push(d.say('rumor.frame', { story: storyOf(v, r.version.claim), r: p && mark(p.id), rage: p && String(v.year - p.born) }));

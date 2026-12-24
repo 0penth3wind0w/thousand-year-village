@@ -6,7 +6,7 @@ export const SECOND: Record<string, ObjectWords> = {
     short: [`a full set of teeth in hard pink gums, with no mouth around them`, `a pink and white smile that can be picked up`],
     look: [
       `It was a mouth without a head. The teeth were all there, very white, in gums the pink of a new piglet, and the two halves fitted. {a} did not pick it up at once. {a} went and got somebody to stand there.`,
-      `It was smiling. It lay on the ground at {place}, by itself, smiling, and it had more teeth in it than the whole of {a}'s household.`,
+      `It was smiling. It lay there by itself, with no one around it, smiling, and it had more teeth in it than the whole of {a}'s household.`,
       `It was in two halves, top and bottom, and when {a} put them together they sat as if they had never been parted. Then they slipped, and it clacked, and {a} was back in the village before anybody had seen {ahim} run.`,
     ],
     woke: [`It clacked shut {when}, and {p}'s sleeve was in it.`, `{when} it fell off the shelf and was heard to say something. {p} says it was "Ham."`],
@@ -376,7 +376,7 @@ export const SECOND: Record<string, ObjectWords> = {
   plunger: {
     short: [`a wooden stick with a red floppy cup on one end`, `a staff with a soft red mouth at the bottom`],
     look: [
-      `It was a good straight stick with a red cup on the end, and the cup was soft. {a} leaned on it to rest. When {a} walked on, it did not. It had taken hold of the rock, and it was a long time before it would discuss it.`,
+      `It was a good straight stick with a red cup on the end, and the cup was soft. {a} leaned on it to rest. When {a} walked on, it did not. It had taken hold of what was under it, and it was a long time before it would discuss it.`,
       `It was a staff, plainly. It was the right height and the right weight, and it had a red bell on the bottom that did not ring. {a} carried it home through the village, and people stood aside without being asked.`,
       `{a} pushed the soft end against a door, for no reason that {ahe} can give, and pulled. There was a noise like a very large kiss. The door came too.`,
     ],

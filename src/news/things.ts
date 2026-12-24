@@ -112,7 +112,7 @@ function writeThing(v: Village, d: Draft, ctx: Context, t: Thing, b: Belief, cus
   const tell = d.say(`${own}.tell`, vars, true);
   if (fresh) {
     const why = root.data['why'];
-    const how = known ? d.say(`thing.how.${why}`, vars, true) : d.say(vars['place'] ? 'thing.how.any' : 'thing.how.nowhere', vars, true);
+    const how = (known ? d.say(`thing.how.${why}`, vars, true) : null) ?? d.say(vars['place'] ? 'thing.how.any' : 'thing.how.nowhere', vars);
     d.add(how, d.say(`${slot}.look`, vars, true) ?? d.say('thing.looks', vars));
     d.add(tell ?? d.say('thing.still', vars, true), tale, known ? d.say(`thing.then.${root.data['then']}`, vars, true) : null);
   } else {
@@ -124,24 +124,26 @@ function writeThing(v: Village, d: Draft, ctx: Context, t: Thing, b: Belief, cus
   let told = 0;
   const picked = doings.filter((e) => !ctx.taken.has(e.id) && !doings.some((x) => x.type === e.type && x.data['how'] === e.data['how'] && x.id > e.id))
     .sort((x, y) => y.weight - x.weight || y.id - x.id).slice(0, lead ? 3 : 2).sort((x, y) => x.id - y.id);
-  const lines: Line[] = [];
-  picked.forEach((e, i) => {
-    ctx.use(e);
-    const p = e.who[0]!.person;
-    let s = e.type === 'thing-woke' ? d.say(`${slot}.woke`, { when: whenOf(v, e), p: mark(p) }, true) : null;
-    if (s) d.cite({ kind: 'event', event: e.id }); else s = sayEvent(v, d, e, picked[i - 1], i > 0);
-    if (!s) return;
-    if (e.type === 'thing-quarrel') s += ` ${d.say(e.data['won'] ? 'ev.thing-won' : 'ev.thing-lost', { claimant: mark(p), keeper: mark(e.who[1]!.person) }) ?? ''}`;
-    lines.push(s); told++;
-    // A broken thing can end in a feud, and that belongs to its story.
-    for (const x of chainOf(v, e, ctx.taken, { before: 0, after: 1 }).after) if (x.data['thing'] === undefined && x.year - e.year < 40) { ctx.use(x); lines.push(sayEvent(v, d, x, e, true)); }
+  // A broken thing can end in a feud, and that belongs to its story. Everything is told in the order it happened.
+  const run: TrueEvent[] = [];
+  for (const e of picked) { ctx.use(e); run.push(e); }
+  for (const e of picked) for (const x of chainOf(v, e, ctx.taken, { before: 0, after: 1 }).after) if (x.data['thing'] === undefined && x.year - e.year < 40) { ctx.use(x); run.push(x); }
+  run.sort((x, y) => x.id - y.id);
+  const lines = run.map((e, i): Line => {
+    const p = e.who[0]?.person;
+    let s = e.type === 'thing-woke' ? d.say(`${slot}.woke`, { when: whenOf(v, e), p: mark(p!) }, true) : null;
+    if (s) d.cite({ kind: 'event', event: e.id }); else s = sayEvent(v, d, e, run[i - 1], i > 0);
+    if (s && e.type === 'thing-quarrel') s += ` ${d.say(e.data['won'] ? 'ev.thing-won' : 'ev.thing-lost', { claimant: mark(p!), keeper: mark(e.who[1]!.person) }) ?? ''}`;
+    if (s && e.data['thing'] !== undefined) told++;
+    return s;
   });
   d.add(...lines);
   // Beyond that a story has room for only so much more. What it leaves out can wait for the next one.
   let room = lead ? 4 : fresh ? 2 : 3 - Math.min(2, told);
   const more = (when: unknown, key: string, x: Vars = vars): string | null => { if (!when || room <= 0) return null; const s = d.say(key, x, true); if (s) room--; return s; };
   // The last turn, when it is told differently from what is on record, or long past.
-  const end = more(l.turn && !picked.some((e) => e.year === l.turn!.year), `thing.turn.${l.turn?.how}`);
+  const twice = fresh && known && l.turn?.how === root.data['then'];
+  const end = more(l.turn && !twice && !picked.some((e) => e.year >= l.turn!.year), `thing.turn.${l.turn?.how}`);
   const place = where(v, t), stays = place && !(fresh && known && told === 0 && ['given', 'left'].includes(String(root.data['then'])));
   d.add(more(l.mate && before?.lore?.mate !== true, `thing.mate.${l.mate?.bond}`), more(l.brought && before?.lore?.brought !== true, `thing.brought.${l.brought?.good ? 'good' : 'bad'}`), end);
   if (place?.person != null) d.cite({ kind: 'person', person: place.person });
@@ -157,7 +159,8 @@ function writeThing(v: Village, d: Draft, ctx: Context, t: Thing, b: Belief, cus
   if (r && (lead || told < 2 || r.how === 'reading')) d.add(sayRival(v, d, ctx.speakers, r, vars));
   const p = ctx.speakers(() => true, `thing${t.id}`);
   const said = p ? d.say(`${slot}.quote`, { ...vars, ...speakerVars(v, p) }, true) ?? d.say(`quote.thing.${mood}`, { ...vars, ...speakerVars(v, p) }) : null;
-  const back = before ? d.say('link.same', { oldyear: String(before.year), oldhead: before.headline }) : null;
+  // A new find is news, even of a thing that was in these pages once under another name.
+  const back = before && !fresh ? d.say('link.same', { oldyear: String(before.year), oldhead: before.headline }) : null;
   if (lead) { d.add(said); d.add(back, d.say('close.thing', vars)); }
   else d.add(said, back ?? (told === 0 ? d.say('close.thing', vars) : null));
   return { head, deck: heads[1] ?? null };
@@ -175,13 +178,13 @@ const holder = (v: Village, p: Person | null | undefined): Vars => (p ? { r: mar
 
 // ---------- small print ----------
 
-/** Notes on the things no story here is about, and on those nobody can explain any more. */
 /** How an object that nobody speaks of truly ended, for a hint that gives nothing away. */
 function trace(v: Village, t: Thing): string {
   const last = v.w.events[t.last ?? t.found!]!;
   return last.type === 'thing-end' ? String(last.data['how']) : t.state;
 }
 
+/** Notes on the things no story here is about, and on those nobody can explain any more. */
 export function thingNotes(v: Village, d: Draft, desk: Desk, stories: Story[]): Line[] {
   const printed = new Set(stories.map((s) => s.id)), old = desk.archive.printed;
   const opts: { s: number; line: () => Line }[] = [];
@@ -202,7 +205,7 @@ export function thingNotes(v: Village, d: Draft, desk: Desk, stories: Story[]): 
       } });
     } else if (last) {
       opts.push({ s: s + 0.6, line: () => { d.cite({ kind: 'year', year: last.year }); return d.say('thing.oldpage', { name: last.lore!.name, oldyear: String(last.year) }, true); } });
-    } else opts.push({ s, line: () => { d.cite({ kind: 'event', event: t.last ?? t.found! }); return (hash(v.w.seed, v.year, id, 'hint') % 3 > 0 ? d.say(`thing.trace.${trace(v, t)}`, { foundat }, true) : null) ?? d.say('thing.saying', { foundat }, true); } });
+    } else opts.push({ s, line: () => { const end = v.w.events[t.last ?? t.found!]!; d.cite({ kind: 'event', event: end.type === 'thing-end' ? end.id : t.found! }); return (hash(v.w.seed, v.year, id, 'hint') % 3 > 0 ? d.say(`thing.trace.${trace(v, t)}`, { foundat }, true) : null) ?? d.say('thing.saying', { foundat }, true); } });
   }
   const out: Line[] = [];
   for (const o of opts.sort((a, b) => b.s - a.s)) { if (out.length === 3) break; const x = o.line(); if (x) out.push(x); }

@@ -10,16 +10,16 @@ import type { Archive, Issue } from '../src/news/types.ts';
 
 interface Snapshot { issue: Issue; world: WorldState }
 /** Every issue with the world as it stood when it was printed. */
-function follow(seed: number, objects: boolean, look: (s: Snapshot, a: Archive) => void): Issue[] {
+function follow(seed: number, objects: boolean, look: (s: Snapshot, a: Archive) => void): { issues: Issue[]; over: number | null } {
   const press = openPress(seed), out: Issue[] = [];
   while (press.issues.length < ISSUES) {
     const issue = nextIssue(press);
-    if (!issue) continue;
+    if (!issue) break;
     out.push(issue);
     look({ issue, world: press.world }, press.archive);
     if (objects && issue.number < ISSUES) leave(press.world, issue.number, seedChoice(press.world, issue.number));
   }
-  return out;
+  return { issues: out, over: press.world.over };
 }
 const pieces = (i: Issue): { lines: string[]; sources: Issue['stories'][number]['sources']; name: string }[] => [
   ...i.stories.map((s) => ({ lines: [s.kicker, s.headline, s.deck ?? '', ...s.paragraphs], sources: s.sources, name: `${i.number} ${s.id}` })),
@@ -31,7 +31,7 @@ const fullNames = (w: WorldState, id: Id): string => {
 };
 
 export function checkSeed(seed: number, objects = false): void {
-  const issues = follow(seed, objects, ({ issue, world: w }) => {
+  const { issues, over } = follow(seed, objects, ({ issue, world: w }) => {
     expect(issue.stories.length).toBeGreaterThanOrEqual(3);
     expect(issue.stories.length).toBeLessThanOrEqual(5);
     expect(new Set(issue.stories.map((s) => s.id)).size).toBe(issue.stories.length);
@@ -53,9 +53,11 @@ export function checkSeed(seed: number, objects = false): void {
     noSecrets(w, issue);
     noModernNames(issue);
     noFinders(w, issue);
+    noLateDates(issue);
     expect(issue.stories.filter((s) => s.id.startsWith('thing-')).length).toBeLessThanOrEqual(2);
   });
-  expect(issues).toHaveLength(ISSUES);
+  // A village can die out. Its paper then stops, and the issue before was the last.
+  expect(issues).toHaveLength(over === null ? ISSUES : Math.floor(over / 100));
 }
 
 function checkSources(w: WorldState, issue: Issue, sources: Issue['stories'][number]['sources'], name: string): void {
@@ -73,6 +75,18 @@ function checkSources(w: WorldState, issue: Issue, sources: Issue['stories'][num
     else expect(s.year, name).toBeLessThanOrEqual(issue.year);
   }
   if (issue.stories.some((s) => `${issue.number} ${s.id}` === name)) expect(sources.some((s) => s.kind !== 'year'), name).toBe(true);
+}
+
+const NUMBERS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+/** Counting on from the last year named, "five years after that" may not lead beyond the day the paper came out. */
+export function noLateDates(issue: Issue): void {
+  for (const s of issue.stories) for (const p of s.paragraphs) {
+    let year = 0;
+    for (const m of p.matchAll(/ of year (\d+)|\b(\w+) years (?:after that|later)\b/g)) {
+      if (m[1]) year = Number(m[1]); else if (year > 0) year += Math.max(0, NUMBERS.indexOf(m[2]!.toLowerCase()));
+      expect(year, `${s.headline}: ${p}`).toBeLessThanOrEqual(issue.year);
+    }
+  }
 }
 
 /** What we would call each object. None of these words may be printed, in any story. */

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { addInput, createWorld, engineOf, load, replay, runThrough, save, saveRecipe, stepSeason, type WorldState } from '../src/engine/index.ts';
+import { kindly } from '../src/engine/names.ts';
 import { random, seedRng } from '../src/engine/rng.ts';
 import { chronicle } from '../src/report/chronicle.ts';
 import { measure } from '../src/report/metrics.ts';
@@ -85,6 +86,9 @@ describe('player inputs', () => {
 describe('people', () => {
   const worlds = [1, 2, 3, 4].map((s) => run(s, 600));
   it('starts with 20 founders', () => { expect(createWorld(8).alive.length).toBe(20); });
+  it('gives nobody a name that would spoil the page', () => {
+    for (const [is, want] of [['Fukal', 'Fokal'], ['Vesa', 'Vesa'], ['Pusha', 'Pusha']] as const) expect(kindly(is)).toBe(want);
+  });
   it('has valid family trees', () => {
     for (const w of worlds) for (const p of w.people) {
       expect(p.id).toBe(w.people.indexOf(p));

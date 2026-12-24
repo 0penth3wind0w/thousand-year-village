@@ -40,7 +40,7 @@ export const FIRST: Record<string, ObjectWords> = {
     look: [
       `It was flat, cold and brighter than it had any right to be. {a} looked into it, and somebody looked out. Both of them dropped it, by {a}'s account, at the same moment.`,
       `It had a handle, like a spoon, and a round face, like a pan, and a person in it, like nothing else. The person was not pleased to be found.`,
-      `{a} picked it up and saw the sky in it, underneath, where there should have been mud. Then a face leaned in from the side, and it needed a wash.`,
+      `{a} picked it up and saw the sky in it, where there should have been the back of a hand. Then a face leaned in from the side, and it needed a wash.`,
     ],
     quotes: [
       `"She's older than she was last year," said {q}, {qage}, "and I don't think she's looking after herself."`,
@@ -153,7 +153,7 @@ export const FIRST: Record<string, ObjectWords> = {
     short: [`a fat yellow bird with no feathers and a hole underneath`, `a smooth yellow bird, hollow, with an orange mouth`],
     look: [
       `It was yellow, fat and smooth, with painted eyes and no feathers at all. {a} squeezed it and it said one word. {a} apologized, and has never explained why.`,
-      `It was a bird, or somebody's idea of one: bright yellow, hollow, and floating upright in a sea that had just taken two good oars. It looked as if it was having a nice time.`,
+      `It was a bird, or somebody's idea of one: bright yellow, hollow, with its beak shut and its eyes wide open. It looked as if it was having a nice time, and had been for years.`,
       `It had an orange mouth, no feet, and an expression of great calm. Pushed under the water, it came up again. {a} pushed it under eleven more times.`,
     ],
     woke: [`It spoke {when}, when {p} sat on it. It said what it always says.`, `{when} it was heard from under a blanket. {p} says nobody was near it but {p}.`, `It squeaked {when} in the middle of a promise of marriage. {p} takes it as a yes.`],
@@ -209,7 +209,7 @@ export const FIRST: Record<string, ObjectWords> = {
   whistle: {
     short: [`a silver snail with a dry pea in its belly`, `a bright metal thing the size of a thumb, with a slot in its back`],
     look: [
-      `It was the size of a thumb and the shape of a snail, and it was silver all over. Something rattled in it. {a} blew the sand out of one end, and every dog at that end of the island sat down.`,
+      `It was the size of a thumb and the shape of a snail, and it was silver all over. Something rattled in it. {a} blew the dirt out of one end, and every dog at that end of the island sat down.`,
       `{a} thought it was a shell until it was blown. The sound went straight through the wood, out over the water and, by all accounts, through a good many heads.`,
       `It was a little metal belly with a pea in it. There was a mouth at one end. {a} did what anyone would do with a mouth, and three goats fell off a rock.`,
     ],
@@ -239,7 +239,7 @@ export const FIRST: Record<string, ObjectWords> = {
     short: [`a round clear stone in a ring, with a handle`, `a fat drop of clear water that somebody framed`],
     look: [
       `It was a clear round stone, thicker in the middle, held in a ring with a handle to it. {a} looked at an ant through it, and then for some time looked at nothing.`,
-      `{a}'s thumb was enormous in it. Everything was. A crumb was a boulder. {a} laid it on the grass to think, and the grass caught fire.`,
+      `{a}'s thumb was enormous in it. Everything was. A crumb was a boulder. {a} put it down in the sun to think, and the sleeve it was lying on caught fire.`,
       `It looked like a drop of water that had been told to stay. {a} could see every hair on a bee through it, and says that the bee could see {a}.`,
     ],
     woke: [`{when} it lay in the sun by mistake, and burned a hole through a letter, a table and {p}'s good mood.`, `It set fire to something {when}, on a cloudless day, with nobody near it. {p} put it out with soup.`],
@@ -354,7 +354,7 @@ export const FIRST: Record<string, ObjectWords> = {
     look: [
       `It was round. Nothing on the island had ever been that round before. It was black and it shone, it was as heavy as a child of five, and it had three holes close together, as if something had been holding it.`,
       `{a} tried to pick it up with one hand, and then with two, and then went for help. There were three holes in it. Everybody put a finger in, and everybody took it out again.`,
-      `It was sitting in its own dent. It looked like a stone, but stones are never finished, and this was. {a} could see {ahis} face in it, bent, with the sky behind.`,
+      `It sat where it was put, and made a dent there. It looked like a stone, but stones are never finished, and this was. {a} could see {ahis} face in it, bent, with the sky behind.`,
     ],
     woke: [`It moved {when}. It rolled the length of the house, out of the door and down the lane, and {p} was in the lane.`, `{when} it was found at the bottom of the hill again. {p} had been sitting next to it, and heard nothing.`],
     quotes: [
@@ -382,7 +382,7 @@ export const FIRST: Record<string, ObjectWords> = {
     short: [`a man of painted clay, knee high, with a white beard and a red hat`, `a short clay man in a pointed red hat, smiling at something`],
     look: [
       `It was a man as high as {a}'s knee, made of clay, with a white beard and a tall red hat. He was holding a fishing rod with nothing on it. He was smiling. {a} looked behind to see at whom.`,
-      `He was standing up to his boots in the ground, with a red hat and red cheeks, as if he had been sent out to wait for something, and it was late, and he did not mind.`,
+      `He had a red hat and red cheeks, and stood as if he had been sent out to wait for something, and it was late, and he did not mind.`,
       `He was clay all through and painted all over, and he had the look of a man who has just thought of something funny about you. {a} walked past him twice before going back.`,
     ],
     quotes: [
