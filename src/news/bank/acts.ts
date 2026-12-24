@@ -461,7 +461,7 @@ export const ACTS: Bank = {
     `{when} {a} broke {custom}. People who saw it went indoors and waited for something to happen, and have been waiting since, with growing impatience.`,
   ],
   'new.broke-taboo.more': [`The old people said that it would come to no good. They have been saying since that these things take time.`, `A dog howled that night. It howls most nights, but this time people wrote it down.`, `{a} slept very well. People have found this hard to forgive.`, `Doors were shut that had not been shut for years. One of them no longer fits.`, `A hen died within the month. It was an old hen, but it has been noted.`, `Asked why, {a} said {ahe} had wanted to see. Asked what {ahe} saw, {a} said, "You lot, staring."`],
-  'new.blamed.head': [`{blow}: it was {a}`, `The village finds its reason, and it is {a}`, `{a} answers for {blow}`],
+  'new.blamed.head': [`{blow}: it was {a}`, `The village finds its reason, and it is {a}`, `{a} answers for {blow}`, `Ask who did it and they say {a}`, `Everybody is agreed about {a}`],
   'new.blamed.lead': [
     `It had to be somebody. {when} the village went through the names, and stopped at {a}, and nobody asked for the list to be read to the end. That was for {blow}.`,
     `{when} it was {a} they came for, over {blow}. {a} asked what {ahe} was supposed to have done, and was told that {ahe} knew.`,

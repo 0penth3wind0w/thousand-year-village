@@ -51,6 +51,8 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     - (stories.length === 0 && a.kind === 'politics' ? 1.5 : 0)
     // Something this village has never read about gets a hearing.
     + (stories.length > 0 && !ran[a.kind] ? 0.7 : 0)
+    // What was left on the island since the last number is what the reader opened this one for.
+    + (stories.length > 0 && a.waited ? 2.4 : 0)
     // The last number should close on something readers have followed.
     + (issue === ISSUES && archive.printed.some((p) => p.id === a.id) ? 1.2 : 0) + (a.families.some((f) => families.has(f)) ? 0.35 : 0));
 

@@ -19,6 +19,8 @@ export interface Angle {
   marvel?: string | null;
   /** The object it is about, if any. */
   thing?: Id; lore?: PrintedLore;
+  /** Left on the island since the last issue. */
+  waited?: boolean;
   write: (d: Draft, ctx: Context) => { head: string; deck: string | null } | null;
 }
 export interface Context { desk: Desk; lead: boolean; speakers: Speakers; taken: Set<Id>; /** Lets a story take over events it mentions. */ use: (e: TrueEvent) => void }

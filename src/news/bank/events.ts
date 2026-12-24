@@ -151,7 +151,7 @@ export const EVENTS: Bank = {
     `{peacemaker} and {foe} shook hands {when}. It took them two tries to find the hands.`,
    `{peacemaker} went to {foe}'s door {when} and made peace, standing on the step.`],
   'ev.rescue': [`{when} {hero} pulled {saved} out alive.`, `{saved} was got out by {hero} {when}.`],
-  'ev.seizure': [`{lender} took {what} from {debtor} {when}, over an old debt.`, `{when}, {debtor} could not pay {lender}, and {lender} took {what}.`],
+  'ev.seizure': [`{lender} took {what} from {debtor} {when}, over an old debt.`, `{when}, {debtor} could not pay {lender}, and {lender} took {what}.`, `{when} {lender} came for what {debtor} owed, and went away with {what}, and wiped both feet on the way out.`, `{debtor} had been about to pay {lender} for some years. {when} {lender} stopped waiting and took {what}.`, `{when} {what} changed houses. {debtor} owed, and {lender} had counted.`],
   'ev.theft': [
     `{when} {victim} counted the store, and counted it again, and then went and looked in {thief}'s.`,
     `{thief} had been helping {victim} look for the thief. {when} it came out that {thief} was the thief.`,
@@ -263,7 +263,7 @@ export const EVENTS: Bank = {
     `{when} {teller} did the voices, all of them {famA}s. {offended} did not clap.`,
    `{when} {teller} told it once too often, with {offended} in the room, and it is a story in which the {famA} family does not come out well.`, `The {famA}s would like it told less. {when} {offended} told {teller} so, with a chair.`, `{when} {teller} told the old story about the {famA} family with {offended} in the room.`],
   'ev.custom': [`Out of it came {custom}, {when}.`],
-  'ev.schism': [`Believers split over it {when}, {sidea} to one side and {sideb} to the other.`],
+  'ev.schism': [`Believers split over it {when}, {sidea} to one side and {sideb} to the other.`, `{when} {sidea} and {sideb} each took half of the believers, and there was an odd one, who went home.`, `{sidea} said it was one way and {sideb} said it was another, and {when} there were two sets of benches.`],
   'ev.taboo-broken': [
     `{when} {breaker} was caught breaking {custom}.`,
     `{when} {breaker} went against {custom}, and was seen, and was looked at.`,
@@ -273,7 +273,7 @@ export const EVENTS: Bank = {
     `{when} there was a stone put up for it, by {raiser}.`,
     `{raiser} had a stone cut {when}, so that nobody could say it had not been.`,
    `{raiser} raised a stone for it {when}.`],
-  'ev.feast-blood': [`{when}, at {custom}, {killer} killed {victim}.`],
+  'ev.feast-blood': [`{when}, at {custom}, {killer} killed {victim}.`, `It was {custom}, {when}, and {killer} killed {victim} with the plates still on the table.`, `{when} {killer} killed {victim} at {custom}, of all days. The pie was not finished.`],
   'ev.family-end': [`With {last}, {when}, there were no more of the {famA} family.`],
   'ev.belief': [`Behind it lay an old story: that {story}.`, `The {famone} side still held it as true that {story}.`],
 

@@ -47,7 +47,9 @@ export function thingAngles(v: Village, archive: Archive, issue: number): Angle[
   const out: Angle[] = [];
   for (const t of v.w.things) {
     const b = storyOfThing(v, t.id);
-    if (!b || b.share < 0.1) continue;
+    // What was left last time is what the reader has been waiting to hear of, even if few tell it.
+    const waited = v.w.events[t.left]!.year >= v.from;
+    if (!b || b.n < 2 || b.share < (waited ? 0.04 : 0.1)) continue;
     const c = b.version.claim, l = c.lore!, id = `thing-${t.id}`, before = archive.printed.filter((p) => p.id === id).at(-1);
     const fresh = b.root.year >= v.from;
     const customs = v.w.customs.filter((x) => x.kind !== 'religion' && x.thread === b.thread && (x.ended === null || x.ended >= v.from));
@@ -57,11 +59,9 @@ export function thingAngles(v: Village, archive: Archive, issue: number): Angle[
     const turned = l.turn !== null && l.turn.year >= v.from;
     const news = (turned ? 1 : 0) + (was && was.reading !== l.reading ? 1.6 : 0) + (c.marvel && was?.marvel !== c.marvel ? 1.5 : 0) + (began ? 1.7 : 0)
       + (l.brought && !was?.brought ? 0.9 : 0) + (l.mate && !was?.mate ? 1.2 : 0) + Math.min(1.8, doings.reduce((n, e) => n + e.weight, 0) * 0.13);
-    // What was left last time is what the reader has been waiting to hear of.
-    const waited = t.left !== undefined && v.w.events[t.left]!.year >= v.from;
     const score = waited ? 7.4 + Math.min(1.5, news * 0.45) : before === undefined ? 5.6 + news * 0.5 + b.share : 2.7 + news + b.share * 1.4 - (issue - before.issue === 1 ? 0.8 : 0) + (archive.open.some((o) => o.id === id) ? 1.2 : 0);
     out.push({
-      id, kind: fresh ? 'find' : 'keepsake', topic: 'object', score, roots: [b.root.id], thread: b.thread, version: b.version.id, marvel: c.marvel, thing: t.id,
+      id, kind: fresh ? 'find' : 'keepsake', topic: 'object', score, roots: [b.root.id], thread: b.thread, version: b.version.id, marvel: c.marvel, thing: t.id, waited,
       lore: { name: readingOf(t.kind, l.reading).name, reading: l.reading, marvel: c.marvel, brought: l.brought !== null, mate: l.mate !== null },
       families: c.who?.person === undefined ? [] : [v.w.people[c.who.person]!.family], people: [c.who, l.turn?.who].flatMap((f) => (f?.person === undefined ? [] : [f.person])),
       write: (d, ctx) => writeThing(v, d, ctx, t, b, customs, doings, before),
@@ -176,6 +176,12 @@ const holder = (v: Village, p: Person | null | undefined): Vars => (p ? { r: mar
 // ---------- small print ----------
 
 /** Notes on the things no story here is about, and on those nobody can explain any more. */
+/** How an object that nobody speaks of truly ended, for a hint that gives nothing away. */
+function trace(v: Village, t: Thing): string {
+  const last = v.w.events[t.last ?? t.found!]!;
+  return last.type === 'thing-end' ? String(last.data['how']) : t.state;
+}
+
 export function thingNotes(v: Village, d: Draft, desk: Desk, stories: Story[]): Line[] {
   const printed = new Set(stories.map((s) => s.id)), old = desk.archive.printed;
   const opts: { s: number; line: () => Line }[] = [];
@@ -196,7 +202,7 @@ export function thingNotes(v: Village, d: Draft, desk: Desk, stories: Story[]): 
       } });
     } else if (last) {
       opts.push({ s: s + 0.6, line: () => { d.cite({ kind: 'year', year: last.year }); return d.say('thing.oldpage', { name: last.lore!.name, oldyear: String(last.year) }, true); } });
-    } else opts.push({ s, line: () => { d.cite({ kind: 'event', event: t.found! }); return d.say('thing.saying', { foundat }, true); } });
+    } else opts.push({ s, line: () => { d.cite({ kind: 'event', event: t.last ?? t.found! }); return (hash(v.w.seed, v.year, id, 'hint') % 3 > 0 ? d.say(`thing.trace.${trace(v, t)}`, { foundat }, true) : null) ?? d.say('thing.saying', { foundat }, true); } });
   }
   const out: Line[] = [];
   for (const o of opts.sort((a, b) => b.s - a.s)) { if (out.length === 3) break; const x = o.line(); if (x) out.push(x); }

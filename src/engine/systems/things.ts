@@ -13,7 +13,7 @@ import { closed } from './land.ts';
 import { maybeFeud, steal } from './conflict.ts';
 
 /** Chance each year that somebody comes across a thing lying in such a place. */
-const FIND: Record<PlaceKind, number> = { spring: 0.1, field: 0.08, cove: 0.08, stone: 0.08, wood: 0.05, hill: 0.05, reef: 0.04, marsh: 0.025, cliff: 0.025 };
+const FIND: Record<PlaceKind, number> = { spring: 0.1, field: 0.05, cove: 0.08, stone: 0.06, wood: 0.035, hill: 0.035, reef: 0.04, marsh: 0.025, cliff: 0.025 };
 /** What a finder was doing there. */
 const ERRAND: Record<PlaceKind, string[]> = {
   spring: ['water', 'washing'], field: ['plough', 'hoeing'], cove: ['tide', 'net'], stone: ['visit'], wood: ['firewood', 'goat'], hill: ['goat', 'shortcut'],
@@ -67,7 +67,7 @@ export const told = (w: WorldState, t: Thing): boolean => t.thread !== null && l
 
 function seek(w: WorldState, t: Thing): void {
   const o = kindOf(t), place = w.places[t.place!]!;
-  const rate = t.state === 'buried' ? 0.012 : t.state === 'sunk' ? (o.floats ? 0.03 : 0.008) : FIND[place.kind];
+  const rate = t.state === 'buried' ? 0.02 : t.state === 'sunk' ? (o.floats ? 0.04 : 0.015) : FIND[place.kind];
   const people = living(w).filter((p) => age(w, p) >= 8);
   const p = rate / 4 * Math.min(1, people.length / 40) * (t.state === 'lying' && (o.shines || o.loud) ? 1.4 : 1) * (closed(w, place) ? 0.2 : 1);
   if (!roll(w, p)) return;
@@ -138,7 +138,7 @@ function live(w: WorldState, t: Thing, people: Person[]): void {
     t.years[readingOf(t.kind, t.reading).mood]++;
     t.silent = known || t.thread === null ? null : t.silent ?? w.year;
     // Kept so long that nobody knows why, until somebody looks at it properly.
-    if (t.silent !== null && w.year - t.silent >= 12 && roll(w, 0.02)) {
+    if (t.silent !== null && w.year - t.silent >= 10 && roll(w, 0.05)) {
       const near = t.state === 'held' ? membersOf(w, w.households[t.holder!]!).filter((p) => age(w, p) >= 8) : people;
       if (near.length > 0) { find(w, t, pick(w.rng, near), t.state === 'held' ? 'rafters' : 'visit', t.place, []); return; }
     }
@@ -156,7 +156,7 @@ function live(w: WorldState, t: Thing, people: Person[]): void {
     t.works = false;
     happen(w, t, 'thing-end', 3.2, 'stopped', [[keeper, 'keeper']], []);
   }
-  if (o.breaks && year(o.breaks)) { smash(w, t, keeper, h, people); return; }
+  if (o.breaks && year(o.breaks * 0.6)) { smash(w, t, keeper, h, people); return; }
   if (o.lasts && t.since !== null && w.year - t.since > o.lasts * 0.6 && year(1.6 / o.lasts)) { end(w, t, 'worn', [[keeper, 'keeper']], []); return; }
   // After a theft or a quarrel people keep their hands off it for a generation.
   const calm = t.fought === null || w.year - t.fought >= 30;
@@ -293,9 +293,9 @@ export function keepStory(w: WorldState, tell: (p: Person, thread: Id) => void):
     if (t.thread === null || t.hidden !== null || (t.state !== 'held' && t.state !== 'common')) continue;
     const h = t.state === 'held' ? w.households[t.holder!] : undefined;
     if (t.state === 'held' && !h) continue;
-    const fade = 1 / (1 + (w.year - (t.since ?? w.year)) / 60);
+    const fade = 1 / (1 + (w.year - (t.since ?? w.year)) / 100);
     const near = h ? membersOf(w, h).filter((p) => isAdult(w, p)) : adults(w);
-    for (const p of near) if (roll(w, (h ? 0.3 : 0.05) * fade)) tell(p, t.thread);
+    for (const p of near) if (roll(w, (h ? 0.3 : 0.07) * fade)) tell(p, t.thread);
     // The keeper's view becomes the working one.
     const head = h ? person(w, h.head) : w.elder !== null ? person(w, w.elder) : null;
     const m = head?.memory.find((x) => x.thread === t.thread);

@@ -104,10 +104,10 @@ export const OBJECTS: readonly ObjectKind[] = [
   {
     id: 'glasses', name: 'a pair of spectacles', breaks: 0.012, shines: true,
     readings: [
-      { key: 'spare', mood: 'use', fits: ['patient', 'generous'], name: 'Spare Eyes', gloss: 'a second pair of eyes, for when the first are tired' },
+      { key: 'spare', mood: 'use', fits: ['patient', 'generous'], name: 'Spare Face', gloss: 'a second pair of eyes, for when the first are tired' },
       { key: 'stare', mood: 'dread', fits: ['fearful', 'proud'], name: 'Stare', gloss: 'a face with everything taken off it but the looking', ban: 'leave it facing a bed' },
       { key: 'judge', mood: 'awe', fits: ['stern', 'honest'], name: 'Wise Nose', gloss: 'something that makes the nose under it wise', duty: 'wear it to give an opinion', feast: { name: 'Opinion Day', act: 'lets everyone wear it and be right for a while' } },
-      { key: 'ponds', mood: 'delight', fits: ['curious', 'boastful'], name: 'Two Ponds', gloss: 'two ponds on legs, which can set fire to grass', feast: { name: 'Pond Noon', act: 'lights one pipe from the sun and applauds' } },
+      { key: 'ponds', mood: 'delight', fits: ['curious', 'boastful'], name: 'Dry Pond', gloss: 'two ponds on legs, which can set fire to grass', feast: { name: 'Pond Noon', act: 'lights one pipe from the sun and applauds' } },
     ],
     uses: ['light a fire at noon', 'find splinters', 'thread needles'],
   },
@@ -154,10 +154,10 @@ export const OBJECTS: readonly ObjectKind[] = [
   {
     id: 'cards', name: 'a deck of cards', breaks: 0.006, lasts: 140, burns: true,
     readings: [
-      { key: 'families', mood: 'awe', fits: ['loyal', 'curious'], name: 'Flat Families', gloss: 'four families who have not spoken to each other for years', duty: 'keep the four families apart overnight', feast: { name: 'the Shuffle', act: 'sits next to people it cannot stand' } },
-      { key: 'debts', mood: 'use', fits: ['greedy', 'stern'], name: 'Debt Leaves', gloss: 'a record of who owes what, in a hand nobody can read', duty: 'show one when they borrow' },
-      { key: 'halves', mood: 'dread', fits: ['fearful', 'pious'], name: 'Joined People', gloss: 'people who were cut in half and mended with the wrong half', ban: 'turn over a thing that is lying face down' },
-      { key: 'roofs', mood: 'delight', fits: ['patient', 'restless'], name: 'Roofs', gloss: 'a village for building indoors when it rains', feast: { name: 'the Long Breath', act: 'builds a tower of them and does not breathe' } },
+      { key: 'families', mood: 'awe', fits: ['loyal', 'curious'], name: 'Flat Village', gloss: 'four families who have not spoken to each other for years', duty: 'keep the four families apart overnight', feast: { name: 'the Shuffle', act: 'sits next to people it cannot stand' } },
+      { key: 'debts', mood: 'use', fits: ['greedy', 'stern'], name: 'Debt Book', gloss: 'a record of who owes what, in a hand nobody can read', duty: 'show one when they borrow' },
+      { key: 'halves', mood: 'dread', fits: ['fearful', 'pious'], name: 'Wrong Half', gloss: 'people who were cut in half and mended with the wrong half', ban: 'turn over a thing that is lying face down' },
+      { key: 'roofs', mood: 'delight', fits: ['patient', 'restless'], name: 'Indoor Village', gloss: 'a village for building indoors when it rains', feast: { name: 'the Long Breath', act: 'builds a tower of them and does not breathe' } },
     ],
     uses: ['settle who fetches water', 'keep track of loans', 'build small houses on a table'],
   },
@@ -234,10 +234,10 @@ export const OBJECTS: readonly ObjectKind[] = [
   {
     id: 'cube', name: 'a puzzle cube', wakes: 0.02, breaks: 0.005, lasts: 500, floats: true,
     readings: [
-      { key: 'families', mood: 'awe', fits: ['loyal', 'patient'], name: 'Six Families', gloss: 'six families who cannot be got into their own houses', duty: 'turn it once and pass it on', feast: { name: 'Turning Night', act: 'passes it around once and makes it worse' } },
+      { key: 'families', mood: 'awe', fits: ['loyal', 'patient'], name: 'Restless House', gloss: 'six families who cannot be got into their own houses', duty: 'turn it once and pass it on', feast: { name: 'Turning Night', act: 'passes it around once and makes it worse' } },
       { key: 'order', mood: 'dread', fits: ['fearful', 'stern'], name: 'Undone Thing', gloss: 'a thing that was in order until somebody touched it', ban: 'put right what they did not put wrong' },
       { key: 'quiet', mood: 'use', fits: ['sly', 'honest'], name: 'Quiet Maker', gloss: 'a thing to give people who talk too much' },
-      { key: 'fields', mood: 'delight', fits: ['curious', 'boastful'], name: 'Fields', gloss: 'a map of the fields, drawn by somebody who had only heard of them', feast: { name: 'Field Day Indoors', act: 'argues over which square is whose' } },
+      { key: 'fields', mood: 'delight', fits: ['curious', 'boastful'], name: 'Crooked Map', gloss: 'a map of the fields, drawn by somebody who had only heard of them', feast: { name: 'Field Day Indoors', act: 'argues over which square is whose' } },
     ],
     uses: ['keep a clever child quiet', 'choose a field', 'pass a long funeral'],
   },
@@ -245,9 +245,9 @@ export const OBJECTS: readonly ObjectKind[] = [
     id: 'photo', name: 'a framed wedding photograph', breaks: 0.01, lasts: 220, shines: true, burns: true,
     readings: [
       { key: 'day', mood: 'awe', fits: ['loyal', 'pious'], name: 'Kept Day', gloss: 'a day that somebody managed to keep', duty: 'wish the couple well', feast: { name: 'the Same Wedding', act: 'stands in two rows and does not move' } },
-      { key: 'waiting', mood: 'dread', fits: ['fearful', 'curious'], name: 'Waiting People', gloss: 'eleven people who are waiting for something behind us', ban: 'stand still in a group' },
-      { key: 'witness', mood: 'use', fits: ['honest', 'stern'], name: 'Eleven Witnesses', gloss: 'eleven witnesses who can be brought to any agreement', duty: 'make a promise in front of them' },
-      { key: 'cousins', mood: 'delight', fits: ['generous', 'boastful'], name: 'Cousins', gloss: 'cousins from somewhere flat', feast: { name: 'Cousins\' Supper', act: 'sets eleven small plates and eats what is left' } },
+      { key: 'waiting', mood: 'dread', fits: ['fearful', 'curious'], name: 'Long Wait', gloss: 'eleven people who are waiting for something behind us', ban: 'stand still in a group' },
+      { key: 'witness', mood: 'use', fits: ['honest', 'stern'], name: 'Silent Witness', gloss: 'eleven witnesses who can be brought to any agreement', duty: 'make a promise in front of them' },
+      { key: 'cousins', mood: 'delight', fits: ['generous', 'boastful'], name: 'Cousin Board', gloss: 'cousins from somewhere flat', feast: { name: 'Cousins\' Supper', act: 'sets eleven small plates and eats what is left' } },
     ],
     uses: ['witness a bargain', 'fan a fire', 'show children how to sit'],
   },

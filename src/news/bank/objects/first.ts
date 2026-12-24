@@ -337,7 +337,7 @@ export const FIRST: Record<string, ObjectWords> = {
     r: {
       families: { fresh: [`{a} finds four families, not speaking`, `Four houses fell out at {place}`], old: [`The four flat families have still not made up`, `They are put away separately at night`], tell: [
         `They are four families. Each has an elder, a wife, a son who does nothing, and ten children who are only known by number. Two of the families are red and two are black, and nobody has ever seen them agree. The village felt at home with them straight away.`,
-        `The {name} are kept apart overnight. If they are left in one heap, it is said, they are never in the same order in the morning, and somebody is always face down.`] },
+        `The four families of the {name} are kept apart overnight. If they are left in one heap, it is said, they are never in the same order in the morning, and somebody is always face down.`] },
       debts: { fresh: [`{a} finds out who owes what, but not who`, `A great many debts, found at {place}`], old: [`The debts are still there, and still unread`, `Every leaf is owed to somebody`], tell: [
         `They are a record of debts. Two of this, nine of that, all counted out in small red and black marks, with the head of the house painted on the big ones. Whoever was owed all that must have been rich. Whoever owed it must have been relieved when they went missing.`,
         `A bargain here is made by handing over one of the {name}. Nobody knows what each of them is worth, so both people go home thinking that they have won.`] },
