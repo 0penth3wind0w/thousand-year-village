@@ -99,12 +99,15 @@ function regrow(w: WorldState): void {
     if (p.kind === 'cove' || p.kind === 'reef') {
       const before = p.stock;
       p.stock = clamp(p.stock + 0.13 * p.stock * (1 - p.stock) + 0.002, 0.03, 1);
-      if (before < 0.3 && w.season === 1 && roll(w, 0.12) && !recent(w, 'fish-gone', 40)) {
+      if (before < 0.55 && w.season === 1 && roll(w, 0.1) && !recent(w, 'fish-gone', 60)) {
+        // What was left of the shoals moves on, and takes years to come back.
+        p.stock *= 0.4;
         emit(w, { type: 'fish-gone', weight: 3, place: p.id, causes: [condition('overfishing')] });
       }
     } else if (p.kind === 'wood') {
       p.stock = clamp(p.stock + 0.012 * (1 - p.stock) + 0.001, 0.05, 1);
-      if (p.stock < 0.32 && w.season === 3 && roll(w, 0.05) && !recent(w, 'woods-bare', 90)) {
+      if (p.stock < 0.45 && w.season === 3 && roll(w, 0.08) && !recent(w, 'woods-bare', 90)) {
+        p.stock *= 0.6;
         emit(w, { type: 'woods-bare', weight: 3, place: p.id, causes: [condition('crowding')] });
       }
     } else if (p.kind === 'field' && w.season === 2) {

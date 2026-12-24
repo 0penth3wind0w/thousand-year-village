@@ -94,6 +94,9 @@ export function accused(w: WorldState, c: Claim): Id[] {
 export const moralKey = (m: Moral): string => `${m.kind}|${m.place ?? ''}|${m.food ?? ''}|${m.figure?.person ?? ''}|${m.figure?.family ?? ''}|${m.act ?? ''}`;
 export const rootYear = (w: WorldState, v: Version): number => w.events[v.roots[0]!]!.year;
 
+/** Nobody was killed or saved in these, but people like to hear them. */
+const CURIOUS: Partial<Record<Act, number>> = { sign: 0.33, ashore: 0.33, arrived: 0.33, left: 0.3, 'broke-taboo': 0.3, banished: 0.18, hoarded: 0.18, overthrew: 0.25, split: 0.4 };
+
 /** How gripping a story is, apart from who tells it. */
 export function appeal(w: WorldState, v: Version): number {
   let weight = 0;
@@ -101,7 +104,7 @@ export function appeal(w: WorldState, v: Version): number {
   const c = v.claim;
   // Old stories lose their grip, or nothing new would ever be told.
   const fresh = 1 / (1 + Math.max(0, w.year - rootYear(w, v) - 40) / 260);
-  return (0.6 + Math.min(7, weight) * 0.14 + (c.moral ? 0.45 : 0) + (c.because ? 0.6 : 0) + (c.marvel ? 0.45 : 0) + (c.who?.person !== undefined && (BAD.has(c.act) || GOOD.has(c.act)) ? 0.4 : 0) + Math.min(0.5, (c.count ?? 0) / 120) + Math.min(0.5, v.depth * 0.12)) * fresh;
+  return (0.6 + Math.min(7, weight) * 0.14 + (c.moral ? 0.45 : 0) + (c.because ? 0.6 : 0) + (c.marvel ? 0.45 : 0) + (c.who?.person !== undefined && (BAD.has(c.act) || GOOD.has(c.act)) ? 0.4 : 0) + (CURIOUS[c.act] ?? 0) + Math.min(0.5, (c.count ?? 0) / 120) + Math.min(0.5, v.depth * 0.12)) * fresh;
 }
 export const inStory = (w: WorldState, family: Id, c: Claim): boolean =>
   familyOf(w, c.who) === family || familyOf(w, c.to) === family || familyOf(w, c.because?.who) === family;

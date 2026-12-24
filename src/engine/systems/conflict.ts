@@ -321,7 +321,7 @@ export function feuds(w: WorldState): void {
     };
     if (A.length === 0 || B.length === 0) { quit([], 'gone', [], 2); continue; }
     const hate = enmity(w, f.a, f.b);
-    if (!f.war && hate > 34 && A.length >= 4 && B.length >= 4 && roll(w, 0.12)) { fight(w, f, A, B); continue; }
+    if (!f.war && hate > 24 && A.length >= 3 && B.length >= 3 && roll(w, 0.07)) { fight(w, f, A, B); continue; }
     const wed = A.find((p) => p.spouse !== null && B.some((q) => q.id === p.spouse));
     if (wed && w.year - f.start > 2 && roll(w, 0.12)) { quit([], 'marriage', [[wed, 'spouse'], [person(w, wed.spouse!), 'spouse']], 4); continue; }
     const maker = [...A, ...B].find((p) => p.want.kind === 'peace');
@@ -341,8 +341,10 @@ function fight(w: WorldState, f: Feud, A: Person[], B: Person[]): void {
     data: { a: w.families[f.a]!.name, b: w.families[f.b]!.name },
   });
   let deaths = 0;
+  // The fewer they are, the harder each of them is pressed.
+  const heat = A.length + B.length < 16 ? 1.7 : 1;
   for (const p of [...A, ...B]) {
-    if (deaths >= 9 || !roll(w, has(p, 'bold') ? 0.22 : has(p, 'fearful') ? 0.06 : 0.14)) continue;
+    if (deaths >= 9 || !roll(w, heat * (has(p, 'bold') ? 0.22 : has(p, 'fearful') ? 0.06 : 0.14))) continue;
     deaths++; kill(w, p, 'killed', because(ev.id));
   }
   ev.data['deaths'] = deaths;

@@ -1,0 +1,105 @@
+/** Printing: one issue from the world as it stands, and all ten for a seed. */
+import { createWorld, runThrough } from '../engine/index.ts';
+import type { Id, Person, PlayerInput, WorldState } from '../engine/types.ts';
+import { angles, faithName, writeStory, type Angle, type Context } from './angles.ts';
+import { writeItems } from './items.ts';
+import { survey } from './known.ts';
+import type { Archive, Issue, Story } from './types.ts';
+import { chooseEditor, paperFor, temper } from './voice.ts';
+import { Desk, hash } from './write.ts';
+
+export const ISSUES = 10;
+export const YEARS_PER_ISSUE = 100;
+export const newArchive = (): Archive => ({ used: {}, printed: [], papers: [], open: [], buried: [], founding: null });
+
+/**
+ * Print the issue for the century that has just ended. The world must stand at the end of
+ * year `issue` x 100. The world is only read; the archive is updated. Null if nobody is left to print it.
+ */
+export function printIssue(w: WorldState, archive: Archive, issue: number): Issue | null {
+  const year = issue * YEARS_PER_ISSUE;
+  if (w.census.length !== year && w.over === null) throw new Error(`The world is at year ${w.census.length}, not ${year}`);
+  const editor = w.over === null ? chooseEditor(w, year) : null;
+  if (!editor) return null;
+  const v = survey(w, year, editor);
+  const voice = temper(v, archive);
+  const desk = new Desk(v, archive, issue, voice, { village: w.village, island: w.island, faith: faithName(v), when: undefined });
+  const paper = paperFor(v, desk);
+
+  const quoted = new Set<Id>([editor.id]);
+  const inPrint = new Set<Id>();
+  const speakers = (want: (p: Person) => boolean, salt: string): Person | null => {
+    const pool = v.adults.filter((p) => !quoted.has(p.id) && !inPrint.has(p.id) && year - p.born >= 16 && want(p));
+    // Rather not another Getarr in a story about Gerrit.
+    const like = (x: Person): number => [...inPrint].filter((id) => w.people[id]!.name.slice(0, 2) === x.name.slice(0, 2)).length;
+    const p = pool.sort((a, b) => like(a) - like(b) || hash(w.seed, year, salt, a.id) - hash(w.seed, year, salt, b.id))[0] ?? null;
+    if (p) quoted.add(p.id);
+    return p;
+  };
+  const taken = new Set<Id>(), threads = new Set<Id>(), marvels = new Set<string>(), kinds: Record<string, number> = {}, topics: Record<string, number> = {};
+  const lastKinds = new Set(archive.printed.filter((p) => p.issue === issue - 1).map((p) => p.kind));
+  const lastLead = archive.printed.filter((p) => p.lead).at(-1);
+  // What has led before, and what has run often, makes way for the rest.
+  const led: Record<string, number> = {}, ran: Record<string, number> = {};
+  for (const p of archive.printed) { ran[p.kind] = (ran[p.kind] ?? 0) + 1; if (p.lead) led[p.kind] = (led[p.kind] ?? 0) + 1; }
+  const pool = angles(v, archive, voice, issue), stories: Story[] = [], families = new Set<Id>();
+  const worth = (a: Angle): number => (a.score - (kinds[a.kind] ?? 0) * 2.2 - (topics[a.topic] ?? 0) * 0.9 - (lastKinds.has(a.kind) ? (a.topic === 'disaster' ? 1.6 : 0.5) : 0)
+    - (stories.length === 0 ? (led[a.kind] ?? 0) * 0.9 : 0) - (ran[a.kind] ?? 0) * 0.12 - (stories.length === 0 && lastLead?.kind === a.kind ? 1.6 : 0) - (stories.length === 0 && a.id === lastLead?.id ? 3 : 0) - (stories.length === 0 && a.kind === 'storm' ? 1.5 : 0)
+    // Talk about the elder is a fair second story and a thin first one.
+    - (stories.length === 0 && a.kind === 'politics' ? 1.5 : 0)
+    // Something this village has never read about gets a hearing.
+    + (stories.length > 0 && !ran[a.kind] ? 0.7 : 0)
+    // The last number should close on something readers have followed.
+    + (issue === ISSUES && archive.printed.some((p) => p.id === a.id) ? 1.2 : 0) + (a.families.some((f) => families.has(f)) ? 0.35 : 0));
+
+  while (stories.length < 5 && pool.length > 0) {
+    let best = 0;
+    pool.forEach((a, i) => { if (worth(a) > worth(pool[best]!)) best = i; });
+    const a = pool.splice(best, 1)[0]!;
+    if (a.roots.some((r) => taken.has(r)) || (a.thread !== null && threads.has(a.thread)) || (a.marvel && marvels.has(a.marvel))) continue;
+    // Three stories always; a fourth and fifth only if they earn their place.
+    if (stories.length >= 3 && worth(a) < (stories.length === 3 ? 5.6 : 6.2)) break;
+    for (const r of a.roots) taken.add(r);
+    for (const p of a.people) inPrint.add(p);
+    const ctx: Context = { desk, lead: stories.length === 0, speakers, taken, use: (e) => { taken.add(e.id); for (const x of e.who) if (!['founder'].includes(x.role)) inPrint.add(x.person); } };
+    const story = writeStory(v, a, ctx);
+    if (!story) continue;
+    if (a.thread !== null) threads.add(a.thread);
+    if (a.marvel) marvels.add(a.marvel);
+    kinds[a.kind] = (kinds[a.kind] ?? 0) + 1;
+    topics[a.topic] = (topics[a.topic] ?? 0) + 1;
+    for (const f of a.families) families.add(f);
+    stories.push(story);
+    archive.printed.push({ id: a.id, kind: a.kind, issue, year, headline: story.headline, version: a.version, families: a.families, lead: stories.length === 1 });
+  }
+  archive.open = [];
+  const items = writeItems(v, desk, stories, paper, speakers);
+  archive.papers.push(paper);
+  return { number: issue, year, village: w.village, island: w.island, paper, stories, items };
+}
+
+/** A game in progress: ask for the next issue and the world moves on a century. */
+export interface Press { world: WorldState; archive: Archive; issues: (Issue | null)[]; /** Last finished year. */ reached: number }
+export const openPress = (seed: number, inputs: readonly PlayerInput[] = []): Press => ({ world: createWorld(seed, inputs), archive: newArchive(), issues: [], reached: 0 });
+
+/**
+ * Move at most this many years towards the next issue, and print it on arrival. True once it is printed.
+ * Small steps let a slow phone keep answering its buttons. The history is the same either way.
+ */
+export function advance(p: Press, years: number): boolean {
+  const n = p.issues.length + 1, due = n * YEARS_PER_ISSUE;
+  p.reached = Math.min(due, p.reached + years);
+  runThrough(p.world, p.reached);
+  if (p.reached < due) return false;
+  p.issues.push(printIssue(p.world, p.archive, n));
+  return true;
+}
+export function nextIssue(p: Press): Issue | null {
+  advance(p, YEARS_PER_ISSUE);
+  return p.issues.at(-1)!;
+}
+export function printAll(seed: number, inputs: readonly PlayerInput[] = []): (Issue | null)[] {
+  const p = openPress(seed, inputs);
+  while (p.issues.length < ISSUES) nextIssue(p);
+  return p.issues;
+}

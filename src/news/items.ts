@@ -1,0 +1,178 @@
+/** The small print: deaths, notices, prices, weather, talk, and what is not yet settled. */
+import type { Custom, Id, Person, TrueEvent } from '../engine/types.ts';
+import { craftName } from '../report/words.ts';
+import { customName } from '../report/tell.ts';
+import { BAD, GOOD } from '../engine/memory/claims.ts';
+import type { Speakers } from './chain.ts';
+import { activeCustoms, childrenOf, slur, standing, type Belief, type Village } from './known.ts';
+import type { Item, ItemKind, Paper, Source, Story } from './types.ts';
+import { claimVars, customVars, eventVars, moralVars, num, SLUR, storyOf } from './vars.ts';
+import { type Desk, Draft, familyName, figure, hash, mark, nameAll, plainName, type Vars } from './write.ts';
+
+type Line = string | null | undefined;
+
+export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Paper, speakers: Speakers): Item[] {
+  const items: Item[] = [], w = v.w;
+  const item = (kind: ItemKind, make: (d: Draft) => Line[]): void => {
+    const d = new Draft(desk, kind);
+    const lines = make(d).filter((x): x is string => !!x);
+    if (lines.length === 0) return;
+    const heading = d.say(`head.${kind}`)!;
+    if (d.sources.length === 0) d.cite({ kind: 'year', year: v.year });
+    items.push({ kind, heading, lines: lines.map((l) => nameAll(v, [l])[0]!), sources: d.sources, fragments: d.fragments });
+  };
+  const roll = (n: number, salt: string): number => hash(w.seed, v.year, salt) % n;
+  const printed = new Set(stories.map((s) => s.id));
+
+  // What the paper last said about it, for when it is forgotten.
+  const founding = [...v.beliefs.values()].find((b) => b.root.type === 'founding');
+  if (founding) desk.archive.founding = { year: v.year, story: storyOf(v, founding.version.claim), quoted: false };
+  if (!founding || !printed.has(`thread-${founding.thread}`)) item('founding', (d) => {
+    if (!founding) {
+      // Once nobody can tell it, the paper still has its own old pages.
+      const old = desk.archive.founding;
+      d.cite({ kind: 'event', event: 0 });
+      const again = old && (!old.quoted || roll(3, 'began') === 0);
+      if (again) old.quoted = true;
+      return [d.say(again ? 'founding.once' : 'founding.lost', old ? { oldyear: String(old.year), story: old.story } : {})];
+    }
+    d.cite({ kind: 'belief', version: founding.version.id });
+    const c = founding.version.claim;
+    return [d.say(c.marvel ? `founding.${c.marvel}` : 'founding.tell', claimVars(v, c, founding.root))];
+  });
+
+  item('obituary', (d) => theDead(v, desk, stories).map((p) => obituary(v, d, p)));
+  item('notice', (d) => {
+    const all = activeCustoms(v).filter((c) => c.kind !== 'religion').sort((a, b) => hash(w.seed, v.year, a.id) - hash(w.seed, v.year, b.id)).slice(0, 3);
+    return all.map((c: Custom) => { d.cite({ kind: 'custom', custom: c.id }); return d.say(`rule.${c.moral.kind}.notice`, { ...customVars(v, c), ...moralVars(v, c.moral) }); });
+  });
+  item('weather', (d) => {
+    const near = w.events.filter((e) => ['storm', 'harvest-failure'].includes(e.type) && v.year - e.year <= 2).at(-1);
+    if (near) { d.cite({ kind: 'event', event: near.id }); return [d.say(near.type === 'storm' ? 'weather.storm' : 'weather.failure', eventVars(v, near))]; }
+    return [d.say(w.climate < -0.25 ? 'weather.cold' : w.climate > 0.25 ? 'weather.warm' : 'weather.plain')];
+  });
+  item('prices', (d) => {
+    const houses = Object.values(w.households), hunger = houses.reduce((n, h) => n + h.hunger, 0) / Math.max(1, houses.length);
+    const store = houses.reduce((n, h) => n + h.food, 0) / Math.max(1, w.alive.length);
+    const k = 2 + Math.max(0, Math.min(5, Math.round(store * 4)));
+    const ban = activeCustoms(v).find((c) => c.moral.kind === 'shun-food');
+    // One price readers can follow down the centuries, then whatever else is for sale.
+    const row = ['herring', 'barley', 'boat', 'wood', 'wool', 'gravedig', 'teeth'].filter((x) => !(ban?.moral.food === 'herring' && x === 'herring')).sort((a, b) => hash(w.seed, v.year, a) - hash(w.seed, v.year, b))[0]!;
+    return [d.say(w.famine || hunger > 0.18 ? 'prices.poor' : store > 0.6 ? 'prices.rich' : 'prices.fair'), d.say(`prices.line-${row}`, { k: num(row === 'barley' ? 9 - k : k) }), d.say('prices.any', { famone: familyName(v, v.adults[roll(v.adults.length, 'broom')]!.family) }), d.say('prices.any'), ban ? d.say('prices.line-banned', { food: ban.moral.food }) : null];
+  });
+  item('rumor', (d) => {
+    const lines: Line[] = [];
+    const lie = slur(v);
+    if (lie && lie.who.some((x) => x.role === 'elder' && x.person === w.elder) && !printed.has(`event-${lie.id}`)) { d.cite({ kind: 'event', event: lie.id }); lines.push(d.say('rumor.elder', { elder: mark(w.elder!), slur: SLUR[String(lie.data['lie'])] })); }
+    // Only versions that differ in what happened, told by a few.
+    const odd = [...v.beliefs.values()].flatMap((b) => b.rivals.filter((r) => r.n <= Math.max(3, v.adults.length * 0.12) && storyOf(v, r.version.claim) !== storyOf(v, b.version.claim)).map((r) => ({ b, r })))
+      .filter(({ b }) => !stories.some((s) => s.id === `thread-${b.thread}`)).sort((x, y) => (y.r.version.claim.marvel ? 1 : 0) - (x.r.version.claim.marvel ? 1 : 0) || hash(w.seed, v.year, x.r.version.id) - hash(w.seed, v.year, y.r.version.id));
+    for (const { r } of odd.slice(0, 2)) {
+      const p = v.adults.find((x) => x.memory.some((m) => m.version === r.version.id));
+      d.cite({ kind: 'belief', version: r.version.id });
+      lines.push(d.say('rumor.frame', { story: storyOf(v, r.version.claim), r: p && mark(p.id), rage: p && String(v.year - p.born) }));
+    }
+    return lines.length > 0 ? lines : roll(3, 'none') === 0 ? [d.say('rumor.none')] : [];
+  });
+  item('wanted', (d) => {
+    const vars = (p: Person): Vars => ({ p: mark(p.id), page: String(v.year - p.born), pfam: familyName(v, p.family), phe: p.sex === 'f' ? 'she' : 'he' });
+    const lines: Line[] = [];
+    const kinds = new Set<string>();
+    for (let i = 0; i < 2; i++) {
+      const p = speakers((x) => v.year - x.born >= 17 && v.year - x.born < 75 && !kinds.has(x.want.kind) && !(x.want.kind === 'love' && x.spouse !== null) && !(x.want.kind === 'children' && x.children.length > 0) && !(x.want.kind === 'lead' && x.id === w.elder), `want${i}`);
+      if (!p) break;
+      kinds.add(p.want.kind);
+      d.cite({ kind: 'person', person: p.id });
+      lines.push(d.say(`wanted.${p.want.kind}`, vars(p)));
+    }
+    const known = Object.keys(w.crafts).filter((c) => w.crafts[c]!.knowers.some((k) => w.alive.includes(k))).sort((a, b) => hash(w.seed, v.year, a) - hash(w.seed, v.year, b))[0];
+    const house = Object.values(w.households).filter((h) => h.items.length > 0).sort((a, b) => hash(w.seed, v.year, 'item', a.id) - hash(w.seed, v.year, 'item', b.id))[0];
+    if (house && roll(3, 'lost') === 0) lines.push(d.say('lost.item', { ...vars(w.people[house.head]!), item: `the ${house.items[0]!.name}` }));
+    else if (known && roll(2, 'craft') === 0) lines.push(d.say('offered.craft', { ...vars(w.people[w.crafts[known]!.knowers.find((k) => w.alive.includes(k))!]!), craft: craftName(known) }));
+    else { const p = speakers(() => true, 'step'); lines.push(d.say('offered.any', p ? vars(p) : {})); }
+    return lines;
+  });
+  item('census', (d) => {
+    const now = w.alive.length, before = v.year > 100 ? w.census[v.year - 101]! : 20;
+    const vars: Vars = { now: num(now), before: num(before) };
+    const size = new Map<Id, number>();
+    for (const id of w.alive) size.set(w.people[id]!.family, (size.get(w.people[id]!.family) ?? 0) + 1);
+    const [fam, k] = [...size].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]!;
+    return [d.say(v.year <= 100 ? 'census.first' : now > before * 1.12 ? 'census.up' : now < before * 0.88 ? 'census.down' : 'census.same', vars), k > 7 ? d.say('census.largest', { famone: familyName(v, fam), k: num(k) }) : null];
+  });
+  item('old-pages', (d) => {
+    // An old headline, reprinted without comment, about something in this issue.
+    const old = desk.archive.printed.filter((p) => p.issue < desk.issue);
+    const related = old.filter((p) => stories.some((s) => s.id === p.id && s.headline !== p.headline)).concat(old.filter((p) => p.lead && p.issue === desk.issue - 1)).slice(0, 1);
+    const linked = new Set(stories.flatMap((s) => s.paragraphs).join(' ').match(/\u201c[^\u201d]+\u201d/g) ?? []);
+    return related.filter((p) => !linked.has(`\u201c${p.headline}\u201d`)).map((p) => {
+      d.cite(p.version !== null && w.versions[p.version] ? { kind: 'belief', version: p.version } : { kind: 'year', year: p.year });
+      return d.say('old-pages.frame', { oldyear: String(p.year), oldhead: p.headline.replace(/[\u201c\u201d]/g, '') });
+    });
+  });
+  item('unsettled', (d) => unsettled(v, d, desk, speakers));
+  item('editor', (d) => {
+    d.cite({ kind: 'person', person: v.editor.id });
+    if (desk.issue === 1) return [d.say('editor.first')];
+    if (v.year === 1000) return [d.say('editor.last')];
+    return [paper.formerly ? d.say('editor.new-name', { oldname: paper.formerly }) : d.say('editor.any')];
+  });
+  return items;
+}
+
+/** Those the village would have missed most lately, whom no story here already buries. */
+function theDead(v: Village, desk: Desk, stories: Story[]): Person[] {
+  const text = stories.flatMap((s) => [s.headline, ...s.paragraphs]).join(' ');
+  const scored = v.w.people.filter((p) => p.died !== null && p.died > v.year - 45 && p.died - p.born >= 16 && !desk.archive.buried.includes(p.id) && p.id !== v.editor.id && !text.includes(nameAll(v, [mark(p.id)])[0]!))
+    .map((p) => ({ p, s: deathOf(v, p).weight + (deedOf(v, p) ? 1.6 : 0) + hash(v.w.seed, p.id) / 4294967296 + (v.year - p.died! < 12 ? 0.4 : 0) }));
+  const out = scored.sort((a, b) => b.s - a.s || a.p.id - b.p.id).slice(0, 3).map((x) => x.p);
+  desk.archive.buried.push(...out.map((p) => p.id));
+  return out;
+}
+const deathOf = (v: Village, p: Person): TrueEvent => v.w.events.findLast((e) => e.type === 'death' && e.who[0]!.person === p.id)!;
+/** A believed deed of this person, for the notice of their death. */
+const deedOf = (v: Village, p: Person): Belief | null => [...v.beliefs.values()].filter((b) => b.version.claim.who?.person === p.id && (GOOD.has(b.version.claim.act) || BAD.has(b.version.claim.act)) && b.share > 0.1).sort((a, b) => b.share - a.share || a.thread - b.thread)[0] ?? null;
+
+function obituary(v: Village, d: Draft, p: Person): string {
+  const e = deathOf(v, p), kids = childrenOf(v, p).filter((c) => c.died === null || c.died > p.died!).length, deed = deedOf(v, p);
+  d.cite({ kind: 'event', event: e.id });
+  if (deed) d.cite({ kind: 'belief', version: deed.version.id });
+  const sex = { dhe: p.sex === 'f' ? 'she' : 'he', dhis: p.sex === 'f' ? 'her' : 'his', dhim: p.sex === 'f' ? 'her' : 'him' };
+  const wasElder = v.w.events.some((x) => ['elder', 'elder-contest'].includes(x.type) && x.who[0]!.person === p.id);
+  const trait = p.traits[hash(v.w.seed, p.id, 'obit') % 3]!;
+  return [
+    d.say('obit.open', { d: mark(p.id), dage: String(p.died! - p.born) }),
+    d.say(`obit.how-${e.data['how']}`, sex), d.say(`obit.trait-${trait}`, sex),
+    deed ? d.say(BAD.has(deed.version.claim.act) ? 'obit.deed-bad' : 'obit.deed-good', { ...sex, deed: storyOf(v, deed.version.claim).replace(plainName(v, p.id), sex.dhe) }) : wasElder && hash(p.id, 'elder') % 3 > 0 ? d.say('obit.elder', sex) : null,
+    hash(p.id, 'kin') % 3 > 0 ? (kids > 0 ? d.say(kids === 1 ? 'obit.kin-one' : 'obit.kin', { ...sex, children: `${num(kids)} children` }) : d.say('obit.nokin', sex)) : null,
+  ].filter(Boolean).join(' ');
+}
+
+/** Questions the next issue may answer. The press gives them extra weight next time. */
+function unsettled(v: Village, d: Draft, desk: Desk, speakers: Speakers): Line[] {
+  const w = v.w, opts: { s: number; source: Source; line: () => Line; id: string | null }[] = [];
+  const add = (s: number, source: Source, line: () => Line, id: string | null = null): void => { opts.push({ s: s + hash(w.seed, v.year, opts.length) / 4294967296, source, line, id }); };
+  for (const f of w.feuds) add(3 + f.deaths * 0.3, { kind: 'event', event: f.event }, () => d.say('unsettled.feud', { famA: familyName(v, f.a), famB: familyName(v, f.b), feudspan: v.year - f.start > 1 ? `${num(v.year - f.start)} years` : undefined }), `feud-${Math.min(f.a, f.b)}-${Math.max(f.a, f.b)}`);
+  for (const b of v.beliefs.values()) {
+    const c = b.version.claim, r = b.rivals[0];
+    if (r && c.who?.person !== undefined && r.version.claim.who?.person !== undefined && r.version.claim.who.person !== c.who.person && r.n >= v.adults.length * 0.08) {
+      add(2.6, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.rival', { a: figure(v, c.who), ra: figure(v, r.version.claim.who) }), `thread-${b.thread}`);
+    }
+    if (c.act === 'killed' && !c.who && v.year - b.root.year < 40) add(3.2, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.killer', { b: figure(v, c.to) }), `thread-${b.thread}`);
+    if (c.act === 'left' && b.share > 0.04) add(c.marvel === 'sleeper' ? 2.8 : 1.8, { kind: 'belief', version: b.version.id }, () => d.say(c.marvel === 'sleeper' ? 'unsettled.sleeper' : 'unsettled.left', claimVars(v, c, b.root)), `thread-${b.thread}`);
+  }
+  for (const c of activeCustoms(v)) if (c.kind === 'religion' && c.keeper !== null) add(2.4, { kind: 'custom', custom: c.id }, () => d.say('unsettled.faith', { custom: customName(w, c), keeper: mark(c.keeper!), keeperage: String(v.year - w.people[c.keeper!]!.born) }), `faith-${c.id}`);
+  if (w.famine) add(3.4, { kind: 'event', event: w.famine.event }, () => d.say('unsettled.hunger'));
+  if (w.elder !== null && v.year - w.people[w.elder]!.born > 66) add(1.9, { kind: 'person', person: w.elder }, () => d.say('unsettled.elder', { elder: mark(w.elder!), elderage: String(v.year - w.people[w.elder!]!.born) }));
+  for (const [id, c] of Object.entries(w.crafts)) {
+    const alive = c.knowers.filter((k) => w.alive.includes(k));
+    if (alive.length === 1 && v.year - w.people[alive[0]!]!.born > 45) { add(2, { kind: 'person', person: alive[0]! }, () => d.say('unsettled.craft', { p: mark(alive[0]!), page: String(v.year - w.people[alive[0]!]!.born), craft: craftName(id) })); break; }
+  }
+  // An open quarrel between two living people, if the reason for it is no secret.
+  const sore = speakers((p) => p.grudges.some((g) => g.weight > 5 && w.alive.includes(g.against) && standing(v, w.events[g.event]!) === 'known'), 'sore');
+  if (sore) {
+    const g = sore.grudges.filter((x) => x.weight > 5 && w.alive.includes(x.against) && standing(v, w.events[x.event]!) === 'known')[0]!;
+    add(2.2, { kind: 'person', person: sore.id }, () => d.say('unsettled.grudge', { p: mark(sore.id), page: String(v.year - sore.born), p2: mark(g.against) }));
+  }
+  return opts.sort((a, b) => b.s - a.s).slice(0, 3).map((o) => { const l = o.line(); if (l) { d.cite(o.source); if (o.id) desk.archive.open.push({ id: o.id, year: v.year }); } return l; });
+}

@@ -78,6 +78,7 @@ export function verdict(w: WorldState, v: Version): string[] {
     else if (said === 'bad' && hurt && !did) out.push(`${name} was the one who was wronged, not the one who did it.`);
     else if (said === 'bad' && !did && parts.some((x) => KIND.includes(x.role))) out.push(`${name} did a kindness, and is remembered for a crime.`);
     else if (said === 'bad' && parts.length === 0) out.push(`${name} had nothing to do with it.`);
+    else if (said === 'good' && framed && !did && c.act === 'took-for-poor') out.push(`${name} never took anything, for the poor or otherwise. The thief was ${full(w, framed.who.find((x) => x.role === 'thief')!.person)}.`);
     else if (said === 'good' && did) out.push(`${name} did real harm, which the story leaves out.`);
     else if (said === 'good' && parts.length === 0) {
       const p = w.people[id]!, at = events[0]!.year;
