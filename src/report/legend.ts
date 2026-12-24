@@ -139,7 +139,7 @@ export function legendText(w: WorldState, l: Legend): string {
   if (customs.length === 0) out.push('  Only a story. It never became a custom.');
   for (const c of customs) {
     const ended = c.ended === null ? `still kept in year ${w.census.length}` : `ended in year ${c.ended}`;
-    out.push(wrap(`${capital(customName(w, c))}, a ${customKind(c)} from year ${c.begun}, ${ended}. ${customEffect(c)}`, '  '));
+    out.push(wrap(`${capital(customName(w, c))}, a ${customKind(c)} from year ${c.begun}, ${ended}. ${customEffect(w, c)}`, '  '));
   }
   const seen: Record<string, number> = {};
   const varied = [...l.effects].sort((a, b) => b.weight - a.weight || a.id - b.id).filter((e) => (seen[e.type] = (seen[e.type] ?? 0) + 1) <= (e.type === 'slander' ? 1 : 2));

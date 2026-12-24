@@ -40,8 +40,8 @@ for them. Read ROADMAP.md for known problems, test results and what comes next.
 - `src/engine/systems/`: land, sea, health, family, secrets, conflict, politics,
   making (crafts, monuments, arrivals), wonders (rare natural events, feats), season.
 - `src/engine/memory/`: `claims.ts` (event to first account), `retell.ts` (the seven
-  distortions), `marvels.ts` (which story can become which marvel), `spread.ts` (telling, hearing, forgetting), `customs.ts` (holidays,
-  taboos, laws, religions, scapegoats).
+  distortions), `marvels.ts` (which story can become which marvel), `spread.ts` (telling,
+  hearing, forgetting), `customs.ts` (holidays, taboos, laws, religions, scapegoats).
 - `src/report/`: all wording. `words.ts` (true events), `tell.ts` (beliefs),
   `marvels.ts` (wording of marvels), `lives.ts` (following one person),
   `chronicle.ts`, `legend.ts` (ranking, verdicts), `metrics.ts` (batch numbers).

@@ -156,7 +156,7 @@ export function customName(w: WorldState, c: Custom, year = c.begun): string {
 export const customKind = (c: Custom): string => (c.kind === 'religion' ? 'religion' : KIND_OF[c.moral.kind]);
 
 /** Plain words for what a custom makes people do. */
-export function customEffect(c: Custom): string {
+export function customEffect(w: WorldState, c: Custom): string {
   if (c.kind === 'religion') return 'It binds the older customs together and has a keeper.';
   switch (c.moral.kind) {
     case 'shun-place': return 'Nobody works or fishes there.';
