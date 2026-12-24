@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createWorld, runThrough, type Version } from '../src/engine/index.ts';
 import { accountOf } from '../src/engine/memory/claims.ts';
 import { work } from '../src/engine/systems/land.ts';
-import { chainOf, legends, legendText, traceable } from '../src/report/legend.ts';
+import { BAD_DEEDS } from '../src/engine/memory/claims.ts';
+import { chainOf, legends, legendText, traceable, verdict } from '../src/report/legend.ts';
+import { whyText } from '../src/report/tell.ts';
+import { full } from '../src/report/words.ts';
 
 const worlds = [1, 2, 3].map((s) => runThrough(createWorld(s), 700));
 
@@ -94,5 +97,32 @@ describe('customs', () => {
       return Object.values(w.households).reduce((n, h) => n + h.food, 0) - before;
     };
     expect(catchOf(true)).toBeLessThan(catchOf(false));
+  });
+});
+
+describe('verdicts and reasons', () => {
+  it('clears a person who was falsely accused of a theft', () => {
+    let seen = 0;
+    for (const w of worlds) for (const v of Object.values(w.versions)) {
+      const e = w.events[v.roots[0]!]!, id = v.claim.who?.person;
+      if (e.type !== 'false-accusation' || v.roots.length > 1 || id === undefined) continue;
+      const role = (r: string): number | undefined => e.who.find((x) => x.role === r)?.person;
+      if (id !== role('accused')) continue;
+      seen++;
+      expect(verdict(w, v)).toContain(`${full(w, id)} was innocent. The thief was ${full(w, role('thief')!)}.`);
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+  it('gives a hero and a culprit different reasons for joining a disaster', () => {
+    let good = 0, bad = 0;
+    for (const w of worlds) for (const v of Object.values(w.versions)) {
+      const why = v.change?.why.find((x) => x.kind === 'deserved');
+      if (!why || !v.claim.because) continue;
+      const guilty = BAD_DEEDS.has(v.claim.because.deed);
+      if (guilty) bad++; else good++;
+      expect(whyText(w, v, why)).toContain(guilty ? 'deserved it' : 'a hero');
+    }
+    expect(good).toBeGreaterThan(0);
+    expect(bad).toBeGreaterThan(0);
   });
 });

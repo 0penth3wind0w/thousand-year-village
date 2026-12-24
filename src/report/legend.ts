@@ -69,7 +69,9 @@ export function verdict(w: WorldState, v: Version): string[] {
     const name = full(w, id);
     const parts = events.flatMap((e) => e.who.filter((x) => x.person === id).map((x) => ({ e, role: x.role })));
     const hurt = parts.find((x) => INJURED.includes(x.role)), did = parts.find((x) => GUILTY.includes(x.role));
-    if (said === 'bad' && hurt && !did) out.push(`${name} was the one who was wronged, not the one who did it.`);
+    const framed = events.find((e) => e.type === 'false-accusation' && e.who.some((x) => x.person === id && x.role === 'accused'));
+    if (said === 'bad' && framed && !did) out.push(`${name} was innocent. The thief was ${full(w, framed.who.find((x) => x.role === 'thief')!.person)}.`);
+    else if (said === 'bad' && hurt && !did) out.push(`${name} was the one who was wronged, not the one who did it.`);
     else if (said === 'bad' && parts.length === 0) out.push(`${name} had nothing to do with it.`);
     else if (said === 'good' && did) out.push(`${name} did real harm, which the story leaves out.`);
     else if (said === 'good' && parts.length === 0) {
@@ -141,7 +143,12 @@ export function legendText(w: WorldState, l: Legend): string {
     }
   }
   out.push('', 'TRUTH AND LEGEND');
-  const other = v.roots.slice(1).map((r) => describe(w, w.events[r]!));
+  // Stories mixed in directly, and any older one about a person the legend names.
+  const mixed = new Set(chain.filter((x) => x.change?.op === 'merge').map((x) => w.versions[x.parents[1]!]!.roots[0]!));
+  const named = [v.claim.who?.person, v.claim.to?.person, v.claim.because?.who.person].filter((x) => x !== undefined);
+  for (const r of v.roots) if (w.events[r]!.who.some((x) => named.includes(x.person))) mixed.add(r);
+  mixed.delete(root.id);
+  const other = [...mixed].map((r) => describe(w, w.events[r]!));
   out.push(wrap(`Truth:  ${describe(w, root)}${other.length > 0 ? ` Separately: ${other.join(' ')}` : ''}`, '  '));
   out.push(wrap(`Legend: ${tell(w, v.claim)}`, '  '));
   const judged = verdict(w, v);

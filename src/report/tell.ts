@@ -1,4 +1,5 @@
 /** The villagers' voice: stories as they are told, and the customs that grew from them. */
+import { BAD_DEEDS } from '../engine/memory/claims.ts';
 import { KIND_OF } from '../engine/memory/customs.ts';
 import type { Because, Claim, Custom, Deed, Figure, Moral, TrueEvent, Version, Why, WorldState } from '../engine/types.ts';
 import { brief, capital, craftName, full, num, people, place, span, role, traitText } from './words.ts';
@@ -193,7 +194,8 @@ export function whyText(w: WorldState, v: Version, why: Why): string {
     case 'shared-place': return `both happened at ${place(w, why.place)}`;
     case 'shared-person': return `${full(w, why.person)} was in both`;
     case 'same-kind': return 'the two disasters were alike';
-    case 'deserved': return 'a disaster is easier to accept when someone deserved it';
+    case 'deserved': return v.claim.because && !BAD_DEEDS.has(v.claim.because.deed)
+      ? 'a disaster is easier to remember when it has a hero' : 'a disaster is easier to accept when someone deserved it';
     case 'present-trouble': return `it seemed to explain ${brief(w, w.events[why.event]!)}`;
   }
 }

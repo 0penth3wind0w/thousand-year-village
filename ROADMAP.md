@@ -1,6 +1,15 @@
 # Roadmap
 
-Done or in progress: Stage 1 (simulation), Stage 2 (memory and distortion).
+Done: Stage 1 (simulation), Stage 2 (memory and distortion).
+
+## Next improvements to the stories
+- Motives: too many killings start from "an insult" or "was quick to anger".
+  Give insults a subject, and let wants and secrets drive more events.
+- Fewer number legends: disasters that only grow in number feel alike. Let
+  retellings change what happened, not only who and how many.
+- More kinds of lesson and custom, with stranger and more specific practices.
+- "Too many people for the land" explains too many famines and sicknesses.
+- Follow a few people closely, so a century has characters and not only events.
 
 ## Later stages
 - Daily objects: `inputs` already accepts dated entries and the engine logs them;
