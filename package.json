@@ -9,7 +9,9 @@
   "scripts": {
     "sim": "node src/cli/sim.ts",
     "legend": "node src/cli/legend.ts",
+    "life": "node src/cli/life.ts",
     "batch": "node src/cli/batch.ts",
+    "browser": "node --disable-warning=ExperimentalWarning src/cli/browser.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.engine.json && tsc -p tsconfig.json",
     "check": "npm run typecheck && npm test"
