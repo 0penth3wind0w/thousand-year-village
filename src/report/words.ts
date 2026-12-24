@@ -23,6 +23,7 @@ export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slic
 const SMALL = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 export const num = (n: number): string => SMALL[n] ?? String(n);
 export const people = (n: number): string => (n === 1 ? 'one person' : `${num(n)} people`);
+export const span = (n: number): string => (n < 1 ? 'less than a year' : n === 1 ? 'one year' : `${num(n)} years`);
 export const craftName = (id: string): string => CRAFTS.find((c) => c.id === id)?.name ?? id;
 export const article = (s: string): string => (/^[aeiou]/i.test(s) ? `an ${s}` : `a ${s}`);
 
@@ -46,6 +47,12 @@ const TRAIT_TEXT: Record<Trait, string> = {
 export const traitText = (t: Trait): string => TRAIT_TEXT[t];
 const crimeText = (c: unknown): string => ({ murder: 'murder', theft: 'theft', arson: 'burning a house', 'deadly-arson': 'a deadly fire', beating: 'a beating' })[String(c)] ?? 'the crime';
 
+function lostFor(w: WorldState, e: TrueEvent): string {
+  const c = e.causes.find((x) => x.kind === 'event' && w.events[x.event]!.type === 'lost-craft');
+  const years = c && c.kind === 'event' ? e.year - w.events[c.event]!.year : 0;
+  return years < 1 ? ', the same year it was lost' : years === 1 ? ', a year after it was lost' : `, ${num(years)} years after it was lost`;
+}
+
 /** One full sentence about a true event. */
 export function describe(w: WorldState, e: TrueEvent): string {
   const n = (r: string): string => { const id = role(e, r); return id === null ? 'someone' : full(w, id, e); };
@@ -56,7 +63,11 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'founding': return `${capital(num(Number(d['count'])))} people led by ${n('leader')} landed at ${at}, ${ORIGIN_TEXT[String(d['origin'])]}, and founded ${w.village}.`;
     case 'harvest-failure': return `${FAILED[String(d['how'])]} the crops${Number(d['share']) < 45 ? '. Most fields gave nothing' : ' and the harvest was poor'}.`;
     case 'bounty': return vary(e, 'The harvest was the best in years.', 'The storehouses overflowed.');
-    case 'famine': return `Famine${dead > 0 ? ` killed ${people(dead)}` : ' came, but nobody died'}${Number(d['years'] ?? 1) > 1 ? ` over ${num(Number(d['years']))} years` : ''}.`;
+    case 'famine': {
+      const years = Number(d['years'] ?? 1);
+      if (dead === 0) return years > 1 ? `The village went hungry for ${num(years)} years, but nobody died.` : 'The village went hungry, but nobody died.';
+      return `Famine killed ${people(dead)}${years > 1 ? ` over ${num(years)} years` : ''}.`;
+    }
     case 'famine-end': return 'The famine ended.';
     case 'storm': return dead > 0 ? `A great storm struck ${at} and killed ${people(dead)}${dead <= 2 ? ` (${list(roles(e, 'dead').map((x) => full(w, x)))})` : ''}.` : `A storm tore through ${at} and spoiled the food stores.`;
     case 'boat-lost': {
@@ -70,7 +81,7 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'warm-turn': return 'A run of long, warm years began.';
     case 'plague': return `${capital(String(d['name']))}${d['again'] ? ' returned' : ' broke out'}${e.who.length > 0 ? `, brought by ${n('carrier')}` : ''}${dead > 0 ? `, and killed ${people(dead)}` : ', but nobody died'}.`;
     case 'birth': return d['hidden'] ? `${n('mother')} bore ${n('child')} and never said that ${n('father')} was not the father.` : `${n('child')} was born.`;
-    case 'death': return `${n('dead')} died at ${d['age']} (${d['how']}).`;
+    case 'death': return `${n('dead')} died, aged ${d['age']}.`;
     case 'marriage': return `${list(roles(e, 'spouse').map((x) => full(w, x)))} married.`;
     case 'elopement': {
       const ban = e.causes.some((c) => c.kind === 'custom');
@@ -81,10 +92,10 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'inheritance': return `${n('heir')} inherited from ${n('dead')}.`;
     case 'inheritance-quarrel': return `${n('claimant')} and ${n('heir')} fought over what ${n('dead')} left behind${d['item'] ? `, above all ${article(String(d['item']))}` : ''}.`;
     case 'house-split': return d['calm'] ? `${n('founder')} left the crowded ${d['from']} family and founded the ${d['name']} family.` : `${n('founder')} walked out of the ${d['from']} family and founded the ${d['name']} family.`;
-    case 'family-end': return `With ${n('last')}, the ${d['name']} family died out after ${d['years']} years.`;
+    case 'family-end': return `With ${n('last')}, the ${d['name']} family died out after ${span(Number(d['years']))}.`;
     case 'gift': return `${n('giver')} fed ${n('receiver')}'s household and asked for nothing back.`;
     case 'loan': return `${n('borrower')} borrowed food from ${n('lender')}.`;
-    case 'seizure': return `${n('lender')} took ${d['what'] === 'land' ? 'land' : `the ${d['what']}`} from ${n('debtor')} over a debt ${num(Number(d['years']))} years old.`;
+    case 'seizure': return `${n('lender')} took ${d['what'] === 'land' ? 'land' : `the ${d['what']}`} from ${n('debtor')} over a debt ${span(Number(d['years']))} old.`;
     case 'theft': return `${n('thief')} stole ${d['what'] === 'food' ? 'food' : `the ${d['what']}`} from ${n('victim')}${d['caught'] ? ' and was caught' : ' and was never suspected'}.`;
     case 'false-accusation': return `${n('accuser')} accused ${n('accused')} of stealing ${d['what'] === 'food' ? 'food' : `the ${d['what']}`}. The thief was really ${n('thief')}.`;
     case 'affair': return `${list(roles(e, 'lover').map((x) => full(w, x)))} became lovers in secret.`;
@@ -96,7 +107,7 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'feud': return `The ${d['a']} and ${d['b']} families were now openly at feud.`;
     case 'feud-end': {
       const how = { gone: 'ended because one side was gone', marriage: `ended with the marriage of ${list(roles(e, 'spouse').map((x) => full(w, x)))}`, peacemaker: `was talked to an end by ${n('peacemaker')}`, weariness: 'faded because everyone was tired of it' }[String(d['how'])];
-      return `The ${d['a']}-${d['b']} feud ${how}, after ${num(Number(d['years']))} years and ${dead === 0 ? 'no deaths' : dead === 1 ? 'one death' : `${num(dead)} deaths`}.`;
+      return `The ${d['a']}-${d['b']} feud ${how}, after ${span(Number(d['years']))} and ${dead === 0 ? 'no deaths' : dead === 1 ? 'one death' : `${num(dead)} deaths`}.`;
     }
     case 'war': return `The ${d['a']} and ${d['b']} families fought openly at ${at}. ${dead === 0 ? 'Somehow nobody died' : `${capital(people(dead))} died`}.`;
     case 'reconciled': return `${n('peacemaker')} made peace with ${n('foe')}.`;
@@ -108,7 +119,7 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'elder': return `${n('elder')} became elder.`;
     case 'elder-contest': return `${n('elder')} became elder over the loud objections of ${n('rival')}.`;
     case 'elder-fall': return `${n('rebel')} led the village in throwing out the elder, ${n('elder')}.`;
-    case 'discovery': return `${n('finder')} ${d['again'] ? `worked out ${craftName(String(d['craft']))} again, long after it was lost` : CRAFTS.find((c) => c.id === d['craft'])?.first}.`;
+    case 'discovery': return `${n('finder')} ${d['again'] ? `worked out ${craftName(String(d['craft']))} again${lostFor(w, e)}` : CRAFTS.find((c) => c.id === d['craft'])?.first}.`;
     case 'lost-craft': return `${n('last-knower')} was the last who knew ${craftName(String(d['craft']))}. The craft was lost.`;
     case 'heirloom': return `${n('maker')} made ${article(String(d['item']))} of rare beauty.`;
     case 'monument': return d['why'] === 'dead' ? `${n('raiser')} raised a stone at ${place(w, w.places[e.place!]!.size)} for the dead.` : `${n('raiser')} raised a stone at ${place(w, w.places[e.place!]!.size)}, hoping never to be forgotten.`;
@@ -125,7 +136,7 @@ function secretText(w: WorldState, e: TrueEvent): string {
   const other = role(e, 'other');
   const o = other === null ? 'someone' : full(w, other);
   const years = Number(e.data['years']);
-  const ago = years <= 1 ? '' : ` ${num(years)} years before`;
+  const ago = years <= 1 ? '' : ` ${span(years)} before`;
   const opener = { deathbed: `Dying, ${keeper} confessed`, confessed: `${keeper} confessed`, gossip: `It came out that ${keeper} had` }[String(e.data['how'])]!;
   const g = e.data['how'] === 'gossip';
   switch (e.data['secret']) {
@@ -162,7 +173,17 @@ export function brief(w: WorldState, e: TrueEvent): string {
     case 'theft': return `${n('thief')} stealing from ${n('victim')} ${y}`;
     case 'false-accusation': return `${n('accuser')} falsely accusing ${n('accused')} ${y}`;
     case 'affair': return `the affair of ${list(roles(e, 'lover').map((x) => full(w, x)))}`;
-    case 'secret-out': return `the secret of ${n('keeper')} coming out ${y}`;
+    case 'secret-out': {
+      const k = n('keeper'), o = n('other');
+      switch (e.data['secret']) {
+        case 'affair': return `news of the affair between ${k} and ${o} ${y}`;
+        case 'child': return `the truth about ${o}'s father coming out ${y}`;
+        case 'murder': return `${k} being exposed as the killer of ${o} ${y}`;
+        case 'theft': return `${k} being exposed as a thief ${y}`;
+        case 'hoard': return `${k} being exposed for hiding food ${y}`;
+        default: return `${k} being exposed for leaving ${o} to drown ${y}`;
+      }
+    }
     case 'quarrel': return `${n('aggressor')} insulting ${n('target')} ${y}`;
     case 'beating': return `${n('aggressor')} beating ${n('target')} ${y}`;
     case 'arson': return `${n('aggressor')} burning ${n('target')}'s house ${y}`;
@@ -190,6 +211,7 @@ export function brief(w: WorldState, e: TrueEvent): string {
     case 'schism': return `the split among believers ${y}`;
     case 'slander': return `an insulting story ${n('teller')} told ${y}`;
     case 'scapegoat': return `the village turning on ${n('blamed')} ${y}`;
+    case 'defended': return `${n('hero')} facing down the crowd ${y}`;
     case 'gift': return `${n('giver')} feeding ${n('receiver')}'s household ${y}`;
     case 'rescue': return `${n('hero')} saving ${n('saved')} ${y}`;
     case 'house-split': return `the founding of the ${e.data['name']} family ${y}`;
@@ -222,4 +244,4 @@ export function causeText(w: WorldState, c: Cause, year: number): string {
 }
 /** Causes worth printing. Weather by itself explains nothing. */
 export const causesText = (w: WorldState, e: TrueEvent): string[] =>
-  e.causes.filter((c) => !(c.kind === 'condition' && ['chance-weather', 'plenty', 'age'].includes(c.is))).map((c) => causeText(w, c, e.year));
+  e.causes.filter((c) => !(c.kind === 'custom' && c.custom === e.data['custom']) && !(c.kind === 'condition' && ['chance-weather', 'plenty', 'age'].includes(c.is))).map((c) => causeText(w, c, e.year));

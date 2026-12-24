@@ -1,7 +1,7 @@
 /** The villagers' voice: stories as they are told, and the customs that grew from them. */
 import { KIND_OF } from '../engine/memory/customs.ts';
-import type { Claim, Custom, Deed, Figure, Moral, TrueEvent, Version, Why, WorldState } from '../engine/types.ts';
-import { brief, capital, craftName, full, num, people, place, role, traitText } from './words.ts';
+import type { Because, Claim, Custom, Deed, Figure, Moral, TrueEvent, Version, Why, WorldState } from '../engine/types.ts';
+import { brief, capital, craftName, full, num, people, place, span, role, traitText } from './words.ts';
 
 export const who = (w: WorldState, f: Figure | null, unknown = 'someone unknown'): string =>
   !f ? unknown : f.person !== undefined ? full(w, f.person) : `the ${w.families[f.family!]!.name} family`;
@@ -12,6 +12,7 @@ const HAD: Record<Deed, string> = {
   'left-to-drown': 'had left a friend to drown', 'took-land': 'had taken a poor neighbor\'s land', 'shared-food': 'shared the last food', 'made-peace': 'made peace', 'saved-life': 'risked everything to save another', 'gave-craft': 'taught the village a new craft',
 };
 const GOOD_DEEDS: Deed[] = ['shared-food', 'made-peace', 'saved-life', 'gave-craft'];
+const good = (b: Because): string => (b.craft ? `taught the village ${craftName(b.craft)}` : HAD[b.deed]);
 const FOR: Record<string, string> = { murder: 'murder', theft: 'theft', arson: 'burning a house', 'deadly-arson': 'a deadly fire', beating: 'a beating' };
 const ORIGIN: Record<string, string> = { wreck: 'out of a wrecked ship', war: 'away from a war', banished: 'after they were banished', hunger: 'out of a starving land', drifted: 'after days adrift', debt: 'away from their debts' };
 const FAILED: Record<string, string> = { frost: 'Frost', drought: 'Drought', rain: 'Rain', blight: 'Blight' };
@@ -58,7 +59,7 @@ export function tell(w: WorldState, c: Claim): string {
   s = `${capital(s)}.`;
   if (c.because) {
     const f = who(w, c.because.who);
-    s += GOOD_DEEDS.includes(c.because.deed) ? ` It ended only when ${f} ${c.because.craft ? `taught the village ${craftName(c.because.craft)}` : HAD[c.because.deed]}.`
+    s += GOOD_DEEDS.includes(c.because.deed) ? ` It ended only when ${f} ${good(c.because)}.`
       : ['banished', 'put-to-death', 'blamed'].includes(c.act) ? ` It was deserved: ${f} ${HAD[c.because.deed]}.` : ` It happened because ${f} ${HAD[c.because.deed]}.`;
   }
   if (c.moral) s += ` ${capital(moralText(w, c.moral))}.`;
@@ -71,7 +72,7 @@ export function storyClause(w: WorldState, c: Claim): string {
   const main = clean(tell(w, { ...c, because: null, moral: null }));
   if (!c.because) return main;
   const f = who(w, c.because.who);
-  return GOOD_DEEDS.includes(c.because.deed) ? `${main} until ${f} ${HAD[c.because.deed]}` : `${main} because ${f} ${HAD[c.because.deed]}`;
+  return GOOD_DEEDS.includes(c.because.deed) ? `${main} until ${f} ${good(c.because)}` : `${main} because ${f} ${HAD[c.because.deed]}`;
 }
 
 export function moralText(w: WorldState, m: Moral): string {
@@ -135,12 +136,14 @@ export function customEffect(c: Custom): string {
   }
 }
 
+const blow = (e: TrueEvent): string => String(e.data['name'] ?? `the ${{ plague: 'sickness', storm: 'storm', famine: 'famine', 'boat-lost': 'lost boat' }[String(e.data['for'])]}`);
+
 export function describeCustomEvent(w: WorldState, e: TrueEvent): string {
   const n = (r: string): string => full(w, role(e, r)!);
   const c = e.data['custom'] !== undefined ? w.customs[Number(e.data['custom'])]! : null;
   switch (e.type) {
     case 'custom': return `${capital(customName(w, c!, e.year))} became ${{ holiday: 'a yearly holiday', taboo: 'a taboo', law: 'law', religion: 'a religion' }[c!.kind]}, urged on by ${n('champion')}.`;
-    case 'custom-end': return `${capital(customName(w, c!, e.year))} ${{ forgotten: 'was forgotten', hunger: 'was abandoned by hungry people', pointless: 'lost its meaning, since nobody it named was left', split: 'broke apart in quarrels among its believers' }[String(e.data['how'])]}, after ${e.data['years']} years.`;
+    case 'custom-end': return `${capital(customName(w, c!, e.year))} ${{ forgotten: 'was forgotten', hunger: 'was abandoned by hungry people', pointless: 'lost its meaning, since nobody it named was left', split: 'broke apart in quarrels among its believers' }[String(e.data['how'])]}, after ${span(Number(e.data['years']))}.`;
     case 'custom-changed': {
       const old = customName(w, c!, e.year), next = c!.was.findIndex((x) => x.until === e.year);
       const now = customName(w, c!, c!.was[next + 1]?.until ?? 9999999);
@@ -151,7 +154,8 @@ export function describeCustomEvent(w: WorldState, e: TrueEvent): string {
     case 'religion': return `${n('prophet')} gathered the old customs into one religion, ${customName(w, c!, e.year)}.`;
     case 'schism': return `Believers in ${customName(w, c!, e.year)} split into two camps, led by ${n('side-a')} and ${n('side-b')}, over whose version of the story was true.`;
     case 'slander': return `${n('offended')} heard ${n('teller')} tell an old story that shamed the ${e.data['family']} family, and took it as an insult.`;
-    case 'scapegoat': return `The village blamed ${n('blamed')} for ${e.data['name'] ?? `the ${{ plague: 'sickness', storm: 'storm', famine: 'famine', 'boat-lost': 'lost boat' }[String(e.data['for'])]}`} and ${e.data['deadly'] ? 'killed them' : 'drove them out'}. ${n('accuser')} spoke loudest.`;
+    case 'scapegoat': return `The village blamed ${n('blamed')} for ${blow(e)} and ${e.data['deadly'] ? 'killed them' : 'drove them out'}. ${n('accuser')} spoke loudest.`;
+    case 'defended': return `A crowd led by ${n('accuser')} came for ${n('saved')} over ${blow(e)}, but ${n('hero')} stood in the way and turned them back.`;
     default: return e.type;
   }
 }

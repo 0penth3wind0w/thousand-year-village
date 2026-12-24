@@ -279,7 +279,7 @@ function remove(w: WorldState, p: Person, ev: TrueEvent): void {
     if (c.knowers.length === 0) {
       delete w.crafts[def.id];
       const lost = emit(w, {
-        type: 'lost-craft', weight: 4.5, who: [[p, 'last-knower']], causes: [...because(ev.id), ...because(c.event)],
+        type: 'lost-craft', weight: 2.4 + Math.min(2.2, (w.year - w.events[c.event]!.year) / 35), who: [[p, 'last-knower']], causes: [...because(ev.id), ...because(c.event)],
         effects: [{ kind: 'skill', tech: def.id, gained: false }], data: { craft: def.id },
       });
       w.lostCrafts[def.id] = lost.id;

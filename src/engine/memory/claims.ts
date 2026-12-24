@@ -32,6 +32,7 @@ export function accountOf(w: WorldState, e: TrueEvent): Claim | null {
     case 'murder': return c('killed', { who: e.data['hidden'] ? null : fig(r('killer')), to: fig(r('victim')) });
     case 'arson': return c('burned', { who: fig(r('aggressor')), to: fig(r('target')), place: null });
     case 'gift': return c('fed', { who: fig(r('giver')), to: fig(r('receiver')) });
+    case 'defended': return c('saved', { who: fig(r('hero')), to: fig(r('saved')) });
     case 'rescue': return c('saved', { who: fig(r('hero')), to: fig(r('saved')) });
     case 'elopement': return c('wed', { who: fig(e.who[0]!.person), to: fig(e.who[1]!.person) });
     case 'execution': return c('put-to-death', { who: fig(r('elder')), to: fig(r('guilty')), thing: String(e.data['crime']) });
@@ -64,7 +65,7 @@ export function accountOf(w: WorldState, e: TrueEvent): Claim | null {
 }
 
 /** Events the whole village saw or felt. */
-export const PUBLIC: ReadonlySet<string> = new Set(['founding', 'famine', 'storm', 'boat-lost', 'plague', 'harvest-failure', 'war', 'execution', 'exile', 'elder-fall', 'scapegoat', 'murder', 'castaway', 'monument']);
+export const PUBLIC: ReadonlySet<string> = new Set(['founding', 'famine', 'storm', 'boat-lost', 'plague', 'harvest-failure', 'war', 'execution', 'exile', 'elder-fall', 'scapegoat', 'defended', 'murder', 'castaway', 'monument']);
 
 export const familyOf = (w: WorldState, f: Figure | null | undefined): Id | null =>
   !f ? null : f.family !== undefined ? f.family : f.person !== undefined ? person(w, f.person).family : null;

@@ -128,7 +128,7 @@ export type EventType =
   | 'discovery' | 'lost-craft' | 'heirloom' | 'monument' | 'castaway' | 'return' | 'departure'
   | 'input'
   // customs (Stage 2)
-  | 'custom' | 'custom-changed' | 'custom-end' | 'slander' | 'taboo-broken' | 'scapegoat' | 'schism' | 'religion' | 'feast-blood';
+  | 'custom' | 'custom-changed' | 'custom-end' | 'slander' | 'taboo-broken' | 'scapegoat' | 'defended' | 'schism' | 'religion' | 'feast-blood';
 
 export interface Participant { person: Id; role: string }
 

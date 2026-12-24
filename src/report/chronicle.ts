@@ -15,7 +15,7 @@ export const PER_CENTURY = 10;
 
 /** The most important events of a century, avoiding too many of one kind. */
 export function highlights(w: WorldState, from: number, to: number, count: number): TrueEvent[] {
-  const pool = w.events.filter((e) => e.year >= from && e.year <= to && e.weight >= 2).map((e) => ({ e, s: importance(w, e) }));
+  const pool = w.events.filter((e) => e.year >= from && e.year <= to && e.weight >= 2 && e.type !== 'death').map((e) => ({ e, s: importance(w, e) }));
   const taken: TrueEvent[] = [];
   const seen: Record<string, number> = {};
   while (taken.length < count && pool.length > 0) {
@@ -24,7 +24,9 @@ export function highlights(w: WorldState, from: number, to: number, count: numbe
       const near = taken.some((t) => Math.abs(t.year - e.year) < 4) ? 0.8 : 1;
       // An event that continues a chosen one makes the page read as a story.
       const linked = taken.some((t) => e.causes.some((c) => c.kind === 'event' && c.event === t.id) || t.causes.some((c) => c.kind === 'event' && c.event === e.id)) ? 1.6 : 1;
-      const score = (s * linked * near) / (1 + (seen[e.type] ?? 0) * 0.8 + (KIND(e) === 'disaster' ? (seen['disaster'] ?? 0) * 0.35 : 0));
+      // A feud that merely follows from the line above adds little.
+      const echo = e.type === 'feud' && taken.some((t) => t.year === e.year && e.causes.some((c) => c.kind === 'event' && c.event === t.id)) ? 0.3 : 1;
+      const score = (s * linked * near * echo) / (1 + (seen[e.type] ?? 0) * 0.8 + (KIND(e) === 'disaster' ? (seen['disaster'] ?? 0) * 0.35 : 0));
       if (score > bestScore) { bestScore = score; best = i; }
     });
     const [got] = pool.splice(best, 1);
@@ -43,9 +45,12 @@ export function chronicle(w: WorldState, perCentury = PER_CENTURY): string {
     const to = Math.min(last, from + 99);
     const c = w.census.slice(from - 1, to);
     out.push(`Years ${from}-${to}. Population ${from === 1 ? 20 : w.census[from - 2]} to ${c[c.length - 1]} (low ${Math.min(...c)}, high ${Math.max(...c)}).`);
+    let above: TrueEvent | null = null;
     for (const e of highlights(w, from, to, perCentury)) {
       out.push(`  ${String(e.year).padStart(4)} ${SEASONS[e.season].padEnd(6)}  ${describe(w, e)}`);
-      const why = causesText(w, e).slice(0, 3);
+      // The line above is an obvious cause, so it is not repeated.
+      const why = causesText(w, { ...e, causes: e.causes.filter((c) => !(c.kind === 'event' && c.event === above?.id)) }).slice(0, 3);
+      above = e;
       if (why.length > 0) out.push(`                 why: ${why.join('; ')}`);
     }
     out.push('');

@@ -2,7 +2,7 @@
 import { BAD, BAD_DEEDS, DISASTER } from '../engine/memory/claims.ts';
 import type { Custom, Id, TrueEvent, Version, WorldState } from '../engine/types.ts';
 import { changeText, customEffect, customKind, customName, tell, who, whyText } from './tell.ts';
-import { capital, causesText, describe, full, num, SEASONS, traitText } from './words.ts';
+import { capital, causesText, describe, full, num, SEASONS, span, traitText } from './words.ts';
 
 export interface Legend { version: Version; chain: Version[]; customs: Custom[]; effects: TrueEvent[]; score: number }
 
@@ -113,7 +113,7 @@ export function legendText(w: WorldState, l: Legend): string {
     const about = `${full(w, t.id)}, aged ${x.year - t.born}`;
     if (i === 0) out.push(`  Year ${x.year}. First told by those who were there, among them ${about}.`);
     else {
-      out.push(`  Year ${x.year}, ${x.year === root.year ? 'the same year' : `${num(x.year - root.year)} year${x.year - root.year === 1 ? '' : 's'} after`}. Retold by ${about}: ${t.traits.map(traitText).join(', ')}.`);
+      out.push(`  Year ${x.year}, ${x.year === root.year ? 'the same year' : `${span(x.year - root.year)} after`}. Retold by ${about}: ${t.traits.map(traitText).join(', ')}.`);
       out.push(wrap(`Changed: ${changeText(w, x)}.`, '    '));
       out.push(wrap(`Why: ${x.change!.why.map((y) => whyText(w, x, y)).join('; ')}.`, '    '));
       if (x.change!.op === 'merge') {

@@ -43,7 +43,7 @@ function marry(w: WorldState, a: Person, b: Person): void {
   const love: Cause[] = lover(a, b) || lover(b, a) ? [condition('desire', lover(a, b) ? a : b)] : [];
   const defiant = feud !== null || ban !== null;
   const ev = emit(w, {
-    type: defiant ? 'elopement' : 'marriage', weight: defiant ? 4 : 0.8, who: [[a, 'spouse'], [b, 'spouse']],
+    type: defiant ? 'elopement' : 'marriage', weight: defiant ? 3.4 : 0.8, who: [[a, 'spouse'], [b, 'spouse']],
     causes: [...love, ...(feud ? because(feud.event) : []), ...(ban ? [{ kind: 'custom', custom: ban.id } as Cause] : [])],
   });
   a.spouse = b.id; b.spouse = a.id;

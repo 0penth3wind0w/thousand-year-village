@@ -4,7 +4,7 @@ import type {
   Cause, Consequence, EventType, Household, Id, Participant, Person, Trait, TrueEvent, WantKind, WorldState,
 } from './types.ts';
 
-export const ENGINE_VERSION = '0.6.0';
+export const ENGINE_VERSION = '0.8.0';
 export const ADULT = 15;
 
 export const roll = (w: WorldState, p: number): boolean => chance(w.rng, p);

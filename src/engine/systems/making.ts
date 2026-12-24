@@ -20,12 +20,12 @@ export function discover(w: WorldState): void {
   if (!roll(w, 0.02 + Object.keys(spur).length * 0.006)) return;
   const def = weighted(w.rng, CRAFTS.filter((c) => !w.crafts[c.id]), (c) => (spur[c.need] !== undefined ? 5 : 0.6) * (w.lostCrafts[c.id] !== undefined ? 0.6 : 1));
   if (!def) return;
-  const p = weighted(w.rng, adults(w), (x) => (has(x, 'curious') ? 5 : 0.5) * (x.want.kind === 'knowledge' ? 3 : 1));
+  const p = weighted(w.rng, adults(w), (x) => (has(x, 'curious') ? 5 : 0.5) * (age(w, x) < 45 ? 1 : 0.35) * (x.want.kind === 'knowledge' ? 3 : 1));
   if (!p) return;
   const lost = w.lostCrafts[def.id];
   const reasons: Cause[] = [...because(spur[def.need]), ...because(lost), ...trait(p, 'curious'), ...wants(p, 'knowledge')];
   const ev = emit(w, {
-    type: 'discovery', weight: 4.5, who: [[p, 'finder']], causes: reasons.length > 0 ? reasons : [condition('accident', p)],
+    type: 'discovery', weight: lost !== undefined ? 3.6 : 4.5, who: [[p, 'finder']], causes: reasons.length > 0 ? reasons : [condition('accident', p)],
     effects: [{ kind: 'skill', tech: def.id, gained: true }], data: { craft: def.id, again: lost !== undefined ? 1 : 0 },
   });
   delete w.lostCrafts[def.id];

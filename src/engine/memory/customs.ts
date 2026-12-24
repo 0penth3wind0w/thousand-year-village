@@ -175,7 +175,7 @@ export function hungerAndTaboo(w: WorldState): void {
 function scapegoats(w: WorldState, grown: Person[]): void {
   const blow = [w.lastPlague, w.lastStorm, w.lastFamine, w.lastBoat].filter((id): id is Id => id !== null && w.events[id]!.year === w.year)
     .map((id) => w.events[id]!).filter((e) => Number(e.data['deaths'] ?? (w.famine?.event === e.id ? w.famine.deaths : 0)) >= 3)[0];
-  if (!blow || w.events.some((e) => e.type === 'scapegoat' && w.year - e.year < 15)) return;
+  if (!blow || w.events.some((e) => (e.type === 'scapegoat' || e.type === 'defended') && w.year - e.year < 32)) return;
   const breached = active(w).find((c) => c.breach !== null && w.year - w.events[c.breach]!.year <= 3 && isHere(person(w, w.events[c.breach]!.who[0]!.person)));
   if (breached && roll(w, 0.6)) {
     const act = w.events[breached.breach!]!;
@@ -203,6 +203,19 @@ function punish(w: WorldState, victim: Person, blow: TrueEvent, causes: Cause[],
   const kin = grown.filter((p) => p.family === victim.family && p.id !== victim.id);
   const accuser = weighted(w.rng, grown.filter((p) => p.family !== victim.family), (p) => 1 + grudgeAgainst(p, victim.id) + (has(p, 'pious') ? 3 : 0) + (has(p, 'fearful') ? 2 : 0));
   if (!accuser) return;
+  // Sometimes one person is enough to stop a crowd.
+  const brave = weighted(w.rng, grown.filter((p) => p.id !== victim.id && p.family !== accuser.family), (p) =>
+    (has(p, 'bold') ? 2 : 0) + (has(p, 'loyal') || has(p, 'honest') ? 1 : 0) + (p.family === victim.family ? 1 : 0) - (has(p, 'fearful') ? 3 : 0));
+  if (brave && rnd(w) < 0.33) {
+    const ev = emit(w, {
+      type: 'defended', weight: 4.8, who: [[brave, 'hero'], [victim, 'saved'], [accuser, 'accuser']],
+      causes: [...because(blow.id), ...causes, ...trait(brave, 'bold', 'loyal', 'honest')], data: { for: blow.type, ...(blow.data['name'] ? { name: blow.data['name'] } : {}) },
+    });
+    brave.standing += 3;
+    addGrudge(w, victim, accuser, 4, ev);
+    addGrudge(w, accuser, brave, 3, ev);
+    return;
+  }
   const deadly = rnd(w) < 0.3;
   const ev = emit(w, {
     type: 'scapegoat', weight: deadly ? 6.5 : 5.5, who: [[victim, 'blamed'], [accuser, 'accuser']], place: null,
