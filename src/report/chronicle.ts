@@ -1,0 +1,53 @@
+import type { TrueEvent, WorldState } from '../engine/types.ts';
+import { causesText, describe, SEASONS } from './words.ts';
+
+/** Weight of an event plus the weight of what grew out of it. */
+export function importance(w: WorldState, e: TrueEvent): number {
+  let after = 0;
+  for (const c of e.consequences) if (c.kind === 'event') after += Math.min(3, w.events[c.event]!.weight) * 0.25;
+  return e.weight + Math.min(3, after);
+}
+
+export const PER_CENTURY = 10;
+
+/** The most important events of a century, avoiding too many of one kind. */
+export function highlights(w: WorldState, from: number, to: number, count: number): TrueEvent[] {
+  const pool = w.events.filter((e) => e.year >= from && e.year <= to && e.weight >= 2).map((e) => ({ e, s: importance(w, e) }));
+  const taken: TrueEvent[] = [];
+  const seen: Record<string, number> = {};
+  while (taken.length < count && pool.length > 0) {
+    let best = -1, bestScore = -1;
+    pool.forEach(({ e, s }, i) => {
+      const near = taken.some((t) => Math.abs(t.year - e.year) < 4) ? 0.8 : 1;
+      // An event that continues a chosen one makes the page read as a story.
+      const linked = taken.some((t) => e.causes.some((c) => c.kind === 'event' && c.event === t.id) || t.causes.some((c) => c.kind === 'event' && c.event === e.id)) ? 1.6 : 1;
+      const score = (s * linked * near) / (1 + (seen[e.type] ?? 0) * 0.8);
+      if (score > bestScore) { bestScore = score; best = i; }
+    });
+    const [got] = pool.splice(best, 1);
+    taken.push(got!.e);
+    seen[got!.e.type] = (seen[got!.e.type] ?? 0) + 1;
+  }
+  return taken.sort((a, b) => a.id - b.id);
+}
+
+export function chronicle(w: WorldState, perCentury = PER_CENTURY): string {
+  const out: string[] = [];
+  const last = w.census.length;
+  out.push(`THE CHRONICLE OF ${w.village.toUpperCase()}, on the island of ${w.island}  (seed ${w.seed}, ${last} years)`, '');
+  for (let from = 1; from <= last; from += 100) {
+    const to = Math.min(last, from + 99);
+    const c = w.census.slice(from - 1, to);
+    out.push(`Years ${from}-${to}. Population ${from === 1 ? 20 : w.census[from - 2]} to ${c[c.length - 1]} (low ${Math.min(...c)}, high ${Math.max(...c)}).`);
+    for (const e of highlights(w, from, to, perCentury)) {
+      out.push(`  ${String(e.year).padStart(4)} ${SEASONS[e.season].padEnd(6)}  ${describe(w, e)}`);
+      const why = causesText(w, e).slice(0, 3);
+      if (why.length > 0) out.push(`                 why: ${why.join('; ')}`);
+    }
+    out.push('');
+  }
+  const families = w.families.filter((f) => f.ended === null).map((f) => f.name);
+  if (w.over !== null) out.push(`The village died out in year ${w.over}.`);
+  else out.push(`After ${last} years ${w.alive.length} people live in ${w.village}. Families: ${families.join(', ')}.`);
+  return out.join('\n');
+}
