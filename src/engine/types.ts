@@ -167,7 +167,9 @@ export type Act =
 export interface Figure { person?: Id; family?: Id }
 export type Deed =
   | 'stole-food' | 'shed-blood' | 'broke-oath' | 'turned-away-guest' | 'fouled-spring' | 'cursed' | 'hid-food'
-  | 'shared-food' | 'made-peace' | 'saved-life' | 'crossed-taboo' | 'burned-house' | 'left-to-drown' | 'took-land' | 'gave-craft' | 'omen';
+  | 'shared-food' | 'made-peace' | 'saved-life' | 'crossed-taboo' | 'burned-house' | 'left-to-drown' | 'took-land' | 'gave-craft' | 'omen'
+  // endings that families invent for one of their own
+  | 'nursed' | 'gave-self' | 'stood-watch';
 export interface Because { deed: Deed; /** Empty for an omen. */ who: Figure; year: number | null; craft?: string; sign?: string }
 export type MoralKind =
   | 'shun-place' | 'shun-food' | 'shun-family' | 'share-food' | 'punish-theft' | 'punish-blood' | 'forgive-debts'

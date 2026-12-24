@@ -117,6 +117,13 @@ function branchOut(w: WorldState, p: Person, h: Household): void {
   });
 }
 
+/** In a tiny village with no free man left to marry, some women have children outside marriage, and nobody hides it. */
+function openFather(w: WorldState, m: Person): Person | null {
+  const men = adults(w).filter((o) => o.sex === 'm' && isHere(o) && age(w, o) >= 20 && age(w, o) <= 58 && !tooClose(w, m, o));
+  if (men.some((o) => o.spouse === null && suits(m, o))) return null;
+  return weighted(w.rng, men, (o) => (m.grudges.some((g) => g.against === o.id && g.weight > 3) ? 0.1 : 1) / (1 + Math.abs(o.born - m.born) * 0.12));
+}
+
 export function births(w: WorldState): void {
   for (const m of shuffle(w.rng, adults(w))) {
     if (m.sex !== 'f' || !isHere(m)) continue;
@@ -132,6 +139,7 @@ export function births(w: WorldState): void {
     let father: Person | null = null;
     if (lover && isHere(lover) && lover.sex === 'm' && roll(w, base * 0.35)) father = lover;
     else if (spouse && spouse.sex === 'm' && roll(w, base)) father = spouse;
+    else if (!spouse && !lover && a >= 20 && w.alive.length < 40 && roll(w, base * 0.45)) father = openFather(w, m);
     if (!father || !isHere(father)) continue;
     const reputed = spouse && spouse.sex === 'm' ? spouse : null;
     const child = makePerson(w, { born: w.year, mother: m.id, father: father.id, reputedFather: reputed ? reputed.id : father.id, family: h.family, household: h.id, origin: 'born' });
@@ -139,6 +147,12 @@ export function births(w: WorldState): void {
       type: 'birth', weight: 0.1, who: [[child, 'child'], [m, 'mother'], [reputed ?? father, 'father']],
       effects: [{ kind: 'born', person: child.id }], causes: [],
     });
+    // The father's wife, if he has one, is not pleased.
+    if (!spouse && father.spouse !== null && father.spouse !== m.id) {
+      ev.weight = 2; ev.data['unwed'] = 1; ev.causes.push(condition('few-hands'));
+      const wife = person(w, father.spouse);
+      if (isHere(wife) && roll(w, 0.5)) addGrudge(w, wife, m, 2.5, ev);
+    }
     if (reputed && father.id !== reputed.id) {
       ev.weight = 1.5;
       ev.data['hidden'] = 1;

@@ -191,6 +191,12 @@ export function moralFor(w: WorldState, c: Claim): Moral | null {
   return weighted(w.rng, opts, ([, n]) => n)?.[0] ?? null;
 }
 
+/** How a family says its own culprit ended the disaster. */
+const ENDINGS: Partial<Record<Act, Deed[]>> = {
+  plague: ['nursed', 'gave-self', 'stood-watch'], starved: ['shared-food', 'gave-self', 'gave-craft'], 'failed-harvest': ['shared-food', 'gave-self', 'gave-craft'],
+  storm: ['saved-life', 'gave-self', 'stood-watch'], drowned: ['saved-life', 'gave-self', 'stood-watch'],
+};
+
 /** Harmless habits that come to seem dangerous. Phrased to follow "no one may". */
 const HABITS: Partial<Record<Act, string[]>> = {
   storm: ['whistle by the sea', 'point at the horizon'], drowned: ['look back when a boat leaves', 'whistle by the sea'],
@@ -231,7 +237,7 @@ export function turnabout(w: WorldState, teller: Person, v: Version, age: number
   };
   // A family can also turn the culprit of a disaster into the one who ended it.
   if (DISASTER.has(c.act) && c.because && !GOOD_DEEDS.has(c.because.deed) && c.because.deed !== 'omen') {
-    return turn(kin(c.because.who), { because: { ...c.because, deed: c.act === 'starved' || c.act === 'failed-harvest' ? 'shared-food' : 'saved-life' } });
+    return turn(kin(c.because.who), { because: { ...c.because, deed: pick(w.rng, ENDINGS[c.act] ?? ['saved-life', 'gave-self']) } });
   }
   switch (c.act) {
     case 'killed': {

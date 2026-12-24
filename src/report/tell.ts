@@ -11,12 +11,13 @@ export const who = (w: WorldState, f: Figure | null, unknown = 'someone unknown'
 const HAD: Record<Deed, string> = {
   'stole-food': 'had stolen from a neighbor', 'shed-blood': 'had killed a neighbor', 'broke-oath': 'had broken an oath', 'turned-away-guest': 'had turned a stranger from the door',
   'fouled-spring': 'had fouled the spring', cursed: 'had cursed the village', 'hid-food': 'had hidden food', 'crossed-taboo': 'had broken a taboo', 'burned-house': 'had burned a neighbor\'s house',
-  'left-to-drown': 'had left a friend to drown', 'took-land': 'had taken a poor neighbor\'s land', 'shared-food': 'shared the last food', 'made-peace': 'made peace', 'saved-life': 'risked everything to save another', 'gave-craft': 'taught the village a new craft', omen: 'had foretold it',
+  'left-to-drown': 'had left a friend to drown', 'took-land': 'had taken a poor neighbor\'s land', 'shared-food': 'shared the last food', 'made-peace': 'made peace', 'saved-life': 'risked everything to save another', 'gave-craft': 'taught the village a new craft', omen: 'had foretold it', nursed: 'sat with the sick when nobody else would', 'gave-self': 'walked into the sea in exchange for the others', 'stood-watch': 'stood on the shore for nine nights without sleep',
 };
 const good = (b: Because): string => (b.craft ? `taught the village ${craftName(b.craft)}` : HAD[b.deed]);
 const FOR: Record<string, string> = { murder: 'murder', theft: 'theft', arson: 'burning a house', 'deadly-arson': 'a deadly fire', beating: 'a beating' };
 const ORIGIN: Record<string, string> = { wreck: 'out of a wrecked ship', war: 'away from a war', banished: 'after they were banished', hunger: 'out of a starving land', drifted: 'after days adrift', debt: 'away from their debts' };
 const FAILED: Record<string, string> = { frost: 'Frost', drought: 'Drought', rain: 'Rain', blight: 'Blight' };
+const byWater = (w: WorldState, m: Moral): boolean => ['cove', 'reef', 'spring', 'marsh'].includes(w.places[m.place!]!.kind);
 const SIGNS: Record<string, string> = {
   comet: 'a star with a tail stood over the village', eclipse: 'the sun went dark at noon', glow: 'the sea shone at night', 'red-moon': 'the moon rose red', 'old-bones': 'bones older than the village were dug up',
   'red-sea': 'the sea turned red', fire: 'the woods burned',
@@ -109,7 +110,7 @@ export function moralText(w: WorldState, m: Moral): string {
     case 'honor': return `${who(w, m.figure!)} must be honored`;
     case 'remember': return 'the dead must be remembered every year';
     case 'keep-peace': return 'no one should raise a hand against a neighbor';
-    case 'offering': return `the best of the first catch must be given back at ${place(w, m.place!)}`;
+    case 'offering': return byWater(w, m) ? `the best of the first catch must be given back at ${place(w, m.place!)}` : `the best of the harvest must be left at ${place(w, m.place!)}`;
     case 'keep-fire': return `a fire must burn all night at ${place(w, m.place!)}`;
     case 'close-doors': return 'no one who comes from the sea may land';
     case 'wash': return 'hands must be washed before touching bread or the sick';
@@ -169,7 +170,7 @@ export function customEffect(c: Custom): string {
     case 'welcome-strangers': return 'Newcomers are given food.';
     case 'honor': case 'remember': return 'A yearly feast uses food and softens grudges.';
     case 'keep-peace': return 'A yearly feast softens grudges and holds back violence.';
-    case 'offering': return 'Good food is thrown into the water each year, and the fish grow a little fatter.';
+    case 'offering': return byWater(w, c.moral) ? 'Good food is thrown into the water each year, and the fish grow a little fatter.' : 'Good food is left out each year for nobody.';
     case 'keep-fire': return 'It burns wood every night, and fewer boats are lost.';
     case 'close-doors': return 'Most strangers are sent back to sea.';
     case 'wash': return 'Fewer people fall sick, though nobody knows why.';

@@ -51,7 +51,10 @@ export function chronicle(w: WorldState, perCentury = PER_CENTURY): string {
     for (const e of chosen) {
       out.push(`  ${String(e.year).padStart(4)} ${SEASONS[e.season].padEnd(6)}  ${describe(w, e)}`);
       // The line above is an obvious cause, so it is not repeated.
-      const why = causesText(w, { ...e, causes: e.causes.filter((c) => !(c.kind === 'event' && c.event === above?.id)) }).slice(0, 3);
+      const rest = e.causes.filter((c) => !(c.kind === 'event' && c.event === above?.id));
+      // Without that cause beside it, a trait alone would look like the whole reason.
+      const partial = rest.length < e.causes.length && rest.every((c) => c.kind === 'condition');
+      const why = partial ? [] : causesText(w, { ...e, causes: rest }).slice(0, 3);
       above = e;
       if (why.length > 0) out.push(`                 why: ${why.join('; ')}`);
     }

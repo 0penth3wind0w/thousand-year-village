@@ -18,7 +18,7 @@ export function discover(w: WorldState): void {
   if (within(w, w.lastPlague, 12)) spur.sickness = w.lastPlague!;
   if (within(w, w.lastFailure, 8)) spur.field = w.lastFailure!;
   if (!roll(w, 0.02 + Object.keys(spur).length * 0.006)) return;
-  const def = weighted(w.rng, CRAFTS.filter((c) => !w.crafts[c.id]), (c) => (spur[c.need] !== undefined ? 5 : 0.6) * (w.lostCrafts[c.id] !== undefined ? 0.6 : 1));
+  const def = weighted(w.rng, CRAFTS.filter((c) => !w.crafts[c.id] && (w.lostCrafts[c.id] === undefined || w.year - w.events[w.lostCrafts[c.id]!]!.year >= 20)), (c) => (spur[c.need] !== undefined ? 5 : 0.6) * (w.lostCrafts[c.id] !== undefined ? 0.6 : 1));
   if (!def) return;
   const p = weighted(w.rng, adults(w), (x) => (has(x, 'curious') ? 5 : 0.5) * (age(w, x) < 45 ? 1 : 0.35) * (x.want.kind === 'knowledge' ? 3 : 1));
   if (!p) return;

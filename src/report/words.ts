@@ -98,7 +98,8 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'moved-stones': return `${n('thief')} moved the boundary stones at ${at} by night and took a strip of ${n('victim')}'s land${d['noticed'] ? '' : '. Nobody noticed'}.`;
     case 'plot': return `${n('schemer')} spread a lie that the elder, ${n('elder')}, ${({ hoard: 'was hiding food', bribe: 'took gifts for favors', kin: 'only ever judged for their own kin', mad: 'was losing their mind', well: 'had fouled the spring' })[String(d['lie'])]}.`;
     case 'turned-away': return `${capital(people(Number(d['count'])))} came in from the sea in a broken boat. The village would not let them land. ${n('gatekeeper')} spoke loudest.`;
-    case 'birth': return d['hidden'] ? `${n('mother')} bore ${n('child')} and never said that ${n('father')} was not the father.` : `${n('child')} was born.`;
+    case 'birth': if (d['unwed']) return `${n('child')} was born to ${n('mother')} and ${n('father')}, who was married to someone else. Nobody hid it.`;
+      return d['hidden'] ? `${n('mother')} bore ${n('child')} and never said that ${n('father')} was not the father.` : `${n('child')} was born.`;
     case 'death': return `${n('dead')} died, aged ${d['age']}.`;
     case 'marriage': return `${list(roles(e, 'spouse').map((x) => full(w, x)))} married.`;
     case 'elopement': {
@@ -163,6 +164,7 @@ function taunt(w: WorldState, e: TrueEvent, form: 'past' | 'ing'): string {
       const c = e.causes.find((y) => y.kind === 'belief');
       const old = c && c.kind === 'belief' ? w.versions[c.version]!.claim : null;
       const who = old ? (old.who?.person !== undefined ? full(w, old.who.person) : null) : null;
+      if (old?.who?.person === role(e, 'target')) return `${mocked} ${x} over their own old disgrace`;
       return who ? `${mocked} ${x} over the old story of ${who}` : `${mocked} ${x} over an old story`;
     }
     case 'begging': return `${called} ${x} a beggar`;
@@ -287,7 +289,7 @@ const CONDITIONS: Record<string, string> = {
   hunger: 'hunger', plenty: 'a good store of food', crowding: 'too many people for the land', 'cold-years': 'cold years', 'warm-years': 'warm years',
   'land-shortage': 'a shortage of land', overfishing: 'overfishing', 'bare-woods': 'bare woods', 'chance-weather': 'the weather', kinship: 'blood ties',
   poverty: 'poverty', accident: 'a lucky accident', envy: 'envy', desire: 'love', age: 'old age',
-  'foul-water': 'warm weather and bad water', 'hard-winter': 'a hard winter, with everyone shut indoors', 'worn-soil': 'tired soil', 'few-hands': 'too few hands', 'crowded-houses': 'too many people under one roof',
+  'foul-water': 'warm weather and bad water', 'hard-winter': 'a hard winter, with everyone shut indoors', 'worn-soil': 'tired soil', 'few-hands': 'a shortage of men to marry', 'crowded-houses': 'too many people under one roof',
 };
 const WANT_TEXT: Record<string, string> = {
   land: 'wanted land', wealth: 'wanted to be rich', love: 'was in love', revenge: 'wanted revenge', lead: 'wanted to lead', children: 'wanted children',

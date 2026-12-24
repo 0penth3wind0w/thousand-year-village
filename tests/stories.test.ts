@@ -48,7 +48,7 @@ describe('marvels and turnabouts', () => {
 describe('causes and motives', () => {
   it('names more than crowding behind famine and sickness', () => {
     for (const type of ['famine', 'plague']) {
-      const kinds = new Set(events(type).flatMap((e) => e.causes.map((c) => (c.kind === 'condition' ? c.is : c.kind))));
+      const kinds = new Set(worlds.flatMap((w) => w.events.filter((e) => e.type === type).flatMap((e) => e.causes.map((c) => (c.kind === 'condition' ? c.is : c.kind === 'event' ? w.events[c.event]!.type : c.kind)))));
       expect(kinds.size).toBeGreaterThan(3);
     }
   });

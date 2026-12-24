@@ -14,7 +14,7 @@ export const DEED_OF: Partial<Record<Act, Deed>> = {
 
 const blank: Claim = { act: 'founded', who: null, to: null, count: null, place: null, because: null, moral: null, thing: null, marvel: null };
 /** Deeds that end a trouble. An omen is neither good nor bad. */
-export const GOOD_DEEDS: ReadonlySet<Deed> = new Set<Deed>(['shared-food', 'made-peace', 'saved-life', 'gave-craft']);
+export const GOOD_DEEDS: ReadonlySet<Deed> = new Set<Deed>(['shared-food', 'made-peace', 'saved-life', 'gave-craft', 'nursed', 'gave-self', 'stood-watch']);
 const fig = (id: Id | null | undefined): Figure | null => (id === null || id === undefined ? null : { person: id });
 
 /** The honest account of an event, as its witnesses would give it. Null if it makes no story. */

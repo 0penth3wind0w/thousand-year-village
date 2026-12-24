@@ -54,7 +54,7 @@ function rate(w: WorldState, v: Version, chain: Version[], customs: Custom[], ef
   if (last.because) s += 2;
   // What happened matters more than how many it happened to.
   if (last.marvel) s += 3;
-  if (chain.some((x) => x.change?.op === 'turnabout')) s += 4.5;
+  if (chain.some((x) => x.change?.op === 'turnabout')) s += DISASTER.has(last.act) ? 3 : 5;
   if (DISASTER.has(last.act) && !last.marvel && customs.length === 0) s -= 2;
   // People make better legends than numbers.
   if (last.who?.person !== undefined && !DISASTER.has(last.act)) s += 3;

@@ -20,6 +20,13 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'sea-wedding': return n <= 1 ? `${a} went down to marry the sea at ${at}` : `${a} went down to marry the sea at ${at}, and ${others} went as guests`;
     case 'pale-guest': return `a pale guest knocked at every door, and ${they} let ${c.thing} in`;
     case 'whispering-well': return `something in the spring whispered names, and those ${they} died of ${c.thing}`;
+    case 'counted': return `a voice outside counted the houses one night, and ${they} died of ${c.thing} in the houses it had counted`;
+    case 'moths': return `grey moths came out of the ground, and ${they} they settled on died of ${c.thing}`;
+    case 'dream': return `the whole village had the same dream, and by morning ${c.thing} had taken ${they}`;
+    case 'sea-stood': return `the sea stood up, looked over the roofs, and took ${they}`;
+    case 'white-horses': return `white horses came out of the waves at ${at} and carried ${they} away`;
+    case 'grain-walked': return `the grain got up one night and walked into the sea${n > 0 ? `, and ${they} starved` : ''}`;
+    case 'stones-in-pots': return `bread turned to stone in every oven, and ${they} starved`;
     case 'closed-earth': return n > 0 ? `the earth shut its mouth, and ${they} starved` : 'the earth shut its mouth and gave nothing';
     case 'black-birds': return n > 0 ? `black birds ate the summer, and ${they} starved` : 'black birds ate the summer';
     case 'thin-man': return `a thin man sat down at every table, and ${they} starved`;
@@ -60,7 +67,7 @@ const FEAT_AT: Record<string, string> = { swim: 'every reef', row: 'the edge of 
 export const MARVEL_FAITH: Record<string, string> = {
   'whale-mouth': 'the Whale', 'walked-water': 'the Walked Water', 'followed-bird': 'the White Bird', 'grey-woman': 'the Grey Woman', 'sea-debt': 'the Sea\'s Debt', bell: 'the Drowned Bell',
   seals: 'the Seal People', 'sea-wedding': 'the Sea Wedding', 'pale-guest': 'the Pale Guest', 'whispering-well': 'the Whispering Well', 'closed-earth': 'the Closed Earth', 'black-birds': 'the Black Birds',
-  'thin-man': 'the Thin Man', 'hill-turned': 'the Sleeping Hill', 'bare-ground': 'the Bare Ground', 'still-walks': 'the Walker', 'blood-water': 'the Red Water', luck: 'the Stolen Luck', 'spoke-fire': 'the Burning Word',
+  'thin-man': 'the Thin Man', 'hill-turned': 'the Sleeping Hill', 'bare-ground': 'the Bare Ground', 'still-walks': 'the Walker', 'blood-water': 'the Red Water', luck: 'the Stolen Luck', counted: 'the Counting Voice', moths: 'the Grey Moths', dream: 'the One Dream', 'sea-stood': 'the Standing Sea', 'white-horses': 'the White Horses', 'grain-walked': 'the Walking Grain', 'stones-in-pots': 'the Stone Bread', 'spoke-fire': 'the Burning Word',
   'from-the-dead': 'the Returned', 'endless-pot': 'the Endless Pot', 'sea-gift': 'the Sea\'s Gift', 'shadow-price': 'the Sold Shadow', 'stone-grew': 'the Grown Stone', 'stone-turns': 'the Turning Stone', giants: 'the Giants',
   spell: 'the Song', crow: 'the Crow', 'would-not-die': 'the Three Deaths', sleeper: 'the Sleeper', sealskin: 'the Sealskin', song: 'the Three Days\' Song', 'turned-stone': 'the Stone Neighbor', 'watching-eye': 'the Open Eye',
   'sea-heart': 'the Heart of the Sea', 'first-man': 'the First Man', 'fire-bird': 'the Fire Bird', giant: 'the Giant', 'dead-crew': 'the Empty Oar', 'helped-by-sea': 'the Bargain', 'never-tired': 'the Sleepless',
