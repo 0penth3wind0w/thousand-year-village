@@ -1,6 +1,6 @@
 /** Weather, harvests, fishing, stores and hunger. */
 import {
-  ADULT, adults, age, because, clamp, condition, customOf, emit, grown, has, homes, isAdult, knows, living, membersOf, need,
+  ADULT, adults, age, because, clamp, condition, customOf, emit, event, grown, has, homes, isAdult, knows, latest, living, membersOf, need,
   person, placesOf, roll, stores,
 } from '../core.ts';
 import { freePlots, kill } from '../people.ts';
@@ -159,12 +159,7 @@ export function eat(w: WorldState): void {
   if (!w.famine && level > 0.24) {
     const ev = emit(w, {
       type: 'famine', weight: 5,
-      causes: [
-        ...(w.lastFailure !== null && w.year - w.events[w.lastFailure]!.year <= 2 ? because(w.lastFailure) : [condition('crowding')]),
-        ...(w.lastStorm !== null && w.year - w.events[w.lastStorm]!.year <= 1 ? because(w.lastStorm) : []),
-        ...w.customs.filter((c) => c.ended === null && c.kind === 'taboo' && (c.moral.kind === 'shun-place' || c.moral.kind === 'shun-food')
-          && feeds(w, c.moral.place)).map((c): Cause => ({ kind: 'custom', custom: c.id })),
-      ],
+      causes: famineCauses(w),
     });
     w.famine = { event: ev.id, deaths: 0 };
     w.lastFamine = ev.id;
@@ -177,6 +172,29 @@ export function eat(w: WorldState): void {
     start.data['years'] = w.year - start.year + 1;
     w.famine = null;
   }
+}
+/** What really emptied the stores. Crowding is named only when nothing sharper explains it. */
+function famineCauses(w: WorldState): Cause[] {
+  const out: Cause[] = [];
+  const add = (id: number | undefined): void => { out.push(...because(id)); };
+  if (w.lastFailure !== null && w.year - event(w, w.lastFailure).year <= 2) add(w.lastFailure);
+  add(latest(w, 1, 'stores-spoiled')?.id);
+  add(latest(w, 1, 'red-tide')?.id);
+  add(latest(w, 2, 'landslide', 'wildfire')?.id);
+  if (w.lastStorm !== null && w.year - event(w, w.lastStorm).year <= 1) add(w.lastStorm);
+  const sick = w.lastPlague !== null ? event(w, w.lastPlague) : null;
+  if (sick && w.year - sick.year <= 2 && Number(sick.data['deaths']) > w.alive.length * 0.12) add(sick.id);
+  add(latest(w, 2, 'war')?.id);
+  for (const c of w.customs) {
+    if (c.ended === null && (c.moral.kind === 'shun-place' || c.moral.kind === 'shun-food') && c.kind === 'taboo' && feeds(w, c.moral.place)) out.push({ kind: 'custom', custom: c.id });
+  }
+  if (out.length < 2) {
+    add(latest(w, 12, 'fish-gone')?.id);
+    const fields = placesOf(w, 'field').filter((f) => homes(w).some((h) => h.field === f.id && h.plots > 0));
+    if (fields.length > 0 && fields.reduce((s, f) => s + f.stock, 0) / fields.length < 0.78) out.push(condition('worn-soil'));
+    if (w.climateEvent !== null && w.climate < -0.3) add(w.climateEvent);
+  }
+  return out.length > 0 ? out : [condition('crowding')];
 }
 const feeds = (w: WorldState, place: number | undefined): boolean =>
   place === undefined || ['cove', 'reef', 'field', 'wood'].includes(w.places[place]!.kind);

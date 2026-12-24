@@ -1,11 +1,12 @@
 /** Theft, debts, violence, judgement, feuds. All of it starts from need, a grudge or an earlier event. */
 import {
   addGrudge, adults, age, because, condition, customOf, emit, feudBetween, giveSecret, grown, grudgeAgainst, has, home, homes,
-  isHere, living, nearKin, outdoors, person, placesOf, rnd, roll, stores, strongestGrudge, trait, wants,
+  isAdult, isHere, living, nearKin, outdoors, person, placesOf, rnd, roll, stores, strongestGrudge, trait, wants,
 } from '../core.ts';
 import { kill, leave } from '../people.ts';
 import { pick, shuffle, weighted } from '../rng.ts';
 import type { Cause, Feud, Person, TrueEvent, WorldState } from '../types.ts';
+import { accused } from '../memory/claims.ts';
 
 const customCause = (c: { id: number } | null): Cause[] => (c ? [{ kind: 'custom', custom: c.id }] : []);
 const hungerCause = (w: WorldState, p: Person): Cause[] => (w.famine ? because(w.famine.event) : [condition('hunger', p)]);
@@ -51,6 +52,7 @@ function steal(w: WorldState, thief: Person, headId: number, lawCause: Cause[]):
     return;
   }
   giveSecret(thief, { kind: 'theft', person: victim.id, event: ev.id });
+  seen(w, thief, ev, 0.2);
   // The victim blames whoever they already dislike.
   const suspect = strongestGrudge(victim);
   if (suspect && suspect.against !== thief.id && isHere(person(w, suspect.against)) && roll(w, 0.55)) {
@@ -61,6 +63,36 @@ function steal(w: WorldState, thief: Person, headId: number, lawCause: Cause[]):
     });
     addGrudge(w, wrong, victim, 5, acc);
     addGrudge(w, victim, wrong, 3, acc);
+  }
+}
+
+/** Hidden acts sometimes have a witness, who now holds a dangerous secret. */
+export function seen(w: WorldState, culprit: Person, ev: TrueEvent, chance: number): void {
+  if (!roll(w, chance)) return;
+  const kin = new Set(nearKin(w, culprit).map((k) => k.id));
+  const eyes = weighted(w.rng, adults(w), (x) => (x.id === culprit.id || kin.has(x.id) || ev.who.some((y) => y.person === x.id) ? 0 : has(x, 'curious') || has(x, 'sly') ? 3 : 1));
+  if (eyes) giveSecret(eyes, { kind: 'saw', person: culprit.id, event: ev.id });
+}
+
+/** Where land is short, boundary stones move at night. */
+export function moveStones(w: WorldState): void {
+  if (w.season !== 0) return;
+  for (const h of shuffle(w.rng, homes(w))) {
+    const p = person(w, h.head);
+    if (!isAdult(w, p) || h.plots >= h.members.length * 0.8) continue;
+    const drive = (p.want.kind === 'land' ? 3 : 0) + (has(p, 'greedy') ? 2 : 0) + (has(p, 'sly') ? 1 : 0) + h.hunger * 2;
+    if (drive <= 0 || has(p, 'honest') || !roll(w, 0.0024 * drive)) continue;
+    const from = weighted(w.rng, homes(w), (o) => (o.field === h.field && o.family !== h.family && o.plots >= 4 && isAdult(w, person(w, o.head)) ? o.plots : 0));
+    if (!from) continue;
+    const owner = person(w, from.head);
+    from.plots -= 1; h.plots += 1;
+    const noticed = roll(w, 0.65);
+    const ev = emit(w, {
+      type: 'moved-stones', weight: noticed ? 3.5 : 2, who: [[p, 'thief'], [owner, 'victim']], place: h.field,
+      causes: [...wants(p, 'land'), ...trait(p, 'greedy', 'sly'), ...(h.hunger > 0.1 ? hungerCause(w, p) : []), condition('land-shortage')],
+      effects: [{ kind: 'land', household: h.id, plots: 1 }], data: { noticed: noticed ? 1 : 0 },
+    });
+    if (noticed) addGrudge(w, owner, p, 5, ev);
   }
 }
 
@@ -122,7 +154,7 @@ export function violence(w: WorldState): void {
     const foe = person(w, g.against);
     if (!isHere(foe) || foe.household === p.household) continue;
     const feud = feudBetween(w, p.family, foe.family);
-    const heat = 0.0042 * g.weight * (has(p, 'wrathful') ? 1.5 : has(p, 'proud') || has(p, 'loyal') ? 1.3 : has(p, 'patient') ? 0.25 : has(p, 'humble') ? 0.5 : 1) * (p.want.kind === 'revenge' ? 1.8 : 1)
+    const heat = 0.0036 * g.weight * (has(p, 'wrathful') ? 1.5 : has(p, 'proud') || has(p, 'loyal') ? 1.3 : has(p, 'patient') ? 0.25 : has(p, 'humble') ? 0.5 : 1) * (p.want.kind === 'revenge' ? 1.8 : 1)
       * (feud ? 1.5 : 1) * (holy ? 0.6 : 1);
     if (!roll(w, heat)) continue;
     const causes: Cause[] = [...because(g.event), ...trait(p, 'wrathful', 'proud', 'bold', 'loyal', 'stern'), ...wants(p, 'revenge'), ...(feud ? because(feud.event) : [])];
@@ -131,11 +163,35 @@ export function violence(w: WorldState): void {
     if (fury > 7.4) murder(w, p, foe, causes, feud);
     else if (fury > 5) harm(w, p, foe, causes);
     else {
-      const ev = emit(w, { type: 'quarrel', weight: 1.2, who: [[p, 'aggressor'], [foe, 'target']], causes });
-      addGrudge(w, foe, p, 2.5, ev);
+      const [about, sting, extra] = subject(w, p, foe, g.event);
+      const ev = emit(w, { type: 'quarrel', weight: 1.2 + sting * 0.3, who: [[p, 'aggressor'], [foe, 'target']], causes: [...causes, ...extra], data: { about } });
+      addGrudge(w, foe, p, 1.8 + sting * 0.5, ev);
       g.weight *= 0.85;
     }
   }
+}
+
+/** What an insult is about: the sorest true thing, or a story told about the other's family. */
+function subject(w: WorldState, p: Person, foe: Person, root: number): [string, number, Cause[]] {
+  type Taunt = [string, number, Cause[]];
+  const h = home(w, foe), was = w.events[root]!.type;
+  const opts: [Taunt, number][] = [];
+  const add = (about: string, sting: number, n: number, causes: Cause[] = []): void => { opts.push([[about, sting, causes], n]); };
+  const shame = p.memory.map((m) => w.versions[m.version]!).find((v) => v.claim.who?.person !== undefined && accused(w, v.claim).includes(foe.family));
+  if (shame && p.family !== foe.family) add('old-shame', 3, 3, [{ kind: 'belief', version: shame.id }]);
+  if (h.hunger > 0.15) add('begging', 2, 2);
+  if (foe.debts.some((d) => isHere(person(w, d.to)) && person(w, d.to).household === p.household)) add('debt', 2, 3);
+  if (foe.reputedFather !== foe.father) add('father', 4, 2);
+  if (foe.spouse !== null && foe.children.length === 0 && age(w, foe) > 28) add('childless', 3, 2);
+  if (foe.origin === 'castaway' || foe.origin === 'returner') add('stranger', 2, 2.5);
+  if (was === 'theft' || was === 'false-accusation') add('thief', 2, 3);
+  if (was === 'jilted' || was === 'elopement') add('marriage', 2, 3);
+  if (was === 'inheritance-quarrel') add('inheritance', 2, 3);
+  if (foe.secret.kind === 'coward' || has(foe, 'fearful')) add('coward', foe.secret.kind === 'coward' ? 3 : 1, 1.5);
+  if (has(foe, 'boastful')) add('boasts', 1, 1.2);
+  if (has(foe, 'forgetful')) add('wits', 1, 1.2);
+  add('fields', 1, 0.8);
+  return weighted(w.rng, opts, ([, n]) => n)![0];
 }
 
 function harm(w: WorldState, p: Person, foe: Person, causes: Cause[]): void {
@@ -167,6 +223,7 @@ function murder(w: WorldState, p: Person, foe: Person, causes: Cause[], feud: Fe
   if (feud) { feud.deaths++; feud.lastBlood = w.year; }
   if (hidden) {
     giveSecret(p, { kind: 'murder', person: foe.id, event: ev.id });
+    seen(w, p, ev, 0.4);
     return;
   }
   for (const k of kin.slice(0, 5)) addGrudge(w, k, p, 7, ev);
@@ -184,7 +241,8 @@ export function judge(w: WorldState, guilty: Person, crime: TrueEvent, cause: Tr
   const kin = elder.family === guilty.family || nearKin(w, elder).some((k) => k.id === guilty.id);
   const wronged = crime.who.find((x) => x.role === 'victim' || x.role === 'target');
   const harsh = (blood ? 2.4 : crime.type === 'arson' ? 1.3 : 0.35) + (has(elder, 'stern') ? 0.8 : 0) + (law.length > 0 ? 0.8 : 0)
-    + grudgeAgainst(elder, guilty.id) * 0.25 - (kin ? 1.3 : 0) - (has(elder, 'generous') || has(elder, 'patient') ? 0.4 : 0);
+    // A small village cannot spare people.
+    - Math.max(0, 40 - w.alive.length) * 0.05 + grudgeAgainst(elder, guilty.id) * 0.25 - (kin ? 1.3 : 0) - (has(elder, 'generous') || has(elder, 'patient') ? 0.4 : 0);
   const r = harsh + (rnd(w) - 0.5) * 1.6;
   const base = {
     who: [[elder, 'elder'], [guilty, 'guilty'], ...(wronged ? [[wronged.person, 'wronged'] as [number, string]] : [])] as [Person | number, string][],

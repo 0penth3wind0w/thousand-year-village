@@ -10,6 +10,7 @@ import { learn, version } from './spread.ts';
 export const KIND_OF: Record<MoralKind, CustomKind> = {
   'shun-place': 'taboo', 'shun-food': 'taboo', 'shun-family': 'taboo', 'share-food': 'law', 'punish-theft': 'law', 'punish-blood': 'law',
   'forgive-debts': 'law', 'bar-from-rule': 'law', 'welcome-strangers': 'law', honor: 'holiday', remember: 'holiday', 'keep-peace': 'holiday',
+  offering: 'holiday', 'empty-seat': 'holiday', 'keep-fire': 'law', 'close-doors': 'law', wash: 'law', unname: 'taboo', 'shun-act': 'taboo',
 };
 const SHARE_NEEDED = .32;
 const YEARS_NEEDED = 15;
@@ -82,14 +83,15 @@ function allowed(w: WorldState, m: Moral): boolean {
     return same < 3 && (!sea(m.place) || !now.some((c) => c.moral.kind === 'shun-place' && sea(c.moral.place)));
   }
   if (m.kind === 'shun-family' || m.kind === 'bar-from-rule') return same < 1 && familyLives(w, m.figure?.family ?? null);
-  return same < (m.kind === 'honor' || m.kind === 'shun-food' ? 2 : 1);
+  return same < (m.kind === 'honor' || m.kind === 'shun-food' || m.kind === 'shun-act' ? 2 : 1);
 }
 
 // ---------- keeping and fading ----------
 
 function keepUp(w: WorldState, c: Custom, grown: Person[]): void {
   if (c.kind === 'religion') return;
-  const believers = grown.filter((p) => p.memory.some((m) => m.thread === c.thread));
+  // Someone whose version teaches something else no longer upholds the rule.
+  const believers = grown.filter((p) => p.memory.some((m) => m.thread === c.thread && version(w, m.version).claim.moral?.kind === c.moral.kind));
   const years = w.year - c.begun;
   const inFaith = active(w).some((r) => r.kind === 'religion' && r.parts.includes(c.id));
   // The yearly rite retells the current story. Its hold weakens as generations pass.
@@ -122,6 +124,7 @@ function keepUp(w: WorldState, c: Custom, grown: Person[]): void {
   if (food && w.famine && w.famine.deaths >= 5 && roll(w, inFaith ? 0.08 : 0.2)) return end(w, c, 'hunger', because(w.famine.event));
   if (c.breach !== null && w.year - w.events[c.breach]!.year > 8) c.breach = null;
 
+  if (c.moral.kind === 'keep-fire') for (const p of w.places) if (p.kind === 'wood') p.stock = Math.max(0.05, p.stock - 0.002);
   if (c.kind === 'holiday') feast(w, c, grown);
 }
 
@@ -133,7 +136,9 @@ function end(w: WorldState, c: Custom, how: string, causes: Cause[]): void {
 
 /** A feast costs food and softens grudges. Now and then it goes wrong. */
 function feast(w: WorldState, c: Custom, grown: Person[]): void {
-  for (const h of homes(w)) h.food *= 0.985;
+  for (const h of homes(w)) h.food *= c.moral.kind === 'offering' ? 0.965 : 0.985;
+  // What is thrown back feeds the fishing ground.
+  if (c.moral.kind === 'offering') { const g = w.places[c.moral.place!]!; if (g.kind === 'cove' || g.kind === 'reef') g.stock = Math.min(1, g.stock + 0.02); }
   for (const p of grown) for (const g of p.grudges) g.weight *= c.moral.kind === 'keep-peace' ? 0.93 : 0.97;
   if (!roll(w, 0.006)) return;
   const p = weighted(w.rng, grown, (x) => x.grudges.reduce((s, g) => s + (g.weight > 4 && isHere(person(w, g.against)) ? g.weight : 0), 0) * (has(x, 'wrathful') ? 2 : 1));
@@ -150,20 +155,21 @@ function feast(w: WorldState, c: Custom, grown: Person[]): void {
 /** Hungry people, and doubters, sometimes break a taboo that keeps food from them. */
 export function hungerAndTaboo(w: WorldState): void {
   for (const c of active(w)) {
-    if (c.kind !== 'taboo' || c.moral.kind === 'shun-family') continue;
-    const useful = c.moral.kind === 'shun-food' || ['cove', 'reef', 'wood'].includes(w.places[c.moral.place!]!.kind);
+    if (c.kind !== 'taboo' || c.moral.kind === 'shun-family' || c.moral.kind === 'unname') continue;
+    const habit = c.moral.kind === 'shun-act';
+    const useful = !habit && (c.moral.kind === 'shun-food' || ['cove', 'reef', 'wood'].includes(w.places[c.moral.place!]!.kind));
     if (c.breach !== null) continue;
     const p = weighted(w.rng, adults(w), (x) => {
       const h = home(w, x).hunger;
-      return (useful ? h * h * 3 : 0) * (has(x, 'bold') ? 2 : has(x, 'pious') ? 0.1 : 1) + (x.secret.kind === 'doubt' ? 0.05 : 0) + (has(x, 'curious') ? 0.02 : 0);
+      return (useful ? h * h * 3 : 0) * (has(x, 'bold') ? 2 : has(x, 'pious') ? 0.1 : 1) + (x.secret.kind === 'doubt' ? 0.05 : 0) + (has(x, 'curious') ? 0.02 : 0) + (habit && has(x, 'forgetful') ? 0.08 : 0);
     });
     if (!p) continue;
     const hungry = home(w, p).hunger > 0.15 && useful;
-    if (!roll(w, hungry ? 0.04 : 0.002)) continue;
+    if (!roll(w, hungry ? 0.04 : habit ? 0.008 : 0.002)) continue;
     if (hungry) home(w, p).food += 0.5;
     const ev = emit(w, {
       type: 'taboo-broken', weight: 3, who: [[p, 'breaker']], place: c.moral.place ?? null,
-      causes: [asCause(c), ...(hungry ? (w.famine ? because(w.famine.event) : [condition('hunger', p)]) : trait(p, 'curious', 'bold'))], data: { custom: c.id, hungry: hungry ? 1 : 0 },
+      causes: [asCause(c), ...(hungry ? (w.famine ? because(w.famine.event) : [condition('hunger', p)]) : trait(p, 'curious', 'bold', 'forgetful'))], data: { custom: c.id, hungry: hungry ? 1 : 0 },
     });
     c.breach = ev.id; c.breaches++;
     const angry = weighted(w.rng, adults(w), (x) => (x.id !== p.id && x.family !== p.family && (has(x, 'pious') || has(x, 'stern')) ? 1 : 0));
@@ -237,7 +243,7 @@ function faith(w: WorldState, grown: Person[]): void {
   const old = active(w).filter((c) => w.year - c.begun >= 25);
   const core = old.find((c) => {
     const claim = version(w, c.story).claim;
-    return (claim.because !== null || c.moral.kind === 'honor') && grown.filter((p) => p.memory.some((m) => m.thread === c.thread)).length >= grown.length * 0.42;
+    return (claim.because !== null || claim.marvel !== null || c.moral.kind === 'honor') && grown.filter((p) => p.memory.some((m) => m.thread === c.thread)).length >= grown.length * 0.42;
   });
   if (!core || w.customs.some((c) => c.kind === 'religion' && c.ended !== null && w.year - c.ended < 60) || active(w).length < 2 || !roll(w, 0.05)) return;
   const prophet = weighted(w.rng, grown.filter((p) => p.memory.some((m) => m.thread === core.thread)), (p) => (has(p, 'pious') ? 8 : has(p, 'boastful') ? 1.5 : 0.4) * (age(w, p) > 25 ? 1 : 0.2));
@@ -254,7 +260,7 @@ function faith(w: WorldState, grown: Person[]): void {
   prophet.standing += 4;
 }
 
-const teaching = (v: Version): string => `${v.claim.because?.deed ?? ''}|${v.claim.who?.person ?? v.claim.who?.family ?? ''}|${v.claim.because?.who.person ?? v.claim.because?.who.family ?? ''}`;
+const teaching = (v: Version): string => `${v.claim.act}|${v.claim.marvel ?? ''}|${v.claim.because?.deed ?? ''}|${v.claim.who?.person ?? v.claim.who?.family ?? ''}|${v.claim.because?.who.person ?? v.claim.because?.who.family ?? ''}`;
 
 function tend(w: WorldState, f: Custom, grown: Person[]): void {
   const holders = grown.filter((p) => p.memory.some((m) => m.thread === f.thread));

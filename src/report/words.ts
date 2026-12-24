@@ -80,6 +80,24 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'cold-turn': return 'The summers turned cold and stayed cold.';
     case 'warm-turn': return 'A run of long, warm years began.';
     case 'plague': return `${capital(String(d['name']))}${d['again'] ? ' returned' : ' broke out'}${e.who.length > 0 ? `, brought by ${n('carrier')}` : ''}${dead > 0 ? `, and killed ${people(dead)}` : ', but nobody died'}.`;
+    case 'stores-spoiled': return d['what'] === 'rats' ? 'Rats got into the storehouses and ruined much of the food.' : 'Mould got into the storehouses and ruined much of the food.';
+    case 'sign': return ({
+      comet: `A star with a tail stood in the sky for ${d['nights']} nights.`, eclipse: 'The sun went dark at noon, and the birds fell silent.', glow: `The sea at ${at} glowed blue for ${d['nights']} nights.`,
+      'red-moon': 'The moon rose dark red.', 'old-bones': `${n('finder')} dug up human bones at ${at}, far older than the village.`,
+    })[String(d['what'])]!;
+    case 'red-tide': return `The sea at ${at} turned red, and the shellfish there were poison.`;
+    case 'stranding': return d['what'] === 'whale' ? `A whale stranded at ${at}, and the village ate well.` : `A ship drifted ashore at ${at} with nobody aboard.`;
+    case 'wildfire': return `Fire burned most of ${at}.`;
+    case 'landslide': return `Part of ${at} came down and buried good soil at ${d['field']}${dead > 0 ? `. It killed ${people(dead)}` : ''}.`;
+    case 'feat': return `${n('hero')} ${({
+      swim: d['died'] ? 'tried to swim around the island and drowned' : 'swam right around the island', row: d['died'] ? `rowed out alone from ${at} to find what lay beyond, and was never seen again` : `rowed out alone from ${at} and came back nine days later`,
+      climb: d['died'] ? `fell to their death climbing ${at}` : `climbed ${at}, which nobody had done`, winter: d['died'] ? `tried to live alone at ${at} all winter and froze` : `lived alone at ${at} for a whole winter`,
+      stone: d['died'] ? `was crushed carrying a boulder up ${at}` : `carried a boulder to the top of ${at}`,
+    })[String(d['what'])]}${role(e, 'loved') !== null ? `, to impress ${n('loved')}` : ''}.`;
+    case 'blackmail': return `${n('blackmailer')} knew that ${n('squeezed')} ${overText(w, e)}, and took ${d['what'] === 'land' || d['what'] === 'food' ? d['what'] : `the ${d['what']}`} to stay silent.`;
+    case 'moved-stones': return `${n('thief')} moved the boundary stones at ${at} by night and took a strip of ${n('victim')}'s land${d['noticed'] ? '' : '. Nobody noticed'}.`;
+    case 'plot': return `${n('schemer')} spread a lie that the elder, ${n('elder')}, ${({ hoard: 'was hiding food', bribe: 'took gifts for favors', kin: 'only ever judged for their own kin', mad: 'was losing their mind', well: 'had fouled the spring' })[String(d['lie'])]}.`;
+    case 'turned-away': return `${capital(people(Number(d['count'])))} came in from the sea in a broken boat. The village would not let them land. ${n('gatekeeper')} spoke loudest.`;
     case 'birth': return d['hidden'] ? `${n('mother')} bore ${n('child')} and never said that ${n('father')} was not the father.` : `${n('child')} was born.`;
     case 'death': return `${n('dead')} died, aged ${d['age']}.`;
     case 'marriage': return `${list(roles(e, 'spouse').map((x) => full(w, x)))} married.`;
@@ -100,7 +118,7 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'false-accusation': return `${n('accuser')} accused ${n('accused')} of stealing ${d['what'] === 'food' ? 'food' : `the ${d['what']}`}. The thief was really ${n('thief')}.`;
     case 'affair': return `${list(roles(e, 'lover').map((x) => full(w, x)))} became lovers in secret.`;
     case 'secret-out': return secretText(w, e);
-    case 'quarrel': return `${n('aggressor')} insulted ${n('target')} in public.`;
+    case 'quarrel': return `${n('aggressor')} ${taunt(w, e, 'past')}.`;
     case 'beating': return `${n('aggressor')} beat ${n('target')} badly.`;
     case 'arson': return `${n('aggressor')} set fire to ${n('target')}'s house${d['dead'] !== undefined ? `, and ${full(w, Number(d['dead']))} died in it` : ''}.`;
     case 'murder': return `${n('killer')} killed ${n('victim')} at ${at}${d['hidden'] ? '. Nobody knew who had done it' : ''}.`;
@@ -131,14 +149,46 @@ export function describe(w: WorldState, e: TrueEvent): string {
   }
 }
 
+const overText = (w: WorldState, e: TrueEvent): string => {
+  const o = role(e, 'other') === null ? 'someone' : full(w, role(e, 'other')!);
+  return { affair: `was the secret lover of ${o}`, murder: `had killed ${o}`, theft: `had stolen from ${o}`, child: `had hidden a child's true father` }[String(e.data['over'])] ?? 'had something to hide';
+};
+
+/** What an insult was about, as "mocked X for..." or "mocking X for...". */
+function taunt(w: WorldState, e: TrueEvent, form: 'past' | 'ing'): string {
+  const x = full(w, role(e, 'target')!), past = form === 'past';
+  const mocked = past ? 'mocked' : 'mocking', called = past ? 'called' : 'calling', told = past ? 'told' : 'telling';
+  switch (e.data['about']) {
+    case 'old-shame': {
+      const c = e.causes.find((y) => y.kind === 'belief');
+      const old = c && c.kind === 'belief' ? w.versions[c.version]!.claim : null;
+      const who = old ? (old.who?.person !== undefined ? full(w, old.who.person) : null) : null;
+      return who ? `${mocked} ${x} over the old story of ${who}` : `${mocked} ${x} over an old story`;
+    }
+    case 'begging': return `${called} ${x} a beggar`;
+    case 'debt': return `${mocked} ${x} over an unpaid debt`;
+    case 'father': return `${told} ${x} to go and look for their real father`;
+    case 'childless': return `${mocked} ${x} for having no children`;
+    case 'stranger': return `${told} ${x} to swim back to where they came from`;
+    case 'thief': return `${called} ${x} a thief`;
+    case 'marriage': return `${mocked} ${x} over a marriage`;
+    case 'inheritance': return `${called} ${x} a grave robber over an inheritance`;
+    case 'coward': return `${called} ${x} a coward`;
+    case 'boasts': return `${past ? 'laughed' : 'laughing'} at ${x}'s boasting`;
+    case 'wits': return `${called} ${x} a fool`;
+    default: return `${called} ${x}'s fields a disgrace`;
+  }
+}
+
 function secretText(w: WorldState, e: TrueEvent): string {
   const keeper = full(w, role(e, 'keeper')!);
   const other = role(e, 'other');
   const o = other === null ? 'someone' : full(w, other);
   const years = Number(e.data['years']);
   const ago = years <= 1 ? '' : ` ${span(years)} before`;
-  const opener = { deathbed: `Dying, ${keeper} confessed`, confessed: `${keeper} confessed`, gossip: `It came out that ${keeper} had` }[String(e.data['how'])]!;
-  const g = e.data['how'] === 'gossip';
+  const witness = role(e, 'gossip');
+  const opener = { witness: `${witness === null ? 'A witness' : full(w, witness)} told everyone that ${keeper} had`, deathbed: `Dying, ${keeper} confessed`, confessed: `${keeper} confessed`, gossip: `It came out that ${keeper} had` }[String(e.data['how'])]!;
+  const g = e.data['how'] === 'gossip' || e.data['how'] === 'witness';
   switch (e.data['secret']) {
     case 'theft': return `${opener}${g ? ' stolen' : ' to stealing'} from ${o}${ago}.`;
     case 'affair': return `${opener}${g ? ' been the lover of' : ' to having been the lover of'} ${o}.`;
@@ -184,7 +234,20 @@ export function brief(w: WorldState, e: TrueEvent): string {
         default: return `${k} being exposed for leaving ${o} to drown ${y}`;
       }
     }
-    case 'quarrel': return `${n('aggressor')} insulting ${n('target')} ${y}`;
+    case 'quarrel': return `${n('aggressor')} ${taunt(w, e, 'ing')} ${y}`;
+    case 'stores-spoiled': return `the ${e.data['what'] === 'rats' ? 'rats' : 'mould'} in the stores ${y}`;
+    case 'sign': return `${{ comet: 'the star with a tail', eclipse: 'the dark noon', glow: 'the glowing sea', 'red-moon': 'the red moon', 'old-bones': 'the old bones dug up' }[String(e.data['what'])]} ${y}`;
+    case 'red-tide': return `the red, poisoned sea of year ${e.year}`;
+    case 'stranding': return `the ${e.data['what'] === 'whale' ? 'whale' : 'empty ship'} that came ashore ${y}`;
+    case 'wildfire': return `the fire at ${place(w, e.place)} ${y}`;
+    case 'landslide': return `the landslide at ${place(w, e.place)} ${y}`;
+    case 'feat': return `${n('hero')}'s ${e.data['died'] ? 'fatal ' : ''}feat ${y}`;
+    case 'blackmail': return `${n('blackmailer')} blackmailing ${n('squeezed')} ${y}`;
+    case 'moved-stones': return `${n('thief')} moving ${n('victim')}'s boundary stones ${y}`;
+    case 'plot': return `the lies ${n('schemer')} spread about ${n('elder')} ${y}`;
+    case 'turned-away': return `the strangers sent back to sea ${y}`;
+    case 'woods-bare': return `the stripping of ${place(w, e.place)} ${y}`;
+    case 'fish-gone': return `the empty nets at ${place(w, e.place)} ${y}`;
     case 'beating': return `${n('aggressor')} beating ${n('target')} ${y}`;
     case 'arson': return `${n('aggressor')} burning ${n('target')}'s house ${y}`;
     case 'murder': return `the killing of ${n('victim')} by ${n('killer')} ${y}`;
@@ -224,6 +287,7 @@ const CONDITIONS: Record<string, string> = {
   hunger: 'hunger', plenty: 'a good store of food', crowding: 'too many people for the land', 'cold-years': 'cold years', 'warm-years': 'warm years',
   'land-shortage': 'a shortage of land', overfishing: 'overfishing', 'bare-woods': 'bare woods', 'chance-weather': 'the weather', kinship: 'blood ties',
   poverty: 'poverty', accident: 'a lucky accident', envy: 'envy', desire: 'love', age: 'old age',
+  'foul-water': 'warm weather and bad water', 'hard-winter': 'a hard winter, with everyone shut indoors', 'worn-soil': 'tired soil', 'few-hands': 'too few hands', 'crowded-houses': 'too many people under one roof',
 };
 const WANT_TEXT: Record<string, string> = {
   land: 'wanted land', wealth: 'wanted to be rich', love: 'was in love', revenge: 'wanted revenge', lead: 'wanted to lead', children: 'wanted children',
@@ -244,4 +308,4 @@ export function causeText(w: WorldState, c: Cause, year: number): string {
 }
 /** Causes worth printing. Weather by itself explains nothing. */
 export const causesText = (w: WorldState, e: TrueEvent): string[] =>
-  e.causes.filter((c) => !(c.kind === 'custom' && c.custom === e.data['custom']) && !(c.kind === 'condition' && ['chance-weather', 'plenty', 'age'].includes(c.is))).map((c) => causeText(w, c, e.year));
+  e.causes.filter((c) => !(c.kind === 'custom' && c.custom === e.data['custom']) && !(c.kind === 'condition' && ['chance-weather', 'plenty', 'age', 'old-disease'].includes(c.is))).map((c) => causeText(w, c, e.year));

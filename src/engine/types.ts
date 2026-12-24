@@ -19,7 +19,7 @@ export interface Want { kind: WantKind; person?: Id; since: number }
 export type SecretKind =
   | 'fear' | 'love' | 'doubt' | 'saw' | 'hoard' | 'coward' | 'theft' | 'affair' | 'child' | 'murder';
 /** `event` points to the true event behind the secret. */
-export interface Secret { kind: SecretKind; person?: Id; event?: Id; place?: Id }
+export interface Secret { kind: SecretKind; person?: Id; event?: Id; place?: Id; /** A witness who has already been paid for silence. */ paid?: boolean }
 
 export interface Grudge { against: Id; weight: number; event: Id; year: number; inheritedFrom?: Id }
 /** Kept by the debtor. */
@@ -87,7 +87,8 @@ export interface Place {
 
 export type ConditionKind =
   | 'hunger' | 'plenty' | 'crowding' | 'cold-years' | 'warm-years' | 'land-shortage' | 'overfishing'
-  | 'bare-woods' | 'trait' | 'want' | 'age' | 'chance-weather' | 'kinship' | 'law-of-the-elder' | 'poverty' | 'desire' | 'accident' | 'envy';
+  | 'bare-woods' | 'trait' | 'want' | 'age' | 'chance-weather' | 'kinship' | 'law-of-the-elder' | 'poverty' | 'desire' | 'accident' | 'envy'
+  | 'foul-water' | 'hard-winter' | 'worn-soil' | 'few-hands' | 'crowded-houses' | 'old-disease';
 export type Cause =
   | { kind: 'event'; event: Id }
   | { kind: 'condition'; is: ConditionKind; person?: Id; trait?: Trait; want?: WantKind }
@@ -115,13 +116,16 @@ export type Consequence =
 export type EventType =
   // land and weather
   | 'founding' | 'harvest-failure' | 'bounty' | 'famine' | 'famine-end' | 'storm' | 'boat-lost'
-  | 'fish-gone' | 'woods-bare' | 'cold-turn' | 'warm-turn'
+  | 'fish-gone' | 'woods-bare' | 'cold-turn' | 'warm-turn' | 'stores-spoiled'
+  // rare but natural things people talk about for centuries
+  | 'sign' | 'red-tide' | 'stranding' | 'landslide' | 'wildfire' | 'feat'
   // health and family
   | 'plague' | 'birth' | 'death' | 'marriage' | 'elopement' | 'adoption' | 'jilted' | 'inheritance'
   | 'inheritance-quarrel' | 'house-split' | 'family-end'
   // dealings
   | 'gift' | 'loan' | 'seizure' | 'theft' | 'false-accusation' | 'affair' | 'secret-out'
   | 'quarrel' | 'beating' | 'arson' | 'murder' | 'feud' | 'feud-end' | 'war' | 'reconciled' | 'rescue'
+  | 'blackmail' | 'moved-stones' | 'plot' | 'turned-away'
   | 'fine' | 'exile' | 'execution' | 'pardon'
   | 'elder' | 'elder-contest' | 'elder-fall'
   // craft and movement
@@ -156,16 +160,20 @@ export interface PlayerInput { year: number; kind: 'object'; object: string; pla
 export type Act =
   | 'founded' | 'starved' | 'storm' | 'drowned' | 'plague' | 'failed-harvest' | 'stole' | 'killed' | 'burned'
   | 'fed' | 'saved' | 'wed' | 'betrayed' | 'banished' | 'put-to-death' | 'spared' | 'warred' | 'made-peace' | 'taught'
-  | 'raised-stone' | 'arrived' | 'left' | 'overthrew' | 'split' | 'seized' | 'hoarded' | 'abandoned' | 'broke-taboo' | 'blamed';
+  | 'raised-stone' | 'arrived' | 'left' | 'overthrew' | 'split' | 'seized' | 'hoarded' | 'abandoned' | 'broke-taboo' | 'blamed'
+  | 'sign' | 'ashore' | 'feat' | 'buried'
+  // only ever reached by a turnabout
+  | 'sacrificed' | 'martyred' | 'guarded' | 'took-for-poor';
 export interface Figure { person?: Id; family?: Id }
 export type Deed =
   | 'stole-food' | 'shed-blood' | 'broke-oath' | 'turned-away-guest' | 'fouled-spring' | 'cursed' | 'hid-food'
-  | 'shared-food' | 'made-peace' | 'saved-life' | 'crossed-taboo' | 'burned-house' | 'left-to-drown' | 'took-land' | 'gave-craft';
-export interface Because { deed: Deed; who: Figure; year: number | null; craft?: string }
+  | 'shared-food' | 'made-peace' | 'saved-life' | 'crossed-taboo' | 'burned-house' | 'left-to-drown' | 'took-land' | 'gave-craft' | 'omen';
+export interface Because { deed: Deed; /** Empty for an omen. */ who: Figure; year: number | null; craft?: string; sign?: string }
 export type MoralKind =
   | 'shun-place' | 'shun-food' | 'shun-family' | 'share-food' | 'punish-theft' | 'punish-blood' | 'forgive-debts'
-  | 'honor' | 'remember' | 'bar-from-rule' | 'welcome-strangers' | 'keep-peace';
-export interface Moral { kind: MoralKind; place?: Id; figure?: Figure; food?: string }
+  | 'honor' | 'remember' | 'bar-from-rule' | 'welcome-strangers' | 'keep-peace'
+  | 'offering' | 'keep-fire' | 'close-doors' | 'wash' | 'unname' | 'shun-act' | 'empty-seat';
+export interface Moral { kind: MoralKind; place?: Id; figure?: Figure; food?: string; /** The forbidden habit of a `shun-act`. */ act?: string }
 export interface Claim {
   act: Act;
   who: Figure | null;
@@ -176,19 +184,24 @@ export interface Claim {
   moral: Moral | null;
   /** Extra word for the act: a craft, a disease, a gift. */
   thing: string | null;
+  /** The marvel the story has gained, if any. Marvels exist only in beliefs. */
+  marvel: string | null;
 }
-export type Distortion = 'swap-name' | 'exaggerate' | 'moral' | 'merge' | 'blame';
+export type Distortion = 'swap-name' | 'exaggerate' | 'moral' | 'merge' | 'blame' | 'marvel' | 'turnabout';
 export type Why =
   | { kind: 'trait'; trait: Trait }
   | { kind: 'grudge'; against: Id; event: Id }
   | { kind: 'same-name'; other: Id }
   | { kind: 'ancestor'; ancestor: Id }
+  | { kind: 'family'; person: Id }
   | { kind: 'fame'; person: Id }
   | { kind: 'age'; years: number }
   | { kind: 'shared-place'; place: Id }
   | { kind: 'shared-person'; person: Id }
   | { kind: 'same-kind' }
   | { kind: 'deserved' }
+  | { kind: 'omen' }
+  | { kind: 'forbidden-name'; custom: Id }
   | { kind: 'present-trouble'; event: Id };
 export interface Change { op: Distortion; why: Why[] }
 /** One unchangeable form of a story. Only changed retellings create a new one. */

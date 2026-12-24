@@ -52,6 +52,10 @@ function rate(w: WorldState, v: Version, chain: Version[], customs: Custom[], ef
   const truly = new Set(root.who.map((x) => x.person));
   if (BAD.has(last.act) && last.who?.person !== undefined && last.who.person !== first.who?.person) s += truly.has(last.who.person) ? 4 : 2.5;
   if (last.because) s += 2;
+  // What happened matters more than how many it happened to.
+  if (last.marvel) s += 3;
+  if (chain.some((x) => x.change?.op === 'turnabout')) s += 4.5;
+  if (DISASTER.has(last.act) && !last.marvel && customs.length === 0) s -= 2;
   // People make better legends than numbers.
   if (last.who?.person !== undefined && !DISASTER.has(last.act)) s += 3;
   if (verdict(w, v).length > 0) s += 3;
@@ -59,7 +63,7 @@ function rate(w: WorldState, v: Version, chain: Version[], customs: Custom[], ef
   return s;
 }
 
-const INJURED = ['victim', 'target', 'wronged', 'debtor'], GUILTY = ['killer', 'thief', 'aggressor', 'lender', 'keeper', 'guilty', 'breaker'];
+const INJURED = ['victim', 'target', 'wronged', 'debtor'], GUILTY = ['killer', 'thief', 'aggressor', 'lender', 'keeper', 'guilty', 'breaker'], KIND = ['hero', 'giver', 'peacemaker', 'finder'];
 
 /** Where the legend is unjust: the innocent blamed, the guilty praised, or credit taken. */
 export function verdict(w: WorldState, v: Version): string[] {
@@ -72,6 +76,7 @@ export function verdict(w: WorldState, v: Version): string[] {
     const framed = events.find((e) => e.type === 'false-accusation' && e.who.some((x) => x.person === id && x.role === 'accused'));
     if (said === 'bad' && framed && !did) out.push(`${name} was innocent. The thief was ${full(w, framed.who.find((x) => x.role === 'thief')!.person)}.`);
     else if (said === 'bad' && hurt && !did) out.push(`${name} was the one who was wronged, not the one who did it.`);
+    else if (said === 'bad' && !did && parts.some((x) => KIND.includes(x.role))) out.push(`${name} did a kindness, and is remembered for a crime.`);
     else if (said === 'bad' && parts.length === 0) out.push(`${name} had nothing to do with it.`);
     else if (said === 'good' && did) out.push(`${name} did real harm, which the story leaves out.`);
     else if (said === 'good' && parts.length === 0) {
@@ -81,8 +86,12 @@ export function verdict(w: WorldState, v: Version): string[] {
   };
   const bad = BAD.has(c.act);
   if (c.who?.person !== undefined && !DISASTER.has(c.act)) check(c.who.person, bad ? 'bad' : 'good');
+  if (c.who === null && bad && v.depth > 0) {
+    const lost = chainOf(w, v).find((x) => x.claim.who)?.claim.who;
+    if (lost) out.push(`The story no longer knows it was ${who(w, lost)}.`);
+  }
   if (c.act === 'plague' && c.to?.person !== undefined) check(c.to.person, 'bad');
-  if (c.because) {
+  if (c.because && c.because.deed !== 'omen') {
     if (c.because.who.person !== undefined) check(c.because.who.person, BAD_DEEDS.has(c.because.deed) ? 'bad' : 'good');
     else out.push(`Nothing in the true record supports what is said of ${who(w, c.because.who)}.`);
   }
@@ -133,7 +142,7 @@ export function legendText(w: WorldState, l: Legend): string {
     out.push(wrap(`${capital(customName(w, c))}, a ${customKind(c)} from year ${c.begun}, ${ended}. ${customEffect(c)}`, '  '));
   }
   const seen: Record<string, number> = {};
-  const varied = [...l.effects].sort((a, b) => b.weight - a.weight || a.id - b.id).filter((e) => (seen[e.type] = (seen[e.type] ?? 0) + 1) <= 2);
+  const varied = [...l.effects].sort((a, b) => b.weight - a.weight || a.id - b.id).filter((e) => (seen[e.type] = (seen[e.type] ?? 0) + 1) <= (e.type === 'slander' ? 1 : 2));
   const top = varied.slice(0, 7).sort((a, b) => a.id - b.id);
   if (top.length > 0) {
     out.push('  What followed from it:');

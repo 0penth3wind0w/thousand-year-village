@@ -1,22 +1,28 @@
 /** The villagers' voice: stories as they are told, and the customs that grew from them. */
-import { BAD_DEEDS } from '../engine/memory/claims.ts';
+import { BAD_DEEDS, GOOD_DEEDS } from '../engine/memory/claims.ts';
 import { KIND_OF } from '../engine/memory/customs.ts';
 import type { Because, Claim, Custom, Deed, Figure, Moral, TrueEvent, Version, Why, WorldState } from '../engine/types.ts';
+import { MARVEL_FAITH, marvelText, signName } from './marvels.ts';
 import { brief, capital, craftName, full, num, people, place, span, role, traitText } from './words.ts';
 
 export const who = (w: WorldState, f: Figure | null, unknown = 'someone unknown'): string =>
-  !f ? unknown : f.person !== undefined ? full(w, f.person) : `the ${w.families[f.family!]!.name} family`;
+  f?.person !== undefined ? full(w, f.person) : f?.family !== undefined ? `the ${w.families[f.family]!.name} family` : unknown;
 
 const HAD: Record<Deed, string> = {
   'stole-food': 'had stolen from a neighbor', 'shed-blood': 'had killed a neighbor', 'broke-oath': 'had broken an oath', 'turned-away-guest': 'had turned a stranger from the door',
   'fouled-spring': 'had fouled the spring', cursed: 'had cursed the village', 'hid-food': 'had hidden food', 'crossed-taboo': 'had broken a taboo', 'burned-house': 'had burned a neighbor\'s house',
-  'left-to-drown': 'had left a friend to drown', 'took-land': 'had taken a poor neighbor\'s land', 'shared-food': 'shared the last food', 'made-peace': 'made peace', 'saved-life': 'risked everything to save another', 'gave-craft': 'taught the village a new craft',
+  'left-to-drown': 'had left a friend to drown', 'took-land': 'had taken a poor neighbor\'s land', 'shared-food': 'shared the last food', 'made-peace': 'made peace', 'saved-life': 'risked everything to save another', 'gave-craft': 'taught the village a new craft', omen: 'had foretold it',
 };
-const GOOD_DEEDS: Deed[] = ['shared-food', 'made-peace', 'saved-life', 'gave-craft'];
 const good = (b: Because): string => (b.craft ? `taught the village ${craftName(b.craft)}` : HAD[b.deed]);
 const FOR: Record<string, string> = { murder: 'murder', theft: 'theft', arson: 'burning a house', 'deadly-arson': 'a deadly fire', beating: 'a beating' };
 const ORIGIN: Record<string, string> = { wreck: 'out of a wrecked ship', war: 'away from a war', banished: 'after they were banished', hunger: 'out of a starving land', drifted: 'after days adrift', debt: 'away from their debts' };
 const FAILED: Record<string, string> = { frost: 'Frost', drought: 'Drought', rain: 'Rain', blight: 'Blight' };
+const SIGNS: Record<string, string> = {
+  comet: 'a star with a tail stood over the village', eclipse: 'the sun went dark at noon', glow: 'the sea shone at night', 'red-moon': 'the moon rose red', 'old-bones': 'bones older than the village were dug up',
+  'red-sea': 'the sea turned red', fire: 'the woods burned',
+};
+const FEATS: Record<string, string> = { swim: 'swam right around the island', row: 'rowed alone out of sight of land and came back', climb: 'climbed', winter: 'lived alone all winter', stone: 'carried a boulder up' };
+const FEATS_DIED: Record<string, string> = { swim: 'died swimming around the island', row: 'rowed out of sight of land and never came back', climb: 'died climbing', winter: 'died alone in winter', stone: 'died carrying a boulder up' };
 const BLOW: Record<string, string> = { plague: 'a sickness', storm: 'a storm', famine: 'a famine', 'boat-lost': 'a lost boat' };
 
 /** The story in one to three sentences, exactly as the version claims it. */
@@ -25,8 +31,9 @@ export function tell(w: WorldState, c: Claim): string {
   const at = c.place === null ? '' : ` at ${place(w, c.place)}`;
   const n = c.count ?? 0;
   const goods = c.thing === 'food' ? 'food' : c.thing === 'land' ? 'land' : `the ${c.thing}`;
-  let s: string;
-  switch (c.act) {
+  let s = '';
+  if (c.marvel) s = marvelText(w, c, a, b);
+  else switch (c.act) {
     case 'founded': s = `${a} led ${people(n)} ashore${at}, ${ORIGIN[c.thing ?? ''] ?? 'from far away'}, and began the village`; break;
     case 'starved': s = `A famine took ${people(n)}`; break;
     case 'storm': s = `A storm broke${c.place === null ? '' : ` over ${place(w, c.place)}`} and took ${people(n)}`; break;
@@ -51,7 +58,18 @@ export function tell(w: WorldState, c: Claim): string {
     case 'left': s = `${a} sailed away${c.place === null ? '' : ` from ${place(w, c.place)}`} and never came back`; break;
     case 'overthrew': s = `${a} threw down the elder ${b}`; break;
     case 'split': s = `${a} walked out of the ${c.thing} family and began a new one`; break;
-    case 'seized': s = `${a} took ${goods} from ${b}, who could not pay a debt`; break;
+    case 'sign': s = `${capital(SIGNS[c.thing ?? ''] ?? 'a sign was seen')}${['glow', 'old-bones', 'red-sea', 'fire'].includes(c.thing ?? '') ? at : ''}`; break;
+    case 'ashore': s = c.thing === 'whale' ? `A whale came ashore${at}` : `A ship came ashore${at} with nobody aboard`; break;
+    case 'feat': {
+      const died = (c.thing ?? '').endsWith('-died'), k = (c.thing ?? '').replace('-died', '');
+      s = `${a} ${(died ? FEATS_DIED : FEATS)[k]}${k === 'climb' || k === 'stone' ? ` ${place(w, c.place)}` : k === 'winter' ? at : ''}${c.to ? `, for love of ${b}` : ''}`; break;
+    }
+    case 'buried': s = `The hill came down${at} and buried ${people(n)}`; break;
+    case 'sacrificed': s = `${a} gave ${b} to the island${at}, so that the village might live`; break;
+    case 'martyred': s = `${a} died for telling the truth, at the word of ${b}`; break;
+    case 'guarded': s = `${a} hid the last seed so that there would be another harvest`; break;
+    case 'took-for-poor': s = `${a} took food from the full house of ${b} and gave it to the hungry`; break;
+    case 'seized': s = c.thing === 'stones' ? `${a} moved the boundary stones of ${b} at night` : `${a} took ${goods} from ${b}, who could not pay a debt`; break;
     case 'hoarded': s = `${a} hid food while others starved`; break;
     case 'abandoned': s = `${a} left ${b} to drown${at}`; break;
     case 'broke-taboo': s = `${a} broke a taboo${at}`; break;
@@ -60,7 +78,7 @@ export function tell(w: WorldState, c: Claim): string {
   s = `${capital(s)}.`;
   if (c.because) {
     const f = who(w, c.because.who);
-    s += GOOD_DEEDS.includes(c.because.deed) ? ` It ended only when ${f} ${good(c.because)}.`
+    s += c.because.deed === 'omen' ? ` ${capital(signName(c.because.sign))} had foretold it.` : GOOD_DEEDS.has(c.because.deed) ? ` It ended only when ${f} ${good(c.because)}.`
       : ['banished', 'put-to-death', 'blamed'].includes(c.act) ? ` It was deserved: ${f} ${HAD[c.because.deed]}.` : ` It happened because ${f} ${HAD[c.because.deed]}.`;
   }
   if (c.moral) s += ` ${capital(moralText(w, c.moral))}.`;
@@ -69,11 +87,12 @@ export function tell(w: WorldState, c: Claim): string {
 
 /** The story as a clause, for "because of the story that ...". Keeps the accusation, drops the moral. */
 export function storyClause(w: WorldState, c: Claim): string {
-  const clean = (s: string): string => s.trim().replace(/\.$/, '').replace(/^(An?|The|Someone|It) /, (x) => x.toLowerCase());
+  const clean = (s: string): string => s.trim().replace(/\.$/, '').replace(/^(An?|The|Someone|Something|It) /, (x) => x.toLowerCase());
   const main = clean(tell(w, { ...c, because: null, moral: null }));
   if (!c.because) return main;
   const f = who(w, c.because.who);
-  return GOOD_DEEDS.includes(c.because.deed) ? `${main} until ${f} ${good(c.because)}` : `${main} because ${f} ${HAD[c.because.deed]}`;
+  if (c.because.deed === 'omen') return `${main}, as ${signName(c.because.sign)} had foretold`;
+  return GOOD_DEEDS.has(c.because.deed) ? `${main} until ${f} ${good(c.because)}` : `${main} because ${f} ${HAD[c.because.deed]}`;
 }
 
 export function moralText(w: WorldState, m: Moral): string {
@@ -90,6 +109,13 @@ export function moralText(w: WorldState, m: Moral): string {
     case 'honor': return `${who(w, m.figure!)} must be honored`;
     case 'remember': return 'the dead must be remembered every year';
     case 'keep-peace': return 'no one should raise a hand against a neighbor';
+    case 'offering': return `the best of the first catch must be given back at ${place(w, m.place!)}`;
+    case 'keep-fire': return `a fire must burn all night at ${place(w, m.place!)}`;
+    case 'close-doors': return 'no one who comes from the sea may land';
+    case 'wash': return 'hands must be washed before touching bread or the sick';
+    case 'unname': return `the name of ${who(w, m.figure!)} must never be spoken`;
+    case 'shun-act': return `no one may ${m.act}`;
+    case 'empty-seat': return 'one place at every table must be left empty';
   }
 }
 
@@ -100,7 +126,9 @@ export function customName(w: WorldState, c: Custom, year = c.begun): string {
   if (c.kind === 'religion') {
     const claim = w.versions[c.founding]!.claim;
     const f = m.kind === 'honor' ? m.figure! : claim.because?.who ?? claim.who;
-    return m.kind === 'honor' ? `the Faith of ${who(w, f)}` : m.kind === 'shun-place' ? `the Faith of ${place(w, m.place!)}` : `the Faith of the ${{ plague: 'Sickness', storm: 'Storm', starved: 'Hungry Years', drowned: 'Drowned' }[act as string] ?? 'Old Story'}`;
+    if (claim.marvel) return `the Faith of ${MARVEL_FAITH[claim.marvel] ?? 'the Old Story'}`;
+    if (m.kind === 'offering') return `the Faith of ${place(w, m.place!)}`;
+    return m.kind === 'honor' ? `the Faith of ${who(w, f)}` : m.kind === 'shun-place' ? `the Faith of ${place(w, m.place!)}` : `the Faith of the ${{ plague: 'Sickness', storm: 'Storm', starved: 'Hungry Years', drowned: 'Drowned', sign: 'Sign', buried: 'Buried' }[act as string] ?? 'Old Story'}`;
   }
   switch (m.kind) {
     case 'shun-place': return `the ban on ${place(w, m.place!)}`;
@@ -113,8 +141,15 @@ export function customName(w: WorldState, c: Custom, year = c.begun): string {
     case 'forgive-debts': return 'the law of forgotten debts';
     case 'welcome-strangers': return 'the law of the open door';
     case 'honor': return `the Feast of ${who(w, m.figure!)}`;
-    case 'remember': return `the Day of the ${{ storm: 'Storm', drowned: 'Drowned', starved: 'Hungry', 'failed-harvest': 'Empty Fields', plague: 'Sick' }[act as string] ?? 'Dead'}`;
+    case 'remember': return `the Day of the ${{ storm: 'Storm', drowned: 'Drowned', starved: 'Hungry', 'failed-harvest': 'Empty Fields', plague: 'Sick', sign: 'Sign', buried: 'Buried' }[act as string] ?? 'Dead'}`;
     case 'keep-peace': return 'the Day of Peace';
+    case 'offering': return `the Giving Back at ${place(w, m.place!)}`;
+    case 'keep-fire': return `the law of the night fire at ${place(w, m.place!)}`;
+    case 'close-doors': return 'the law of the closed shore';
+    case 'wash': return 'the law of clean hands';
+    case 'unname': return `the silence about ${who(w, m.figure!)}`;
+    case 'shun-act': return `the rule that no one may ${m.act}`;
+    case 'empty-seat': return 'the Night of the Empty Place';
   }
 }
 export const customKind = (c: Custom): string => (c.kind === 'religion' ? 'religion' : KIND_OF[c.moral.kind]);
@@ -134,6 +169,13 @@ export function customEffect(c: Custom): string {
     case 'welcome-strangers': return 'Newcomers are given food.';
     case 'honor': case 'remember': return 'A yearly feast uses food and softens grudges.';
     case 'keep-peace': return 'A yearly feast softens grudges and holds back violence.';
+    case 'offering': return 'Good food is thrown into the water each year, and the fish grow a little fatter.';
+    case 'keep-fire': return 'It burns wood every night, and fewer boats are lost.';
+    case 'close-doors': return 'Most strangers are sent back to sea.';
+    case 'wash': return 'Fewer people fall sick, though nobody knows why.';
+    case 'unname': return 'Children are not given the name, and the story loses it.';
+    case 'shun-act': return 'It protects nobody, but those who forget it are blamed.';
+    case 'empty-seat': return 'A yearly meal is shared with someone who is not there.';
   }
 }
 
@@ -150,7 +192,7 @@ export function describeCustomEvent(w: WorldState, e: TrueEvent): string {
       const now = customName(w, c!, c!.was[next + 1]?.until ?? 9999999);
       return `${capital(old)} became ${now}, because the story behind it had changed.`;
     }
-    case 'taboo-broken': return `${n('breaker')} broke ${customName(w, c!, e.year)}${e.data['hungry'] ? ' out of hunger' : ''}.`;
+    case 'taboo-broken': return c!.moral.kind === 'shun-act' ? `${n('breaker')} was seen to ${c!.moral.act}, which no one may do.` : `${n('breaker')} broke ${customName(w, c!, e.year)}${e.data['hungry'] ? ' out of hunger' : ''}.`;
     case 'feast-blood': return `At ${customName(w, c!, e.year)}, ${n('killer')} killed ${n('victim')} in front of everyone.`;
     case 'religion': return `${n('prophet')} gathered the old customs into one religion, ${customName(w, c!, e.year)}.`;
     case 'schism': return `Believers in ${customName(w, c!, e.year)} split into two camps, led by ${n('side-a')} and ${n('side-b')}, over whose version of the story was true.`;
@@ -164,9 +206,11 @@ export function describeCustomEvent(w: WorldState, e: TrueEvent): string {
 /** What one retelling changed, compared with the version before it. */
 export function changeText(w: WorldState, v: Version): string {
   const old = w.versions[v.parents[0]!]!.claim, c = v.claim;
+  const lesson = c.moral && old.moral && moralText(w, c.moral) !== moralText(w, old.moral) ? `, and the lesson became "${moralText(w, c.moral)}"` : old.moral && !c.moral ? ', and the lesson was dropped' : '';
   switch (v.change!.op) {
     case 'exaggerate': return `${num(old.count!)} became ${num(c.count!)}`;
     case 'swap-name':
+      if (!c.who) return `the name of ${who(w, old.who)} was left out`;
       if (old.to && c.to && c.who?.person === old.to.person && c.to.person === old.who?.person) return `${who(w, old.who)} and ${who(w, old.to)} traded places`;
       return `${who(w, old.who)} became ${who(w, c.who)}`;
     case 'moral': return `a lesson was added: "${moralText(w, c.moral!)}"`;
@@ -174,23 +218,34 @@ export function changeText(w: WorldState, v: Version): string {
       const other = w.versions[v.parents[1]!]!;
       return `mixed with a second story, from ${brief(w, w.events[other.roots[0]!]!)}${old.count !== null && c.count !== null && c.count > old.count ? `, and the dead of both were counted together: ${num(old.count)} became ${num(c.count)}` : ''}`;
     }
+    case 'marvel': return 'something uncanny entered the story';
+    case 'turnabout': return `${TURNS[c.act] ?? 'the deed changed sides'}${lesson}`;
     case 'blame':
-      if (c.because && !old.because) return `guilt appeared: ${who(w, c.because.who)} ${HAD[c.because.deed]}`;
+      if (c.because && (!old.because || old.because.deed === 'omen')) return `guilt appeared: ${who(w, c.because.who)} ${HAD[c.because.deed]}`;
       if (c.because && old.because && who(w, c.because.who) !== who(w, old.because.who)) return `guilt moved from ${who(w, old.because.who)} to ${who(w, c.because.who)}`;
       if (c.act === 'plague') return `the carrier changed from ${who(w, old.to)} to ${who(w, c.to)}`;
       return `guilt moved from ${who(w, old.who)} to ${who(w, c.who)}`;
   }
 }
 
+const TURNS: Partial<Record<Claim['act'], string>> = {
+  starved: 'the culprit became the one who ended it', plague: 'the culprit became the one who ended it', storm: 'the culprit became the one who ended it', drowned: 'the culprit became the one who ended it',
+  'failed-harvest': 'the culprit became the one who ended it', buried: 'the culprit became the one who ended it', sacrificed: 'the murder became a sacrifice', martyred: 'the criminal became a martyr', left: 'the banishment became a voyage', guarded: 'the hoarder became the keeper of the seed',
+  'took-for-poor': 'the thief became a friend of the poor', saved: 'the coward became a rescuer', abandoned: 'the rescuer became a coward', hoarded: 'the giver became a miser',
+};
 export function whyText(w: WorldState, v: Version, why: Why): string {
   const t = w.people[v.teller]!.name;
   switch (why.kind) {
     case 'trait': return `${t} was ${traitText(why.trait)}`;
     case 'grudge': return `${t} held a grudge against ${full(w, why.against)} over ${brief(w, w.events[why.event]!)}`;
     case 'same-name': return `the two shared the name ${w.people[why.other]!.name}`;
+    case 'family': return `${full(w, why.person)} was of ${t}'s own family`;
+    case 'omen': return 'people wanted to believe there had been a warning';
+    case 'forbidden-name': return `${customName(w, w.customs[why.custom]!, v.year)} forbade speaking it`;
     case 'ancestor': return `${full(w, why.ancestor)} was ${t}'s own forebear`;
     case 'fame': return `${full(w, why.person)} was already famous from another story`;
-    case 'age': return `the event was ${num(why.years)} years in the past`;
+    case 'age': return v.change?.op === 'moral' ? `after ${span(why.years)}, people wanted it to mean something`
+      : v.change?.op === 'marvel' ? `after ${span(why.years)}, nobody was left to say otherwise` : `the event was ${span(why.years)} in the past`;
     case 'shared-place': return `both happened at ${place(w, why.place)}`;
     case 'shared-person': return `${full(w, why.person)} was in both`;
     case 'same-kind': return 'the two disasters were alike';

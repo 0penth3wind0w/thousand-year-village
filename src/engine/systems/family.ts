@@ -5,6 +5,7 @@ import {
 } from '../core.ts';
 import { chooseWant, comeOfAge, freePlots, kill, makePerson, move, newFamily, newHousehold, suits, tooClose } from '../people.ts';
 import { shuffle, weighted } from '../rng.ts';
+import { seen } from './conflict.ts';
 import type { Cause, Household, Person, WorldState } from '../types.ts';
 
 /** A taboo against marrying into someone's family. */
@@ -160,6 +161,7 @@ export function affairs(w: WorldState): void {
     const ev = emit(w, { type: 'affair', weight: 2, who: [[p, 'lover'], [o, 'lover']], causes: [condition('desire', p), ...trait(p, 'restless', 'bold')] });
     giveSecret(p, { kind: 'affair', person: o.id, event: ev.id });
     giveSecret(o, { kind: 'affair', person: p.id, event: ev.id });
+    seen(w, p, ev, 0.22);
   }
 }
 

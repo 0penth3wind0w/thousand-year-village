@@ -1,21 +1,22 @@
 /** One retelling may change one thing. What changes depends on who is telling. */
-import { ADULT, has, person, rnd, strongestGrudge } from '../core.ts';
+import { ADULT, customOf, has, person, rnd, strongestGrudge } from '../core.ts';
 import { craft } from '../crafts.ts';
 import { FOODS } from '../systems/land.ts';
 import { int, pick, weighted } from '../rng.ts';
 import type {
   Act, Claim, Deed, Distortion, Figure, Id, Moral, Person, Trait, Version, Why, WorldState,
 } from '../types.ts';
-import { BAD, DEED_OF, DISASTER, familyLives, familyOf, GOOD, rootYear, sameFigure } from './claims.ts';
+import { BAD, DEED_OF, DISASTER, familyLives, familyOf, GOOD, GOOD_DEEDS, rootYear, sameFigure } from './claims.ts';
+import { marvelsFor } from './marvels.ts';
 
 export interface Retelling { op: Distortion; claim: Claim; why: Why[]; other?: Version }
-const LIMIT: Record<Distortion, number> = { 'swap-name': 2, exaggerate: 2, moral: 1, merge: 2, blame: 2 };
+const LIMIT: Record<Distortion, number> = { 'swap-name': 2, exaggerate: 2, moral: 1, merge: 2, blame: 2, marvel: 1, turnabout: 1 };
 
 const traitWhy = (p: Person, ...ts: Trait[]): Why[] => p.traits.filter((t) => ts.includes(t)).slice(0, 1).map((trait) => ({ kind: 'trait', trait }));
 
 /** How often each kind of change already happened on the way to this version. */
 export function history(w: WorldState, v: Version): Record<Distortion, number> {
-  const out: Record<Distortion, number> = { 'swap-name': 0, exaggerate: 0, moral: 0, merge: 0, blame: 0 };
+  const out: Record<Distortion, number> = { 'swap-name': 0, exaggerate: 0, moral: 0, merge: 0, blame: 0, marvel: 0, turnabout: 0 };
   for (let x: Version | undefined = v; x; x = x.parents.length > 0 ? w.versions[x.parents[0]!] : undefined) if (x.change) out[x.change.op]++;
   return out;
 }
@@ -32,14 +33,18 @@ export function distort(w: WorldState, teller: Person, v: Version): Retelling | 
     moral: () => addMoral(w, teller, v),
     merge: () => merge(w, teller, v, age),
     blame: () => blame(w, teller, v),
+    marvel: () => marvel(w, teller, v, age),
+    turnabout: () => turnabout(w, teller, v, age),
   };
   const g = strongestGrudge(teller);
   const weight: Record<Distortion, number> = {
-    'swap-name': Math.min(2, age / 60) * (has(teller, 'forgetful') ? 2.5 : has(teller, 'proud') || has(teller, 'boastful') ? 1.6 : 0.7),
-    exaggerate: v.claim.count === null ? 0 : has(teller, 'boastful') ? 3 : has(teller, 'fearful') ? 1.8 : 0.3,
+    'swap-name': (unspoken(w, v.claim) ? 4 : Math.min(2, age / 60)) * (has(teller, 'forgetful') ? 2.5 : has(teller, 'proud') || has(teller, 'boastful') ? 1.6 : 0.7),
+    exaggerate: v.claim.count === null ? 0 : has(teller, 'boastful') ? 2.4 : has(teller, 'fearful') ? 1.4 : 0.25,
     moral: age < 8 ? 0 : has(teller, 'pious') || has(teller, 'stern') ? 3 : has(teller, 'generous') || has(teller, 'patient') ? 1 : 0.4,
     merge: age < 35 ? 0 : has(teller, 'forgetful') || has(teller, 'curious') || has(teller, 'pious') ? 2.4 : 1.1,
     blame: g && g.weight > 2 ? g.weight * 0.45 : 0,
+    marvel: age < 45 ? 0 : (has(teller, 'pious') || has(teller, 'fearful') ? 0.75 : has(teller, 'boastful') ? 0.5 : 0.12) * Math.min(1.5, age / 90),
+    turnabout: age < 20 ? 0 : close(w, teller, v.claim) ? 7 : age > 130 ? 0.8 : 0,
   };
   const ops = (Object.keys(weight) as Distortion[]).filter((op) => past[op] < LIMIT[op]);
   for (let tries = 0; tries < 2; tries++) {
@@ -52,7 +57,16 @@ export function distort(w: WorldState, teller: Person, v: Version): Retelling | 
   return null;
 }
 
-// ---------- the five changes ----------
+/** Does the story touch the teller's own family, or one they resent? */
+const close = (w: WorldState, teller: Person, c: Claim): boolean => [c.who, c.to, c.because?.who].some((f) => {
+  const id = f?.person === undefined ? null : familyOf(w, f);
+  return id !== null && (id === teller.family || teller.grudges.some((g) => person(w, g.against).family === id));
+});
+
+/** Is there a ban on speaking the name of this story's culprit? */
+const unspoken = (w: WorldState, c: Claim) => (c.who?.person === undefined ? null : customOf(w, 'unname', (x) => x.moral.figure?.person === c.who!.person));
+
+// ---------- the seven changes ----------
 
 /** Counts grow in steps people actually say aloud. */
 const STEPS = [2, 3, 5, 7, 9, 12, 15, 20, 30, 40, 50, 60, 80, 100, 150, 200, 300];
@@ -81,6 +95,9 @@ function swapName(w: WorldState, teller: Person, v: Version, age: number): Retel
   const c = v.claim;
   if (c.who?.person === undefined) return null;
   const now = person(w, c.who.person);
+  const ban = unspoken(w, c);
+  // A forbidden name drops out of the story, and leaves a gap for another.
+  if (ban && BAD.has(c.act)) return { op: 'swap-name', claim: { ...c, who: null }, why: [{ kind: 'forbidden-name', custom: ban.id }] };
   if (age < 25) return null;
   const put = (who: Figure, why: Why[]): Retelling | null =>
     sameFigure(who, c.to) || sameFigure(who, c.who) ? null : { op: 'swap-name', claim: { ...c, who, moral: follow(w, c, c.who!, who) }, why };
@@ -122,17 +139,40 @@ function addMoral(w: WorldState, teller: Person, v: Version): Retelling | null {
 
 export function moralFor(w: WorldState, c: Claim): Moral | null {
   const opts: [Moral, number][] = [];
-  const badFamily = c.because && !['shared-food', 'made-peace', 'saved-life', 'gave-craft'].includes(c.because.deed) ? familyOf(w, c.because.who) : BAD.has(c.act) ? familyOf(w, c.who) : c.act === 'plague' ? familyOf(w, c.to) : null;
-  const goodFigure = GOOD.has(c.act) ? c.who : c.because && ['shared-food', 'made-peace', 'saved-life', 'gave-craft'].includes(c.because.deed) ? c.because.who : null;
+  const badFamily = c.because && !GOOD_DEEDS.has(c.because.deed) ? familyOf(w, c.because.who) : BAD.has(c.act) ? familyOf(w, c.who) : c.act === 'plague' ? familyOf(w, c.to) : null;
+  const goodFigure = GOOD.has(c.act) ? c.who : c.because && GOOD_DEEDS.has(c.because.deed) ? c.because.who : null;
   if (badFamily !== null && familyLives(w, badFamily)) {
     opts.push([{ kind: 'shun-family', figure: { family: badFamily } }, 1.2], [{ kind: 'bar-from-rule', figure: { family: badFamily } }, 1.4]);
   }
-  if (goodFigure) opts.push([{ kind: 'honor', figure: goodFigure }, 3]);
+  if (goodFigure) opts.push([{ kind: 'honor', figure: goodFigure }, 1.8]);
+  const habits = HABITS[c.act];
+  if (habits) opts.push([{ kind: 'shun-act', act: pick(w.rng, habits) }, c.act === 'sign' || c.act === 'ashore' ? 1.6 : 0.8]);
+  if (c.who?.person !== undefined && ['killed', 'hoarded', 'betrayed', 'abandoned'].includes(c.act)) opts.push([{ kind: 'unname', figure: { person: c.who.person } }, 1.3]);
+  const sea = c.place !== null && ['cove', 'reef', 'spring', 'marsh'].includes(w.places[c.place]!.kind);
   if (c.place !== null && w.places[c.place]!.kind !== 'field' && ['drowned', 'storm', 'killed', 'plague', 'warred', 'abandoned'].includes(c.act)) opts.push([{ kind: 'shun-place', place: c.place }, 2.2]);
   switch (c.act) {
-    case 'plague': opts.push([{ kind: 'shun-food', food: pick(w.rng, Object.keys(FOODS)) }, 2.4], [{ kind: 'remember' }, 0.6]); break;
+    case 'plague': opts.push([{ kind: 'shun-food', food: pick(w.rng, Object.keys(FOODS)) }, 1.8], [{ kind: 'remember' }, 0.5], [{ kind: 'wash' }, 1.5], [{ kind: 'close-doors' }, c.to ? 2 : 0.5]); break;
     case 'starved': case 'failed-harvest': opts.push([{ kind: 'share-food' }, 2.4], [{ kind: 'remember' }, 0.8]); break;
-    case 'storm': case 'drowned': opts.push([{ kind: 'remember' }, 1.6]); break;
+    case 'storm': case 'drowned':
+      opts.push([{ kind: 'remember' }, 1]);
+      if (sea) opts.push([{ kind: 'offering', place: c.place! }, 1.8]);
+      if (c.place !== null) opts.push([{ kind: 'keep-fire', place: c.place }, 1.5]);
+      if (c.act === 'drowned') opts.push([{ kind: 'empty-seat' }, 1.6]);
+      break;
+    case 'buried': opts.push([{ kind: 'remember' }, 1]); break;
+    case 'founded': if (c.place !== null) opts.push([{ kind: 'offering', place: c.place }, 1.1], [{ kind: 'keep-fire', place: c.place }, 1.1]); break;
+    case 'feat':
+      if (c.thing?.endsWith('-died')) opts.push([{ kind: 'empty-seat' }, 1.4]);
+      if (c.place !== null) opts.push([{ kind: 'keep-fire', place: c.place }, 1]);
+      break;
+    case 'saved': if (sea) opts.push([{ kind: 'keep-fire', place: c.place! }, 1.3]); break;
+    case 'left': case 'martyred': opts.push([{ kind: 'empty-seat' }, 1.8]); break;
+    case 'sacrificed': if (c.place !== null) opts.push([{ kind: 'offering', place: c.place }, 3]); break;
+    case 'sign': opts.push([{ kind: 'remember' }, 0.5]); if (c.place !== null) opts.push([{ kind: 'keep-fire', place: c.place }, 0.8]); break;
+    case 'ashore':
+      if (c.place !== null) opts.push([{ kind: 'offering', place: c.place }, 2]);
+      if (c.thing === 'ship') opts.push([{ kind: 'close-doors' }, 1.2], [{ kind: 'keep-fire', place: c.place! }, 1.5]);
+      break;
     case 'stole': opts.push([{ kind: 'punish-theft' }, 2.5]); break;
     case 'hoarded': case 'fed': opts.push([{ kind: 'share-food' }, 2.5]); break;
     case 'killed': case 'burned': opts.push([{ kind: 'punish-blood' }, 1.8], [{ kind: 'keep-peace' }, 0.8]); break;
@@ -151,6 +191,66 @@ export function moralFor(w: WorldState, c: Claim): Moral | null {
   return weighted(w.rng, opts, ([, n]) => n)?.[0] ?? null;
 }
 
+/** Harmless habits that come to seem dangerous. Phrased to follow "no one may". */
+const HABITS: Partial<Record<Act, string[]>> = {
+  storm: ['whistle by the sea', 'point at the horizon'], drowned: ['look back when a boat leaves', 'whistle by the sea'],
+  plague: ['count the sick aloud', 'sleep with a door open', 'drink before sunrise'], starved: ['count the grain aloud', 'eat standing up'],
+  'failed-harvest': ['count the grain aloud', 'step over a plough'], killed: ['carry a knife after dark', 'call a name twice at night'], burned: ['carry fire between two houses'],
+  sign: ['look up at the night sky', 'go bareheaded after dark'], founded: ['turn a boat over on the landing beach', 'ask why the founders left home'], taught: ['touch the tools of the dead', 'take payment for teaching'], 'raised-stone': ['walk around a stone against the sun', 'count the standing stones'],
+  feat: ['swim alone', 'turn back once a journey has begun'], saved: ['thank the sea aloud'], ashore: ['turn their back on the sea', 'throw a bone into the water'], buried: ['shout in the hills'],
+};
+
+/** What happened grows uncanny. The people and the lesson stay as they were. */
+function marvel(w: WorldState, teller: Person, v: Version, age: number): Retelling | null {
+  if (v.claim.marvel) return null;
+  // Each marvel belongs to one story at a time.
+  const used = new Set(Object.values(w.versions).filter((x) => x.thread !== v.thread && x.lastHeld >= w.year - 200).map((x) => x.claim.marvel));
+  const ids = marvelsFor(w, v.claim).filter((id) => !used.has(id));
+  if (ids.length === 0) return null;
+  return { op: 'marvel', claim: { ...v.claim, marvel: pick(w.rng, ids) }, why: [...traitWhy(teller, 'pious', 'fearful', 'boastful'), { kind: 'age', years: age }] };
+}
+
+/** The deed itself changes sides: kin excuse their own, and rivals spoil a good name. */
+export function turnabout(w: WorldState, teller: Person, v: Version, age: number): Retelling | null {
+  const c = v.claim;
+  if (c.marvel || history(w, v).turnabout > 0) return null;
+  const kin = (f: Figure | null): Why[] => {
+    if (f?.person === undefined) return [];
+    if (forebears(w, teller, 7).some((p) => p.id === f.person)) return [{ kind: 'ancestor', ancestor: f.person }];
+    return familyOf(w, f) === teller.family ? [{ kind: 'family', person: f.person }] : [];
+  };
+  const foe = (f: Figure | null): Why[] => {
+    const g = f?.person === undefined || familyOf(w, f) === teller.family ? undefined : teller.grudges.find((x) => person(w, x.against).family === familyOf(w, f));
+    return g ? [{ kind: 'grudge', against: g.against, event: g.event }] : [];
+  };
+  const turn = (why: Why[], next: Partial<Claim>): Retelling | null => {
+    if (why.length === 0) return null;
+    const claim: Claim = { ...c, because: null, moral: null, ...next };
+    // The old lesson no longer fits, so the story finds a new one.
+    return { op: 'turnabout', claim: { ...claim, moral: c.moral ? moralFor(w, claim) : null }, why };
+  };
+  // A family can also turn the culprit of a disaster into the one who ended it.
+  if (DISASTER.has(c.act) && c.because && !GOOD_DEEDS.has(c.because.deed) && c.because.deed !== 'omen') {
+    return turn(kin(c.because.who), { because: { ...c.because, deed: c.act === 'starved' || c.act === 'failed-harvest' ? 'shared-food' : 'saved-life' } });
+  }
+  switch (c.act) {
+    case 'killed': {
+      if (c.place === null || !c.to) return null;
+      const old: Why[] = age > 130 && ['cove', 'reef', 'marsh', 'spring'].includes(w.places[c.place]!.kind) ? [{ kind: 'age', years: age }] : [];
+      const own = kin(c.who);
+      return turn(own.length > 0 ? own : old, { act: 'sacrificed' });
+    }
+    case 'put-to-death': return turn(kin(c.to), { act: 'martyred', who: c.to, to: c.who, thing: null });
+    case 'banished': return turn(kin(c.to), { act: 'left', who: c.to, to: null, thing: null, place: null });
+    case 'hoarded': return turn(kin(c.who), { act: 'guarded' });
+    case 'stole': return c.thing === 'food' ? turn(kin(c.who), { act: 'took-for-poor' }) : null;
+    case 'abandoned': return turn(kin(c.who), { act: 'saved' });
+    case 'saved': return turn(foe(c.who), { act: 'abandoned' });
+    case 'fed': return turn(foe(c.who), { act: 'hoarded', to: null });
+    default: return null;
+  }
+}
+
 /** Two stories in one head grow together: a crime explains a disaster, a kindness ends one. */
 function merge(w: WorldState, teller: Person, v: Version, age: number): Retelling | null {
   const c = v.claim;
@@ -165,12 +265,14 @@ function merge(w: WorldState, teller: Person, v: Version, age: number): Retellin
     const gap = Math.abs(rootYear(w, v) - rootYear(w, o));
     const deed = DEED_OF[d.act];
     const about = c.act === 'banished' || c.act === 'put-to-death' || c.act === 'blamed' ? (c.act === 'blamed' ? c.who : c.to) : null;
-    if (deed && d.who && !c.because && DISASTER.has(c.act) && !sameFigure(c.to, d.who) && fits(c.act, d)) {
+    if (d.act === 'sign' && !c.because && DISASTER.has(c.act)) {
+      opts.push({ o, claim: { ...c, because: { deed: 'omen', who: {}, year: rootYear(w, o), sign: d.thing! }, moral: c.moral ?? d.moral }, why: [...link, { kind: 'omen' }], n: 3 / (1 + gap / 50) });
+    } else if (deed && d.who && !c.because && DISASTER.has(c.act) && !sameFigure(c.to, d.who) && fits(c.act, d)) {
       opts.push({ o, claim: { ...c, because: { deed, who: d.who, year: rootYear(w, o), ...(deed === 'gave-craft' ? { craft: d.thing! } : {}) }, moral: c.moral ?? d.moral }, why: [...link, { kind: 'deserved' }], n: (2 + link.length * 3) / (1 + gap / 60) });
     } else if (deed && d.who && !c.because && about && sameFigure(about, d.who)) {
       opts.push({ o, claim: { ...c, because: { deed, who: d.who, year: rootYear(w, o) }, moral: c.moral ?? d.moral }, why: [...link], n: 4 });
     } else if (c.act === d.act && DISASTER.has(c.act) && c.count !== null && d.count !== null) {
-      opts.push({ o, claim: { ...c, count: roughly(c.count + d.count), because: c.because ?? d.because, moral: c.moral ?? d.moral }, why: [...link, { kind: 'same-kind' }], n: (0.35 + link.length) / (1 + gap / 80) });
+      opts.push({ o, claim: { ...c, count: roughly(c.count + d.count), because: c.because ?? d.because, moral: c.moral ?? d.moral, marvel: c.marvel ?? d.marvel }, why: [...link, { kind: 'same-kind' }], n: (0.35 + link.length) / (1 + gap / 80) });
     }
   }
   const got = weighted(w.rng, opts.filter((x) => JSON.stringify(x.claim) !== JSON.stringify(c)), (x) => x.n);
@@ -194,7 +296,7 @@ function fits(disaster: Act, d: Claim): boolean {
 
 const SUSPICIONS: Partial<Record<Act, Deed[]>> = {
   plague: ['fouled-spring', 'cursed', 'turned-away-guest'], storm: ['broke-oath', 'cursed', 'turned-away-guest'], drowned: ['cursed', 'broke-oath', 'left-to-drown'],
-  starved: ['hid-food', 'cursed', 'turned-away-guest'], 'failed-harvest': ['cursed', 'broke-oath'],
+  starved: ['hid-food', 'cursed', 'turned-away-guest'], 'failed-harvest': ['cursed', 'broke-oath'], buried: ['cursed', 'broke-oath'],
 };
 
 /** A teller with a grudge hands the guilt to the rival's family. */
@@ -210,8 +312,8 @@ function blame(w: WorldState, teller: Person, v: Version): Retelling | null {
   if (BAD.has(c.act) && !taken(c.who) && !taken(c.to)) return { op: 'blame', claim: { ...c, who: f, moral: c.who ? follow(w, c, c.who, f) : c.moral }, why };
   if (c.act === 'plague' && c.to && !taken(c.to)) return { op: 'blame', claim: { ...c, to: f }, why };
   const deeds = SUSPICIONS[c.act];
-  if (deeds && !c.because && !taken(c.who)) return { op: 'blame', claim: { ...c, because: { deed: deeds[int(w.rng, 0, deeds.length - 1)]!, who: f, year: null } }, why };
-  if (deeds && c.because && !taken(c.because.who) && c.because.deed !== 'shared-food' && c.because.deed !== 'saved-life') {
+  if (deeds && (!c.because || c.because.deed === 'omen') && !taken(c.who)) return { op: 'blame', claim: { ...c, because: { deed: deeds[int(w.rng, 0, deeds.length - 1)]!, who: f, year: null } }, why };
+  if (deeds && c.because && !taken(c.because.who) && c.because.deed !== 'omen' && !GOOD_DEEDS.has(c.because.deed)) {
     return { op: 'blame', claim: { ...c, because: { ...c.because, who: f }, moral: follow(w, c, c.because.who, f) }, why };
   }
   return null;

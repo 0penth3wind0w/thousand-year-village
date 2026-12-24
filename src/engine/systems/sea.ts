@@ -1,5 +1,5 @@
 /** Storms, lost boats and rescues. */
-import { adults, because, condition, emit, giveSecret, grudgeAgainst, has, homes, knows, outdoors, person, placesOf, rnd, roll } from '../core.ts';
+import { adults, because, condition, customOf, emit, giveSecret, grudgeAgainst, has, homes, knows, outdoors, person, placesOf, rnd, roll } from '../core.ts';
 import { kill } from '../people.ts';
 import { int, pick, shuffle, weighted } from '../rng.ts';
 import type { Person, TrueEvent, WorldState } from '../types.ts';
@@ -17,7 +17,7 @@ export function storms(w: WorldState): void {
     if (power > 0.2) storm(w, power);
   }
   const grounds = placesOf(w, 'cove', 'reef').filter((p) => !closed(w, p));
-  if (w.season !== 3 && grounds.length > 0 && roll(w, 0.009 * exposure(w) * (knows(w, 'keel') ? 0.5 : 1) * (knows(w, 'stars') ? 0.7 : 1))) boat(w, pick(w.rng, grounds).id);
+  if (w.season !== 3 && grounds.length > 0 && roll(w, 0.009 * exposure(w) * (knows(w, 'keel') ? 0.5 : 1) * (knows(w, 'stars') ? 0.7 : 1) * (customOf(w, 'keep-fire') ? 0.6 : 1))) boat(w, pick(w.rng, grounds).id);
 }
 
 function storm(w: WorldState, power: number): void {

@@ -3,16 +3,18 @@ import { isHere, person } from '../core.ts';
 import type { Act, Claim, Deed, Figure, Id, Moral, TrueEvent, Version, WorldState } from '../types.ts';
 
 export const BAD: ReadonlySet<Act> = new Set<Act>(['stole', 'killed', 'burned', 'seized', 'betrayed', 'hoarded', 'abandoned', 'broke-taboo']);
-export const GOOD: ReadonlySet<Act> = new Set<Act>(['fed', 'saved', 'taught', 'made-peace', 'founded', 'raised-stone']);
-export const DISASTER: ReadonlySet<Act> = new Set<Act>(['starved', 'storm', 'drowned', 'plague', 'failed-harvest']);
+export const GOOD: ReadonlySet<Act> = new Set<Act>(['fed', 'saved', 'taught', 'made-peace', 'founded', 'raised-stone', 'feat', 'martyred', 'guarded', 'took-for-poor']);
+export const DISASTER: ReadonlySet<Act> = new Set<Act>(['starved', 'storm', 'drowned', 'plague', 'failed-harvest', 'buried']);
 export const BAD_DEEDS: ReadonlySet<Deed> = new Set<Deed>(['stole-food', 'shed-blood', 'broke-oath', 'turned-away-guest', 'fouled-spring', 'cursed', 'hid-food', 'crossed-taboo', 'burned-house', 'left-to-drown', 'took-land']);
 
 export const DEED_OF: Partial<Record<Act, Deed>> = {
   stole: 'stole-food', killed: 'shed-blood', burned: 'burned-house', seized: 'took-land', hoarded: 'hid-food', betrayed: 'broke-oath',
-  abandoned: 'left-to-drown', 'broke-taboo': 'crossed-taboo', fed: 'shared-food', saved: 'saved-life', 'made-peace': 'made-peace', taught: 'gave-craft',
+  abandoned: 'left-to-drown', 'broke-taboo': 'crossed-taboo', fed: 'shared-food', saved: 'saved-life', 'made-peace': 'made-peace', taught: 'gave-craft', guarded: 'shared-food', 'took-for-poor': 'shared-food',
 };
 
-const blank: Claim = { act: 'founded', who: null, to: null, count: null, place: null, because: null, moral: null, thing: null };
+const blank: Claim = { act: 'founded', who: null, to: null, count: null, place: null, because: null, moral: null, thing: null, marvel: null };
+/** Deeds that end a trouble. An omen is neither good nor bad. */
+export const GOOD_DEEDS: ReadonlySet<Deed> = new Set<Deed>(['shared-food', 'made-peace', 'saved-life', 'gave-craft']);
 const fig = (id: Id | null | undefined): Figure | null => (id === null || id === undefined ? null : { person: id });
 
 /** The honest account of an event, as its witnesses would give it. Null if it makes no story. */
@@ -59,13 +61,20 @@ export function accountOf(w: WorldState, e: TrueEvent): Claim | null {
       }
     }
     case 'taboo-broken': return c('broke-taboo', { who: fig(r('breaker')) });
+    case 'sign': return c('sign', { thing: String(e.data['what']) });
+    case 'red-tide': return c('sign', { thing: 'red-sea' });
+    case 'wildfire': return c('sign', { thing: 'fire' });
+    case 'stranding': return c('ashore', { thing: String(e.data['what']) });
+    case 'landslide': return deaths >= 1 ? c('buried', { count: deaths }) : null;
+    case 'feat': return c('feat', { who: fig(r('hero')), to: fig(r('loved')), thing: `${e.data['what']}${e.data['died'] ? '-died' : ''}` });
+    case 'moved-stones': return e.data['noticed'] ? c('seized', { who: fig(r('thief')), to: fig(r('victim')), thing: 'stones' }) : null;
     case 'scapegoat': return c('blamed', { who: fig(r('blamed')), thing: String(e.data['for']) });
     default: return null;
   }
 }
 
 /** Events the whole village saw or felt. */
-export const PUBLIC: ReadonlySet<string> = new Set(['founding', 'famine', 'storm', 'boat-lost', 'plague', 'harvest-failure', 'war', 'execution', 'exile', 'elder-fall', 'scapegoat', 'defended', 'murder', 'castaway', 'monument']);
+export const PUBLIC: ReadonlySet<string> = new Set(['founding', 'famine', 'storm', 'boat-lost', 'plague', 'harvest-failure', 'war', 'execution', 'exile', 'elder-fall', 'scapegoat', 'defended', 'murder', 'castaway', 'monument', 'sign', 'red-tide', 'wildfire', 'stranding', 'landslide', 'feat']);
 
 export const familyOf = (w: WorldState, f: Figure | null | undefined): Id | null =>
   !f ? null : f.family !== undefined ? f.family : f.person !== undefined ? person(w, f.person).family : null;
@@ -82,7 +91,7 @@ export function accused(w: WorldState, c: Claim): Id[] {
   return out;
 }
 
-export const moralKey = (m: Moral): string => `${m.kind}|${m.place ?? ''}|${m.food ?? ''}|${m.figure?.person ?? ''}|${m.figure?.family ?? ''}`;
+export const moralKey = (m: Moral): string => `${m.kind}|${m.place ?? ''}|${m.food ?? ''}|${m.figure?.person ?? ''}|${m.figure?.family ?? ''}|${m.act ?? ''}`;
 export const rootYear = (w: WorldState, v: Version): number => w.events[v.roots[0]!]!.year;
 
 /** How gripping a story is, apart from who tells it. */
@@ -92,7 +101,7 @@ export function appeal(w: WorldState, v: Version): number {
   const c = v.claim;
   // Old stories lose their grip, or nothing new would ever be told.
   const fresh = 1 / (1 + Math.max(0, w.year - rootYear(w, v) - 40) / 260);
-  return (0.6 + Math.min(7, weight) * 0.14 + (c.moral ? 0.45 : 0) + (c.because ? 0.6 : 0) + (c.who?.person !== undefined && (BAD.has(c.act) || GOOD.has(c.act)) ? 0.4 : 0) + Math.min(0.5, (c.count ?? 0) / 120) + Math.min(0.5, v.depth * 0.12)) * fresh;
+  return (0.6 + Math.min(7, weight) * 0.14 + (c.moral ? 0.45 : 0) + (c.because ? 0.6 : 0) + (c.marvel ? 0.45 : 0) + (c.who?.person !== undefined && (BAD.has(c.act) || GOOD.has(c.act)) ? 0.4 : 0) + Math.min(0.5, (c.count ?? 0) / 120) + Math.min(0.5, v.depth * 0.12)) * fresh;
 }
 export const inStory = (w: WorldState, family: Id, c: Claim): boolean =>
   familyOf(w, c.who) === family || familyOf(w, c.to) === family || familyOf(w, c.because?.who) === family;

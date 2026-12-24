@@ -1,7 +1,7 @@
 /** Crafts found, taught and lost; heirlooms; standing stones; people who come and go. */
 import { CRAFTS, type Need } from '../crafts.ts';
 import {
-  ADULT, addGrudge, adults, age, because, condition, emit, has, home, homes, isHere, living, person, placesOf, rnd, roll, somewhere, stores, trait, wants,
+  ADULT, addGrudge, adults, age, because, condition, customOf, emit, has, home, homes, isHere, living, person, placesOf, rnd, roll, somewhere, stores, trait, wants,
 } from '../core.ts';
 import { itemName } from '../names.ts';
 import { chooseWant, freePlots, leave, makePerson, newFamily, newHousehold } from '../people.ts';
@@ -127,6 +127,12 @@ export function arrivals(w: WorldState): { person: Person; event: Id } | null {
       }
       return { person: p, event: ev.id };
     }
+  }
+  const shut = customOf(w, 'close-doors');
+  if (shut && roll(w, 0.7)) {
+    const loud = weighted(w.rng, adults(w), (p) => (has(p, 'fearful') || has(p, 'pious') || has(p, 'stern') ? 4 : 1));
+    if (loud) emit(w, { type: 'turned-away', weight: 4, place: land, who: [[loud, 'gatekeeper']], causes: [{ kind: 'custom', custom: shut.id }, ...trait(loud, 'fearful', 'pious', 'stern')], data: { count: int(w.rng, 1, 4) } });
+    return null;
   }
   const n = roll(w, 0.4) ? 2 : 1;
   const family = newFamily(w, null, null);

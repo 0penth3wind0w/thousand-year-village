@@ -1,21 +1,33 @@
 /** Everyday mortality and outbreaks. */
-import { age, because, condition, emit, has, home, knows, living, roll, rnd } from '../core.ts';
+import { age, because, condition, customOf, emit, has, home, homes, knows, latest, living, roll, rnd } from '../core.ts';
 import { diseaseName } from '../names.ts';
 import { kill } from '../people.ts';
-import { pick } from '../rng.ts';
+import { pick, weighted } from '../rng.ts';
 import type { Cause, Person, WorldState } from '../types.ts';
 
 export function outbreaks(w: WorldState, brought: { person: Person; event: number } | null): void {
   const n = w.alive.length;
   const crowd = n / 130;
-  const p = (0.0016 + 0.006 * crowd * crowd + (w.famine ? 0.012 : 0)) * (knows(w, 'boiling') ? 0.65 : 1);
-  if (!(brought && roll(w, 0.22)) && !roll(w, p)) return;
-  const old = w.diseases.length > 0 && roll(w, 0.45) ? pick(w.rng, w.diseases) : null;
+  // Each danger adds its own share of the risk, and the outbreak is blamed on one of them in proportion.
+  const flood = latest(w, 0, 'storm'), tide = latest(w, 0, 'red-tide'), spoiled = latest(w, 1, 'stores-spoiled'), fight = latest(w, 1, 'war');
+  const big = homes(w).reduce((s, h) => s + (h.members.length > 7 ? h.members.length : 0), 0) / Math.max(1, n);
+  const dangers: [Cause[], number][] = [
+    [[condition('old-disease')], w.diseases.length > 0 ? 0.0009 : 0],
+    [[condition('crowding')], 0.0032 * crowd * crowd],
+    [[condition('crowded-houses')], 0.003 * big],
+    [[condition('hard-winter')], w.season === 3 ? 0.0035 * (1 - w.climate) : 0],
+    [[condition('foul-water')], w.season === 1 ? 0.0035 * (1 + w.climate) : 0],
+    [w.famine ? because(w.famine.event) : [], w.famine ? 0.011 : 0],
+    [because(flood?.id), flood ? 0.007 : 0], [because(tide?.id), tide ? 0.05 : 0], [because(spoiled?.id), spoiled ? 0.012 : 0], [because(fight?.id), fight ? 0.01 : 0],
+  ];
+  const p = dangers.reduce((s, [, x]) => s + x, 0) * (knows(w, 'boiling') ? 0.65 : 1) * (customOf(w, 'wash') ? 0.75 : 1);
+  if (brought && roll(w, 0.22)) { /* came by sea */ } else if (roll(w, p)) brought = null; else return;
+  const danger = brought ? [] : weighted(w.rng, dangers, ([, x]) => x)?.[0] ?? [];
+  const old = w.diseases.length > 0 && (danger[0]?.kind === 'condition' && danger[0].is === 'old-disease' || roll(w, 0.4)) ? pick(w.rng, w.diseases) : null;
   const causes: Cause[] = [
     ...(brought ? because(brought.event) : []),
-    ...(w.famine ? because(w.famine.event) : []),
+    ...danger,
     ...(old ? because(old.event) : []),
-    ...(!brought && !w.famine ? [condition('crowding')] : []),
   ];
   const r = rnd(w);
   const force = (0.03 + 0.28 * r * r) * (knows(w, 'bark') ? 0.65 : 1);

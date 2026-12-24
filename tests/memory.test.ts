@@ -59,9 +59,9 @@ describe('legend traceability', () => {
 });
 
 describe('distortion', () => {
-  it('uses all five kinds of change', () => {
+  it('uses all seven kinds of change', () => {
     const kinds = new Set(worlds.flatMap((w) => Object.values(w.versions)).map((v: Version) => v.change?.op));
-    for (const k of ['swap-name', 'exaggerate', 'moral', 'merge', 'blame']) expect(kinds).toContain(k);
+    for (const k of ['swap-name', 'exaggerate', 'moral', 'merge', 'blame', 'marvel', 'turnabout']) expect(kinds).toContain(k);
   });
   it('blames only people the teller held a grudge against', () => {
     for (const w of worlds) for (const v of Object.values(w.versions)) {

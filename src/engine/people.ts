@@ -1,7 +1,7 @@
 /** Making people, households and families, and everything that follows a death. */
 import { CRAFTS } from './crafts.ts';
 import {
-  ADULT, addGrudge, adults, age, because, clamp, condition, emit, grown, has, home, homes, isAdult,
+  ADULT, addGrudge, adults, age, because, clamp, condition, customOf, emit, grown, has, home, homes, isAdult,
   isHere, living, membersOf, nearKin, person, placesOf, rnd, roll, trait, wants,
 } from './core.ts';
 import { claimName, newName } from './names.ts';
@@ -86,7 +86,7 @@ export function makePerson(w: WorldState, n: NewPerson): Person {
   let named: { name: string; ord: number } | null = null;
   if (n.origin === 'born' && roll(w, 0.18)) {
     const dead = parents.flatMap((p) => [p.mother, p.father]).filter((x): x is Id => x !== null)
-      .map((x) => person(w, x)).filter((g) => g.died !== null && g.sex === sex && w.people.every((q) => q.name !== g.name || !isHere(q)));
+      .map((x) => person(w, x)).filter((g) => g.died !== null && g.sex === sex && !customOf(w, 'unname', (c) => c.moral.figure?.person === g.id) && w.people.every((q) => q.name !== g.name || !isHere(q)));
     if (dead.length > 0) named = claimName(w, pick(w.rng, dead).name);
   }
   named ??= newName(w, sex);

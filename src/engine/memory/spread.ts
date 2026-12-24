@@ -3,7 +3,7 @@ import { addGrudge, adults, age, emit, has, homes, isAdult, isHere, knows, livin
 import { pick, weighted } from '../rng.ts';
 import type { Change, Claim, Id, Memory, Person, TrueEvent, Version, WorldState } from '../types.ts';
 import { accountOf, accused, appeal, inStory, PUBLIC, rootYear } from './claims.ts';
-import { distort } from './retell.ts';
+import { distort, turnabout } from './retell.ts';
 
 const CAPACITY = 7;
 /** Stories told at each hearth in a winter. */
@@ -129,6 +129,11 @@ function hear(w: WorldState, p: Person, teller: Person, v: Version): void {
         causes: [{ kind: 'belief', version: v.id }, ...trait(p, 'proud', 'wrathful')], data: { family: w.families[p.family]!.name },
       });
       addGrudge(w, p, teller, 4, ev);
+    }
+    // Rather than bear the shame, a family begins to tell it differently.
+    if (!p.memory.some((m) => m.thread === v.thread) && w.year - rootYear(w, v) >= 12 && roll(w, has(p, 'proud') || has(p, 'loyal') || has(p, 'sly') ? 0.03 : 0.01)) {
+      const r = turnabout(w, p, v, w.year - rootYear(w, v));
+      if (r) { learn(w, p, addVersion(w, p, r.claim, v.roots, [v.id], { op: r.op, why: r.why }), 1); return; }
     }
     if (roll(w, 0.8)) return;
   }

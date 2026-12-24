@@ -9,7 +9,8 @@ import { politics } from './systems/politics.ts';
 import { customs, hungerAndTaboo } from './memory/customs.ts';
 import { firstAccounts, remember, tellStories } from './memory/spread.ts';
 import { feuds, reconcile } from './systems/conflict.ts';
-import { gossip } from './systems/secrets.ts';
+import { gossip, witnesses } from './systems/secrets.ts';
+import { wonders } from './systems/wonders.ts';
 import { ENGINE_VERSION } from './core.ts';
 import type { Season, WorldState } from './types.ts';
 
@@ -26,6 +27,7 @@ export function stepSeason(w: WorldState): void {
   }
   if (w.season === 1) newcomer = arrivals(w);
   storms(w);
+  wonders(w);
   work(w, harvest(w));
   share(w);
   eat(w);
@@ -33,7 +35,7 @@ export function stepSeason(w: WorldState): void {
   crimesAndViolence(w);
   hungerAndTaboo(w);
   if (w.season === 3) {
-    gossip(w); reconcile(w); feuds(w); affairs(w); courtship(w); births(w); mortality(w);
+    witnesses(w); gossip(w); reconcile(w); feuds(w); affairs(w); courtship(w); births(w); mortality(w);
     discover(w); teach(w); makeThings(w); departures(w);
     firstAccounts(w); tellStories(w); remember(w); customs(w);
   }

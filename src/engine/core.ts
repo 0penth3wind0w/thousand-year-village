@@ -4,7 +4,7 @@ import type {
   Cause, Consequence, EventType, Household, Id, Participant, Person, Trait, TrueEvent, WantKind, WorldState,
 } from './types.ts';
 
-export const ENGINE_VERSION = '0.8.0';
+export const ENGINE_VERSION = '0.9.0';
 export const ADULT = 15;
 
 export const roll = (w: WorldState, p: number): boolean => chance(w.rng, p);
@@ -122,6 +122,16 @@ export const stores = (w: WorldState, h: Household): number => {
   const n = need(w, h);
   return n > 0 ? h.food / (n / 4) : 0;
 };
+
+/** The latest event of these kinds within some years, if any. */
+export function latest(w: WorldState, years: number, ...types: EventType[]): TrueEvent | null {
+  for (let i = w.events.length - 1; i >= 0; i--) {
+    const e = w.events[i]!;
+    if (e.year < w.year - years) return null;
+    if (types.includes(e.type)) return e;
+  }
+  return null;
+}
 
 export const knows = (w: WorldState, tech: string): boolean => w.crafts[tech] !== undefined;
 
