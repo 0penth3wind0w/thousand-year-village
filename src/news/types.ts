@@ -48,6 +48,8 @@ export interface Archive {
   papers: Paper[];
   /** Stories the last issue called unsettled, which the next one looks at again. */
   open: { id: string; year: number }[];
+  /** How the village began, as this paper last told it. */
+  founding: { year: number; story: string; quoted: boolean } | null;
   /** People already given an obituary. */
   buried: Id[];
 }

@@ -19,7 +19,10 @@ body {
 }
 p, h1, h2, h3, ul { margin: 0; padding: 0; }
 .sheet { max-width: 76rem; margin: 0 auto; background: var(--paper); padding: 1.25rem clamp(1rem, 3vw, 2.75rem) 2.5rem; }
-.wait { padding: 4rem 0; text-align: center; font-style: italic; }
+/* Keeps the buttons where they will be once the paper is there. */
+.sheet[aria-busy='true'] { min-height: calc(100vh - 7.5rem); min-height: calc(100dvh - 7.5rem); }
+.wait { padding: 4rem 0 0; text-align: center; font-style: italic; }
+#so-far { padding: 0.5rem 0 4rem; font-variant-numeric: tabular-nums; }
 
 /* The name of the paper */
 .masthead { text-align: center; }

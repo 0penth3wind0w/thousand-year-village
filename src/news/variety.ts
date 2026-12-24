@@ -7,6 +7,8 @@ export interface Variety {
   kinds: Record<string, number>; leads: Record<string, number>; voices: Record<string, number>;
   /** Fragment id to uses. */
   used: Record<string, number>;
+  /** Fragment ids used in stories, one for each use. */
+  told: string[];
   /** Uses beyond the first, as a share of all uses: in stories, and in the small print. */
   repeatStories: number; repeatItems: number;
   /** Whole sentences that appear word for word more than once, outside headlines and quoted old headlines. */
@@ -16,6 +18,11 @@ export interface Variety {
 }
 
 const share = (ids: string[]): number => (ids.length === 0 ? 0 : (ids.length - new Set(ids).size) / ids.length);
+/** How much of this village's stories a reader of the last one has already met, fragment by fragment. */
+export const overlap = (now: Variety, last: Variety): number => {
+  const met = new Set(last.told);
+  return now.told.length === 0 ? 0 : now.told.filter((f) => met.has(f)).length / now.told.length;
+};
 const add = (o: Record<string, number>, k: string): void => { o[k] = (o[k] ?? 0) + 1; };
 
 export function variety(seed: number, run: readonly (Issue | null)[]): Variety {
@@ -41,7 +48,7 @@ export function variety(seed: number, run: readonly (Issue | null)[]): Variety {
   }
   for (const f of [...inStories, ...inItems]) add(used, f);
   return {
-    seed, issues: issues.length, stories: issues.map((i) => i.stories.length), kinds, leads, voices, used,
+    seed, issues: issues.length, stories: issues.map((i) => i.stories.length), kinds, leads, voices, used, told: inStories,
     words: issues.map((i) => [...i.stories.flatMap((s) => [s.headline, ...s.paragraphs]), ...i.items.flatMap((x) => x.lines)].join(' ').split(' ').length),
     repeatStories: share(inStories), repeatItems: share(inItems), sameSentences: share(sentences), sameWithin,
     followed, names: new Set(issues.map((i) => i.paper.name)).size,

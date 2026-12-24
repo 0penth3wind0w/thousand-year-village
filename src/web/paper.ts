@@ -52,3 +52,8 @@ export function blankSheet(year: number): Node[] {
   return [el('header', { class: 'masthead' }, el('h1', { id: 'name', tabindex: '-1' }, `Year ${year}`)),
     el('p', { class: 'wait' }, 'No paper was printed. There was nobody left to read it.')];
 }
+/** Shown while the years before this issue are still being worked out. */
+export function waitingSheet(year: number): Node[] {
+  return [el('header', { class: 'masthead' }, el('h1', { id: 'name', tabindex: '-1' }, `Year ${year}`)),
+    el('p', { class: 'wait' }, 'The paper is being printed.'), el('p', { class: 'wait', id: 'so-far' }, '')];
+}

@@ -78,7 +78,7 @@ export function fewNames(root: TrueEvent, es: TrueEvent[], most: number): TrueEv
 const NATURE = new Set(['storm', 'famine', 'plague', 'boat-lost', 'harvest-failure', 'landslide', 'stores-spoiled', 'cold-turn', 'warm-turn', 'fish-gone', 'woods-bare', 'wildfire', 'sign', 'red-tide', 'stranding']);
 
 export function sayBefore(v: Village, d: Draft, c: Chain): string | null {
-  const parts = c.before.map((e, i) => sayEvent(v, d, e, c.before[i - 1] ?? c.root, i > 0, true)).filter((x): x is string => x !== null);
+  const parts = c.before.map((e, i) => sayEvent(v, d, e, c.before[i - 1] ?? c.root, i > 0, e.year < c.root.year)).filter((x): x is string => x !== null);
   for (const x of c.root.causes) {
     if (parts.length >= 3) break;
     if (x.kind === 'condition' && x.is === 'trait') {

@@ -91,7 +91,7 @@ export function claimVars(v: Village, c: Claim, root: TrueEvent): Vars {
     craft: craftName(thing), first: CRAFTS.find((x) => x.id === thing)?.first, sick: c.act === 'plague' ? thing : undefined,
     how: HOW[thing], crime: CRIME[thing] ?? 'a crime', origin: ORIGIN[thing], blow: BLOW[thing], blowword: BLOW[thing]?.replace('the ', ''),
     ...(['sign', 'ashore', 'feat'].includes(c.act) ? { sign: tell(w, { ...c, because: null, moral: null, marvel: null, to: null }).replace(/\.$/, '') } : {}),
-    ...(c.because ? { f: figure(v, c.because.who), fcraft: c.because.craft ? craftName(c.because.craft) : undefined, omen: signName(c.because.sign) } : {}),
+    ...(c.because ? { f: figure(v, c.because.who), ...pronouns(v, c.because.who, 'f'), fcraft: c.because.craft ? craftName(c.because.craft) : undefined, omen: signName(c.because.sign) } : {}),
   };
 }
 /** The story as a clause. Names keep their capital, other first words lose it, and numbers are spelled out. */

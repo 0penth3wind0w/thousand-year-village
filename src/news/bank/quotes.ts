@@ -13,6 +13,12 @@ export const QUOTES: Bank = {
     `"I washed the step," said {q}, {qage}. "Nobody asked me to. It was just there, needing to be washed."`,
   ],
   'quote.blood.victim-kin': [
+    `"{victim} owed me a morning's digging," said {q}, {qage}, of the same family. "I'd let {victim} off now."`,
+    `"Everyone brought bread," said {q}, {qage}, of {victim}'s family. "You can't fall over for bread."`,
+    `"I had words with {victim} that morning," said {q}, {qage}, of the same family. "They were about a rake."`,
+    `"They keep telling me what {victim} would have wanted," said {q}, {qage}, of the same family. "{victim} would have wanted to be here."`,
+    `"I can say the name now," said {q}, {qage}, of {victim}'s family. "Listen. {victim}. There."`,
+   
     `"I see {killer}'s sister at the well," said {q}, {qage}, of {victim}'s family. "She fills my bucket. I let her. I don't know what else to do."`,
     `"People say {victim} started it," said {q}, {qage}, of the same family. "{victim} started everything. It was the best thing about having {victim} in the house."`,
     `{q}, {qage}, of {victim}'s family, was asked what would make it right. "Nothing," said {q}. "But don't let that stop anyone."`,
@@ -23,6 +29,12 @@ export const QUOTES: Bank = {
     `{q}, {qage}, who is of {victim}'s family, keeps {victim}'s coat behind the door. "It isn't for anything," said {q}. "It's where the coat goes."`,
   ],
   'quote.blood.killer-kin': [
+    `"I set out one bowl too many again," said {q}, {qage}, of {killer}'s family. "I don't know if you're allowed to say that."`,
+    `"People cross the lane," said {q}, {qage}, of {killer}'s family. "It isn't a wide lane."`,
+    `"We had the same nose," said {q}, {qage}, of {killer}'s family. "I've started holding my hand in front of it."`,
+    `"{killer} mended my gate that week," said {q}, {qage}, of the same family. "It's a good gate. What am I meant to do about the gate?"`,
+    `"Ask me about something else," said {q}, {qage}, of {killer}'s family. "Ask me about anything. I know a lot about eels."`,
+   
     `"I keep going over breakfast," said {q}, {qage}, of {killer}'s family. "{killer} asked for the salt. There was nothing in it."`,
     `"Nobody buys our eggs," said {q}, {qage}, of {killer}'s family. "They're the same eggs."`,
     `"I'll carry the name," said {q}, {qage}, of {killer}'s family. "Somebody has to have it. I'd only ask people not to say it at my children."`,
@@ -33,6 +45,12 @@ export const QUOTES: Bank = {
     `"We don't defend it," said {q}, {qage}, of {killer}'s family, and then defended it until dark.`,
   ],
   'quote.crime': [
+    `"I'd noticed," said {q}, {qage}. "I notice most things. Nobody asks."`,
+    `"It's the good manners that got me," said {q}, {qage}. "I said good morning to that."`,
+    `"I've marked all my spoons now," said {q}, {qage}, "and I feel worse."`,
+    `"You think you know a person's walk," said {q}, {qage}.`,
+    `"I've done nothing like that," said {q}, {qage}, quickly.`,
+   
     `"I never liked to say," said {q}, {qage}, who has said it at every house on the lane.`,
     `"If it had been me I'd have taken the good one," said {q}, {qage}.`,
     `"It isn't the thing itself," said {q}, {qage}. "It's that I'd have lent it."`,
@@ -42,6 +60,16 @@ export const QUOTES: Bank = {
     `"You can forgive a person or you can count your spoons," said {q}, {qage}. "I've got twelve spoons."`,
   ],
   'quote.disaster': [
+    `"I still turn round to tell him things," said {q}, {qage}.`,
+    `"The quiet was the wrong size," said {q}, {qage}. "I can't put it better than that."`,
+    `"I was the one who said it would be all right," said {q}, {qage}.`,
+    `"You'd be surprised what you can carry," said {q}, {qage}. "I was. I'm still surprised, and my back is too."`,
+    `"We ate standing up for a month," said {q}, {qage}. "Nobody wanted to choose a chair."`,
+    `{q}, {qage}, was asked how it had been. "Long," said {q}.`,
+    `"I kept the door shut and I'm not sorry," said {q}, {qage}, who had not been asked.`,
+    `"The birds went on as if nothing had happened," said {q}, {qage}. "I threw something."`,
+    `"I'll tell you when I'm old," said {q}, {qage}. "I want to get it in the right order."`,
+   
     `"You keep counting the bowls," said {q}, {qage}.`,
     `"I'd just mended that coat," said {q}, {qage}. "It's a stupid thing to keep thinking. I keep thinking it."`,
     `"Nobody was brave," said {q}, {qage}. "We were just there."`,
@@ -56,6 +84,17 @@ export const QUOTES: Bank = {
     `"Everyone lost someone, so there was nobody to tell," said {q}, {qage}.`,
   ],
   'quote.legend': [
+    `"My aunt could do the voice," said {q}, {qage}. "We had to ask her not to."`,
+    `"It's true as far as the boat," said {q}, {qage}. "After the boat I think somebody helped it along."`,
+    `"You're telling it wrong," said {q}, {qage}, to this paper, before this paper had begun.`,
+    `"Every family needs one," said {q}, {qage}. "Ours was going spare."`,
+    `"I used to be frightened of it," said {q}, {qage}. "Now I use it on my own."`,
+    `"I've been to the spot," said {q}, {qage}. "I felt something. It may have been the eel pie."`,
+    `"They say it was longer ago than that," said {q}, {qage}, "but they say that about everything."`,
+    `"I only tell it when it's raining," said {q}, {qage}. "In the sun it sounds made up."`,
+    `"If you leave out the bit with the light, my father gets up and goes," said {q}, {qage}.`,
+    `"I asked what color it was and nobody had an answer," said {q}, {qage}. "I was seven. I've been difficult ever since."`,
+   
     `"My grandmother told it without the ending," said {q}, {qage}. "She said I'd know when I was older. I'm older."`,
     `"It gets longer every year," said {q}, {qage}, "but then so do I."`,
     `"We're related," said {q}, {qage}, "on the side that ran away."`,
@@ -71,6 +110,11 @@ export const QUOTES: Bank = {
     `"I skip the middle when the little ones are listening," said {q}, {qage}. "Then they ask for the middle."`,
   ],
   'quote.kindness': [
+    `"I saw it," said {q}, {qage}, "and I've been carrying other people's water ever since. I wish it would stop."`,
+    `"Don't make a fuss of it," said {q}, {qage}. "That's how you get asked."`,
+    `"I went home and apologized to my brother," said {q}, {qage}. "He wants to know what for. I've had to think of something."`,
+    `"I'd like to think I'd do the same," said {q}, {qage}. "I'd like to think all sorts of things."`,
+   
     `"It's put the rest of us in a difficult position," said {q}, {qage}.`,
     `"I'd have gone," said {q}, {qage}. "I had one boot on."`,
     
@@ -82,12 +126,20 @@ export const QUOTES: Bank = {
   ],
   'quote.custom-feast': [
     `"I like it," said {q}, {qage}. "It's the one day my brother talks to me."`,
-    `"It's for the children, really," said {q}, {qage}, who has none, and has never missed it.`,
+    `"It's for the children, really," said {q}, {qage}, who has never missed it.`,
     `"We did it wrong one year," said {q}, {qage}. "Nothing happened. It was horrible, waiting."`,
     `"I come for the pie," said {q}, {qage}. "I stay because you can't leave before the speech."`,
     `"My mother cried every year," said {q}, {qage}. "I thought that was what the onions were for."`,
   ],
   'quote.custom': [
+    `"We do it the old way," said {q}, {qage}. "I couldn't tell you which old way."`,
+    `"I moved it by one day once, to see," said {q}, {qage}. "I'm not going to say what happened. Nothing happened. I'm still not going to say."`,
+    `"My mother-in-law is watching," said {q}, {qage}, who was the only person on the lane.`,
+    `"It gets me out of the house," said {q}, {qage}.`,
+    `"If we stopped, what would we do with all the rope?" said {q}, {qage}.`,
+    `"I explained it to a goat once," said {q}, {qage}, "and it sounded quite reasonable."`,
+    `"There are worse rules," said {q}, {qage}. "I've suggested some."`,
+   
     `"I don't ask," said {q}, {qage}. "I did ask, once, and it took all evening."`,
     `"There's a right way and a wrong way," said {q}, {qage}, "and my cousins are over there doing the other."`,
     `"It's not a lot to ask," said {q}, {qage}. "I'd like to know who's asking, that's all."`,
@@ -106,6 +158,11 @@ export const QUOTES: Bank = {
     `"I still do the thing with the salt," said {q}, {qage}. "That's just manners now."`,
   ],
   'quote.faith': [
+    `"I'm there for the singing," said {q}, {qage}, "and I can't sing."`,
+    `"You get an answer," said {q}, {qage}. "It isn't always to the thing you asked."`,
+    `"I fell asleep once and woke up believing it," said {q}, {qage}. "It must have gone in through the ear."`,
+    `"The bench is hard and so is the message," said {q}, {qage}. "I like to know where I am."`,
+   
     `"I went to laugh," said {q}, {qage}. "I've been every week since. I'm still going to laugh."`,
     `"There's a hush when you go in," said {q}, {qage}. "It might be the damp."`,
     `"I'd believed it for years," said {q}, {qage}. "It was nice to be told what it was."`,
@@ -117,6 +174,13 @@ export const QUOTES: Bank = {
     `"If it's not true," said {q}, {qage}, "then why do I feel watched?"`,
   ],
   'quote.craft': [
+    `"I thought of it first," said {q}, {qage}. "I just thought of it more quietly."`,
+    `"It'll make the young ones soft," said {q}, {qage}, and took two.`,
+    `"I don't trust it," said {q}, {qage}. "It worked the first time."`,
+    `"I cried," said {q}, {qage}. "I'd been doing it the other way for thirty years."`,
+    `"Somebody should have a go at the weather next," said {q}, {qage}.`,
+    `"I'm told I'm holding it wrong," said {q}, {qage}, "by people who've had it a week."`,
+   
     `"I asked for one," said {q}, {qage}, "and I was told to make it myself. So I did, and that's how I know it's hard."`,
     `"It's good," said {q}, {qage}. "I'd have made it bigger."`,
     `"We'll look back and say this was when it all went wrong," said {q}, {qage}, and asked for another go.`,
@@ -128,6 +192,13 @@ export const QUOTES: Bank = {
     `"You wonder what else is just lying about," said {q}, {qage}, "waiting for someone to trip on it."`,
   ],
   'quote.feud': [
+    `"I was going to lend them the ladder," said {q}, {qage}. "I'd got it as far as the gate."`,
+    `"I don't hate them," said {q}, {qage}. "I'd just like them to be somewhere else, and wet."`,
+    `"If they say it's raining I put a hand out," said {q}, {qage}.`,
+    `"My grandmother could tell you why," said {q}, {qage}. "We used to beg her not to."`,
+    `"They've got our bucket," said {q}, {qage}. "Put that in. They've had it eleven years."`,
+    `"I nodded to one by mistake," said {q}, {qage}. "I had to go back and take it off him."`,
+   
     `"I've nothing against them," said {q}, {qage}. "I just wouldn't put them out if they were on fire."`,
     `"I'd stop tomorrow," said {q}, {qage}. "They'd have to stop today."`,
     `"My son asked me what they did," said {q}, {qage}. "I said, 'Ask your grandfather,' and he said grandfather had told him to ask me."`,
@@ -153,6 +224,11 @@ export const QUOTES: Bank = {
     `"I've been good ever since," said {q}, {qage}. "Well. I've been careful."`,
   ],
   'quote.feat': [
+    `"I'd have been sick," said {q}, {qage}, with admiration.`,
+    `"We all went down to stop it," said {q}, {qage}, "and then nobody wanted to be the one who stopped it."`,
+    `"There was a bet," said {q}, {qage}. "I'd rather not say which way I had it."`,
+    `"I've never seen anything so stupid," said {q}, {qage}. "I went twice."`,
+   
     `"I held the coat," said {q}, {qage}. "People forget there was a coat."`,
     `"There was no need for it at all," said {q}, {qage}. "I haven't been so happy in years."`,
     

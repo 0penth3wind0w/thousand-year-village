@@ -79,7 +79,8 @@ CHECK YOUR WORK
   (tool, relic, law, feast, faith, war, forgotten), and how often each object ends the same way.
   Every object should have at least 3 clearly different fates.
 - Run the batch on seeds 1-100 and on 100 seeds never used before, with and without objects. Run
-  `npm run variety` too, and keep story repetition near the present 4%.
+  `npm run variety` too, and keep story repetition within a village near the present 1%, and lines
+  shared with the village before near 10%.
 - Play at least 5 full games by making the choices yourself and reading all 10 issues as a critical
   player. Fix the weakest stories, then play 5 new ones. Repeat until you want to know what the
   next issue says about your object. Passing tests alone is not enough.

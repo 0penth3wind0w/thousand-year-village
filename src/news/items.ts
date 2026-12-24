@@ -7,7 +7,7 @@ import type { Speakers } from './chain.ts';
 import { activeCustoms, childrenOf, slur, standing, type Belief, type Village } from './known.ts';
 import type { Item, ItemKind, Paper, Source, Story } from './types.ts';
 import { claimVars, customVars, eventVars, moralVars, num, SLUR, storyOf } from './vars.ts';
-import { type Desk, Draft, familyName, figure, fullName, hash, mark, nameAll, type Vars } from './write.ts';
+import { type Desk, Draft, familyName, figure, hash, mark, nameAll, plainName, type Vars } from './write.ts';
 
 type Line = string | null | undefined;
 
@@ -24,9 +24,18 @@ export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Pape
   const roll = (n: number, salt: string): number => hash(w.seed, v.year, salt) % n;
   const printed = new Set(stories.map((s) => s.id));
 
+  // What the paper last said about it, for when it is forgotten.
   const founding = [...v.beliefs.values()].find((b) => b.root.type === 'founding');
+  if (founding) desk.archive.founding = { year: v.year, story: storyOf(v, founding.version.claim), quoted: false };
   if (!founding || !printed.has(`thread-${founding.thread}`)) item('founding', (d) => {
-    if (!founding) { d.cite({ kind: 'event', event: 0 }); return [d.say('founding.lost')]; }
+    if (!founding) {
+      // Once nobody can tell it, the paper still has its own old pages.
+      const old = desk.archive.founding;
+      d.cite({ kind: 'event', event: 0 });
+      const again = old && (!old.quoted || roll(3, 'began') === 0);
+      if (again) old.quoted = true;
+      return [d.say(again ? 'founding.once' : 'founding.lost', old ? { oldyear: String(old.year), story: old.story } : {})];
+    }
     d.cite({ kind: 'belief', version: founding.version.id });
     const c = founding.version.claim;
     return [d.say(c.marvel ? `founding.${c.marvel}` : 'founding.tell', claimVars(v, c, founding.root))];
@@ -128,13 +137,13 @@ function obituary(v: Village, d: Draft, p: Person): string {
   const e = deathOf(v, p), kids = childrenOf(v, p).filter((c) => c.died === null || c.died > p.died!).length, deed = deedOf(v, p);
   d.cite({ kind: 'event', event: e.id });
   if (deed) d.cite({ kind: 'belief', version: deed.version.id });
-  const sex = { dhe: p.sex === 'f' ? 'she' : 'he', dhis: p.sex === 'f' ? 'her' : 'his' };
+  const sex = { dhe: p.sex === 'f' ? 'she' : 'he', dhis: p.sex === 'f' ? 'her' : 'his', dhim: p.sex === 'f' ? 'her' : 'him' };
   const wasElder = v.w.events.some((x) => ['elder', 'elder-contest'].includes(x.type) && x.who[0]!.person === p.id);
   const trait = p.traits[hash(v.w.seed, p.id, 'obit') % 3]!;
   return [
     d.say('obit.open', { d: mark(p.id), dage: String(p.died! - p.born) }),
     d.say(`obit.how-${e.data['how']}`, sex), d.say(`obit.trait-${trait}`, sex),
-    deed ? d.say(BAD.has(deed.version.claim.act) ? 'obit.deed-bad' : 'obit.deed-good', { ...sex, deed: storyOf(v, deed.version.claim).replace(fullName(v, p.id), sex.dhe) }) : wasElder && hash(p.id, 'elder') % 3 > 0 ? d.say('obit.elder', sex) : null,
+    deed ? d.say(BAD.has(deed.version.claim.act) ? 'obit.deed-bad' : 'obit.deed-good', { ...sex, deed: storyOf(v, deed.version.claim).replace(plainName(v, p.id), sex.dhe) }) : wasElder && hash(p.id, 'elder') % 3 > 0 ? d.say('obit.elder', sex) : null,
     hash(p.id, 'kin') % 3 > 0 ? (kids > 0 ? d.say(kids === 1 ? 'obit.kin-one' : 'obit.kin', { ...sex, children: `${num(kids)} children` }) : d.say('obit.nokin', sex)) : null,
   ].filter(Boolean).join(' ');
 }
@@ -150,7 +159,7 @@ function unsettled(v: Village, d: Draft, desk: Desk, speakers: Speakers): Line[]
       add(2.6, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.rival', { a: figure(v, c.who), ra: figure(v, r.version.claim.who) }), `thread-${b.thread}`);
     }
     if (c.act === 'killed' && !c.who && v.year - b.root.year < 40) add(3.2, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.killer', { b: figure(v, c.to) }), `thread-${b.thread}`);
-    if (c.act === 'left' && b.share > 0.1) add(c.marvel === 'sleeper' ? 2.8 : 1.8, { kind: 'belief', version: b.version.id }, () => d.say(c.marvel === 'sleeper' ? 'unsettled.sleeper' : 'unsettled.left', claimVars(v, c, b.root)), `thread-${b.thread}`);
+    if (c.act === 'left' && b.share > 0.04) add(c.marvel === 'sleeper' ? 2.8 : 1.8, { kind: 'belief', version: b.version.id }, () => d.say(c.marvel === 'sleeper' ? 'unsettled.sleeper' : 'unsettled.left', claimVars(v, c, b.root)), `thread-${b.thread}`);
   }
   for (const c of activeCustoms(v)) if (c.kind === 'religion' && c.keeper !== null) add(2.4, { kind: 'custom', custom: c.id }, () => d.say('unsettled.faith', { custom: customName(w, c), keeper: mark(c.keeper!), keeperage: String(v.year - w.people[c.keeper!]!.born) }), `faith-${c.id}`);
   if (w.famine) add(3.4, { kind: 'event', event: w.famine.event }, () => d.say('unsettled.hunger'));

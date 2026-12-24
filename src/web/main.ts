@@ -1,8 +1,8 @@
 /** The page: which village and century to show, and the buttons between them. */
 import './fonts.css';
 import './style.css';
-import { ISSUES, nextIssue, openPress, YEARS_PER_ISSUE } from '../news/press.ts';
-import { blankSheet, layPaper } from './paper.ts';
+import { advance, ISSUES, openPress, YEARS_PER_ISSUE } from '../news/press.ts';
+import { blankSheet, layPaper, waitingSheet } from './paper.ts';
 
 const DEFAULT_SEED = 7;
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -21,12 +21,8 @@ const { seed, century } = address();
 /** Stage 4 passes the objects the player has left so far as the second argument. */
 const press = openPress(seed);
 let shown = century;
-
-/** Issues are printed in order, since each one remembers the last. */
-function issueAt(n: number): (typeof press.issues)[number] {
-  while (press.issues.length < n) nextIssue(press);
-  return press.issues[n - 1] ?? null;
-}
+/** Years to work out before letting the page breathe. */
+const STRIDE = 5;
 
 /** The year is left out on a narrow screen, see `.to` in the styles. */
 function label(button: HTMLButtonElement, text: string, year: number | null): void {
@@ -38,10 +34,10 @@ function label(button: HTMLButtonElement, text: string, year: number | null): vo
 
 function show(n: number, moved: boolean): void {
   shown = n;
-  const issue = issueAt(n), year = n * YEARS_PER_ISSUE;
+  const year = n * YEARS_PER_ISSUE, ready = press.issues.length >= n, issue = press.issues[n - 1] ?? null;
   document.body.dataset['voice'] = issue?.paper.voice ?? 'plain';
-  sheet.replaceChildren(...(issue ? layPaper(issue, seed) : blankSheet(year)));
-  sheet.removeAttribute('aria-busy');
+  sheet.replaceChildren(...(issue ? layPaper(issue, seed) : ready ? blankSheet(year) : waitingSheet(year)));
+  sheet.setAttribute('aria-busy', String(!ready));
   document.title = issue ? `${issue.paper.name}, year ${year}` : `Year ${year}`;
   where.textContent = `Century ${n} of ${ISSUES}`;
   previous.disabled = n === 1;
@@ -75,7 +71,17 @@ addEventListener('popstate', () => {
 });
 
 show(century, false);
-/** Print the rest while the reader is busy, one century at a time. */
-(function ahead(): void {
-  if (press.issues.length < ISSUES) setTimeout(() => { nextIssue(press); ahead(); }, 60);
-})();
+/**
+ * Work through the thousand years a few at a time, so that the buttons always answer. Issues are
+ * printed in order, since each one remembers the last. Whoever is waiting for one sees it at once.
+ */
+function work(): void {
+  const printed = advance(press, STRIDE);
+  if (printed && press.issues.length === shown) show(shown, document.activeElement === $('name'));
+  else if (press.issues.length < shown) $('so-far').textContent = `Year ${press.reached}`;
+  if (press.issues.length < ISSUES) again.port2.postMessage(null);
+}
+// A message, not a timer: browsers slow timers down to one a second in a tab nobody is looking at.
+const again = new MessageChannel();
+again.port1.onmessage = work;
+again.port2.postMessage(null);

@@ -36,6 +36,14 @@ export const VOICES: Bank = {
 
   // the last line of a story
   'close.blood': [
+    `The place has been dug over and planted with beans. They have come up, and nobody has picked them.`,
+    `At the next meeting two chairs were empty, and people took care not to look at either.`,
+    `One of the families has asked for a different day at the washing stones. It has been given it, without a word.`,
+    `Everybody has gone through what they were doing at the time. Everybody was doing very little.`,
+    `The stone by the gate has been turned over, and the clean side is up.`,
+    `They have taken down the hook where it hung. The mark of the hook is still there.`,
+    `People lower their voices there, though there is nobody left to hear.`,
+   
     `The dog still goes to the wrong house.`,
     `Two people have offered to talk to both families. They have been thanked, from inside.`,
     `Their boat is up on the shingle. Nobody has offered to buy it.`,
@@ -67,6 +75,15 @@ export const VOICES: Bank = {
     `The dog was asked, and wagged at both of them.`,
     `The matter is closed, except at mealtimes.`, `It is a small thing, people say, each time they bring it up.`, `The latch on {b}'s door is new. It is the best-made thing in the house.`, `That is all that is known. A good deal more is being said.`],
   'close.disaster': [
+    `A list was made. It was put somewhere safe, and nobody has looked for it.`,
+    `There are gardens with nobody in them, doing rather well.`,
+    `People say good morning more carefully now, as if it might be used up.`,
+    `The bench outside the meeting house has been sawn shorter.`,
+    `For a while everyone was polite. That has passed, and it was a relief.`,
+    `Work began again on the fourth day. It was the same work, and there were fewer hands to complain about it.`,
+    `Somebody laughed out loud last week, and looked round, and nobody minded.`,
+    `There is a smell that brings it back. Nobody will say which smell, so as not to spoil it for the rest.`,
+   
     `There were too many coats, afterwards, and everyone was cold, and nobody took one.`,
     `New bread was made on the third day. People cried at the smell of it.`,
     `The bell was not rung. Everyone knew.`,
@@ -80,6 +97,13 @@ export const VOICES: Bank = {
     `If it comes again, people say, they will know what to do. They are asked what, and say that they will know.`,
   ],
   'close.legend': [
+    `It has a place in it where everyone breathes in. This paper cannot print that.`,
+    `There used to be another verse. The person who had it did not pass it on, out of spite.`,
+    `It is not told on boats.`,
+    `If a dog barks during it, you begin again from the start.`,
+    `People ask whether it is true, and then ask for it again, and it is the second thing they mean.`,
+    `It is told differently to people who are about to marry.`,
+   
     `Ask for it in the wrong house and you will get the other ending.`,
     `The good teller is getting old. Somebody has been sent to sit next to the good teller, and nod, and remember.`,
     `It is best heard with your back to a wall.`,
@@ -101,6 +125,13 @@ export const VOICES: Bank = {
     `It ends when the last lamp goes out. Somebody always brings a second lamp.`,
   ],
   'close.custom': [
+    `It would be easy to stop. It has been easy to stop for years.`,
+    `Two people have the job of remembering how it goes, in case one of them is wrong.`,
+    `Nobody enjoys it. Everybody goes early to get a good place.`,
+    `There was a year when it was done badly, and that year is blamed for the next one.`,
+    `The children play at it in the lane, and are much stricter.`,
+    `A shorter form has been suggested, by the young. They will be old by the time it is agreed.`,
+   
     `The oldest people do it best, and the youngest do it with their fingers crossed.`,
     `There is a wrong way to do it, and strangers always find it.`,
     `Nobody has ever been seen making anybody do it.`,
@@ -162,6 +193,17 @@ export const VOICES: Bank = {
   'close.land': [`People have been told to use less, and have told each other.`, `Next year will be better. It is always next year that will be better, and one year it was.`],
 
   'close.any@pious': [
+    `It was read out twice, the second time for those at the back, who had heard it.`,
+    `There is a lesson in it. The lesson is on the third evening, and people are asked to bring a cushion.`,
+    `Some have asked for proof. They have been given a candle.`,
+    `It was foretold, says the person who foretells things, and who was asked why nobody was told.`,
+    `Hands were held. One or two were held longer than needed.`,
+    `It is not for this paper to say why. It is for the keeper, who is out.`,
+    `There was a silence, and then somebody's stomach, and then a longer silence.`,
+    `What is meant by it will be plain in time. Time has been asked to hurry.`,
+    `Those who came to scoff stayed for the soup, and it was a long soup.`,
+    `The old words were said. Somebody has pointed out that they were the wrong old words.`,
+   
     `There is a verse for this. It is not a comfortable one.`,
     `Heads were bowed, and some of them were asleep.`,
     `What is asked of us is not always explained to us.`,
@@ -171,30 +213,69 @@ export const VOICES: Bank = {
     `It will be spoken of on the next holy day, at length.`,
     `Let those who doubt it stand outside for a night, and then say so.`, `It is all of a piece, if you know how to look. We are told how to look on the second evening.`, `Give thanks, and shut the gate.`, `It was meant. It is only a question of by whom, and how much more there is to come.`],
   'close.any@fearful': [
+    `Somebody has been leaving the gate open. Nobody will say it was them, and that is worse.`,
+    `There are fewer dogs barking at night than there were. Think about that, or do not.`,
+    `Count your children. Then count them again, and see that it is the same children.`,
+   
     `Bring the children in before dark. That is not new advice.`,
     `The door was looked at twice last night. It was shut both times.`,
     `Bar the door tonight. Bar it the way you did last night, and then once more.`, `It is probably over.`, `Readers may think themselves safe. So, this paper would point out, did everyone in this story.`, `If you hear anything, do not go and look. Send your brother.`],
   'close.any@legal': [
+    `This entry replaces the last entry, which is still to be obeyed.`,
+    `The matter is closed, and may be reopened on payment of one hen.`,
+    `Silence at the reading was taken for agreement. There was some coughing, which was taken for more.`,
+   
     `It has been entered. Entries may be inspected on dry days.`,
     `Three witnesses have put a mark to this. One of them can write.`,
     `The above has been read aloud three times and is therefore so.`, `Objections may be brought to the meeting, in order of age, holding the stick.`, `So entered. The next matter is hens.`, `This is the full account. Any other account is an addition.`],
   'close.any@festive': [
+    `A toast was proposed to it, and another to whoever proposed the first.`,
+    `The fiddle has been mended since, and people are sorry.`,
+    `Those who can remember the end of the evening are asked to tell the others.`,
+   
     `There will be singing about it by the autumn, and most of the words will rhyme.`,
     `It is a story for the second jug.`,
     `There was dancing after. There generally is.`, `It will make a good song when somebody has found a rhyme for it.`, `And with that someone fetched the second barrel.`, `Everybody ate too much. It is what they would have wanted, whoever they were.`],
   'close.any@mourning': [
+    `A coat still hangs by a door that is not its owner's, because nobody can decide whose it is now.`,
+    `Somebody still calls two names at supper, and one person comes.`,
+    `The bread was cut in the usual number of pieces. Nobody mentioned it.`,
+   
     `The shutters on the lane are half closed.`,
     `There is a chair for them. There are a good many chairs.`,
     `We say the names. It takes a little longer every year.`, `The lamp is lit for them tonight. Yours may be too.`, `They were here, and they had cold hands and opinions, and now it is quiet at that end of the table.`, `If you have someone to be short with this evening, this paper asks you to wait until tomorrow.`],
   'close.any@feuding': [
+    `Both families were asked to check this account. It was returned in two halves.`,
+    `A copy has been left on a certain step, with a stone on it.`,
+    `There are two sides to it, and a great many people standing on this one.`,
+   
     `This paper takes no side, and has had both its windows broken.`,
     `Bring this page home folded inward.`,
     `One family will not like this account. That family knows its name.`, `This paper takes no side, and would like that side to remember it.`, `Those who tell it differently should be asked where their grandfather was standing.`, `Readers will draw their own conclusions. There is only one.`],
   'close.any@hungry': [
+    `There was going to be a longer ending. It was on the back of the page we boiled.`,
+    `Please return the pot this was discussed over.`,
+    `A crumb was found in the fold of the last number. It has not been claimed, and it is gone.`,
+   
     `There is soup at noon, for those who bring something to put in it.`,
     `The ink is made of soot. We are not yet eating the soot.`,
     `More could be said. It would use up strength.`, `The writer has gone to see about a turnip.`, `It would have been a bigger story in a year with bread in it.`, `Nobody got up when it was read out. Nobody gets up for much, before noon.`],
   'close.any@plain': [
+    `Somebody has already offered this paper a different version, for an egg.`,
+    `The path has been swept since, by nobody in particular.`,
+    `Those who were there have gone back to talking about fish.`,
+    `It was mentioned at supper in every house, and in most of them someone was told to eat.`,
+    `The meeting took note. The meeting takes a lot of notes.`,
+    `That was the week. The rest of it was onions.`,
+    `If any of this is wrong, the person who knows better has had all year to say so.`,
+    `The tide came in, and people moved their boats, and that was the end of the talk for one day.`,
+    `There were eggs for sale the same morning, and they sold.`,
+    `More was said than is printed here. It was mostly the same thing.`,
+    `A child has asked the only good question about it, and has been sent out to play.`,
+    `It has been told to this paper four ways. This is the one they have in common.`,
+    `The hens were let out late that day. That is all anyone will admit to.`,
+    `By the end of the week it had stopped being news and begun being an example.`,
+   
     `We will say if we hear more.`,
     `The lamp was put out at the usual time.`,
     `This is written down so that nobody has to be asked again.`,
@@ -206,6 +287,15 @@ export const VOICES: Bank = {
 
   // links to earlier issues
   'link.same': [
+    `The number for year {oldyear} has it as "{oldhead}". Somebody has written on ours in the margin, and then crossed it out.`,
+    `It has been in these pages before, in year {oldyear}: "{oldhead}". People said then that it would blow over.`,
+    `Turn up year {oldyear} and you will find "{oldhead}", if the mice have left it.`,
+    `"{oldhead}", said this paper in year {oldyear}. That editor is dead, and cannot be asked.`,
+    `There is a year {oldyear} copy under the short leg of the meeting table. It says "{oldhead}". The table will have to be lifted.`,
+    `A reader has sent back the year {oldyear} number, with "{oldhead}" underlined, and no note.`,
+    `Compare "{oldhead}", year {oldyear}. Or do not. Comparing has caused trouble in some houses.`,
+    `Top of the sheet, year {oldyear}: "{oldhead}". It cost an egg then, too.`,
+   
     `Your great-grandmother may have read about it in year {oldyear}, under "{oldhead}".`,
     `This paper gave it as "{oldhead}" in year {oldyear}. The page is stuck to a shelf in the meeting house, and can be read there with your head on one side.`,
     `In year {oldyear} the headline was "{oldhead}". The editor has looked it up, and has nothing to add, and has added it.`,
@@ -224,6 +314,12 @@ export const VOICES: Bank = {
     `Readers were told in year {oldyear} to watch this. Those who did have been rewarded.`,
   ],
   'link.families': [
+    `The {linkfam}s had the top of the sheet in year {oldyear}, with "{oldhead}". One of them has kept it folded in a boot.`,
+    `See the {linkfam}s, year {oldyear}: "{oldhead}". They have asked this paper to stop bringing it up.`,
+    `Nobody in this village forgets a {linkfam}. In year {oldyear} there was "{oldhead}".`,
+    `It was a {linkfam} in year {oldyear}, too: "{oldhead}". There are other families. They are quieter.`,
+    `Say {linkfam} to an old person and they will say year {oldyear}, and "{oldhead}", and then ask you to sit down.`,
+   
     `Those who keep cuttings about the {linkfam}s can add this to "{oldhead}", year {oldyear}.`,
     `This page has room for the {linkfam}s every hundred years or so. The last time it was "{oldhead}", in year {oldyear}.`,
     
@@ -237,6 +333,13 @@ export const VOICES: Bank = {
 
   // more than one version going round
   'rival.who': [
+    `{ra}, says {r}, {rage}, and puts down the spoon to say it.`,
+    `Some of the children's rhymes have {ra} in them instead, and children are hard to correct.`,
+    `{r}, {rage}, was brought up to say {ra}, and has been asked to stop, and has not.`,
+    `You may hear that it was {ra}. You will hear it from behind a hand.`,
+    `There is one bench at the meeting where it was always {ra}. It is best to sit on another.`,
+    `If you say {a} to {r}, {rage}, you will be told {ra}, and then shown the door, and then called back for your hat.`,
+   
     `On the north side of the lane the name in the story is {ra}, and it has been carved on something, so there it stays.`,
     `{r}, {rage}, gets as far as the name and says {ra}, and then the evening is over.`,
     `There is a second name for it. {ra}, say some, and they say it as if the rest of us should be ashamed.`,
@@ -247,10 +350,21 @@ export const VOICES: Bank = {
     `Not everyone says {a}. A few houses say {ra}. This has ended two dinners that we know of.`,
   ],
   'rival.swap': [
+    `{r}, {rage}, has it that {ra} struck first and last, and that it was {a} they carried home. {r} will show you the place, and it is the same place.`,
+    `There are houses where {ra} did it and {a} had it done to {ahim}. The rest is the same, down to the weather.`,
+   
     `At some hearths it is told the other way round: it was {ra} who did it, and {a} who was buried. Both houses tend the grave.`,
     `{r}, {rage}, says people have it backwards, and that it was {ra}. Asked which of the two is in the ground, {r} said both, by now.`,
   ],
   'rival.count': [
+    `{r}, {rage}, holds up fingers for it, and gets to {rpeople}, and holds them up again to make sure.`,
+    `It is {rpeople} in the song. The song needed the rhyme.`,
+    `There is a house where they say {rpeople}, and set the table by it.`,
+    `{rpeople}, says {r}, {rage}, who was not there, and says that this is why it can be trusted.`,
+    `The marks on the boat-shed wall come to {rpeople}, if the long one is a mark.`,
+    `Ask again tomorrow and it may be {rpeople}.`,
+    `Older people make it {rpeople}. Older people were told so by people older still.`,
+   
     `Some houses say {rpeople}. They also say it was raining.`,
     `It was {rpeople}, according to {r}, {rage}, who had it from someone who had it wrong or right.`,
     `On the other side of the lane the number is {rpeople}, and has been for as long as anyone there can count.`,
@@ -260,24 +374,43 @@ export const VOICES: Bank = {
     `Some say {rpeople}. The number depends on the house, and somewhat on the hour.`,
   ],
   'rival.act': [
+    `It is not told so everywhere. {r}, {rage}, has it that {rstory}, and has it at some length.`,
+    `Then there are those who say that {rstory}. They are in the minority, and enjoy it.`,
+    `Go two doors down and you will hear that {rstory}. Go three and they will tell you not to listen to two.`,
+    `{r}, {rage}, learned it another way, and it was that {rstory}.`,
+   
     `In {r}'s house it goes differently: that {rstory}. The two versions have been introduced and did not get on.`,
     `{r}, {rage}, will have none of this, and says that {rstory}.`,
     `There is another way of telling it, in which {rstory}. It is told mostly by people named {rfam}.`,
   ],
   'rival.because': [
+    `{r}, {rage}, agrees with all of it but the name. {r} says {rf}, and has an uncle who said it too.`,
+    `Ask who brought it on us, and in some houses it is {rf}. It is as well to know which house you are in.`,
+   
     `Who was at the bottom of it is a sore point. {r}, {rage}, says {rf}.`,
     `Some houses give the name of {rf} instead. They give it quietly, and then look at the door.`,
   ],
   'rival.moral': [
+    `{r}, {rage}, was taught that the point of the story is this: {rmoral}. It has made {r} difficult to have to supper.`,
+    `There are people who hear the same story and come away sure that {rmoral}. They tend to sit together.`,
+   
     `{r}, {rage}, draws another lesson from it entirely: {rmoral}.`,
     `Everyone agrees on what happened, and nobody on what to do about it. {r}, for one, holds that {rmoral}.`,
   ],
   'rival.plain': [
+    `There are people with no poetry in them, and they say only that {rstory}.`,
+    `{r}, {rage}, has cut it down to this: that {rstory}. {r} is not asked to tell it at weddings.`,
+    `Without the trimmings it is said that {rstory}. The trimmings are what people come for.`,
+   
     `In some houses it is told plainly, that {rstory}, and people there say that is quite enough.`,
     
     `{r}, {rage}, tells a shorter version, that {rstory}. People wait politely for the rest of it.`,
   ],
   'editor.kin': [
+    `The {edfam}s have seen this page before it was printed. They asked for one word to be changed, and it was not changed, and supper was quiet.`,
+    `There is a {edfam} in this story and a {edfam} writing it. They are not speaking.`,
+    `Bear in mind who holds the pen. It is a {edfam}.`,
+   
     `The editor is a {edfam}. The editor's mother is also a {edfam}, and has read this first.`,
     `Readers will have noticed that the editor is a {edfam}. So have the {edfam}s.`,
     `This was set down by a {edfam}, as fairly as a {edfam} could.`,
@@ -285,5 +418,4 @@ export const VOICES: Bank = {
     `The editor of this paper is a {edfam}, and mentions it so that nobody else has to.`,
     `The editor, being a {edfam}, left the room while this was written, and came back to correct it.`,
   ],
-  'forgotten.first': [`What came first has been lost. People remember that they were angry.`],
 };

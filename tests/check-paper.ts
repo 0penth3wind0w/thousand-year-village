@@ -37,6 +37,8 @@ export function checkSeed(seed: number): void {
     for (const p of pieces(issue)) {
       for (const line of p.lines) {
         expect(line, p.name).not.toMatch(/[{}\u0001\u0002]|undefined|null|NaN|\[object/);
+        // Slips that only show once the holes are filled.
+        expect(line, p.name).not.toMatch(/\b(in|the|of|a|by|that|to|was|and) \1\b|\bone (person|death) (were|are|have)\b|\bthere (were|are) one\b|\b(no|first|a|this|every) the [A-Z]/);
         expect(line, p.name).not.toMatch(/ {2}|\.\.(?!\.)| [,.]|,,/);
       }
       expect(p.lines.slice(1).join(''), p.name).not.toBe('');

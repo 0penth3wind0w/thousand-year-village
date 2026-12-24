@@ -3,6 +3,7 @@ import type { Claim, Custom, Id, Person, TrueEvent, Version } from '../engine/ty
 import { MARVEL_FAITH } from '../report/marvels.ts';
 import { customName } from '../report/tell.ts';
 import { chainOf, fewNames, sayAfter, sayBefore, sayEvent, speakerVars, type Speakers } from './chain.ts';
+import { sayKilling, sayToll } from './facts.ts';
 import { activeCustoms, type Belief, familiesOf, slur, standing, type Village } from './known.ts';
 import type { Archive, Story, Voice } from './types.ts';
 import { claimVars, customVars, eventVars, moralVars, moralWords, num, storyOf, when } from './vars.ts';
@@ -23,7 +24,7 @@ const KIND: Record<string, [kind: string, topic: string]> = {
   killed: ['killing', 'blood'], sacrificed: ['killing', 'blood'], stole: ['theft', 'crime'], 'took-for-poor': ['theft', 'crime'], burned: ['fire', 'crime'], fed: ['kindness', 'kindness'], saved: ['kindness', 'kindness'],
   wed: ['love', 'family'], betrayed: ['love', 'crime'], banished: ['judgment', 'politics'], 'put-to-death': ['judgment', 'politics'], spared: ['judgment', 'politics'], martyred: ['judgment', 'politics'],
   warred: ['war', 'blood'], 'made-peace': ['peace', 'kindness'], taught: ['craft', 'craft'], 'raised-stone': ['stone', 'feat'], arrived: ['sea', 'sea'], left: ['sea', 'sea'], overthrew: ['politics', 'politics'], split: ['family', 'family'],
-  seized: ['debt', 'crime'], hoarded: ['hunger', 'crime'], guarded: ['hunger', 'kindness'], abandoned: ['sea', 'crime'], 'broke-taboo': ['taboo', 'custom'], blamed: ['blame', 'blood'],
+  seized: ['debt', 'crime'], hoarded: ['theft', 'crime'], guarded: ['hunger', 'kindness'], abandoned: ['sea', 'crime'], 'broke-taboo': ['taboo', 'custom'], blamed: ['blame', 'blood'],
   starved: ['hunger', 'disaster'], storm: ['storm', 'disaster'], drowned: ['wreck', 'disaster'], plague: ['sickness', 'disaster'], 'failed-harvest': ['harvest', 'land'], buried: ['landslide', 'disaster'],
   sign: ['wonder', 'wonder'], ashore: ['wonder', 'wonder'], feat: ['feat', 'feat'], founded: ['founding', 'legend'],
 };
@@ -42,6 +43,11 @@ const APPEAL: Record<string, number> = {
   politics: 0.9, craft: 0.4, faith: 0.8, harvest: 0.6, peace: 0.6, debt: 0.4, wreck: 0.2, landslide: 1, land: 0.4, feud: 0.7,
 };
 const QUOTE_TOPIC: Record<string, string> = { blood: 'blood', crime: 'crime', kindness: 'kindness', family: 'family', politics: 'politics', craft: 'craft', feat: 'feat', sea: 'sea', custom: 'custom', disaster: 'disaster', land: 'land', wonder: 'wonder', legend: 'legend', feud: 'feud', faith: 'faith' };
+
+/** Deeds that happen seldom, or weigh little in the simulation, and are better to read about than their weight says. */
+const SELDOM: Partial<Record<Claim['act'], number>> = { sacrificed: 3, hoarded: 1.9, wed: 1.5, left: 2.5, 'broke-taboo': 0.6, 'failed-harvest': 0.8, spared: 0.8, buried: 0.4, split: 0.4 };
+/** Old deeds the paper has seen plenty of. Any other old deed that people still tell is worth a page. */
+const COMMON = new Set(['killed', 'plague', 'storm', 'starved', 'drowned', 'taught', 'founded']);
 
 /** The bank's name for this deed. Some deeds need more than the act to be told properly. */
 function deedKey(c: Claim, root: TrueEvent): string {
@@ -80,8 +86,10 @@ export function angles(v: Village, archive: Archive, voice: Voice, issue: number
   const faiths = v.w.customs.filter((c) => c.kind === 'religion' && (c.ended === null || c.ended >= v.from));
 
   for (const b of v.beliefs.values()) {
-    if (b.share < 0.1) continue;
-    const c = b.version.claim, isNew = b.root.year >= v.from;
+    const c = b.version.claim;
+    // Someone who rowed away is remembered by few, and those few never stop.
+    if (b.share < (c.act === 'left' ? 0.04 : 0.1)) continue;
+    const isNew = b.root.year >= v.from;
     // Two stories of one death: keep the one that has a name in it.
     if (c.act === 'killed' && !c.who && [...v.beliefs.values()].some((o) => o !== b && o.version.claim.act === 'killed' && o.version.claim.who && o.version.claim.to?.person === c.to?.person)) continue;
     const customs = v.w.customs.filter((x) => x.kind !== 'religion' && x.thread === b.thread && (x.ended === null || x.ended >= v.from));
@@ -104,8 +112,9 @@ export function angles(v: Village, archive: Archive, voice: Voice, issue: number
       if (before) score += before.version !== b.version.id ? 0.9 : -1.8;
       if (before && issue - before.issue === 1) score -= before.version === b.version.id && !began ? 2.5 : 0.8;
       if (c.act === 'founded') score -= 0.7;
-      if (!c.marvel && !grew && customs.length === 0) score -= 1.5;
+      if (!c.marvel && !grew && customs.length === 0) score += COMMON.has(c.act) ? -1.5 : 0.8;
     }
+    if (!before) score += SELDOM[c.act] ?? 0;
     if (archive.open.some((o) => o.id === id)) score += 0.9;
     const asCustom = began && (!isNew || hash(v.w.seed, issue, id) % 3 === 0);
     out.push({
@@ -139,7 +148,7 @@ export function angles(v: Village, archive: Archive, voice: Voice, issue: number
   for (const e of v.w.events) {
     if (e.year < v.from) continue;
     const type = e.type, id = `event-${e.id}`;
-    const base = ({ 'feast-blood': 8, 'elder-contest': 3.4, 'lost-craft': 2.6 + e.weight * 0.3, 'family-end': 3.4 + Math.min(1.5, Number(e.data['years'] ?? 0) / 250), 'turned-away': 4.8, 'fish-gone': 3, 'woods-bare': 3, 'cold-turn': 3.4, 'warm-turn': 3, 'stores-spoiled': 2.9 } as Record<string, number>)[type];
+    const base = ({ 'feast-blood': 8, 'elder-contest': 3.4, 'lost-craft': 2.6 + e.weight * 0.3, 'family-end': 3.4 + Math.min(1.5, Number(e.data['years'] ?? 0) / 250), 'turned-away': 4.8, 'fish-gone': 4.4, 'woods-bare': 4.4, 'cold-turn': 4.8, 'warm-turn': 4.2, 'stores-spoiled': 4 } as Record<string, number>)[type];
     if (base === undefined || standing(v, e) !== 'known') continue;
     const kind = ({ 'feast-blood': 'killing', 'elder-contest': 'politics', 'lost-craft': 'craft', 'family-end': 'family', 'turned-away': 'sea' } as Record<string, string>)[type] ?? 'land';
     const topic = ({ 'feast-blood': 'blood', 'elder-contest': 'politics', 'lost-craft': 'craft', 'family-end': 'family', 'turned-away': 'sea' } as Record<string, string>)[type] ?? 'land';
@@ -191,18 +200,22 @@ function sayRival(v: Village, d: Draft, ctx: Context, r: Rival, vars: Vars): str
   return text;
 }
 
-function quote(v: Village, d: Draft, ctx: Context, topic: string, vars: Vars, sides?: { victim?: Id | undefined; killer?: Id | undefined }): string | null {
+function quote(v: Village, d: Draft, ctx: Context, topic: string, vars: Vars, sides?: { victim?: Id | undefined; killer?: Id | undefined }, since?: number): string | null {
+  // Only those who were there, and old enough to notice, speak as if they had been. The rest had it from someone.
+  const saw = (p: Person): boolean => since === undefined || (p.born <= since - 6 && p.origin !== 'castaway');
+  const later = since !== undefined && v.year - since >= 25 && hash(v.w.seed, v.year, since, topic) % 5 < 2;
   if (sides?.victim !== undefined && topic === 'blood') {
     const vf = v.w.people[sides.victim]!.family, kf = sides.killer === undefined ? -1 : v.w.people[sides.killer]!.family;
     const flip = hash(v.w.seed, v.year, sides.victim) % 2 === 0;
     if (vf !== kf) for (const [fam, key] of flip ? [[vf, 'victim'], [kf, 'killer']] as const : [[kf, 'killer'], [vf, 'victim']] as const) {
-      const p = ctx.speakers((x) => x.family === fam, `kin${fam}`);
-      const t = p && d.say(`quote.blood.${key}-kin`, { ...vars, ...speakerVars(v, p), victim: mark(sides.victim), killer: sides.killer === undefined ? undefined : mark(sides.killer) });
+      const p = (later ? null : ctx.speakers((x) => x.family === fam && saw(x), `kin${fam}`)) ?? ctx.speakers((x) => x.family === fam, `kin${fam}`);
+      const t = p && d.say(saw(p) ? `quote.blood.${key}-kin` : `quote.later.${key}`, { ...vars, ...speakerVars(v, p), victim: mark(sides.victim), killer: sides.killer === undefined ? undefined : mark(sides.killer) });
       if (t) return t;
     }
   }
-  const p = ctx.speakers(() => true, topic);
+  const p = (later ? null : ctx.speakers(saw, topic)) ?? ctx.speakers(() => true, topic);
   if (!p) return null;
+  if (!saw(p)) return d.say([`quote.later.${topic}`, 'quote.later'], { ...vars, ...speakerVars(v, p) });
   const trait = p.traits[hash(p.id, v.year) % 3]!;
   // A temperament speaks to trouble. About anything else it sounds beside the point.
   const keys = ['blood', 'crime', 'disaster', 'politics'].includes(topic) && hash(v.w.seed, p.id, topic) % 10 < 3 ? [`quote.trait.${trait}`, `quote.${topic}`] : [`quote.${topic}`, `quote.trait.${trait}`];
@@ -257,7 +270,8 @@ function writeBelief(v: Village, d: Draft, ctx: Context, plan: BeliefPlan): { he
     d.add(tell, because);
   } else d.add(tell, because ?? more);
   if (because && more) d.add(more);
-  if (isNew && !tale && !c.who) d.add(sayDead(v, d, root, c));
+  if (isNew && !tale && !c.who) d.add(sayDead(v, d, root, c), sayToll(v, d, c, root, ctx.lead ? 2 : 1));
+  if (isNew && !tale) d.add(sayKilling(v, d, c, root, ctx.lead ? 3 : 2));
 
   // Causes and consequences, when they are still known as they were.
   let told = 0, later = false;
@@ -288,7 +302,8 @@ function writeBelief(v: Village, d: Draft, ctx: Context, plan: BeliefPlan): { he
   const topic = plan.asCustom ? 'custom' : isNew && !tale ? plan.topic : 'legend';
   // A feast is talked about differently from a ban.
   const feast = topic === 'custom' && custom?.kind === 'holiday' && custom.id % 3 > 0 ? '-feast' : '';
-  const said = quote(v, d, ctx, (QUOTE_TOPIC[topic] ?? 'legend') + feast, vars, { victim: c.act === 'killed' && isNew ? c.to?.person : undefined, killer: c.act === 'killed' ? c.who?.person : undefined });
+  const said = quote(v, d, ctx, (QUOTE_TOPIC[topic] ?? 'legend') + feast, vars, { victim: c.act === 'killed' && isNew ? c.to?.person : undefined, killer: c.act === 'killed' ? c.who?.person : undefined },
+    isNew && !tale && ['disaster', 'blood', 'crime', 'kindness', 'feat', 'wonder'].includes(topic) ? root.year : undefined);
   const back = link(d, ctx, before) ?? (ctx.lead ? familyLink(d, v, ctx, familiesOf(v, c), `thread-${b.thread}`) : null);
   const kin = ctx.lead && isNew && ['blood', 'crime', 'politics'].includes(plan.topic) && familiesOf(v, c).includes(v.editor.family) ? d.say('editor.kin', { edfam: familyName(v, v.editor.family) }) : null;
   const special = topic !== plan.topic || !isNew ? undefined : key.endsWith('-died') ? 'feat-died' : KIND[c.act]?.[0];
@@ -302,7 +317,9 @@ function writeBelief(v: Village, d: Draft, ctx: Context, plan: BeliefPlan): { he
 /** A face for a disaster: one of those who died of it, as they are remembered. */
 function sayDead(v: Village, d: Draft, root: TrueEvent, c: Claim): string | null {
   if (!['storm', 'boat-lost', 'plague', 'landslide', 'famine'].includes(root.type) || standing(v, root) !== 'known') return null;
-  const lost = root.consequences.flatMap((x) => (x.kind === 'death' ? [v.w.people[x.person]!] : [])).filter((p) => p.id !== c.who?.person && p.id !== c.to?.person && p.died! - p.born >= 9);
+  const lost = root.consequences.flatMap((x) => (x.kind === 'death' ? [v.w.people[x.person]!] : [])).filter((p) => p.id !== c.who?.person && p.id !== c.to?.person && p.died! - p.born >= 9
+    // A long hunger lets people do things before it takes them. Told in that order it sounds like a ghost.
+    && !v.w.events.some((e) => e.id > root.id && e.type !== 'death' && e.who.some((q) => q.person === p.id)));
   const x = lost.sort((a, b) => hash(v.w.seed, a.id) - hash(v.w.seed, b.id))[0];
   if (!x) return null;
   d.cite({ kind: 'person', person: x.id });
@@ -439,7 +456,7 @@ function writePublic(v: Village, d: Draft, ctx: Context, e: TrueEvent, topic: st
     d.add(sayAfter(v, d, chain));
   }
   const victim = e.who.find((x) => x.role === 'victim')?.person, killer = e.who.find((x) => x.role === 'killer')?.person;
-  d.add(quote(v, d, ctx, QUOTE_TOPIC[topic] ?? 'custom', vars, blood ? { victim, killer } : undefined));
+  d.add(quote(v, d, ctx, QUOTE_TOPIC[topic] ?? 'custom', vars, blood ? { victim, killer } : undefined, blood ? e.year : undefined));
   d.add(ctx.lead ? familyLink(d, v, ctx, e.who.map((x) => v.w.people[x.person]!.family), `event-${e.id}`) : null, close(d, v, topic, { ...vars, a: vars['finder'] }, `event${e.id}`));
   return { head, deck };
 }

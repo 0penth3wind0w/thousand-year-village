@@ -34,6 +34,16 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **Used fragments are tracked for the whole village**, and the least used is picked first.
 - **Eight voices** (plain, pious, legal, festive, mourning, feuding, hungry, fearful) come from
   the state of the village. The name changes only when the voice or its religion does.
+- **Each seed starts with its own third of every slot.** The page links to the next seed, so
+  villages read in a row share few lines. Everything in a slot is still used before a repeat.
+- **Only witnesses speak as witnesses.** Someone quoted about a killing or a disaster was at least
+  six at the time and on the island. Anyone else gets lines about having been told.
+- **The paper may use facts anyone could look up**: ages, kin, orphans, head counts (`facts.ts`).
+  If the village has the number of dead wrong, those facts are left out, since they would show it.
+- **Bynames only in crowded families, and for one person in three.** They depend on the year of
+  birth alone, so nobody's changes between issues. They come before the name.
+- **A village that has forgotten its founding may quote the paper's own old issue.** The paper
+  keeps the text, because the engine drops versions that nobody tells.
 - **An extinct village gets a blank sheet.** It says more than an explanation would.
 
 **The page**
@@ -43,6 +53,7 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **The masthead face and page shape change with the voice.** There are no pictures, and only
   one ink: a hungry paper is narrower, a mourning one has black borders.
 - **Left and right arrow keys also turn the page.** It cost four lines.
-- **The simulation runs on the main thread.** A century takes about 0.15 seconds on this machine.
-  A worker can come later if phones need it.
+- **The simulation runs on the main thread, five years at a time.** Between steps the page can
+  answer, so no worker is needed. It uses messages, not timers, because browsers slow timers in
+  hidden tabs.
 - **Village 7 is shown first**, because its story of Momed Nadell is among the best found.

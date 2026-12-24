@@ -41,6 +41,15 @@ export const ACTS: Bank = {
     `They had meant to look for somewhere better in the summer. It was a busy summer.`,
   ],
   'new.killed.head': [
+    `{b} was alive at breakfast`,
+    `{a} came back from {place}. {b} did not`,
+    `{a} has killed {b}, and says so`,
+    `A plate set for {b}, and nobody to sit at it`,
+    `Who saw {a} at {place}? Everyone, it turns out`,
+    `{b} dead at {place}, by a hand we all know`,
+    `Ask {a} where {b} is`,
+    `They found {b} at {place}, and {a} near by`,
+   
     `{b} is dead, and {a} did it`,
     `What {a} did to {b}`,
     `{b} buried; {a} not at the graveside`,
@@ -51,6 +60,15 @@ export const ACTS: Bank = {
     `{a} and {b} met at {place}. One walked back`, `Killing {over} divides the village`, `Blood at {place}`,
   ],
   'new.killed.lead': [
+    `{a} went looking for {b} {when}, and people saw {ahim} go and thought no more about it. {b} was found at {place} before dark.`,
+    `There were two of them at {place} {when}, {a} and {b}, and an axe that belonged to neither. {a} brought the axe back.`,
+    `{b} died at {place} {when}. {a} said so at the first door {ahe} came to, and then said who had done it, and it was {a}.`,
+    `{when} {a} killed {b} at {place}, and washed, and came to the meeting, and sat where {ahe} always sits.`,
+    `They had been arguing since breakfast. By noon {b} was dead at {place}, {a} was standing over {bhim}, and that was {when}.`,
+    `{a} killed {b}. It was {when}, at {place}, and a good many people had been about to go and see what the shouting was.`,
+    `Nobody saw {a} kill {b} at {place} {when}. They saw {ahim} come down the path afterwards, walking in the middle of it.`,
+    `{b} turned {bhis} back on {a} at {place} {when}. It is still not known whether that was trust or rudeness. It was a mistake.`,
+   
     `{b} was killed at {place} {when}. {a} did it, and nobody has suggested otherwise, including {a}.`,
     `{when}, {a} killed {b} at {place}. It took less time than the argument before it.`,
     `The two were seen walking to {place} together {when}, which people thought was a good sign. {a} came back alone.`,
@@ -60,6 +78,15 @@ export const ACTS: Bank = {
     `When {b} did not come home from {place} {when}, the family set out a plate anyway. It was {a} who had killed {bhim}, and the plate stayed out for a week.`,
   ],
   'new.killed.more': [
+    `{b}'s boots were still by the door. {b} had gone out in the old ones.`,
+    `{a} asked who would see to the goats, and somebody said that they would, before thinking.`,
+    `It was a clear day, and you could see {place} from every step in the village. People keep saying so.`,
+    `Somebody had asked {b} to stay for soup.`,
+    `{a} was given a chair and some water, because nobody knew what else you did.`,
+    `There had been a joke between the two of them once. No one can remember how it went.`,
+    `A shawl was put over {b} until the family came. It was a good shawl, and has not been asked for.`,
+    `People have begun to remember things {a} said years ago, and to say them in a different voice.`,
+   
     `The knife was a bread knife. The family has bought another, and does not use it.`,
     `People stood about at the edge of the field and could not think what to carry.`,
     `{b} had been to see three neighbors that morning, and had seemed much as usual.`,
@@ -76,18 +103,30 @@ export const ACTS: Bank = {
     `Who killed {b}?`, `{b} found dead at {place}; no one named`, `A killing, and forty people who saw nothing`, `{b} is dead and somebody knows why`,
   ],
   'new.killed-unknown.lead': [
+    `{when} {b} went out to {place} and was killed there. Whoever did it has a good memory for who was watching.`,
+    `{b} is dead, at {place}, {when}, and it was no accident. People have been very helpful, and none of it has helped.`,
+    `They found {b} at {place} {when}. There was one set of footprints going and the rain had seen to the rest.`,
+    `{when} someone killed {b} at {place}. The whole village went to the burying, so whoever did it was there, and sang.`,
+   
     `{b} was found at {place} {when}, killed by someone. In a village this size that is a short list, and everybody is on it.`,
     `Somebody killed {b} at {place} {when}. Everyone questioned was asleep, including two people who were questioned about it in the middle of the afternoon.`,
     `Nobody has been named for the death of {b}, who was killed at {place} {when}. Several people have been looked at.`,
   ],
   'new.killed-unknown.more': [
+    `It has been noticed who asks about it, and it has been noticed who does not.`,
+    `Three people have been named, by three people who have been named.`,
+    `Word went round that anyone who knew anything should come and say so after dark. Everyone was seen going.`,
+    `Neighbors have begun walking each other home, and then wondering about the walk back.`,
+   
     `Doors that never had bars now have bars.`,
     `At the burying, people counted who wept and who did not, and have not agreed on the count.`,
     `Whoever did it has been eating, working and wishing people good morning ever since.`,
   ],
   'new.killed-noplace.head': [`It was {a} who killed {b}`, `Now we know about {b}, and about {a}`, `{a} named as the killer of {b}`],
   'new.killed-noplace.lead': [
-    `It came out {when} that {a} killed {b}. People had been wondering out loud for years, some of them to {a}.`,
+    `For years it was put down to an accident, or to nobody. {when} it was put down to {a}, who killed {b}, and who had been to the burying.`,
+   
+    `{when} it came out that {a} killed {b}. People had been wondering out loud for years, some of them to {a}.`,
     `{b}'s killer has a name, and it is {a}. It became known {when}. {a} had helped with the search.`,
   ],
   'new.killed-noplace.more': [`{a} had carried one corner of the coffin.`, `Everyone who had suspected somebody else has been round with a cake.`],
@@ -106,13 +145,28 @@ export const ACTS: Bank = {
     `{a}'s name now comes up whenever a spoon is missing.`,
     `The two households share a wall. It is reported to be a quiet wall.`,
   ],
-  'new.burned.head': [`{a} burns down the house of {b}`, `Fire at {b}'s house was {a}'s doing`, `{b}'s house gone in a night`, `Burned out {over}: {b} loses everything but the hearth`],
+  'new.burned.head': [
+    `{a} took a lamp to {b}'s roof`,
+    `Smoke at {b}'s, and it was not supper`,
+    `{b} has a hearth, a chair, and no walls`,
+    `{a} lit it. {b} watched it go`,
+   `{a} burns down the house of {b}`, `Fire at {b}'s house was {a}'s doing`, `{b}'s house gone in a night`, `Burned out {over}: {b} loses everything but the hearth`],
   'new.burned.lead': [
+    `{when} {b} woke up warm, and that was the first sign. The house was alight, and {a} had lit it.`,
+    `It burned well, {b}'s house. It had been a dry week, {when}, and {a} had chosen it.`,
+    `{when} everyone ran with buckets to {b}'s house, except {a}, who had no need to hurry.`,
+    `{a} said that {ahe} had only wanted to frighten {b}. That was {when}, and {b} no longer has a house to be frightened in.`,
+   
     `{a} set fire to the house of {b} {when}. The roof went first, then the winter's wood, which had been stacked against the wall for convenience.`,
     `By the time the buckets came {when}, {b}'s house was a doorframe. {a} had been seen going up the path with a lamp and coming down without one.`,
     `{b} lost a house {when}, and {a} is the reason. The hearth is still standing. Somebody has already offered to buy the stones.`,
   ],
   'new.burned.more': [
+    `The door survived. It has been propped in the grass, and people still knock on it.`,
+    `Somebody saved the chair. It was not the good chair.`,
+    `{b} went through the ashes with a rake and found a spoon, a buckle, and a second spoon.`,
+    `The neighbor's thatch was wetted down just in time. The neighbor has mentioned it.`,
+   
     `The household slept in the boat shed until the thaw. A boat shed is a dry place, {b} said, for a boat.`,
     `Neighbors gave blankets, a pot, and a great deal of advice about thatch.`,
     `The smell stayed in the lane until autumn.`,
@@ -141,10 +195,16 @@ export const ACTS: Bank = {
   ],
   'new.defended.head': [`{a} stands in a doorway and turns back a crowd`, `One person said no, and it was {a}`, `{b} lives because {a} would not move`],
   'new.defended.lead': [
+    `{when} the village had made up its mind about {b}, and was on its way there. {a} was sitting on the step, peeling something, and did not get up. That was how it ended.`,
+    `{a} stood in front of {b} {when}, and said that they could come through if they liked. A good many people had come with {b} in mind. Nobody had thought about {a}.`,
+   
     `They came for {b} {when} with lamps and a rope, about half the village. {a} stood in the door and asked each of them, by name, what they meant to do first.`,
     `A crowd had decided about {b} {when}. {a} had not been asked, came anyway, and would not get out of the way. After an hour people began to remember their goats.`,
   ],
   'new.defended.more': [
+    `The lamps were carried home again, lit, which felt foolish.`,
+    `People have been to see {a} since, one at a time, to explain that they had been near the back.`,
+   
     `Nobody has since admitted to carrying the rope. It was a good rope, and it has not been claimed.`,
     `Several of the crowd have wished {b} good morning since then, a little loudly.`,
   ],
@@ -162,7 +222,7 @@ export const ACTS: Bank = {
   'new.betrayed.head': [`{a} had a lover, and now has an audience`, `{b} was the last to know about {a}`, `The matter of {a}, now everybody's matter`],
   'new.betrayed.lead': [
     `{a} had been keeping two hearths warm. {when} it came out, as it does in a village where everyone knows everyone's boots.`,
-    `It came out {when} that {a} had a lover. {b} was told by a neighbor who was sorry to have to say it and had run the whole way.`,
+    `{when} it came out that {a} had a lover. {b} was told by a neighbor who was sorry to have to say it and had run the whole way.`,
     `What {a} had been doing on those long walks became known {when}. The walks have stopped. So, largely, has conversation at home.`,
   ],
   'new.betrayed.more': [
@@ -214,20 +274,39 @@ export const ACTS: Bank = {
   ],
   'new.made-peace.head': [`{a} talks the {thing} families into peace`, `The {thing} quarrel is over, says {a}`, `{a} sat between them until they were bored of hating`],
   'new.made-peace.lead': [
+    `{when} {a} asked the {thing} families what it would take. Each side asked for the moon. {a} wrote it down, and read it out to them, slowly, and in the end they settled for a gate.`,
+    `It was {a} who stopped it. {when} {a} sat down in the lane between the {thing} houses with a loaf and a knife, and said {ahe} would be there until somebody was hungry.`,
+   
     `{a} got the {thing} families into one room {when} and stood against the door. They came out with a peace, and nobody will say what was in it.`,
     `{when} {a} walked from one house to the other eleven times, carrying one sentence each way. By night the {thing} families had stopped.`,
   ],
   'new.made-peace.more': [
+    `One uncle on each side has refused to be at peace. They have begun to go fishing together, to be angry in company.`,
+    `It was sealed with a drink. It was the first thing the two houses had agreed about, and they agreed that it was poor.`,
+   
     `Hands were shaken. Two of those present counted their fingers afterwards.`,
     `The children of both houses, it turns out, had been playing together the whole time.`,
   ],
   'new.taught.head': [
+    `Nobody asked for {craft}. Everybody wants it`,
+    `{a} would not leave it alone, and now there is {craft}`,
+    `{craft}, and how we ever managed`,
+    `Come and see what {a} has done`,
+    `The old people do not like {craft}`,
+    `Do not laugh at {a}. It works`,
+   
     `Now we have {craft}`,
     `{a} and the business of {craft}`,
     `{a} swears by {craft}, and now so does everyone`,
     `Something new, and useful, from {a}`,
     `{craft}, by way of {a}`, `{craft}: how {a} worked it out`, `They laughed at {a}. They have stopped`, `{a} has an idea, and it works`],
   'new.taught.lead': [
+    `{a} {first} {when}. {ahe} did not say anything about it for a week, in case it stopped.`,
+    `It took {a} most of a year and all of {ahis} friends. Then, {when}, {a} {first}.`,
+    `{when} there was shouting from behind {a}'s house, and people ran, thinking that it was a fire. {a} had {first}. It was the good kind of shouting.`,
+    `Three people had told {a} that it could not be done. {when} {a} {first}, and went to all three houses.`,
+    `{a} was meant to be doing something else {when}. Instead {ahe} {first}, and has been forgiven for the other thing.`,
+   
     `{when} {a} {first}. It was raining, nobody was watching, and {ahe} had to do it all again for people who said they did not believe it.`,
     `Before {a} nobody here had {craft}, and people said that they did not feel the lack. {when} {a} {first}. They feel it now, when they think back.`,
     `It began with a mistake. {a} was after something else altogether {when}, and {first}, and had the sense not to tidy it up.`,
@@ -238,6 +317,12 @@ export const ACTS: Bank = {
     `Nobody had asked {a} for {craft}. That did not stop {ahim}: {when} {a} {first}, and by the next year nobody could remember managing without.`,
   ],
   'new.taught.more': [
+    `The neighbors borrowed it to see, and that was the last {a} saw of it.`,
+    `Somebody has already found a way to hurt themselves with it.`,
+    `{a}'s own family use it when they think nobody is looking.`,
+    `A song was made about it, and left out {a}, who has noticed.`,
+    `People come and stand at the gate. They say that they were passing.`,
+   
     `The first one is kept on a shelf. It does not work, and it is dusted.`,
     `An aunt had said years ago that no good would come of {a}. The aunt now charges to show people round.`,
     `There was a meeting about whether it was allowed. It was in use at the meeting.`,
@@ -249,6 +334,10 @@ export const ACTS: Bank = {
   ],
   'new.raised-stone.head': [`{a} raises a stone at {ground}`, `A stone now stands at {ground}`, `{a} puts up a stone. It is large`],
   'new.raised-stone.lead': [
+    `{when} {a} wanted a stone put up at {ground}, and it was put up, and then it was moved a little to the left, and then it was moved back.`,
+    `It took everyone who could pull, and an ox, to get the stone to {ground} {when}. {a} walked in front and told them to mind it. The ox has not been the same.`,
+    `{a} had a stone set up at {ground} {when}. It is taller than it needs to be, and {a} says that this is what it is for.`,
+   
     `{a} raised a stone at {ground} {when}, with ropes, rollers, and relatives who had been told it would take a morning.`,
     `There is a stone at {ground} now. {a} put it there {when}, and it is not going anywhere, which was the idea.`,
   ],
@@ -259,6 +348,9 @@ export const ACTS: Bank = {
   ],
   'new.arrived.head': [`{a} came out of the sea at {place}`, `A stranger at {place}, and the stranger stayed`, `{a}: washed up, dried off, still here`],
   'new.arrived.lead': [
+    `{when} there was somebody on the beach at {place} who had not been there the day before. It was {a}, very wet, asking what sort of place this was. People looked at each other.`,
+    `{a} came in on a hatch cover at {place} {when}. The dogs found {ahim} first, and were for keeping {ahim}.`,
+   
     `{a} was found on the shingle at {place} {when}, holding a plank and speaking politely to it. The village found a blanket, then a bed, then work.`,
     `The sea put {a} ashore at {place} {when}. Nobody had ordered anyone. {a} was fed before being questioned, though not long before.`,
   ],
@@ -347,10 +439,16 @@ export const ACTS: Bank = {
   ],
   'new.hoarded.head': [`{a} had food all along`, `Under {a}'s floor: enough`, `{a} ate`],
   'new.hoarded.lead': [
+    `{when} someone went to {a}'s house to borrow a stool, and moved a sack to get at it, and it was full. It had been full all through the hunger.`,
+    `{a} had been telling everyone to be patient. {when} it was learned what {a} had been patient on.`,
+   
     `While people starved, {a} had food and hid it. It came out {when}. People had buried children within sight of that floor.`,
     `It is now known that {a} had full jars in the hungry years. {a} had even stood in line with a bowl.`,
   ],
-  'new.hoarded.more': [`Nobody shouted. They came one at a time, looked at the place under the boards, and went home.`, `{a} says there was not enough to share. It was counted, and there was.`],
+  'new.hoarded.more': [
+    `The food was shared out. It had gone off. People ate it slowly, looking at {a}.`,
+    `{a}'s cooking had been smelled at the time. People had thought that they were imagining it, as hungry people do.`,
+   `Nobody shouted. They came one at a time, looked at the place under the boards, and went home.`, `{a} says there was not enough to share. It was counted, and there was.`],
   'new.abandoned.head': [`{a} rowed home without {b}`, `{b} called out, and {a} heard`],
   'new.abandoned.lead': [
     `{a} left {b} to drown, and carried it for years. It came out {when}. {a} had heard {bhim} calling and had kept rowing, and has never slept near the water since.`,
@@ -365,6 +463,10 @@ export const ACTS: Bank = {
   'new.broke-taboo.more': [`A hen died within the month. It was an old hen, but it has been noted.`, `Asked why, {a} said {ahe} had wanted to see. Asked what {ahe} saw, {a} said, "You lot, staring."`],
   'new.blamed.head': [`{blow}: it was {a}`, `The village finds its reason, and it is {a}`, `{a} answers for {blow}`],
   'new.blamed.lead': [
+    `It had to be somebody. {when} the village went through the names, and stopped at {a}, and nobody asked for the list to be read to the end. That was for {blow}.`,
+    `{when} it was {a} they came for, over {blow}. {a} asked what {ahe} was supposed to have done, and was told that {ahe} knew.`,
+    `Nobody had seen {a} do anything. That was held against {ahim} too. {when} it was settled that {blow} was {ahis} doing.`,
+   
     `After {blow} people asked who had brought it on them. {when} they agreed that it was {a}, and that they had always half known.`,
     `Such things do not come from nowhere. {when} the village decided that {blow} had come from {a}, and it dealt with {ahim} the same evening.`,
   ],
@@ -443,6 +545,16 @@ export const ACTS: Bank = {
     `{dhe} had been meaning to leave in the spring.`,
   ],
   'dead.named': [
+    `Say the names and you will come to {x}, {xage}, and stop for a moment.`,
+    `{x}, {xage}, was thought to be out of danger.`,
+    `Nobody had been worried about {x}, who was {xage}.`,
+    `There was {x}, too, {xage} years old.`,
+    `{x} was {xage}, and is on the list between two people who could not stand each other.`,
+    `They found {x} last. {x} was {xage}.`,
+    `Of all of them it is {x}, {xage}, who gets left out, and then remembered, and then talked about for an hour.`,
+    `If you knew one of them it was probably {x}, {xage}.`,
+    `Somebody still sets a bowl for {x}, who was {xage}.`,
+   
     `Among them was {x}, {xage} years old.`,
     `{x} was one. {x} was {xage}.`,
     `People begin the list with {x}, {xage}.`,
@@ -451,12 +563,26 @@ export const ACTS: Bank = {
     `Ask who, and the first name you get is {x}, {xage}.`,
     `One of them was {x}, {xage}.`, `They included {x}, who was {xage}.`, `{x} was among them, {xage} years old.`, `The first was {x}, {xage}.`, `The one people still mention is {x}, {xage}.`],
   'new.starved.head': [
+    `{people} gone, and the pots are clean`,
+    `There was grass, and we ate it. {people} dead`,
+    `Thin soup, then no soup, then {people}`,
+    `What we did not eat, and who we lost`,
+    `{people} fewer to feed`,
+    `Nobody sat down to dinner`,
+   
     `{people} die in the thin year`,
     `There was not enough, and then there was none`,
     `The hunger, and the {people} it took`,
     `Bark, limpets, leather: how the rest of us lived`,
     `{people} dead of hunger`, `The hungry years took {people}`, `Nothing in the pot; {people} buried`, `They ate the seed. {people} died anyway`, `A thin year, and {people} lost to it`],
   'new.starved.lead': [
+    `First it was one meal a day, then it was half of one, and then {when} it was a matter of who. {people} died.`,
+    `{when} people began going to bed early, so as not to have to not eat. {people} did not get up.`,
+    `{people} died of hunger {when}. The village still talked about food the whole time, in detail, like people describing somebody they had loved.`,
+    `The goats went first, then the seed, then manners. {people} were dead of it {when}.`,
+    `{when} nobody came to the well for a week, because it was too far. It is not far. {people} were dead by the end of that season.`,
+    `{when} mothers told children that supper was a game, and the winner was whoever fell asleep first. {people} died, and not all of them were old.`,
+   
     `It is put down as {people}, {when}, for want of food. There were neighbors with food. There were not many, and they know what is said.`,
     `{when} the last sack was opened, and it was mostly sack. {people} did not see the next harvest.`,
     `{people} went {when}, quietly, the way hungry people do. The noise came later, when there was strength for it.`,
@@ -467,6 +593,14 @@ export const ACTS: Bank = {
     `There were no fires at noon {when}, because there was nothing to put on them. {people} died. Those who lived have kept the habit of wiping the bowl with a finger.`,
   ],
   'new.starved.more': [
+    `Belts were passed down, and then cooked.`,
+    `A turnip was left on a doorstep, in the dark, by somebody who has never owned up to it.`,
+    `There was a fight over a bird, and by the time it was over the bird had been eaten by a third person.`,
+    `Someone read out an old list of prices, and people wept at the butter.`,
+    `The rats left. That was thought a bad sign, and also a pity.`,
+    `People gave up salt, then talk, then stairs.`,
+    `Neighbors stopped asking what was in the pot, and then stopped asking whether there was a pot.`,
+   
     `Someone kept a tally of the turnips, and the tally has been framed.`,
     `A pig was hidden in a loft for two months. Everybody knew, and nobody said, and it was shared.`,
     `The bowls were licked. It saved water.`,
@@ -495,6 +629,11 @@ export const ACTS: Bank = {
     `First the gulls came inland {when}. Then the sky went the color of a bruise over {place}, and {people} did not live to see it clear.`,
   ],
   'new.storm.more': [
+    `Every boat was somewhere, and none of them was where it had been left.`,
+    `One wall stayed up, with the shelf on it, and a cup on the shelf.`,
+    `Fish were picked up in the lane. People were ashamed of how pleased they were.`,
+    `The rain got into the salt, and the salt got into everything.`,
+   
     `A goat was found on a roof. It would not come down for anyone it did not know.`,
     `For weeks people kept finding each other's spoons.`,
     `Two families shared a cellar that night who had not spoken for years. They still do not speak, but they nod.`,
@@ -518,11 +657,24 @@ export const ACTS: Bank = {
     `{a}'s place in the next boat stayed empty until a cousin sat in it by mistake.`,
   ],
   'new.plague.head': [
+    `{people} buried, and {sick} not finished with us`,
+    `Every house on the lane has had {sick}`,
+    `{sick} came to supper`,
+    `Keep your own cup: {sick} has taken {people}`,
+    `The digging has stopped. {people} dead of {sick}`,
+    `{sick}, and what it left`,
+   
     `{sick}: the lane is quiet, and {people} are gone`,
     `Do not shake hands: {sick} is here`,
     `{people} dead, and the doors marked`,
     `{sick} kills {people}`, `{people} dead of {sick}`, `{sick} went from door to door`, `{sick}: {people} gone, and the well still not trusted`],
   'new.plague.lead': [
+    `It was only a cough on the first day. {when} it was {sick}, and it had {people} before it was tired of us.`,
+    `{when} {sick} got in by a door that had been shut. It took {people}, and then it went, and nobody saw it go either.`,
+    `{when} there was a cloth on every other door, for {sick}. {people} died behind them. The cloths have been washed and put away, and nobody uses them.`,
+    `{people} are dead of {sick}. That was {when}. They were nursed by whoever had already had it, and by some who only said so.`,
+    `{when} it was thought unlucky to say the word, so people said "a bit tired". It was {sick}, and {people} were a bit tired, and died.`,
+   
     `{sick} came {when} and killed {people}. It began in one house with a headache, and by the new moon there was not a house without a blanket over the window.`,
     `{people} died of {sick} {when}. The strong went as fast as the weak, and the strong were more surprised.`,
     `{when} the village caught {sick}. {people} are dead. Those who nursed them say the worst of it was the quiet of the lanes.`,
@@ -532,6 +684,12 @@ export const ACTS: Bank = {
     `{people} are dead of {sick}. It came {when}, and {b} came just before it, and nobody in the village is of a mind to separate the two.`,
   ],
   'new.plague.more': [
+    `The well rope was boiled, and then so was everything else that would fit in a pot.`,
+    `Food was left at the end of the lane, and the bowls came back washed, until some of them did not.`,
+    `People slept in the boats, a rope's length from the shore, and shouted the news across.`,
+    `Somebody burned the bedding. Somebody else has asked whose bedding it was.`,
+    `For a month the only sound was the shovel, and the person with the shovel hummed.`,
+   
     `Remedies tried include onions, smoke, silence, and a sheep. The sheep is well.`,
     `Bread was left on doorsteps and pushed in with a stick.`,
     `Graves were dug by whoever could stand, and twice by someone who then needed one.`,
@@ -580,7 +738,10 @@ export const ACTS: Bank = {
     `The water at {place} turned red {when}, from the rocks out to the second swell. Those who ate from it were sorry quickly. Those who had only looked at it were sorry for longer.`,
     `{when} the sea at {place} was red as a dyer's tub. Gulls would not land on it. That was enough for most people.`,
   ],
-  'new.sign-fire.head': [`{place} burns`, `Fire takes the woods at {place}`],
+  'new.sign-fire.head': [
+    `Smoke over {place}, and then no {place}`,
+    `{place} went up like a lamp`,
+   `{place} burns`, `Fire takes the woods at {place}`],
   'new.sign-fire.lead': [
     `{place} burned {when}. You could read by it, if anyone had been in the mood. Deer stood on the beach beside the people, and neither side made anything of it.`,
     `The woods went up at {place} {when}, and the ash fell on the washing for a week. There are owls in the boat sheds now.`,
@@ -613,9 +774,15 @@ export const ACTS: Bank = {
   'new.feat-row.lead': [`{a} rowed out {when} until there was no island behind {ahim}, and kept on. Nine days later {ahe} rowed back in. Asked what was out there, {ahe} asked for soup.`, `{when} {a} took a boat past the point where the island goes under the horizon. No one had done it on purpose before and come back to be asked about it.`],
   'new.feat-climb.head': [`{a} has been to the top of {place}`, `{place} climbed. {a} says the view is mostly sea`],
   'new.feat-climb.lead': [`{a} climbed {place} {when}, up the side that goats refuse. From the top {ahe} waved. The village waved back, and only then thought about how {ahe} would get down.`, `Nobody had ever stood on top of {place}. {when} {a} did, for about as long as it takes to be cold.`],
-  'new.feat-winter.head': [`{a} spends a whole winter alone at {place}`, `{a} went out in autumn and came home in spring`],
+  'new.feat-winter.head': [
+    `{a} went to {place} to be alone, and managed it until the thaw`,
+    `One winter, one person, {place}: {a} did it`,
+   `{a} spends a whole winter alone at {place}`, `{a} went out in autumn and came home in spring`],
   'new.feat-winter.lead': [`A whole winter alone at {place}: {a} did it {when}. {ahe} came home thinner, with a beard of ice on {ahis} hood, and found everyone talking too loudly.`, `{when} {a} walked out to {place} with a knife and a blanket, saying {ahe} would be back in spring. Bets were made. {ahis} own mother lost.`],
-  'new.feat-stone.head': [`{a} carries a boulder to the top of {place}`, `There is a boulder on {place}. It was not there before {a}`],
+  'new.feat-stone.head': [
+    `{a} and a very large stone go up {place}`,
+    `Up {place} with a boulder went {a}`,
+   `{a} carries a boulder to the top of {place}`, `There is a boulder on {place}. It was not there before {a}`],
   'new.feat-stone.lead': [`{a} carried a boulder up {place} {when}. It took all day. No reason was given, and by noon nobody cared about the reason.`, `{when} a crowd followed {a} up {place}, silent, while {ahe} carried a stone the size of a sheep. At the top {ahe} put it down and there was nothing to say, so they cheered.`],
   'new.feat.more': [
     `Boys have been trying smaller versions of it ever since, with smaller results.`,

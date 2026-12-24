@@ -52,13 +52,15 @@ DECISIONS.md for why things are as they are.
 - `src/report/`: all wording. `words.ts` (true events), `tell.ts` (beliefs),
   `marvels.ts` (wording of marvels), `lives.ts` (following one person),
   `chronicle.ts`, `legend.ts` (ranking, verdicts), `metrics.ts` (batch numbers).
-- `src/news/`: the newspaper. `press.ts` (start here: prints one issue, or all ten),
+- `src/news/`: the newspaper. `press.ts` (start here: prints one issue, or all ten, or moves on a few years),
   `known.ts` (what the village knows), `angles.ts` (finds, ranks and writes stories),
   `chain.ts` (causes and consequences), `voice.ts` (editor, name, eight voices), `items.ts`
   (small print), `vars.ts` (values for the holes), `write.ts` (picks unused fragments, fills
-  holes), `text.ts` (plain text), `variety.ts` (repetition measures).
+  holes), `facts.ts` (kin, orphans and head counts for killings and disasters), `text.ts` (plain
+  text), `variety.ts` (repetition measures).
 - `src/news/bank/`: every fragment, as data. A slot is a name and a list of lines. A line is
-  skipped when a hole in it has no value.
+  skipped when a hole in it has no value. `facts.ts` there also holds `quote.later.*`, for people
+  who were not present.
 - `src/web/`: the page. `main.ts` (address, buttons), `paper.ts` (HTML), `style.css` (one look
   per voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/cli/`: thin wrappers.

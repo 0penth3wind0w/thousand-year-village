@@ -1,5 +1,5 @@
 /** Choosing fragments and filling them in. Uses a hash of the seed, never the engine's generator. */
-import type { Figure, Id } from '../engine/types.ts';
+import type { Figure, Id, Person, Trait } from '../engine/types.ts';
 import { BANK } from './bank/index.ts';
 import type { Village } from './known.ts';
 import type { Archive, Source, Voice } from './types.ts';
@@ -25,9 +25,23 @@ export const mark = (id: Id): string => `\u0001${id}\u0002`;
 const MARK = /\u0001(\d+)\u0002/g;
 const ORDINALS = ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'];
 
-export function fullName(v: Village, id: Id): string {
+/** What people call each other when half the lane has the same surname. */
+const BYNAMES = ['Red', 'Long', 'Little', 'Tall', 'Quick', 'Crooked', 'Barefoot', 'Loud', 'Left-Handed', 'Freckled', 'Whistling', 'Short', 'Squinting', 'Early', 'Humming', 'Big', 'Sandy', 'Lanky', 'Sleepy', 'Broad', 'Windy', 'Dusty', 'Upright', 'Gray'];
+const NAMED: Partial<Record<Trait, string>> = { wrathful: 'Hot', bold: 'Brave', generous: 'Kind', pious: 'Solemn', curious: 'Asking', proud: 'High', stern: 'Straight', sly: 'Smiling', restless: 'Walking', boastful: 'Shouting', greedy: 'Counting' };
+/** Depends only on what was so at the person's birth, so it never changes from issue to issue. */
+function byname(v: Village, p: Person): string {
+  const h = hash(v.w.seed, p.id, 'byname');
+  // One in three. If everybody had one it would help nobody.
+  if (p.origin !== 'born' || p.born <= 100 || h % 3 > 0) return '';
+  let kin = 0, all = 0;
+  for (const x of v.w.people) if (x.id < p.id && (x.died === null || x.died >= p.born) && (x.left === null || x.left >= p.born)) { all++; if (x.family === p.family) kin++; }
+  if (all < 20 || kin / all < 0.2) return '';
+  return `${((h >>> 8) % 3 === 0 ? NAMED[p.traits[0]] : undefined) ?? BYNAMES[(h >>> 3) % BYNAMES.length]!} `;
+}
+export const plainName = (v: Village, id: Id): string => fullName(v, id, false);
+export function fullName(v: Village, id: Id, by = true): string {
   const p = v.w.people[id]!;
-  return `${p.name} ${v.w.families[p.family]!.name}${p.ord > 1 ? ` the ${ORDINALS[p.ord] ?? `${p.ord}th`}` : ''}`;
+  return `${by ? byname(v, p) : ''}${p.name} ${v.w.families[p.family]!.name}${p.ord > 1 ? ` the ${ORDINALS[p.ord] ?? `${p.ord}th`}` : ''}`;
 }
 export const familyName = (v: Village, id: Id): string => v.w.families[id]!.name;
 export const figure = (v: Village, f: Figure | null | undefined): string | null =>
@@ -50,6 +64,9 @@ export function nameAll(v: Village, texts: string[]): string[] {
 export function tidy(text: string): string {
   return text
     .replace(/\s+/g, ' ').trim()
+    // The dead are usually several, and the lines are written for that.
+    .replace(/\b(one (?:person|death)(?: fewer)?) (were|are|have)\b/gi, (_, one: string, verb: string) => `${one} ${verb === 'were' ? 'was' : verb === 'are' ? 'is' : 'has'}`)
+    .replace(/\b(there|now) (were|are) (one (?:person|death))\b/gi, (_, a: string, verb: string, one: string) => `${a} ${verb === 'were' ? 'was' : 'is'} ${one}`)
     // Not after a closing quote: "How?" said Wod.
     .replace(/(^["']?|[.!?]\s+["']?)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
     .replace(/(^|[\s(\u2014])"/g, '$1\u201c').replace(/"/g, '\u201d')
@@ -67,7 +84,8 @@ export class Desk {
 
   /**
    * The best fragment for the first of these slots that has one: every hole must be filled,
-   * unused beats used, and among equals the seed decides.
+   * unused beats used, and among equals the seed decides. Each seed starts with its own third of
+   * every slot, so that readers who go on to the next village meet mostly new lines.
    */
   pick(keys: string | readonly string[], vars: Vars, salt: string | number): Fragment | null {
     const all = { ...this.common, ...vars };
@@ -83,7 +101,8 @@ export class Desk {
           const chance = hash(this.v.w.seed, this.issue, salt, id) / 4294967296;
           // Fragments that name a cause or a person say more than ones that fit anything.
           const said = Math.min(3, new Set(holes(text)).size) * 0.06 + (slot.includes('@') ? 0.35 : 0);
-          const score = times * 10 + (last === this.issue ? 100 : last > 0 ? 6 / (this.issue - last + 1) : 0) + chance - said;
+          const own = i % 3 === this.v.w.seed % 3 ? 0 : 1.2;
+          const score = times * 10 + own + (last === this.issue ? 100 : last > 0 ? 6 / (this.issue - last + 1) : 0) + chance - said;
           if (score < bestScore) { bestScore = score; best = { id, text }; }
         }
       }

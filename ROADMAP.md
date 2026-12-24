@@ -1,49 +1,63 @@
 # Roadmap
 
 Done: Stage 1 (simulation), Stage 2 (memory and distortion), a round on the stories, and
-Stage 3 (the newspaper). Next: Stage 4 (the daily object).
+Stage 3 (the newspaper, in two rounds). Next: Stage 4 (the daily object).
 
 ## Stage 3: the newspaper
 
 One static page with ten issues, one per century. How to view it is in README.md.
 
-100 villages (`npm run variety -- --runs 100`), 1,000 issues, 4,514 stories:
+100 villages (`npm run variety -- --runs 100`), 1,000 issues, 4,547 stories. The last column is
+60 villages never used while writing (`--from 40001 --runs 60`):
 
-| Measure | Result |
-|---|---|
-| Issues with 3, 4 and 5 stories | 80, 326, 594 |
-| Kinds of story per village (median) | 19 |
-| Kinds of lead per village (median) | 7 |
-| Names the paper goes by per village (median) | 8 |
-| Stories per village that follow up an earlier one (median) | 7 |
-| Fragments used again within a village, stories | 4.3% (worst village 10.0%) |
-| Fragments used again within a village, small print | 14.9% (worst 18.8%) |
-| Words per issue | about 1,000 |
+| Measure | Seeds 1-100 | Unused seeds |
+|---|---|---|
+| Issues with 3, 4 and 5 stories | 52, 349, 599 | 37, 209, 354 |
+| Kinds of story per village (median) | 21 | 21 |
+| Kinds of lead per village (median) | 7 | 7 |
+| Names the paper goes by per village (median) | 8 | 8 |
+| Stories per village that follow up an earlier one (median) | 6 | 7 |
+| Fragments used again within a village, stories | 0.7% (worst 3.4%) | 0.5% (worst 3.1%) |
+| Fragments used again within a village, small print | 2.4% (worst 5.3%) | 2.6% (worst 5.1%) |
+| Story lines already met in the village before | 10.5% (worst 15.7%) | 10.3% (worst 17.3%) |
+| Words per issue | about 1,090 | about 1,090 |
 
-The bank holds 2,316 hand-written fragments, of which 1,974 were printed at least once.
+The bank holds 3,290 hand-written fragments, of which 2,946 were printed at least once.
 
-All ten issues were read for 12 seeds, apart from parts of 42 and 202, with fixes after each
-round. Last read, and new at the time: 611, 1204, 1777, 2468, 9999, then 3141 and 8080.
+A second round after the first version fixed what was listed here as weak:
+- Neighboring villages shared 40% of their story lines. Now it is about 10%: there are almost 1,000
+  more fragments, and each seed starts with its own third of every slot.
+- 44% of the quotes about disasters and crimes came from people who had not been there. Now those
+  who were speak as witnesses, and the rest say how they heard of it.
+- Killings say who the two were to each other, who was left, and what became of the killer.
+  Disasters say what they cost the village, a family, or the children.
+- Every marvel has at least three tellings, so one that lasts 500 years is not told in the same words.
+- Sacrifices, hidden food, forbidden acts and people who rowed away were hardly ever printed.
+- Some people in crowded families go by a byname. The first issue no longer leads with gossip.
+- Once the founding is forgotten, "How we began" can quote the paper's own old pages.
 
 Good ones to read:
+- Seed 6001: a killing at Whale Bay becomes a ghost, a forbidden bay, and bread turned to stone.
 - Seed 7: Momed Nadell, a killer, is blamed for plague and hunger for centuries.
-- Seed 2468: a killing becomes a ghost, then a name nobody may say, then a faith that splits.
 - Seed 8080: one bay is a murder scene, then forbidden, then the source of a plague.
-- Seed 303: a rescue from drowning becomes a raising from the dead.
+- Seed 8101: one family's feuds, from a killing between cousins in year 96 to a battle in 986.
+
+Read in full in the second round: 6001, 8101 and 8102, with parts of 5001, 5002 and 6003. The final
+code was then scanned for slips in 100 more villages, not read.
 
 Weak:
-- **The jokes are the same jokes in every village.** By the third village a reader will know the
-  aunt who charges to show people round, and the sheep that is well.
-- Routine hunger, sickness and storm stories differ in wording more than in substance.
-- Many killings have no known cause, and those stories stop short.
-- One family often fills a late village, so four people in a story can share a surname.
-- A few first issues lead with something slight, such as a rumor about the elder (seed 3141).
-- "How we began" becomes a shrug in villages that forget their founding early.
-- 118 of 860 slots were never printed in 100 villages, mostly legends about deeds that seldom
-  become legends.
+- A reader who plays many villages will still learn the shapes: an issue is a lead, a quote, an
+  aside. New lines help less with each round. Player objects (Stage 4) should help more.
+- One family often fills a late village. Bynames help, but four Yavands in a story is still a lot.
+- About 95 of 886 slots were not printed in 100 villages. They are for deeds and marvels that
+  seldom arise in the simulation, such as the sealskin and the sleeper. When villagers believe a
+  marvel, it does get printed.
 
-Not checked: the page on a real phone, in Safari or in Firefox. It was checked in Chromium at
-widths from 320 to 1920 pixels.
+**Browser check: passed** in Chromium 159, Firefox 162 and WebKitGTK 2.52 (Safari's engine): same
+text as Node for three villages, arrow keys, Back, no sideways scrolling, no errors. With the
+processor slowed six times, like a cheap phone, the first issue took 2.3 seconds and a jump
+straight to century 10 took 15. The page counts the years meanwhile and its buttons keep working.
+Not checked: a real phone, and Safari on an Apple device.
 
 
 ## The engine (0.9.0)

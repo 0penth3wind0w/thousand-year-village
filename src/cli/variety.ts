@@ -3,7 +3,7 @@ import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker } from 'node:worker_threads';
 import { BANK } from '../news/bank/index.ts';
 import { printAll } from '../news/press.ts';
-import { variety, type Variety } from '../news/variety.ts';
+import { overlap, variety, type Variety } from '../news/variety.ts';
 import { args } from './args.ts';
 
 if (isMainThread) {
@@ -55,6 +55,10 @@ function report(all: Variety[], from: number, slots: number): void {
   row('Fragments reused, small print', (m) => 100 * m.repeatItems, 1, '%');
   row('Fragments reused inside one issue (stories)', (m) => m.sameWithin);
   row('Same sentence word for word, stories', (m) => 100 * m.sameSentences, 1, '%');
+  if (runs > 1) {
+    const v = all.slice(1).map((m, i) => 100 * overlap(m, all[i]!)).sort((a, b) => a - b);
+    console.log(`${'Lines already met in the village before'.padEnd(46)} ${[v[0]!, v[v.length >> 1]!, v[v.length - 1]!].map((x) => `${x.toFixed(1)}%`.padStart(8)).join('')}`);
+  }
   console.log(`\nStories:  ${shares(sum((m) => m.kinds))}`);
   console.log(`Leads:    ${shares(sum((m) => m.leads))}`);
   console.log(`Voices:   ${shares(sum((m) => m.voices))}`);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createWorld, runThrough } from '../src/engine/index.ts';
 import type { TrueEvent } from '../src/engine/types.ts';
 import { BANK } from '../src/news/bank/index.ts';
-import { newArchive, nextIssue, openPress, printAll, printIssue } from '../src/news/press.ts';
+import { advance, ISSUES, newArchive, nextIssue, openPress, printAll, printIssue } from '../src/news/press.ts';
 import { variety } from '../src/news/variety.ts';
 import { holes } from '../src/news/write.ts';
 import { noSecrets } from './check-paper.ts';
@@ -20,6 +20,39 @@ describe('the newspaper', () => {
     const again = JSON.parse(JSON.stringify(press)) as typeof press;
     expect(nextIssue(again)).toEqual(nextIssue(press));
   });
+
+  it('prints the same in small steps as in whole centuries', () => {
+    const press = openPress(11);
+    while (press.issues.length < 3) advance(press, 7);
+    const whole = openPress(11);
+    for (let i = 0; i < 3; i++) nextIssue(whole);
+    expect(press.issues).toEqual(whole.issues);
+    expect(JSON.stringify(press.world)).toBe(JSON.stringify(whole.world));
+  });
+
+  it('quotes nobody as a witness to something before their time', () => {
+    let checked = 0, later = 0;
+    for (const seed of [3, 12]) {
+      const press = openPress(seed);
+      while (press.issues.length < ISSUES) {
+        const issue = nextIssue(press), w = press.world;
+        for (const s of issue?.stories ?? []) {
+          const first = s.sources[0]!;
+          if (first.kind !== 'belief' || !w.versions[first.version]) continue;
+          const root = w.events[w.versions[first.version]!.roots[0]!]!;
+          if (root.year <= issue!.year - 100) continue;
+          if (s.fragments.some((f) => f.startsWith('quote.later'))) { later++; continue; }
+          if (!s.fragments.some((f) => /^quote\.(disaster|crime|kindness|feat|blood)/.test(f))) continue;
+          const said = s.paragraphs.join(' ').match(/ said [^.]*?, (\d+)/);
+          if (!said) continue;
+          checked++;
+          expect(issue!.year - Number(said[1]), `${seed} ${issue!.year} ${s.headline}`).toBeLessThanOrEqual(root.year - 6);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(5);
+    expect(later).toBeGreaterThan(0);
+  }, 20_000);
 
   it('only reads the world', () => {
     const w = runThrough(createWorld(42), 300), before = JSON.stringify(w);
