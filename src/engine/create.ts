@@ -17,7 +17,7 @@ export function createWorld(seed: number, inputs: readonly PlayerInput[] = []): 
     households: {}, nextHousehold: 0, nextItem: 0,
     climate: bell(rng) * 0.3, climateEvent: null, climateMark: 0, elder: null, feuds: [], crafts: {}, lostCrafts: {}, diseases: [],
     famine: null, lastFamine: null, lastFailure: null, lastStorm: null, lastPlague: null, lastBoat: null, lastMonument: -100,
-    events: [], versions: {}, nextVersion: 0, customs: [], tides: [], census: [],
+    events: [], versions: {}, nextVersion: 0, customs: [], tides: [], toldUpTo: 0, untold: [], census: [],
   };
   w.island = newName(w, 'place').name;
   w.village = newName(w, 'place').name;

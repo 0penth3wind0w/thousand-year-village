@@ -114,14 +114,14 @@ export function arrivals(w: WorldState): { person: Person; event: Id } | null {
         born: int(w.rng, first, last), family: parent.family, household: h, origin: 'returner',
         mother: parent.sex === 'f' ? parent.id : null, father: parent.sex === 'm' ? parent.id : null,
       });
-      const why = [...w.events].reverse().find((e) => (e.type === 'exile' || e.type === 'departure') && e.who.some((x) => x.person === parent.id && x.role !== 'elder'));
+      const why = [...w.events].reverse().find((e) => e.who.some((x) => x.person === parent.id && ((e.type === 'exile' && x.role === 'guilty') || (e.type === 'scapegoat' && x.role === 'blamed') || (e.type === 'departure' && x.role === 'leaver'))));
       const ev = emit(w, {
         type: 'return', weight: 4.5, place: land, who: [[p, 'returner'], [parent, 'parent']], causes: because(why?.id),
-        effects: [{ kind: 'arrived', person: p.id }], data: { exile: why?.type === 'exile' ? 1 : 0, years: w.year - parent.left! },
+        effects: [{ kind: 'arrived', person: p.id }], data: { exile: why?.type === 'exile' ? 1 : why?.type === 'scapegoat' ? 2 : 0, years: w.year - parent.left! },
       });
-      if (why?.type === 'exile') {
+      if (why && why.type !== 'departure') {
         // The child was raised on one side of the story.
-        const wronged = why.who.find((x) => x.role === 'wronged' || x.role === 'elder');
+        const wronged = why.who.find((x) => x.role === 'wronged' || x.role === 'elder' || x.role === 'accuser');
         const heir = wronged ? living(w).find((x) => age(w, x) >= ADULT && x.family === person(w, wronged.person).family && x.family !== p.family) : undefined;
         if (heir) addGrudge(w, p, heir, 5, ev);
       }

@@ -166,12 +166,17 @@ export function settleHousehold(w: WorldState, h: Household, old: Person, ev: Tr
   const others = homes(w).filter((o) => o.id !== h.id && grown(w, o).length > 0);
   const target = taker ? home(w, taker) : orphans.length > 0
     ? weighted(w.rng, others, (o) => (has(person(w, o.head), 'generous') ? 4 : 1) / (1 + o.hunger * 4)) : null;
+  if (!target && orphans.length > 0) {
+    // Only children are left in the village. The eldest carries on alone.
+    h.head = orphans.slice().sort((a, b) => a.born - b.born || a.id - b.id)[0]!.id;
+    return;
+  }
   delete w.households[h.id];
   if (!target) return;
   if (orphans.length > 0) {
     for (const o of orphans) { o.household = target.id; target.members.push(o.id); }
     emit(w, {
-      type: 'adoption', weight: 1 + Math.min(2, orphans.length * 0.4), causes: because(ev?.id),
+      type: 'adoption', weight: 1 + Math.min(2, orphans.length * 0.4), causes: ev ? because(ev.id) : [condition('kinship')],
       who: [[target.head, 'guardian'], ...orphans.map((o): [Person, string] => [o, 'orphan'])],
     });
   }

@@ -1,5 +1,6 @@
 /** Turning true events into plain sentences. Pure: never uses the generator. */
 import { CRAFTS } from '../engine/crafts.ts';
+import { customName, describeCustomEvent, tell } from './tell.ts';
 import type { Cause, Id, Person, Trait, TrueEvent, WorldState } from '../engine/types.ts';
 
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
@@ -7,15 +8,20 @@ const ORDINALS = ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Sevent
 
 export const p = (w: WorldState, id: Id): Person => w.people[id]!;
 export const first = (w: WorldState, id: Id): string => p(w, id).name;
-export function full(w: WorldState, id: Id): string {
+/** Full name. Before `at`, the founder of a branch still carries the old family name. */
+export function full(w: WorldState, id: Id, at?: TrueEvent): string {
   const x = p(w, id);
-  return `${x.name} ${w.families[x.family]!.name}${x.ord > 1 ? ` the ${ORDINALS[x.ord] ?? `${x.ord}th`}` : ''}`;
+  let f = w.families[x.family]!;
+  if (at && f.founder === id && f.parent !== null && at.type !== 'house-split' && (at.year < f.founded || at.type.startsWith('inheritance'))) f = w.families[f.parent]!;
+  return `${x.name} ${f.name}${x.ord > 1 ? ` the ${ORDINALS[x.ord] ?? `${x.ord}${x.ord % 100 > 10 && x.ord % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][x.ord % 10] ?? 'th'}`}` : ''}`;
 }
 export const family = (w: WorldState, id: Id): string => `the ${w.families[id]!.name} family`;
 export const place = (w: WorldState, id: Id | null): string => (id === null ? 'the village' : w.places[id]!.name);
 export const list = (xs: string[]): string =>
   xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+/** Lower the first letter only when it starts an ordinary word. */
+const lower = (s: string): string => (/^(An?|The) /.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const SMALL = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 export const num = (n: number): string => SMALL[n] ?? String(n);
 export const people = (n: number): string => (n === 1 ? 'one person' : `${num(n)} people`);
@@ -44,7 +50,7 @@ const crimeText = (c: unknown): string => ({ murder: 'murder', theft: 'theft', a
 
 /** One full sentence about a true event. */
 export function describe(w: WorldState, e: TrueEvent): string {
-  const n = (r: string): string => { const id = role(e, r); return id === null ? 'someone' : full(w, id); };
+  const n = (r: string): string => { const id = role(e, r); return id === null ? 'someone' : full(w, id, e); };
   const d = e.data;
   const dead = Number(d['deaths'] ?? 0);
   const at = place(w, e.place);
@@ -109,10 +115,10 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'heirloom': return `${n('maker')} made ${article(String(d['item']))} of rare beauty.`;
     case 'monument': return d['why'] === 'dead' ? `${n('raiser')} raised a stone at ${place(w, w.places[e.place!]!.size)} for the dead.` : `${n('raiser')} raised a stone at ${place(w, w.places[e.place!]!.size)}, hoping never to be forgotten.`;
     case 'castaway': return `${list(e.who.map((x) => full(w, x.person)))} washed ashore at ${at} and stayed.`;
-    case 'return': return `${n('returner')}, child of the ${d['exile'] ? 'banished' : 'long-departed'} ${n('parent')}, came back to ${w.village}.`;
+    case 'return': return `${n('returner')}, child of the ${d['exile'] === 2 ? 'driven-out' : d['exile'] ? 'banished' : 'long-departed'} ${n('parent')}, came back to ${w.village}.`;
     case 'departure': return `${n('leaver')} sailed away from ${at} and was never seen again.`;
     case 'input': return `A strange object was found: ${d['object']}.`;
-    default: return `${e.type}.`;
+    default: return describeCustomEvent(w, e);
   }
 }
 
@@ -137,7 +143,7 @@ function secretText(w: WorldState, e: TrueEvent): string {
 
 /** A short noun phrase for use after "because of". */
 export function brief(w: WorldState, e: TrueEvent): string {
-  const n = (r: string): string => { const id = role(e, r); return id === null ? 'someone' : full(w, id); };
+  const n = (r: string): string => { const id = role(e, r); return id === null ? 'someone' : full(w, id, e); };
   const y = `in year ${e.year}`;
   switch (e.type) {
     case 'founding': return 'the founding';
@@ -178,6 +184,18 @@ export function brief(w: WorldState, e: TrueEvent): string {
     case 'departure': return `${n('leaver')} leaving ${y}`;
     case 'monument': return `the raising of ${place(w, e.place)} ${y}`;
     case 'birth': return `the birth of ${n('child')} ${y}`;
+    case 'custom': case 'religion': return `the start of ${customName(w, w.customs[Number(e.data['custom'])]!, e.year)} ${y}`;
+    case 'custom-changed': return `the renaming of ${customName(w, w.customs[Number(e.data['custom'])]!, e.year)} ${y}`;
+    case 'custom-end': return `the end of ${customName(w, w.customs[Number(e.data['custom'])]!, e.year)} ${y}`;
+    case 'taboo-broken': return `${n('breaker')} breaking ${customName(w, w.customs[Number(e.data['custom'])]!, e.year)} ${y}`;
+    case 'feast-blood': return `the killing of ${n('victim')} at the feast ${y}`;
+    case 'schism': return `the split among believers ${y}`;
+    case 'slander': return `an insulting story ${n('teller')} told ${y}`;
+    case 'scapegoat': return `the village turning on ${n('blamed')} ${y}`;
+    case 'gift': return `${n('giver')} feeding ${n('receiver')}'s household ${y}`;
+    case 'rescue': return `${n('hero')} saving ${n('saved')} ${y}`;
+    case 'house-split': return `the founding of the ${e.data['name']} family ${y}`;
+    case 'feud-end': return `the end of the ${e.data['a']}-${e.data['b']} feud ${y}`;
     default: return `what happened ${y}`;
   }
 }
@@ -185,24 +203,24 @@ export function brief(w: WorldState, e: TrueEvent): string {
 const CONDITIONS: Record<string, string> = {
   hunger: 'hunger', plenty: 'a good store of food', crowding: 'too many people for the land', 'cold-years': 'cold years', 'warm-years': 'warm years',
   'land-shortage': 'a shortage of land', overfishing: 'overfishing', 'bare-woods': 'bare woods', 'chance-weather': 'the weather', kinship: 'blood ties',
-  poverty: 'poverty', accident: 'a lucky accident', desire: 'love', age: 'old age',
+  poverty: 'poverty', accident: 'a lucky accident', envy: 'envy', desire: 'love', age: 'old age',
 };
 const WANT_TEXT: Record<string, string> = {
   land: 'wanted land', wealth: 'wanted to be rich', love: 'was in love', revenge: 'wanted revenge', lead: 'wanted to lead', children: 'wanted children',
   knowledge: 'wanted to understand things', leave: 'longed to leave', remembered: 'wanted to be remembered', peace: 'wanted peace',
 };
-export function causeText(w: WorldState, c: Cause): string {
+export function causeText(w: WorldState, c: Cause, year: number): string {
   switch (c.kind) {
     case 'event': return brief(w, w.events[c.event]!);
     case 'condition':
       if (c.is === 'trait') return `${first(w, c.person!)} was ${TRAIT_TEXT[c.trait!]}`;
       if (c.is === 'want') return `${first(w, c.person!)} ${WANT_TEXT[c.want!]}`;
       return CONDITIONS[c.is] ?? c.is;
-    case 'belief': return 'an old story';
-    case 'custom': return 'a custom';
+    case 'belief': return `the story that ${lower(tell(w, w.versions[c.version]!.claim).split('. ')[0]!.replace(/\.$/, ''))}`;
+    case 'custom': return customName(w, w.customs[c.custom]!, year);
     case 'input': return 'an object left on the shore';
   }
 }
 /** Causes worth printing. Weather by itself explains nothing. */
 export const causesText = (w: WorldState, e: TrueEvent): string[] =>
-  e.causes.filter((c) => !(c.kind === 'condition' && ['chance-weather', 'plenty', 'age'].includes(c.is))).map((c) => causeText(w, c));
+  e.causes.filter((c) => !(c.kind === 'condition' && ['chance-weather', 'plenty', 'age'].includes(c.is))).map((c) => causeText(w, c, e.year));

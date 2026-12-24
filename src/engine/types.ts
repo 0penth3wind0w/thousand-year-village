@@ -87,7 +87,7 @@ export interface Place {
 
 export type ConditionKind =
   | 'hunger' | 'plenty' | 'crowding' | 'cold-years' | 'warm-years' | 'land-shortage' | 'overfishing'
-  | 'bare-woods' | 'trait' | 'want' | 'age' | 'chance-weather' | 'kinship' | 'law-of-the-elder' | 'poverty' | 'desire' | 'accident';
+  | 'bare-woods' | 'trait' | 'want' | 'age' | 'chance-weather' | 'kinship' | 'law-of-the-elder' | 'poverty' | 'desire' | 'accident' | 'envy';
 export type Cause =
   | { kind: 'event'; event: Id }
   | { kind: 'condition'; is: ConditionKind; person?: Id; trait?: Trait; want?: WantKind }
@@ -128,7 +128,7 @@ export type EventType =
   | 'discovery' | 'lost-craft' | 'heirloom' | 'monument' | 'castaway' | 'return' | 'departure'
   | 'input'
   // customs (Stage 2)
-  | 'custom' | 'custom-end' | 'slander' | 'taboo-broken' | 'scapegoat' | 'schism' | 'religion' | 'feast-blood';
+  | 'custom' | 'custom-changed' | 'custom-end' | 'slander' | 'taboo-broken' | 'scapegoat' | 'schism' | 'religion' | 'feast-blood';
 
 export interface Participant { person: Id; role: string }
 
@@ -154,14 +154,14 @@ export interface PlayerInput { year: number; kind: 'object'; object: string; pla
 // ---------- Beliefs (Stage 2) ----------
 
 export type Act =
-  | 'founded' | 'starved' | 'storm' | 'drowned' | 'plague' | 'failed-harvest' | 'plenty' | 'stole' | 'killed' | 'burned'
+  | 'founded' | 'starved' | 'storm' | 'drowned' | 'plague' | 'failed-harvest' | 'stole' | 'killed' | 'burned'
   | 'fed' | 'saved' | 'wed' | 'betrayed' | 'banished' | 'put-to-death' | 'spared' | 'warred' | 'made-peace' | 'taught'
-  | 'raised-stone' | 'arrived' | 'left' | 'ruled' | 'split' | 'seized' | 'broke-taboo' | 'blamed';
+  | 'raised-stone' | 'arrived' | 'left' | 'overthrew' | 'split' | 'seized' | 'hoarded' | 'abandoned' | 'broke-taboo' | 'blamed';
 export interface Figure { person?: Id; family?: Id }
 export type Deed =
   | 'stole-food' | 'shed-blood' | 'broke-oath' | 'turned-away-guest' | 'fouled-spring' | 'cursed' | 'hid-food'
-  | 'shared-food' | 'made-peace' | 'saved-life' | 'crossed-taboo' | 'burned-house' | 'took-land' | 'gave-craft';
-export interface Because { deed: Deed; who: Figure; year: number | null }
+  | 'shared-food' | 'made-peace' | 'saved-life' | 'crossed-taboo' | 'burned-house' | 'left-to-drown' | 'took-land' | 'gave-craft';
+export interface Because { deed: Deed; who: Figure; year: number | null; craft?: string }
 export type MoralKind =
   | 'shun-place' | 'shun-food' | 'shun-family' | 'share-food' | 'punish-theft' | 'punish-blood' | 'forgive-debts'
   | 'honor' | 'remember' | 'bar-from-rule' | 'welcome-strangers' | 'keep-peace';
@@ -216,9 +216,13 @@ export interface Custom {
   /** The version believed when the custom began, and the one that explains it now. */
   founding: Id; story: Id;
   begun: number; ended: number | null; event: Id;
+  /** Earlier forms of the rule. A feast can change whom it honors. */
+  was: { until: number; moral: Moral }[];
   season: Season; weak: number; breaches: number;
   /** Religion: the custom's member customs and its keeper. */
   parts: Id[]; keeper: Id | null;
+  /** Latest known breach, until the village forgets it. */
+  breach: Id | null;
 }
 export interface Tide { key: string; since: number }
 
@@ -258,6 +262,8 @@ export interface WorldState {
   nextVersion: number;
   customs: Custom[];
   tides: Tide[];
+  /** Events up to here have been turned into first accounts; `untold` waits for an ending. */
+  toldUpTo: Id; untold: Id[];
   /** Population at the end of each year. */
   census: number[];
 }

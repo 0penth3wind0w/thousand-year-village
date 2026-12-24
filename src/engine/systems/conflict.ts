@@ -1,7 +1,7 @@
 /** Theft, debts, violence, judgement, feuds. All of it starts from need, a grudge or an earlier event. */
 import {
   addGrudge, adults, age, because, condition, customOf, emit, feudBetween, giveSecret, grown, grudgeAgainst, has, home, homes,
-  isHere, living, nearKin, person, placesOf, rnd, roll, stores, strongestGrudge, trait, wants,
+  isHere, living, nearKin, outdoors, person, placesOf, rnd, roll, stores, strongestGrudge, trait, wants,
 } from '../core.ts';
 import { kill, leave } from '../people.ts';
 import { pick, shuffle, weighted } from '../rng.ts';
@@ -34,6 +34,7 @@ function steal(w: WorldState, thief: Person, headId: number, lawCause: Cause[]):
   const causes: Cause[] = [
     ...(hungry ? hungerCause(w, thief) : []), ...trait(thief, 'greedy', 'sly', 'bold'), ...wants(thief, 'wealth'), ...because(g?.event),
   ];
+  if (causes.length === 0) causes.push(condition('envy', thief));
   const item = !hungry && from.items.length > 0 ? from.items.shift()! : null;
   const amount = item ? 0 : from.food * 0.3;
   if (item) to.items.push(item); else { from.food -= amount; to.food += amount; }
@@ -121,10 +122,10 @@ export function violence(w: WorldState): void {
     const foe = person(w, g.against);
     if (!isHere(foe) || foe.household === p.household) continue;
     const feud = feudBetween(w, p.family, foe.family);
-    const heat = 0.0042 * g.weight * (has(p, 'wrathful') ? 2 : has(p, 'patient') ? 0.25 : has(p, 'humble') ? 0.5 : 1) * (p.want.kind === 'revenge' ? 1.8 : 1)
+    const heat = 0.0042 * g.weight * (has(p, 'wrathful') ? 1.5 : has(p, 'proud') || has(p, 'loyal') ? 1.3 : has(p, 'patient') ? 0.25 : has(p, 'humble') ? 0.5 : 1) * (p.want.kind === 'revenge' ? 1.8 : 1)
       * (feud ? 1.5 : 1) * (holy ? 0.6 : 1);
     if (!roll(w, heat)) continue;
-    const causes: Cause[] = [...because(g.event), ...trait(p, 'wrathful', 'proud', 'bold'), ...wants(p, 'revenge'), ...(feud ? because(feud.event) : [])];
+    const causes: Cause[] = [...because(g.event), ...trait(p, 'wrathful', 'proud', 'bold', 'loyal', 'stern'), ...wants(p, 'revenge'), ...(feud ? because(feud.event) : [])];
     // Minor anger only gets words; blows need a serious grievance.
     const fury = g.weight * (0.6 + rnd(w) * 0.8) * (bloodLaw ? 0.85 : 1);
     if (fury > 7.4) murder(w, p, foe, causes, feud);
@@ -159,7 +160,7 @@ function harm(w: WorldState, p: Person, foe: Person, causes: Cause[]): void {
 function murder(w: WorldState, p: Person, foe: Person, causes: Cause[], feud: Feud | null): void {
   const hidden = roll(w, has(p, 'sly') ? 0.6 : 0.25);
   const ev = emit(w, {
-    type: 'murder', weight: 6, who: [[p, 'killer'], [foe, 'victim']], place: pick(w.rng, w.places).id, causes, data: { hidden: hidden ? 1 : 0 },
+    type: 'murder', weight: 6, who: [[p, 'killer'], [foe, 'victim']], place: outdoors(w), causes, data: { hidden: hidden ? 1 : 0 },
   });
   const kin = nearKin(w, foe).filter((k) => k.id !== p.id);
   kill(w, foe, 'killed', because(ev.id));
@@ -179,7 +180,7 @@ function murder(w: WorldState, p: Person, foe: Person, causes: Cause[], feud: Fe
 export function judge(w: WorldState, guilty: Person, crime: TrueEvent, cause: TrueEvent, law: Cause[] = []): void {
   if (!isHere(guilty) || w.elder === null || w.elder === guilty.id) return;
   const elder = person(w, w.elder);
-  const blood = crime.type === 'murder';
+  const blood = crime.type === 'murder' || crime.data['dead'] !== undefined;
   const kin = elder.family === guilty.family || nearKin(w, elder).some((k) => k.id === guilty.id);
   const wronged = crime.who.find((x) => x.role === 'victim' || x.role === 'target');
   const harsh = (blood ? 2.4 : crime.type === 'arson' ? 1.3 : 0.35) + (has(elder, 'stern') ? 0.8 : 0) + (law.length > 0 ? 0.8 : 0)

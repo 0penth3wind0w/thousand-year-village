@@ -6,6 +6,8 @@ import { mortality, outbreaks } from './systems/health.ts';
 import { storms } from './systems/sea.ts';
 import { arrivals, departures, discover, makeThings, teach } from './systems/making.ts';
 import { politics } from './systems/politics.ts';
+import { customs, hungerAndTaboo } from './memory/customs.ts';
+import { firstAccounts, remember, tellStories } from './memory/spread.ts';
 import { feuds, reconcile } from './systems/conflict.ts';
 import { gossip } from './systems/secrets.ts';
 import { ENGINE_VERSION } from './core.ts';
@@ -29,9 +31,11 @@ export function stepSeason(w: WorldState): void {
   eat(w);
   outbreaks(w, newcomer);
   crimesAndViolence(w);
+  hungerAndTaboo(w);
   if (w.season === 3) {
     gossip(w); reconcile(w); feuds(w); affairs(w); courtship(w); births(w); mortality(w);
     discover(w); teach(w); makeThings(w); departures(w);
+    firstAccounts(w); tellStories(w); remember(w); customs(w);
   }
   if (w.alive.length === 0) { w.over = w.year; w.census.push(0); return; }
   if (w.season === 3) {

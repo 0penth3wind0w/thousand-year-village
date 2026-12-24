@@ -4,7 +4,7 @@ import type {
   Cause, Consequence, EventType, Household, Id, Participant, Person, Trait, TrueEvent, WantKind, WorldState,
 } from './types.ts';
 
-export const ENGINE_VERSION = '0.2.0';
+export const ENGINE_VERSION = '0.3.0';
 export const ADULT = 15;
 
 export const roll = (w: WorldState, p: number): boolean => chance(w.rng, p);
@@ -27,7 +27,7 @@ export const grown = (w: WorldState, h: Household): Person[] => membersOf(w, h).
 export const because = (eventId: Id | null | undefined): Cause[] =>
   eventId === null || eventId === undefined ? [] : [{ kind: 'event', event: eventId }];
 export const trait = (p: Person, ...ts: Trait[]): Cause[] =>
-  ts.filter((t) => has(p, t)).slice(0, 1).map((t) => ({ kind: 'condition', is: 'trait', person: p.id, trait: t }));
+  p.traits.filter((t) => ts.includes(t)).slice(0, 1).map((t) => ({ kind: 'condition', is: 'trait', person: p.id, trait: t }));
 export const wants = (p: Person, k: WantKind): Cause[] =>
   p.want.kind === k ? [{ kind: 'condition', is: 'want', person: p.id, want: k }] : [];
 export const condition = (is: Extract<Cause, { kind: 'condition' }>['is'], p?: Person): Cause =>
@@ -132,6 +132,8 @@ export function giveSecret(p: Person, s: Person['secret']): void {
 }
 
 export const placesOf = (w: WorldState, ...kinds: string[]) => w.places.filter((p) => kinds.includes(p.kind));
+/** Any natural place, leaving out raised stones. */
+export const outdoors = (w: WorldState): Id => pick(w.rng, w.places.filter((p) => p.kind !== 'stone')).id;
 export const somewhere = (w: WorldState, ...kinds: string[]): Id => pick(w.rng, placesOf(w, ...kinds)).id;
 
 /** Is there a living taboo or law of this sort? */

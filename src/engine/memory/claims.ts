@@ -1,0 +1,98 @@
+/** What a story says, and how a true event becomes a first account. */
+import { isHere, person } from '../core.ts';
+import type { Act, Claim, Deed, Figure, Id, Moral, TrueEvent, Version, WorldState } from '../types.ts';
+
+export const BAD: ReadonlySet<Act> = new Set<Act>(['stole', 'killed', 'burned', 'seized', 'betrayed', 'hoarded', 'abandoned', 'broke-taboo']);
+export const GOOD: ReadonlySet<Act> = new Set<Act>(['fed', 'saved', 'taught', 'made-peace', 'founded', 'raised-stone']);
+export const DISASTER: ReadonlySet<Act> = new Set<Act>(['starved', 'storm', 'drowned', 'plague', 'failed-harvest']);
+export const BAD_DEEDS: ReadonlySet<Deed> = new Set<Deed>(['stole-food', 'shed-blood', 'broke-oath', 'turned-away-guest', 'fouled-spring', 'cursed', 'hid-food', 'crossed-taboo', 'burned-house', 'left-to-drown', 'took-land']);
+
+export const DEED_OF: Partial<Record<Act, Deed>> = {
+  stole: 'stole-food', killed: 'shed-blood', burned: 'burned-house', seized: 'took-land', hoarded: 'hid-food', betrayed: 'broke-oath',
+  abandoned: 'left-to-drown', 'broke-taboo': 'crossed-taboo', fed: 'shared-food', saved: 'saved-life', 'made-peace': 'made-peace', taught: 'gave-craft',
+};
+
+const blank: Claim = { act: 'founded', who: null, to: null, count: null, place: null, because: null, moral: null, thing: null };
+const fig = (id: Id | null | undefined): Figure | null => (id === null || id === undefined ? null : { person: id });
+
+/** The honest account of an event, as its witnesses would give it. Null if it makes no story. */
+export function accountOf(w: WorldState, e: TrueEvent): Claim | null {
+  const r = (role: string): Id | null => e.who.find((x) => x.role === role)?.person ?? null;
+  const deaths = Number(e.data['deaths'] ?? 0);
+  const c = (act: Act, rest: Partial<Claim>): Claim => ({ ...blank, act, place: e.place, ...rest });
+  switch (e.type) {
+    case 'founding': return c('founded', { who: fig(r('leader')), count: Number(e.data['count']), thing: String(e.data['origin']) });
+    case 'famine': return deaths >= 3 ? c('starved', { count: deaths, place: null }) : null;
+    case 'storm': return deaths >= 2 ? c('storm', { count: deaths }) : null;
+    case 'boat-lost': return deaths >= 2 ? c('drowned', { who: fig(r('dead')), count: deaths }) : null;
+    case 'plague': return deaths >= 4 ? c('plague', { count: deaths, to: fig(r('carrier')), thing: String(e.data['name']) }) : null;
+    case 'harvest-failure': return e.weight >= 4 ? c('failed-harvest', { thing: String(e.data['how']) }) : null;
+    case 'theft': return e.data['caught'] && e.weight >= 2 ? c('stole', { who: fig(r('thief')), to: fig(r('victim')), thing: String(e.data['what']), place: null }) : null;
+    case 'false-accusation': return c('stole', { who: null, to: fig(r('accuser')), thing: String(e.data['what']), place: null });
+    case 'murder': return c('killed', { who: e.data['hidden'] ? null : fig(r('killer')), to: fig(r('victim')) });
+    case 'arson': return c('burned', { who: fig(r('aggressor')), to: fig(r('target')), place: null });
+    case 'gift': return c('fed', { who: fig(r('giver')), to: fig(r('receiver')) });
+    case 'rescue': return c('saved', { who: fig(r('hero')), to: fig(r('saved')) });
+    case 'elopement': return c('wed', { who: fig(e.who[0]!.person), to: fig(e.who[1]!.person) });
+    case 'execution': return c('put-to-death', { who: fig(r('elder')), to: fig(r('guilty')), thing: String(e.data['crime']) });
+    case 'exile': return c('banished', { who: fig(r('elder')), to: fig(r('guilty')), thing: String(e.data['crime']) });
+    case 'pardon': return c('spared', { who: fig(r('elder')), to: fig(r('guilty')), thing: String(e.data['crime']) });
+    case 'war': return c('warred', { who: { family: person(w, r('side-a')!).family }, to: { family: person(w, r('side-b')!).family }, count: Math.max(1, deaths) });
+    case 'feud-end': return r('peacemaker') !== null ? c('made-peace', { who: fig(r('peacemaker')), thing: `${e.data['a']} and ${e.data['b']}` }) : null;
+    case 'discovery': return c('taught', { who: fig(r('finder')), thing: String(e.data['craft']) });
+    case 'monument': return c('raised-stone', { who: fig(r('raiser')), thing: String(e.data['why']) });
+    case 'castaway': return c('arrived', { who: fig(e.who[0]!.person), count: e.who.length });
+    case 'return': return c('arrived', { who: fig(r('returner')), to: fig(r('parent')), count: 1 });
+    case 'departure': return c('left', { who: fig(r('leaver')) });
+    case 'elder-fall': return c('overthrew', { who: fig(r('rebel')), to: fig(r('elder')) });
+    case 'house-split': return e.weight >= 3 ? c('split', { who: fig(r('founder')), thing: String(e.data['from']) }) : null;
+    case 'seizure': return c('seized', { who: fig(r('lender')), to: fig(r('debtor')), thing: String(e.data['what']) });
+    case 'secret-out': {
+      const keeper = fig(r('keeper')), other = fig(r('other'));
+      switch (e.data['secret']) {
+        case 'murder': return c('killed', { who: keeper, to: other });
+        case 'hoard': return c('hoarded', { who: keeper });
+        case 'coward': return c('abandoned', { who: keeper, to: other });
+        case 'affair': case 'child': return c('betrayed', { who: keeper, to: fig(person(w, keeper!.person!).spouse) });
+        default: return null;
+      }
+    }
+    case 'taboo-broken': return c('broke-taboo', { who: fig(r('breaker')) });
+    case 'scapegoat': return c('blamed', { who: fig(r('blamed')), thing: String(e.data['for']) });
+    default: return null;
+  }
+}
+
+/** Events the whole village saw or felt. */
+export const PUBLIC: ReadonlySet<string> = new Set(['founding', 'famine', 'storm', 'boat-lost', 'plague', 'harvest-failure', 'war', 'execution', 'exile', 'elder-fall', 'scapegoat', 'murder', 'castaway', 'monument']);
+
+export const familyOf = (w: WorldState, f: Figure | null | undefined): Id | null =>
+  !f ? null : f.family !== undefined ? f.family : f.person !== undefined ? person(w, f.person).family : null;
+export const sameFigure = (a: Figure | null, b: Figure | null): boolean => a?.person === b?.person && a?.family === b?.family;
+export const familyLives = (w: WorldState, id: Id | null): boolean => id !== null && w.families[id]!.ended === null && w.alive.some((x) => person(w, x).family === id);
+
+/** Families a story speaks ill of. */
+export function accused(w: WorldState, c: Claim): Id[] {
+  const out: Id[] = [];
+  const add = (f: Figure | null | undefined): void => { const id = familyOf(w, f); if (id !== null && !out.includes(id)) out.push(id); };
+  if (BAD.has(c.act)) add(c.who);
+  if (c.act === 'plague') add(c.to);
+  if (c.because && BAD_DEEDS.has(c.because.deed)) add(c.because.who);
+  return out;
+}
+
+export const moralKey = (m: Moral): string => `${m.kind}|${m.place ?? ''}|${m.food ?? ''}|${m.figure?.person ?? ''}|${m.figure?.family ?? ''}`;
+export const rootYear = (w: WorldState, v: Version): number => w.events[v.roots[0]!]!.year;
+
+/** How gripping a story is, apart from who tells it. */
+export function appeal(w: WorldState, v: Version): number {
+  let weight = 0;
+  for (const r of v.roots) weight = Math.max(weight, w.events[r]!.weight);
+  const c = v.claim;
+  // Old stories lose their grip, or nothing new would ever be told.
+  const fresh = 1 / (1 + Math.max(0, w.year - rootYear(w, v) - 40) / 260);
+  return (0.6 + Math.min(7, weight) * 0.14 + (c.moral ? 0.45 : 0) + (c.because ? 0.6 : 0) + Math.min(0.5, (c.count ?? 0) / 120) + Math.min(0.5, v.depth * 0.12)) * fresh;
+}
+export const inStory = (w: WorldState, family: Id, c: Claim): boolean =>
+  familyOf(w, c.who) === family || familyOf(w, c.to) === family || familyOf(w, c.because?.who) === family;
+export const hereNow = (w: WorldState, f: Figure | null): boolean => f?.person !== undefined && isHere(person(w, f.person));

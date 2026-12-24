@@ -25,8 +25,8 @@ function rawName(w: Named, style: 'f' | 'm' | 'family' | 'place'): string {
   const on = (): string => pick(w.rng, onsets);
   const vo = (): string => pick(w.rng, vowels);
   const shortVowel = (): string => vo().charAt(0);
-  if (style === 'f') return cap((chance(w.rng, 0.3) ? '' : on()) + shortVowel() + pick(w.rng, codas).charAt(0) + pick(w.rng, ['a', 'e', 'i', 'a']));
-  if (style === 'm') return cap(on() + shortVowel() + (chance(w.rng, 0.4) ? on().charAt(0) + shortVowel() : '') + pick(w.rng, codas));
+  if (style === 'f') return cap((chance(w.rng, 0.3) ? '' : on()) + shortVowel() + (chance(w.rng, 0.55) ? on().charAt(0) : pick(w.rng, codas)) + (chance(w.rng, 0.3) ? shortVowel() + pick(w.rng, codas).charAt(0) : '') + pick(w.rng, ['a', 'e', 'i', 'a', 'ia']));
+  if (style === 'm') return cap(on() + shortVowel() + (chance(w.rng, 0.6) ? on().charAt(0) + shortVowel() : '') + pick(w.rng, codas));
   if (style === 'family') return cap(on() + vo() + pick(w.rng, codas) + pick(w.rng, ['en', 'ow', 'ar', 'ick', 'and', 'un', 'ell']));
   return cap(on() + vo() + pick(w.rng, codas) + pick(w.rng, ['a', 'ey', 'o', 'ay', 'holm']));
 }
@@ -34,7 +34,7 @@ function rawName(w: Named, style: 'f' | 'm' | 'family' | 'place'): string {
 /** An unused name where possible; `ord` counts bearers. */
 export function newName(w: Named, style: 'f' | 'm' | 'family' | 'place'): { name: string; ord: number } {
   let name = rawName(w, style);
-  for (let i = 0; i < 12 && (w.names[name] !== undefined || name.length < 3); i++) name = rawName(w, style);
+  for (let i = 0; i < 30 && (w.names[name] !== undefined || name.length < 3); i++) name = rawName(w, style);
   return claimName(w, name);
 }
 

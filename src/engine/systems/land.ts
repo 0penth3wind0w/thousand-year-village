@@ -30,6 +30,9 @@ const strength = (w: WorldState, p: Person): number => {
 export const closed = (w: WorldState, place: Place): boolean =>
   customOf(w, 'shun-place', (c) => c.moral.place === place.id) !== null;
 
+/** Foods that can become taboo, and the share of the catch lost with them. */
+export const FOODS: Record<string, number> = { eels: 0.12, mussels: 0.18, 'gull eggs': 0.08, 'seal meat': 0.15, crabs: 0.12, herring: 0.3 };
+
 const SEA_SEASON = [0.9, 1.2, 0.8, 0.45];
 
 /** `weather` is this autumn's yield factor from `harvest`. */
@@ -37,7 +40,7 @@ export function work(w: WorldState, weather: number): void {
   const grounds = placesOf(w, 'cove', 'reef').filter((p) => !closed(w, p));
   const woods = placesOf(w, 'wood').filter((p) => !closed(w, p));
   const seaSkill = (1 + (knows(w, 'nets') ? 0.1 : 0) + (knows(w, 'traps') ? 0.06 : 0) + (knows(w, 'stars') ? 0.05 : 0))
-    * (customOf(w, 'shun-food', (c) => c.moral.food === 'fish') ? 0.45 : 1);
+    * (1 - Math.min(0.5, w.customs.reduce((sum, c) => sum + (c.ended === null && c.moral.kind === 'shun-food' ? FOODS[c.moral.food ?? ''] ?? 0 : 0), 0)));
   const woodSkill = 1 + (knows(w, 'acorns') ? 0.4 : 0) + (knows(w, 'goats') ? 0.5 : 0);
   const farming = w.season === 0 || w.season === 2;
   for (const h of homes(w)) {
