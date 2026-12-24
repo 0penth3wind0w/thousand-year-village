@@ -36,7 +36,7 @@ export const ITEMS: Bank = {
     `No one tells how we came here any more. The place where it happened may be the place with the good mussels.`,
     `Nobody can now say how the village began. It is thought to have been here already.`, `The story of how we began is not being told at present. If you have it, bring it back.`, `How did we come here? Opinion is divided between "by boat" and "why do you ask".`],
 
-  'prices.any': [
+  'prices.any': [`Honey: ask the bees, and then ask {famone}.`, `A good stick. You will know it when you hold it.`, `Old nets, more hole than net, and priced for the holes.`, `A stool with a story: two eggs. Without the story: three.`, `Whistling lessons: withdrawn, at the request of the lane.`, `Goose grease, for whatever you have got.`, `A cure for warts: one egg. The warts will go by themselves: also one egg.`, `Buttons: by the handful. It is a small hand.`, 
     `Loan of a ladder: free, with remarks.`,
     `Advice: free, and overpriced.`,
     `A goose: ask first whether it is the goose.`,
@@ -63,7 +63,7 @@ export const ITEMS: Bank = {
     `Feathers: a pillow for a loaf. The hen would like it known that it was not consulted.`,
     `Mending: half an egg a hole. The person decides what is a hole.`,
   ],
-  'obit.open': [
+  'obit.open': [`{d}, {dage}. Nobody else will do that whistle.`, `Word came down the lane that {d} was dead, at {dage}, and the lane stood still for it.`, `{d}, who said {dage} was no age, and was right about the wrong part of it.`, `The shutters are closed for {d}, {dage}.`, `We had got used to {d}, who was {dage}.`, `{d}, {dage}, of this village, and of nowhere else, ever.`, `Now with the others: {d}, {dage}.`, `One fewer for the soup: {d}, {dage}.`, `{d}, {dage}, whose chair nobody has moved.`, `It is our turn to miss {d}, {dage}.`, `{d}, {dage}. Please return anything you borrowed. You know who you are.`, `The end house is dark. That was {d}'s, and {d} was {dage}.`, `{d}, at {dage}, sooner than was convenient.`, `Carried up the hill in fair weather: {d}, {dage}.`, `{d}. {dage} winters, and most of the summers.`, `{d}, {dage}, will not be needing the ladder back.`, `The bell was not rung for {d}, {dage}, who could not stand it.`, `There is one hat on the hook now, and it was {d}'s, who was {dage}.`, `It was {d}. {dage}.`, `{d}, {dage}, has been let off.`, 
     `We say goodbye to {d}, {dage}.`,
     `{d}, {dage}, whom everybody knew by the cough.`,
     `Gone: {d}, {dage}.`,
@@ -95,7 +95,7 @@ export const ITEMS: Bank = {
     
     `{d}, {dage}.`, `{d}, aged {dage}.`, `{d}. {dage} years old.`,
   ],
-  'obit.how-age': [
+  'obit.how-age': [`Ran down, like a top, still upright until quite near the end.`, `Finished the soup, wiped the spoon, and went.`, `Had got very light. The last breath was hardly noticed by either party.`, `Went in the night, with the window open, as asked.`, `Said "I'll just close my eyes", and was as good as {dhis} word.`, `Sat down to take a boot off, and left it at that.`, 
     `Got up to see to the goats, came back, lay down, and that was all.`,
     `Of nothing in particular, slowly.`,
     `Had been saying goodbye for four years and got it right this time.`,
@@ -117,11 +117,11 @@ export const ITEMS: Bank = {
     `Died on a fine morning, which {dhe} would have called a waste.`,
     `Waited until the harvest was in, and then did not wait.`,
     `Died in bed, having said for some time that it would be soon.`, `Went in the night, with the good blanket on, as if by arrangement.`, `Died of having lived, which took a while.`, `Fell asleep by the fire and was left there out of politeness until supper.`],
-  'obit.how-illness': [
+  'obit.how-illness': [`Had a pain, and was brave about it, and should have mentioned it.`, `Was ill all winter and died on the first fine morning, which was typical.`, `Said it was nothing, in a voice that was not {dhis} usual one.`, `Was poorly on washing day and gone by baking day.`, 
     `Was ill for a week, and apologized for it.`,
     `Took to bed on the longest day, and did not see the next one.`,
     `Was ill, was better, was ill.`, `Died of a cough that had been called nothing.`, `Took to bed with a chill and did not take to it for long.`],
-  'obit.how-hunger': [
+  'obit.how-hunger': [`Was always a small eater, and in the end was not given the choice.`, `Died in the lean months. The chair has been kept at the table.`, `Of hunger. The belt had been given four new holes.`, `Had said {dhe} was not hungry. It was believed for too long.`, 
     `Of hunger. Weighed less than the bench.`,
     `In the bad year, talking about dumplings.`,
    
@@ -146,7 +146,7 @@ export const ITEMS: Bank = {
     `Was out in the storm, bringing in somebody else's washing.`,
     `In the big wind. The hat was found first.`,
    `Went out in the storm to see to the roof.`, `Lost in the storm.`],
-  'obit.how-plague': [
+  'obit.how-plague': [`Went with the sickness, in a bad week, and is owed a better burial than we could manage.`, `Of the sickness. {dhis} door had been marked, and somebody had drawn a flower next to the mark.`, `Caught it early, and spent the time putting names on things.`, 
     `Of the sickness. The cup is still on the sill, and had better stay there.`,
     `Caught it late, and took it personally.`,
     `Sat up with the sick for nine nights, and on the tenth somebody sat up with {dhis} own.`,
@@ -155,7 +155,7 @@ export const ITEMS: Bank = {
     `In a fire. The dog got out, and will not go near the place.`,
     `Went back in. It was for the good blanket.`,
    `Died in a fire, going back in for something.`],
-  'obit.how-accident': [
+  'obit.how-accident': [`Had crossed that stream every day for forty years.`, `Stood where one does not stand when a tree is coming down.`, `A roof, a wet morning, and one boot.`, `Was explaining how it should be done.`, 
     `Went up a ladder.`,
     `An accident with a cart, a slope and a remark.`,
     `Slipped, on a stone that everyone knew about.`,
@@ -164,56 +164,56 @@ export const ITEMS: Bank = {
     `Was put to death by all of us. It rained.`,
     `Was put to death. People went home by different ways.`,
    `Put to death. The village did that, and here it is in the paper.`],
-  'obit.trait-bold': [
+  'obit.trait-bold': [`Swam out to the second rock for a bet and never collected.`, `Put a hand in the hole to see what was in there. This happened more than once.`, `Said "watch this" a good deal.`, `Walked the ridge of every roof on the lane, by request, and then by habit.`, 
     `Jumped off everything that could be jumped off, and was asked to stop at sixty.`,
     `Answered the door without asking who.`,
-    `Would go first, whatever it was.`, `Never once tested the ice.`], 'obit.trait-fearful': [
+    `Would go first, whatever it was.`, `Never once tested the ice.`], 'obit.trait-fearful': [`Heard things. Some of them were there.`, `Was always last across, and always got across.`, `Knew which boards creaked and why.`, `Checked the door, and then checked it.`, 
     `Never slept on the seaward side of any house.`,
     `Was afraid of the sea, the dark, geese and owing people, and outlived three sailors.`, `Kept a bag packed for sixty years and never needed it.`],
-  'obit.trait-greedy': [
+  'obit.trait-greedy': [`Had two of most things and was sorry about the rest.`, `Is thought to have buried something. The garden has been very thoroughly dug.`, `Took the last one, and said that somebody had to.`, `Knew the weight of everything by looking at it.`, 
     `Counted the spoons after visitors, including the priest and the baby.`,
     `Bought low, sold high, and slept badly.`,
-    `Leaves a great deal of string.`, `Never left a bone with anything on it.`], 'obit.trait-generous': [
+    `Leaves a great deal of string.`, `Never left a bone with anything on it.`], 'obit.trait-generous': [`Half the coats at the burial had once hung on {dhis} hook.`, `Fed every cat on the lane and denied it.`, `Would hand you half before you had said what you came for.`, `Leaves nothing, having seen to that beforehand.`, `Gave away the good knife, twice, and somehow still had it.`, 
     `Lent out a ladder in youth and never asked for it back. It is still going round.`,
     `Always cooked for two more than there were.`,
     `Owned one coat at a time, and never for long.`, `Could not be thanked, and was, constantly.`],
-  'obit.trait-proud': [
+  'obit.trait-proud': [`Kept a chair for guests that no guest was good enough for.`, `Never once admitted to being cold.`, `Would not be helped over the stile, and so took some time.`, `Never asked the way. Arrived late, by the scenic side.`, 
     `Apologized once, in error.`,
     `Kept the front step so clean that nobody liked to use it.`,
-    `Always wore the hat.`, `Was right about most things and is survived by people who were told so.`], 'obit.trait-humble': [
+    `Always wore the hat.`, `Was right about most things and is survived by people who were told so.`], 'obit.trait-humble': [`Several people at the burial found out that they had all had the same kindness done to them.`, `Ate what was left, and said that was the best part.`, `Thanked the goat.`, `Stood at the back in every story, including the ones that could not have happened otherwise.`, 
     `Always took the chair with the short leg.`,
     `Would not have wanted a notice. This is a short one.`, `Did a great deal and mentioned none of it. It was found out while clearing the shed.`],
-  'obit.trait-wrathful': [
+  'obit.trait-wrathful': [`Forgave nobody, and turned up with soup.`, `Could be heard from the boats, and was used as a mark in fog.`, `Threw a turnip at a wedding. It was the right wedding.`, `Slammed a door in youth that has never closed properly since.`, 
     `Once stopped speaking to a tree.`,
-    `Shouted at the weather, the hens and the elder, and mended everyone's nets for nothing.`, `Broke four good chairs, and made five.`], 'obit.trait-patient': [
+    `Shouted at the weather, the hens and the elder, and mended everyone's nets for nothing.`, `Broke four good chairs, and made five.`], 'obit.trait-patient': [`Once let a cat finish its sleep on the only coat, in the snow.`, `Said "it will come", and by and by it did.`, `Sat out every storm with the same half-finished basket.`, `Taught four children to knit, and one uncle.`, 
     `Untangled everybody's nets, and never asked how they got that way.`,
     `Once waited two days for a fish and then let it go.`, `Listened to everyone to the end. It is not known what it cost.`],
-  'obit.trait-honest': [
+  'obit.trait-honest': [`Said what the soup tasted like.`, `Counted out loud when paying, and when being paid.`, `Was never asked how a baby looked.`, `Gave back a button found in youth, forty years on, with an apology.`, 
     `Was asked for an opinion only once by most people.`,
-    `Told you if it did not suit you.`, `Never told a lie, and dined alone a good deal.`], 'obit.trait-sly': [
+    `Told you if it did not suit you.`, `Never told a lie, and dined alone a good deal.`], 'obit.trait-sly': [`Lost at cards only to people who were about to lend something.`, `Had an answer ready before the question, which made people think.`, `Sold the same goat three times, and it always came home.`, `Never did anything. Things merely happened near {dhim}.`, 
     `Was always just leaving when the work was given out.`,
     `Won at every game and was never seen to cheat.`, `Knew what everyone owed, and to whom, and has taken it along.`],
-  'obit.trait-curious': [
+  'obit.trait-curious': [`Dug a hole behind the house, to see. It is still there, and people walk round it.`, `Asked the elder what the elder was for.`, `Kept a frog for a year to see what it would do. It did very little, and {dhe} wrote it all down.`, `Could not pass a lid.`, 
     `Knew what was in every shed.`,
     `Once followed a goose for two days to see where it went. It went home.`,
-    `Took apart the only good lock in the village.`, `Asked "why" until about sixty, and "why not" after that.`], 'obit.trait-pious': [
+    `Took apart the only good lock in the village.`, `Asked "why" until about sixty, and "why not" after that.`], 'obit.trait-pious': [`Could not hear thunder without looking pleased for somebody.`, `Was good in the dark, when no one could have known.`, `Wore a hollow in the third bench. Nobody else fits it.`, `Gave thanks before meals, after meals, and once, at length, instead of one.`, 
     `Knew all the verses, and noticed who did not.`,
     `Kept every feast, including two that nobody else had heard of.`, `Prayed for all of us, by name, with details.`],
-  'obit.trait-stern': [
+  'obit.trait-stern': [`Children sat up when {dhis} name was read out, and then looked round.`, `Never raised a voice, or needed to.`, `Is said to have loved us. It would have been like {dhim} not to mention it.`, `Had one look for everything, and it was enough.`, 
     `Could stop a dog by looking at it.`,
-    `Smiled in the spring of one year, and it was talked about.`, `Raised children who still sit up straight.`], 'obit.trait-boastful': [
+    `Smiled in the spring of one year, and it was talked about.`, `Raised children who still sit up straight.`], 'obit.trait-boastful': [`Said there would never be another like {dhim}. It has been remarked that this was fair.`, `Caught it, killed it, cooked it, and was somewhere else at the time.`, `Had met everyone, including some who died before {dhe} was born.`, `Invented the wheel, to hear {dhim} tell it, and was thinking of improving it.`, 
     `Told the story of the big fish until the fish was a boat.`,
     `Was the best at most things, on {dhis} own word.`,
     `Would like it known that the attendance was very large.`, `Claimed to have done most of what is in this paper.`],
-  'obit.trait-forgetful': [
+  'obit.trait-forgetful': [`Went back for the hat, and then for whatever it was the second time.`, `Told a good story, and then told it.`, `Was found on several occasions in the wrong house, being given supper.`, `Left the gate open so often that the goats stopped noticing.`, 
     `Married on the second attempt, having missed the first.`,
-    `Went out for wood in the autumn and came back with a friend.`, `Forgot names, grudges and dinner, and was forgiven all three.`], 'obit.trait-loyal': [
+    `Went out for wood in the autumn and came back with a friend.`, `Forgot names, grudges and dinner, and was forgiven all three.`], 'obit.trait-loyal': [`Mended the same fence for the same neighbor every spring, and took the same thanks.`, `Never heard a word against a friend, and was careful about which ear.`, `Used the same cup for sixty years. It has been put in with {dhim}.`, `Waited at the landing for a boat that everyone else had stopped waiting for.`, 
     `Sat with the sick of four houses and never said which was the worst.`,
     `Never changed sides, even when the side did.`, `Walked {dhis} old dog up the hill every day, and the last year carried it.`],
-  'obit.trait-restless': [
+  'obit.trait-restless': [`Could not sit through a sermon, a supper or a sunset.`, `Began eleven baskets.`, `Had walked every path here in both directions, and said they were different paths.`, `Moved the bed most weeks.`, 
     `Knew the island better than anyone, from trying to get off it.`,
     `Lived in five houses, and all of them had the same view.`, `Was always about to go somewhere.`],
-  'obit.kin': [
+  'obit.kin': [`Leaves {children}, who could not get the ring off, and stopped trying.`, `{children} are left. They were all told that they were the favorite.`, `Is survived by {children}, and by the smell of that pipe.`, `{children} sang at the grave. It had been asked for. They had not practiced.`, `Leaves {children}, who have each been told a different thing about the money.`, `{children} are left with the house, the debts and the recipe.`, `Leaves {children}, all of whom have the ears.`, 
     `Leaves {children}. They have agreed on the stone, and on nothing else.`,
     `{children} are left, and have found out how much {dhe} used to do before breakfast.`,
     `{children} came, and stood in a row, and one of them had odd boots.`,
@@ -227,8 +227,8 @@ export const ITEMS: Bank = {
     `Leaves {children}, and a goat that will not be milked by anyone else.`,
     `{children} will keep the house, and the draft.`,
     `Leaves {children} and a chair nobody has sat in.`, `Leaves {children}, who are dividing the pans.`, `Leaves {children}, and advice.`, `{children} carried the coffin and argued about the corner.`],
-  'obit.kin-one': [`Leaves one child, and a chair nobody has sat in.`, `Leaves one child, and advice.`, `Leaves one child, who has the same walk.`, `Leaves one child, who has already moved the bed.`, `One child carried the coffin, with help from people who had been asked twice.`, `Is survived by one child and nine opinions about how to raise it.`, `Leaves one child, who did not speak at the grave and has not said why.`],
-  'obit.nokin': [
+  'obit.kin-one': [`Leaves one child, one stool, and a long argument about the stool.`, `Survived by an only child, who is already doing the voice.`, `Leaves one child, and a letter saying where things are. They are not there.`, `Leaves one child, who did not cry until somebody passed the salt.`, `One child follows the name, and will see how it goes.`, `Leaves one child, who has been left the dog, or the other way about.`, `Leaves one child, and a chair nobody has sat in.`, `Leaves one child, and advice.`, `Leaves one child, who has the same walk.`, `Leaves one child, who has already moved the bed.`, `One child carried the coffin, with help from people who had been asked twice.`, `Is survived by one child and nine opinions about how to raise it.`, `Leaves one child, who did not speak at the grave and has not said why.`],
+  'obit.nokin': [`There was no one to give the hat to, so it has been left on its hook.`, `Leaves nobody, and has therefore been cried over by everyone, to be on the safe side.`, `Had no family, and was asked to every wedding.`, `Leaves no kin. The goat has been taken in by three houses in turn.`, `Leaves nobody by name, and a hole in the lane all the same.`, 
     `Leaves nobody. The whole village came, and did not know who should stand in front.`,
     `Leaves no children, and eleven people who were taught to whistle by {dhis} gate.`,
     `Leaves a garden. It has been divided up, politely.`,
@@ -236,7 +236,7 @@ export const ITEMS: Bank = {
     `Leaves a coat, and four people who say it was promised.`,
     `Leaves no family. The bench outside has been left where it was.`,
     `Leaves no children, and a very clean house.`, `Leaves a cat, which has moved next door and will not discuss it.`],
-  'obit.elder': [
+  'obit.elder': [`Kept order. It is hard to say how. We had better find out.`, `Was elder, and got through whole meetings on a nod.`, `Judged us for years, and is now, as {dhe} used to say, to be judged by somebody with less time.`, `Was elder. Had a list of who had shouted, and never used it.`, `Held the staff in both hands by the end, and nobody mentioned it.`, `Was elder, and never once sat down first.`, `Was elder. Settled the matter of the ditch, and it has stayed settled.`, 
     `Was elder, and could make a silence last.`,
     `Was elder. Had a way of saying "well, now" that settled most things.`,
     `Kept the peace, by outliving several people who did not.`,
@@ -253,7 +253,7 @@ export const ITEMS: Bank = {
     `Was elder in a good year and a bad year, and was blamed for the weather in both.`,
     `Never wanted to be elder. Said so weekly while being it.`,
     `Was elder, and got little thanks for it, and has now had this.`, `Sat in the elder's chair, and wore a dip in it.`],
-  'obit.deed-good': [
+  'obit.deed-good': [`{deed}. If you had asked {dhim} about it, {dhe} would have asked you about your roof.`, `It is written on the board that {deed}. There was room on it for nothing else.`, `Two people came up from the shore for the burial because {deed}.`, `Of {dhim} it is told that {deed}. {dhe} always said that it was a dull day otherwise.`, `At the grave they told it again, that {deed}, and nobody hurried them.`, 
     `Ask what {dhe} did and you will be told that {deed}, and then you will be given something to eat.`,
     `The children know {dhim} as the one of whom it is said that {deed}.`,
     `{deed}. That would be enough for most people. {dhe} also mended nets.`,
@@ -263,7 +263,7 @@ export const ITEMS: Bank = {
     `{dhis} neighbors will tell you that {deed}. They will tell you whether you ask or not.`,
     `Most of us grew up hearing that {deed}.`,
     `Will be remembered because {deed}.`, `It is still told that {deed}.`, `They say that {deed}.`],
-  'obit.deed-bad': [
+  'obit.deed-bad': [`The house will not be easy to give away, seeing that {deed}.`, `Every family tells its children that {deed}. The family itself tells them something else.`, `It is remembered that {deed}. It is also remembered that {dhe} was good with bees.`, `The prayer was a short one, since {deed}.`, `There is no kind way to put it, and we have tried several: {deed}.`, 
     `It was not mentioned at the grave that {deed}. It was not mentioned by several people.`,
     `The older houses have not forgotten that {deed}.`,
     `We print, because someone will write in, that {deed}.`,
@@ -271,40 +271,40 @@ export const ITEMS: Bank = {
     `Some stayed away, since it is known that {deed}.`,
     `It has to be said that {deed}.`, `People will bring up that {deed}. They brought it up at the graveside.`],
 
-  'weather.storm': [
+  'weather.storm': [`A door from {place} has been found in a field. It was shut.`, `It blew at {place} until even the gulls walked. It is quiet now, and everyone is talking too loudly.`, `The wind at {place} has dropped. So has a chimney.`, `After the storm at {place} there is a tree where there was a path. The path now goes round.`, 
     `The storm at {place} has been and gone, and has left us several things we did not own.`,
     `A storm at {place} not long since. Slates are being returned to their owners, where the owners can prove it.`, `Wind, then more wind, then the storm over {place}, then a very nice evening.`],
-  'weather.cold': [`Cold. It has been cold for years. The word "summer" is still used, mostly by the old.`, `Frost early, frost late, and in between a damp week that everyone took off work to look at.`, `Raw, with a chance of more. Ice on the inside of the bucket, and of the baby's window.`],
-  'weather.warm': [`Fine. Very fine. It has been fine so long that people have begun to lower their voices about it.`, `Warm, with bees. Milk will not keep past noon. Nor will tempers.`, `Dry and golden and much too good. Bring the washing in anyway.`],
-  'weather.plain': [`Rain from the west, then rain from the east, returning the first lot.`, `Mixed. Knees say rain. The knees of the older families are to be preferred.`, `Fog till noon most days. Two people have been wished good morning by a cow.`, `Changeable. The wind went round three times on washing day and was spoken to.`, `Ordinary weather, and a good deal of it.`, `Bright spells, during which everyone remembers something indoors.`],
+  'weather.cold': [`A short summer. Most of us were indoors for it.`, `The pump froze, and the well froze, and a remark froze and was heard in the spring.`, `Snow in the ditches until it is nearly time for snow.`, `Cold. It has been cold for years. The word "summer" is still used, mostly by the old.`, `Frost early, frost late, and in between a damp week that everyone took off work to look at.`, `Raw, with a chance of more. Ice on the inside of the bucket, and of the baby's window.`],
+  'weather.warm': [`The sea is warm enough to stand in, and people stand in it, and look out.`, `So warm that the butter has to be fetched with a spoon, and the elder with a chair.`, `Another good summer. The old people do not trust it, and have put by more than ever.`, `Fine. Very fine. It has been fine so long that people have begun to lower their voices about it.`, `Warm, with bees. Milk will not keep past noon. Nor will tempers.`, `Dry and golden and much too good. Bring the washing in anyway.`],
+  'weather.plain': [`Neither one thing nor the other, for most of the year, and then both.`, `Clear nights. You can see all the way to where it stops.`, `Dew, then drizzle, then what the old people call a soft day and the rest of us call wet.`, `A shower for each washing day, and sun for each burial.`, `Wind, some of it from the usual place.`, `Rain from the west, then rain from the east, returning the first lot.`, `Mixed. Knees say rain. The knees of the older families are to be preferred.`, `Fog till noon most days. Two people have been wished good morning by a cow.`, `Changeable. The wind went round three times on washing day and was spoken to.`, `Ordinary weather, and a good deal of it.`, `Bright spells, during which everyone remembers something indoors.`],
   'weather.failure': [`{how} at the wrong moment, and the harvest shows it.`, `{how}. We will say no more, as it may be listening.`],
 
-  'prices.rich': [
+  'prices.rich': [`So much barley came in that a child was lost in it for an hour, and came out fatter.`, `There are three kinds of pie, and people have started to have views.`, `Cheese is being eaten by people who are not hungry, for something to do.`, `The barn is so full that the mice have asked for a smaller one.`, `You cannot give away a turnip. It has been tried, after dark, on doorsteps.`, 
     `There is plenty, and people have started leaving the crusts.`,
     `The stores are full to the door. The door has been propped.`,
     `Barley is so cheap that hens are being fed on it, and have become particular.`,
     `Barley is cheap and nobody wants it.`, `There is so much fish that it is being given to people who are not liked.`, `Eggs are down. Hens have been told.`],
-  'prices.fair': [
+  'prices.fair': [`Barley holds. Butter holds. The table with the short leg has been propped.`, `Nothing is dear and nothing is cheap, and there is nobody to blame, which has made for a dull market.`, `You can get a pot for a hen, and a hen for a pot, and some people have been doing it all day.`, `Eggs are where they were. So are the hens.`, `A day's work buys a day's bread, and a heel of cheese if nobody is looking.`, 
     `There is enough, if nobody has company.`,
     `Fair prices, fairly grumbled at.`,
     `Things cost what they cost last year. So we are told by those who are selling.`,
     `A sack of barley for a day's digging, or half a day's if you sing.`, `Prices are steady. So are complaints.`, `Fair, says the seller. Not fair, says the buyer. So it is about right.`],
-  'prices.poor': [
+  'prices.poor': [`Nobody is selling. Everybody is asking after everybody else's cellar.`, `The hens have been told that it is eggs or the other thing.`, `Soup is an egg's worth of water and a story about a bone.`, `A good knife goes for a bad loaf.`, 
     `There is a price on turnips, and there are no turnips.`,
     `Nothing is cheap, and there is not much of it.`,
     `A loaf was sold for a field. The field was not a good one. Neither was the loaf.`,
     `Barley is dear. Smelling it is still free, and there is a line.`, `A turnip now buys a stool. Last year a stool bought a turnip, and people laughed.`, `Food is short, and everything else is suddenly cheap. There are four beds for sale and no beans.`],
-  'prices.line-herring': [
+  'prices.line-herring': [`{k} herring to the egg today. Tomorrow they will be cheaper, and you will be able to tell why.`, `Herring: {k} for an egg, or one more than that if you look sad.`, 
     `{k} herring for an egg. {k} eggs for a herring if you want to choose it.`,
     `Herring, {k} to the egg, heads on. The heads are looking at you, but that is not charged.`,
-   `Herring: {k} to the egg.`], 'prices.line-barley': [`A sack of barley is {k} days with a spade. It is the same sack as last year, and the same spade.`, `Barley, {k} days' work the sack. Weevils are not counted in the weight, and are not taken out.`, `Barley: a sack for {k} days' digging.`], 'prices.line-boat': [`One boat, {k} goats, or half a boat to someone who gets on with the owner.`, `Boat for sale, {k} goats. It has been in the water, and came back, which is the main thing.`, `A boat, sound: {k} goats. A boat, "sound": one goat.`], 'prices.line-wood': [`Firewood is {k} eggs. Smoke is free, and is mostly what you get.`, `Wood, {k} eggs for as much as you can carry. Large people are asked to be reasonable.`, `Firewood: {k} eggs the armful, dry; less if you will carry it damp.`],
-  'prices.line-wool': [
+   `Herring: {k} to the egg.`], 'prices.line-barley': [`A sack of barley, {k} days' work. The sack comes back, or it is {k} and a half.`, `Barley: {k} days' digging for a sack. You may not choose which days.`, `A sack of barley is {k} days with a spade. It is the same sack as last year, and the same spade.`, `Barley, {k} days' work the sack. Weevils are not counted in the weight, and are not taken out.`, `Barley: a sack for {k} days' digging.`], 'prices.line-boat': [`A sound boat: {k} goats. Say "sound" to the seller and watch the face.`, `A boat may be had for {k} goats. The leak is included.`, `One boat, {k} goats, or half a boat to someone who gets on with the owner.`, `Boat for sale, {k} goats. It has been in the water, and came back, which is the main thing.`, `A boat, sound: {k} goats. A boat, "sound": one goat.`], 'prices.line-wood': [`Firewood, {k} eggs. Some of it was a chair. We do not ask whose.`, `{k} eggs for a load of wood, split. Not split, the same, and good luck.`, `Firewood is {k} eggs. Smoke is free, and is mostly what you get.`, `Wood, {k} eggs for as much as you can carry. Large people are asked to be reasonable.`, `Firewood: {k} eggs the armful, dry; less if you will carry it damp.`],
+  'prices.line-wool': [`{k} eggs for a fleece, washed. For the other sort, stand downwind and make an offer.`, `Wool: {k} eggs. It is itchy, and it is warm, and nobody has ever had the one without the other.`, 
     `A fleece costs {k} eggs. A fleece with the sheep still in it is by arrangement.`,
     `Wool is {k} eggs the armful. Bring your own arms.`,
-   `Wool: {k} fleeces for a good knife, none for a bad one.`], 'prices.line-gravedig': [`Gravedigging: two loaves, paid before. It has been found that people forget, after.`, `A grave, dug and filled: a cheese. Dug only: you will need the other half sooner or later.`, `Graves dug: two loaves. In frost, three.`], 'prices.line-teeth': [`A tooth out, one egg. Holding your hand while it is done, another egg.`, `Teeth: one egg each, and you keep the tooth. For two eggs we keep it.`, `Teeth drawn: one egg. To stop halfway: two.`],
-  'prices.line-banned': [`{food}: not sold, not offered, not discussed.`],
+   `Wool: {k} fleeces for a good knife, none for a bad one.`], 'prices.line-gravedig': [`The gravedigger asks for two days' notice. This has been explained to be difficult.`, `Graves: a loaf, a cheese, and something hot. More in frost.`, `Gravedigging: two loaves, paid before. It has been found that people forget, after.`, `A grave, dug and filled: a cheese. Dug only: you will need the other half sooner or later.`, `Graves dug: two loaves. In frost, three.`], 'prices.line-teeth': [`A tooth: one egg. The wrong tooth: no charge.`, `Teeth drawn at the back of the net shed: an egg, and something to bite on.`, `A tooth out, one egg. Holding your hand while it is done, another egg.`, `Teeth: one egg each, and you keep the tooth. For two eggs we keep it.`, `Teeth drawn: one egg. To stop halfway: two.`],
+  'prices.line-banned': [`{food}: none. If you smell it, it is something else.`, `Somebody has been asking what {food} would cost. It would cost a good deal more than they think.`, `{food}: there is no price, and you did not ask.`, `{food}: not sold, not offered, not discussed.`],
 
-  'rumor.frame': [
+  'rumor.frame': [`Nobody is saying that {story}. {r}, {rage}, was particularly keen that we should know that nobody was saying it.`, `Children are singing that {story}. It goes quite well with a rope.`, `It is written on the back of the shed that {story}. The spelling points to {r}.`, `{r}, {rage}, had it from a cousin, who had it from a ditch, that {story}.`, `Two people broke off talking when we came in. What we had caught was that {story}.`, `The boats have it that {story}. The boats have had better from the fish.`, `"I'm not one to talk," said {r}, {rage}, and went on to say that {story}.`, `It has reached us by three different roads that {story}. The roads all start at the same house.`, 
     `{r}, {rage}, was told in confidence that {story}. {r} has been confiding it since breakfast.`,
     `Overheard at the washing stones: that {story}. Then the talk stopped, and somebody asked about soap.`,
    
@@ -320,20 +320,20 @@ export const ITEMS: Bank = {
     `That {story}. This comes from one house only, but it is a loud one.`, `There are those who say that {story}. They say it at night.`, `"You did not hear it from me," {r} told eleven people this week, "but {story}."`,
     `{r}, {rage}, has it for certain that {story}. {r} also had it for certain about the goose.`, `It is said, by few and softly, that {story}.`, `A child was heard telling another child that {story}. Neither could say where it came from.`,
   ],
-  'rumor.elder': [`That {elder}, the elder, {slur}. Everyone has it from someone reliable.`],
+  'rumor.elder': [`The bench by the well has it that {elder} {slur}. The bench by the boats had it first.`, `{elder}, who is elder, {slur}, if you believe the person with the bucket. There are several people with buckets.`, `It is being said, by people who then look behind them, that {elder} {slur}.`, `That {elder}, the elder, {slur}. Everyone has it from someone reliable.`],
   'rumor.none': [
     `Nothing was overheard this week. People were careful, which is itself being talked about.`,
     `The well has been quiet. Somebody knows something.`,
     `Nothing was overheard at the well this time. People stopped talking when this paper came near.`],
 
-  'wanted.land': [
+  'wanted.land': [`Has anybody a corner? {p} has the beans already.`, `{p}, {page}, will swap a good cow for a poor field, and will not be drawn on why.`, `{p} has measured the lane and thinks it is wider than it needs to be.`, `{p}, {page}, would like it known that a hedge can move.`, 
     `{p}, {page}, has been pacing out the ground by the stream. People are asked not to pace after {p}.`,
     `{p} wishes to know who last used the bit behind the boat shed, and whether they are likely to be back.`,
    
     `{p}, {page}, asks whether anyone is using that bit by the wall.`,
     `{p} will take the wet field, the steep field or the one with the ghost. {p} is not proud.`,
     `{p}, {page}, would like a field. Will consider half. Will consider yours.`, `Wanted, a strip of ground, by {p}, who has a spade and nowhere to put it.`],
-  'wanted.wealth': [
+  'wanted.wealth': [`{p} wishes to hear from anyone with more than one of something.`, `{p}, {page}, will count your money for you.`, `{p} has opened a stall. It has one thing on it. You are to ask what it costs.`, `{p}, {page}, buys anything by the sack and does not ask what was in the sack before.`, 
     `{p}, {page}, will give a good price for anything you do not know the worth of.`,
     `{p} is counting on a hard winter, and has bought all the candles.`,
     `{p}, {page}, wishes to buy a goat, sell it, and be thanked by both sides.`,
@@ -341,9 +341,9 @@ export const ITEMS: Bank = {
     `{p}, {page}, buys wool, sells wool, and will not say what happened in between.`,
     `{p} will lend an egg today for two in the spring.`,
     `{p}, {page}, will buy old iron, old rope and old promises.`, `{p} has a scheme, and needs three goats and somebody who does not ask questions.`],
-  'wanted.love': [`{p}, {page}, own teeth, own boat, wishes to meet someone who can sit quietly. Or talk. Either.`, `Will whoever smiled at {p} on market day please do it again, more slowly.`],
-  'wanted.revenge': [`{p}, {page}, wishes a certain person to know that {phe} has not forgotten. That is the whole notice.`],
-  'wanted.lead': [
+  'wanted.love': [`To the person with the green scarf: {p} did not mean what {phe} said about the scarf.`, `{p}, {page}, has a wide bench and is tired of the middle of it.`, `{p} walks along the shore at about sundown, most days, and it would not be difficult to be there.`, `{p}, {page}, can cook two things. Wishes to cook them for somebody.`, `{p}, {page}, own teeth, own boat, wishes to meet someone who can sit quietly. Or talk. Either.`, `Will whoever smiled at {p} on market day please do it again, more slowly.`],
+  'wanted.revenge': [`{p}, {page}, wants nothing. {p} is only looking.`, `{p} has had the axe sharpened. It is for wood. {p} would like it known that it is for wood.`, `{p}, {page}, asks who is out on the lane after dark, and at what times, and on which side.`, `{p}, {page}, wishes a certain person to know that {phe} has not forgotten. That is the whole notice.`],
+  'wanted.lead': [`{p}, {page}, would like to hear your complaints, and has some of {phis} own if you run out.`, `{p} has been shaking hands. Some of us have been shaken twice.`, `{p}, {page}, has moved to the front bench and has brought a cushion.`, 
     `{p}, {page}, has been standing up at meetings a little before {p} needs to.`,
     `{p} would do things differently, and has a list, and it is on the well.`,
     `{p}, {page}, has asked several people what they would like, and has written it down where they could see.`,
@@ -351,28 +351,28 @@ export const ITEMS: Bank = {
     `{p}, {page}, will give a speech at the well on the next dry day. Benches are not provided, but have been mentioned.`,
     `{p} asks who left the gate open, who moved the bench, and who will put things right around here. {p} has a name in mind.`,
     `{p}, {page}, is available to be asked to be elder, and will be at the well all morning, being available.`],
-  'wanted.children': [
+  'wanted.children': [`The spare room at {p}'s has been painted yellow.`, `{p}, {page}, asks if anyone has too many. {p} is joking. {p} would like to know, though.`, `{p} knows eleven lullabies, and has nobody to be quiet for.`, `{p}, {page}, has carved a very small spoon.`, 
     `{p}, {page}, will mind other people's children, for nothing, any day, all day, if they are left.`,
     `A cradle is ready at {p}'s house, and has been for some time.`,
     `A cradle is wanted by {p}, {page}. Hope has already been supplied.`],
-  'wanted.knowledge': [
+  'wanted.knowledge': [`{p}, {page}, has a question. It is a long one. Bring something to eat.`, `{p} will sit up with anyone's sick cow, for the interest of it.`, `{p}, {page}, wants to know how deep it goes, and is looking for rope.`, `{p} asks people to look at the moon tonight and come and say which side the bite is on.`, `{p}, {page}, is weighing smoke and would like not to be spoken to.`, 
     `{p}, {page}, asks to borrow a skull. Any size.`,
     `{p} would be glad to hear from the oldest person who has ever seen it snow upward.`,
     `{p}, {page}, will pay one egg for each true fact about eels. No repeats.`, `{p} would like to know why it does that, and asks anyone who has seen it do that to come and say so.`],
-  'wanted.leave': [`{p}, {page}, will exchange a sound house for a sound boat. No reason.`, `To swap: one bed, one table, one view of the same hill for {page} years. Wanted: oars. See {p}.`],
-  'wanted.remembered': [
+  'wanted.leave': [`Can anyone teach {p} to steer? {p} would sooner that it did not get about.`, `{p}, {page}, has been seen being nice to people who own boats.`, `{p} is giving away a stove, a cat and a good winter coat, and will be needing the rope back.`, `{p}, {page}, asks how far it is. Nobody has asked to where.`, `{p}, {page}, will exchange a sound house for a sound boat. No reason.`, `To swap: one bed, one table, one view of the same hill for {page} years. Wanted: oars. See {p}.`],
+  'wanted.remembered': [`Would whoever writes the songs please call on {p}, who has had an interesting life and will bring notes.`, `{p}, {page}, has done something. It will be explained at the well at noon.`, `{p} has scratched a name on the big rock. It is spelled wrong, and has been left, as a lesson.`, `{p}, {page}, will sit still for anyone who can draw.`, 
     `{p}, {page}, would like something called after {p}. A hill, a pie, or a way of doing something.`,
     `{p} has written a verse about {p}. Copies may be had.`,
     `{p}, {page}, wishes to be remembered, and is open to suggestions as to what for.`, `{p} is having a stone cut and has room for six more words. Ideas to the door.`],
-  'wanted.peace': [
+  'wanted.peace': [`Would both houses please send somebody small. {p} thinks the children could settle it.`, `{p}, {page}, would be glad to be told what the quarrel is. So would the people in it.`, `{p} has baked a pie for both sides of the lane. It is one pie. That is the idea of it.`, `{p}, {page}, will stand between any two people for as long as it takes. {p} has had breakfast.`, `{p} asks that whatever it was about, it now stop being about it.`, `{p}, {page}, has two chairs, one table and a locked door, and would like the loan of two people who are not speaking.`, 
     `{p}, {page}, will carry a message between any two houses, and will leave out the bad words.`,
     `{p}, {page}, asks both neighbors to stop. They know what. They know which.`],
-  'lost.item': [
+  'lost.item': [`{item} is back at the {pfam} house. Nobody has said how. It had been polished.`, `There is a clean square on the {pfam} shelf where {item} used to stand.`, `The {pfam} family wishes it known that {item} is not for sale, not on loan, and not where it was yesterday.`, `{item} has been seen at a window that was not a {pfam} window.`, 
     `Missing from the {pfam} house: {item}. It will be recognized.`,
     `{item} is not where it was. The {pfam} family would like it to be.`,
     `The {pfam} family has {item}, and has had it a long time, and would like people to stop asking how.`,
     `Lost: {item}. Somebody knows where it is, says {p}, and {p} knows who.`, `Will the person admiring {item} at the {pfam} house please finish admiring it and give it back.`],
-  'offered.craft': [
+  'offered.craft': [`{p} says there is nothing to {craft}, and that it takes about nine years.`, `{p}, {page}, is looking for one good pupil for {craft}. {p} has had several of the other sort.`, `{craft}: {p} has the knack and would like to hand it on while it is still in the hands.`, `Whoever wishes to learn {craft} should come to {p}'s back door, early, with clean hands and no opinions.`, `{p}, {page}, will show you {craft}, from the beginning, and will not sigh.`, 
     `{p}, {page}, knows {craft}, and is prepared to be asked.`,
     `Two evenings a week {p} will show {craft} to anyone who does not talk.`,
     `Lessons in {craft}, from {p}, {page}. Bring patience and an apron.`, `{p} will teach {craft} to anyone who can stand still. Two have been sent home.`],
@@ -385,22 +385,22 @@ export const ITEMS: Bank = {
     `Will whoever sings at night by the boats please learn the second half.`,
     `Found: one boot, left. Is there somebody hopping?`, `Free to a good home: a goose. Free to any home: a goose.`, `The ladder is missing again. It is not a secret who had it. It is a disappointment.`, `Lost, between the well and the lane: a tune. It went up at the end.`, `For sale: a coffin, measured for someone who got better.`, `Whoever keeps leaving fish on {p}'s step: thank you, but who are you?`, `Found on the beach: a bottle, with nothing in it. Somebody went to the trouble of a cork.`, `One tooth, found in a loaf. Apply to the oven, smiling.`, `To the owner of the brown dog: it is living with {p} now, and answers to another name.`, `Wanted: somebody to hold the other end.`],
 
-  'census.first': [`We are {now}. We were twenty. Some of us have had to double up on benches.`],
-  'census.up': [
+  'census.first': [`Twenty landed. {now} are here. The rest is graves and babies.`, `{now} of us, from twenty. Nobody here has yet met a person they were not told about beforehand.`, `There were twenty of us, and there are {now}. The first houses are now called the old houses.`, `We are {now}. Twenty of us got out of the boat, so somebody has been busy.`, `We are {now}. We were twenty. Some of us have had to double up on benches.`],
+  'census.up': [`We are {now}. A hundred years ago {before} was thought to be plenty.`, `The village has gone from {before} to {now}, and there are not enough hooks.`, `{now}, and it was {before}. There is a second row of babies.`, 
     `{now} of us. It was {before}. Somebody will have to learn some of the names.`,
     `We were {before} and are now {now}, and there is not a spare bed on the lane.`,
     `There are {now} of us now, from {before}. The well has asked for a rest.`,
     `We are {now}, up from {before} a hundred years ago. There is a line for the well.`, `{now} at the last count, against {before} in our last number. The lane has had to be widened by one goat.`],
-  'census.down': [
+  'census.down': [`We are {now}, and were {before}. One bench has been cut up for the fire.`, `{now} of us are left out of {before}, and the dogs have begun to look at us as if counting.`, `From {before} to {now}. It is easier to get a seat, and nobody is pleased about it.`, 
     `{now} are left, of {before}. Four gates have been tied shut to stop them banging.`,
     `We are {now}. We were {before}. The echo at meetings is new.`,
     `{now}, where there were {before}. Everyone has been moved up a row, so that it looks better.`,
     `We are {now}. There were {before} of us a hundred years ago. You notice it at singing.`, `{now} at the last count, down from {before}. There are houses with only one lamp.`],
-  'census.same': [
+  'census.same': [`{now}. The last count was {before}. Everybody who has gone has been replaced, though not exactly.`, `We are {now}. It was {before}. Someone is keeping us level.`, `{before} then, {now} now. The well has not noticed any of it.`, 
     `{now} of us. A hundred years ago, {before}. None of the same people, and all of the same complaints.`,
     `{now}, from {before}. The village breathes in and out.`,
     `{now} of us, much as before. Different ones.`, `We are {now}. A hundred years ago it was {before}. Not one of them is still here, and the number hardly noticed.`],
-  'census.largest': [
+  'census.largest': [`If you do not know who somebody is, try {famone}. It works {k} times.`, `The {famone}s are {k}, and it takes them most of the morning to say goodbye.`, `{famone}: {k}. They have asked whether they might have a bench of their own, and have been told that they have four.`, `There are {k} in the {famone} family. If they all lean on one side of a boat it is not a boat for long.`, `At the last wedding there were {k} {famone}s and not enough pie.`, `{k} of us are {famone}s. The others have been keeping count.`, 
     `Shout "{famone}" in the lane and {k} people will say "what".`,
     `{k} {famone}s, which is more than there are hooks in the meeting house.`,
     `There are {k} {famone}s now. They have begun to argue with one another, for want of anyone else.`,
@@ -416,7 +416,7 @@ export const ITEMS: Bank = {
     `If in doubt, say good morning to a {famone}. There are {k}.`,
     `The largest family is {famone}, with {k}. It is said they can win any argument by turning up.`, `There are {k} by the name of {famone}. If you shout it on the lane you will be sorry.`],
 
-  'old-pages.frame': [
+  'old-pages.frame': [`Kept behind a loose stone, for reasons of its own, from year {oldyear}: "{oldhead}"`, `In year {oldyear}, with the ink still wet and the editor still sure: "{oldhead}"`, `The oldest reader we have was not born when we printed this. Year {oldyear}: "{oldhead}"`, `Read aloud at a birthday, to general silence, from year {oldyear}: "{oldhead}"`, `Someone has been using this one to keep a door shut. Year {oldyear}: "{oldhead}"`, `Year {oldyear}, front page, a little chewed: "{oldhead}"`, 
     `A hundred years is nothing to a page kept in a dry drawer. Year {oldyear}: "{oldhead}"`,
     `From year {oldyear}, and still legible: "{oldhead}"`,
     `Found lining a hen box, year {oldyear}: "{oldhead}"`,
@@ -424,8 +424,8 @@ export const ITEMS: Bank = {
     `The top line of an old number, year {oldyear}: "{oldhead}"`,
     `Year {oldyear}: "{oldhead}"`],
 
-  'unsettled.feud': [`The {famA}s and the {famB}s. {feudspan}, and no one has blinked.`, `{famA} and {famB}: this paper is watching the gate.`, `Whether anyone will sit between a {famA} and a {famB} at the next wedding.`],
-  'unsettled.rival': [
+  'unsettled.feud': [`The {famA}s say it is finished. The {famB}s say so too. They have not said it to each other.`, `Whose turn it is, between the {famA}s and the {famB}s. Both of them think they know.`, `How long the {famA}s can go on not seeing the {famB}s, on a lane this wide.`, `{famA} and {famB}, after {feudspan}. Somebody has bought a second lock.`, `The {famA}s and the {famB}s. {feudspan}, and no one has blinked.`, `{famA} and {famB}: this paper is watching the gate.`, `Whether anyone will sit between a {famA} and a {famB} at the next wedding.`],
+  'unsettled.rival': [`{a} or {ra}. Somebody has suggested both, and has been asked to sit outside.`, `The matter of {a} and {ra}. A line has been drawn on the floor of the meeting house, and it is getting deeper.`, `It was {a} when we went to press. By supper it may be {ra}.`, `{ra}, not {a}, according to somebody who would not give a name, and who gave one all the same: {ra}.`, `Whether to say {a} or {ra}. The song scans with either, which has not helped.`, 
     `{a} did it, or it was {ra}. We would like to know before we print it on anything.`,
     `Two grandmothers, one bench, {a} and {ra}. Neither has moved over.`,
     `Is it {a} in the story, or {ra}? The children do it with {a}, and then swap.`,
@@ -434,7 +434,7 @@ export const ITEMS: Bank = {
     `{a}, say most. {ra}, say some. There was nearly a vote.`,
     `Who it was. This paper has said {a}. This paper has had letters, and they say {ra}.`,
     `Whether it was {a} or {ra}. Two houses are certain, and they are not certain of the same thing.`, `{a}, or {ra}? Somebody is telling it wrong. Everybody says so.`],
-  'unsettled.faith': [`{custom} and its accounts. {keeper} says there are none. That was the question.`, `What {keeper} said about the other bench. It has been repeated at the other bench.`, 
+  'unsettled.faith': [`What {custom} makes of the damp, the mice and the new roof. {keeper}, {keeperage}, is thinking.`, `{custom} has a rule about hats. It is not known what the rule is, and people have begun to worry.`, `Who gets the front bench, now that {custom} has more than one front.`, `{keeper} was asked a question about {custom} by a child. The answer is expected after the harvest.`, `{custom} and its accounts. {keeper} says there are none. That was the question.`, `What {keeper} said about the other bench. It has been repeated at the other bench.`, 
     `Whether anyone will follow {keeper} at {custom} when the time comes. {keeper} is {keeperage}, and coughs.`,
     `{custom} wants a new roof, and has a new argument.`,
     `How long {custom} will hold. {keeper} says for ever. {keeper} is {keeperage}.`, `{custom} is growing. So is the number of people who leave before the end.`],
@@ -442,18 +442,18 @@ export const ITEMS: Bank = {
     `Who killed {b}. Everyone has a name in mind. So far it is not the same name.`,
     `Who was out the night {b} died. Three people have said they were asleep, without being asked.`,
     `Who killed {b}. Someone reading this knows.`],
-  'unsettled.left': [`{a} sailed away and has not come back. The boat was sound. The question is only which way {ahe} turned.`],
-  'unsettled.hunger': [`Whether the stores will last. They have been counted by three people, who gave three answers and one look.`],
+  'unsettled.left': [`{a} is still counted, when we count. It throws the number out by one.`, `If anyone does row out, they are asked to keep an eye open for {a}, and to say that supper has been kept.`, `Whether to give {a}'s boots away. They are good boots. They are by the door.`, `{a} said "back by dark". It has not been agreed which dark.`, `Where {a} got to. A plank came in last spring, and it was not from the right boat.`, `{a} sailed away and has not come back. The boat was sound. The question is only which way {ahe} turned.`],
+  'unsettled.hunger': [`How to divide a small number by a large one. The meeting has tried it three ways.`, `Who was at the store after dark. There were crumbs, and there have not been crumbs for a while.`, `What there is to eat after what there is to eat.`, `Whether the stores will last. They have been counted by three people, who gave three answers and one look.`],
   'unsettled.grudge': [
     `{p}, {page}, and {p2} were put next to each other at supper by somebody who did not know. Everyone knows now.`,
     `Something is going on between {p} and {p2}. It is mostly looking.`,
     `{p} has moved the woodpile so as not to see {p2}'s door. {p2} has moved the door.`,
    `What {p}, {page}, means to do about {p2}. {p} has said "nothing" several times, in the wrong tone.`, `{p} and {p2} have not spoken for some time. Their dogs have begun to notice.`],
-  'unsettled.elder': [
+  'unsettled.elder': [`Whether {elder}, at {elderage}, will name somebody. {elder} has said a name. It was the dog's.`, `{elder} is {elderage}. Two people have offered to carry the staff, just to the door.`, `What happens when {elder}, who is {elderage}, stops happening.`, `{elder}, {elderage}, fell asleep in the middle of a judgment. Both sides think they won.`, 
     `{elder} is {elderage}, and has begun to give away cups.`,
     `Who will follow {elder}, who is {elderage} and has asked us not to print this.`,
     `{elder} is {elderage} and is still elder. Nobody is talking about who comes next, in small groups, all over the village.`],
-  'unsettled.craft': [
+  'unsettled.craft': [`How to write down {craft}, and who would. {p} says not, and {p} is the only one who would know.`, `{p}, {page}, had a cough last week, and four people suddenly wished to learn {craft}.`, 
     `One pair of hands here still knows {craft}, and they belong to {p}, {page}, who has begun to drop things.`,
     `{p}, {page}, says that anyone can come and learn {craft}, and that nobody has.`,
    
@@ -461,7 +461,7 @@ export const ITEMS: Bank = {
     `Only {p}, {page}, knows {craft}. {p} has been asked to be careful on the steps.`],
   'unsettled.sleeper': [`Whether {a} is really coming back. People have begun leaving a space on the landing.`],
 
-  'editor.new-name': [
+  'editor.new-name': [`There was a feeling that {oldname} belonged to other times. There was also a feeling that it was bad luck.`, `{oldname} is no more. The door is the same door, and it still sticks.`, `People said they would not read it if we went on calling it {oldname}. They did not read it then either.`, `We were {oldname}. A person can change a hat.`, `{oldname} was a good name while it lasted. It did not last.`, 
     `It was {oldname}. The old boards have been turned over and painted on the back.`,
     `Those who still ask for {oldname} will be given this, and may call it what they like.`,
     `The name {oldname} was voted out by nine to four. Two of the four were the editor.`,

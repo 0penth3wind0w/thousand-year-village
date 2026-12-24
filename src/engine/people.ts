@@ -89,7 +89,7 @@ export function makePerson(w: WorldState, n: NewPerson): Person {
       .map((x) => person(w, x)).filter((g) => g.died !== null && g.sex === sex && !customOf(w, 'unname', (c) => c.moral.figure?.person === g.id) && w.people.every((q) => q.name !== g.name || !isHere(q)));
     if (dead.length > 0) named = claimName(w, pick(w.rng, dead).name);
   }
-  named ??= newName(w, sex);
+  named ??= newName(w, sex, living(w).map((p) => p.name));
   const p: Person = {
     id: w.people.length, name: named.name, ord: named.ord, sex, born: n.born, died: null, left: null, origin: n.origin,
     mother, father, reputedFather: n.reputedFather === undefined ? father : n.reputedFather,
@@ -241,7 +241,7 @@ function splitHouse(w: WorldState, h: Household, leaver: Person, cause: TrueEven
 
 export function newFamily(w: WorldState, founder: Person | null, parent: Id | null): Id {
   const id = w.families.length;
-  w.families.push({ id, name: newName(w, 'family').name, founder: founder ? founder.id : -1, parent, founded: w.year, ended: null, lore: [] });
+  w.families.push({ id, name: newName(w, 'family', w.families.filter((f) => f.ended === null).map((f) => f.name)).name, founder: founder ? founder.id : -1, parent, founded: w.year, ended: null, lore: [] });
   return id;
 }
 

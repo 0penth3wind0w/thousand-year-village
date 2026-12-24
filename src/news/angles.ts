@@ -109,19 +109,26 @@ export function angles(v: Village, archive: Archive, voice: Voice, issue: number
       if (c.act === 'founded') score = 5.2;
     } else {
       score = 1.7 + b.share * 2.6 + (c.marvel ? 1.8 : 0) + (grew ? 1.1 : 0) + (began ? 2.2 : customs.length > 0 ? 0.7 : 0) + Math.min(2, effects.length * 0.6) + (rival && rival.n >= v.adults.length * 0.1 ? 1.2 : 0) + (c.because ? 0.5 : 0);
-      if (before) score += before.version !== b.version.id ? 0.9 : -1.8;
+      if (before) score += before.version !== b.version.id ? 1.5 : -1.8;
       if (before && issue - before.issue === 1) score -= before.version === b.version.id && !began ? 2.5 : 0.8;
       if (c.act === 'founded') score -= 0.7;
       if (!c.marvel && !grew && customs.length === 0) score += COMMON.has(c.act) ? -1.5 : 0.8;
     }
     if (!before) score += SELDOM[c.act] ?? 0;
-    if (archive.open.some((o) => o.id === id)) score += 0.9;
+    if (archive.open.some((o) => o.id === id)) score += 1.4;
     const asCustom = began && (!isNew || hash(v.w.seed, issue, id) % 3 === 0);
     out.push({
       id, kind: isNew ? kind : asCustom ? 'custom' : 'legend', topic: isNew ? topic : asCustom ? 'custom' : 'legend', score: score + bias(voice, isNew ? kind : asCustom ? 'custom' : 'legend') + memory(archive, familiesOf(v, c), issue),
       roots: [b.root.id], thread: b.thread, version: b.version.id, families: familiesOf(v, c), people: peopleOf(c), marvel: c.marvel,
       write: (d, ctx) => writeBelief(v, d, ctx, { b, isNew, customs, effects, rival, asCustom, topic, before }),
     });
+  }
+
+  // Killings and plagues are always the best remembered. Now and then a quieter old story has its turn.
+  if (issue >= 3 && hash(v.w.seed, issue, 'quiet') % 2 === 0) {
+    const turn = out.filter((a) => a.kind === 'legend' && !a.marvel && !last(a.id) && !COMMON.has(v.beliefs.get(a.thread!)!.version.claim.act))
+      .sort((a, b) => hash(v.w.seed, issue, a.id) - hash(v.w.seed, issue, b.id))[0];
+    if (turn) turn.score += 3;
   }
 
   for (const f of feudsOf(v)) {
@@ -148,7 +155,7 @@ export function angles(v: Village, archive: Archive, voice: Voice, issue: number
   for (const e of v.w.events) {
     if (e.year < v.from) continue;
     const type = e.type, id = `event-${e.id}`;
-    const base = ({ 'feast-blood': 8, 'elder-contest': 3.4, 'lost-craft': 2.6 + e.weight * 0.3, 'family-end': 3.4 + Math.min(1.5, Number(e.data['years'] ?? 0) / 250), 'turned-away': 4.8, 'fish-gone': 4.4, 'woods-bare': 4.4, 'cold-turn': 4.8, 'warm-turn': 4.2, 'stores-spoiled': 4 } as Record<string, number>)[type];
+    const base = ({ 'feast-blood': 8, 'elder-contest': 3.4, 'lost-craft': 3.7 + e.weight * 0.3, 'family-end': 3.4 + Math.min(1.5, Number(e.data['years'] ?? 0) / 250), 'turned-away': 4.8, 'fish-gone': 4.4, 'woods-bare': 4.4, 'cold-turn': 4.8, 'warm-turn': 4.2, 'stores-spoiled': 4 } as Record<string, number>)[type];
     if (base === undefined || standing(v, e) !== 'known') continue;
     const kind = ({ 'feast-blood': 'killing', 'elder-contest': 'politics', 'lost-craft': 'craft', 'family-end': 'family', 'turned-away': 'sea' } as Record<string, string>)[type] ?? 'land';
     const topic = ({ 'feast-blood': 'blood', 'elder-contest': 'politics', 'lost-craft': 'craft', 'family-end': 'family', 'turned-away': 'sea' } as Record<string, string>)[type] ?? 'land';

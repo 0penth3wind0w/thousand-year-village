@@ -8,11 +8,11 @@ history is shown beside the villagers' version.
 
 ## Current stage
 **Stages 1 (text simulation), 2 (memory and distortion) and 3 (the newspaper) are done.**
-Engine 0.9.0. A static page shows ten issues, one per century, with Previous and Next.
+Engine 0.10.0. A static page shows ten issues, one per century, with Previous and Next.
 
-**Next is Stage 4: the object the player leaves each century.** The prompt for it is
-`docs/stage-4-prompt.md`. Do not start it, or build the real-day timer, map, art, sound,
-saved games or finale, until the owner asks. Read ROADMAP.md for known problems and
+**Next is Stage 4: the object the player leaves each century.** It is described in ROADMAP.md.
+Do not start it, or build the real-day timer, map, art, sound, saved games or finale, until the
+owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for known problems and
 DECISIONS.md for why things are as they are.
 
 ## Rules
@@ -64,7 +64,8 @@ DECISIONS.md for why things are as they are.
 - `src/web/`: the page. `main.ts` (address, buttons), `paper.ts` (HTML), `style.css` (one look
   per voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/cli/`: thin wrappers.
-- `docs/`: plans and the prompt for the next stage.
+- `docs/`: plans.
+- `.github/workflows/check.yml`: type check, tests and build on every pull request.
 
 To add an event type: `types.ts`, `emit` it in a system with its people and causes,
 word it in `words.ts` or `tell.ts`, and give it an account in `claims.ts` if people
@@ -77,7 +78,7 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 - `npm run legend -- --seed 42`: best legend (`--rank 2` for the next one)
 - `npm run life -- --seed 42`: the most eventful life (`--rank 2` for the next one)
 - `npm run paper -- --seed 42`: all ten issues as text (`--issue 3`, `--notes 1` for sources)
-- `npm run variety -- --runs 100`: repeated fragments and story variety, about 50 seconds
+- `npm run variety -- --runs 100`: repeated fragments and story variety, about a minute
 - `npm run dev`: the page while working. `npm run build`: type check and `dist/index.html`.
   Address: `?seed=42&century=3`
 - `npm run browser`: checks that a browser gives the same histories as Node. Uses

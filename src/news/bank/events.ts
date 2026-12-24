@@ -73,7 +73,7 @@ export const EVENTS: Bank = {
     `{when} {aggressor} said the thing about {target}'s family that everybody knows and nobody says.`,
     `{when} {aggressor} brought up {target}'s grandfather, at table, with guests.`,
     `{when} {aggressor} threw an old family shame in {target}'s face.`],
-  'ev.exile': [
+  'ev.exile': [`{guilty} was told to go {when}, and went. {elder} had already had the boat brought round.`, `{when} {elder} read out what {guilty} had done, which was {crime}, and somebody held the boat.`, `{elder} had {guilty} off the island by the evening tide {when}, for {crime}.`, `For {crime}, {when}, {guilty} was given a boat by {elder}, and no say in it.`, 
     `{when} {elder} gave {guilty} a loaf and pointed at the sea. It was for {crime}.`,
     `{guilty} was sent away {when}. {elder} had said the word, and nobody asked for it to be said again.`,
     `{when} {guilty} was put in a boat, on {elder}'s orders, for {crime}, and the rope was thrown in after.`,
@@ -102,15 +102,21 @@ export const EVENTS: Bank = {
   'ev.feud': [
     `{when} a {famA} would not move over for a {famB} on the bench, and nobody from either house has sat there since.`,
     `{when} the {famA}s took down the washing line they had shared with the {famB}s, and cut it exactly in half.`,
-    `Before long there were {famA} jokes and {famB} jokes, and then there were no jokes.`,
     `{when} {famA} and {famB} children were told whom to throw things at.`,
     `{when} it stopped being two people and became two families, {famA} and {famB}, with all their uncles.`,
-   
-    `By the end of that week the {famA}s and the {famB}s were using different paths to the well.`,
     `{when} the two houses, {famA} and {famB}, stopped lending each other things, and then stopped nodding, and then it had a name.`,
     `{when} it became a feud, {famA} on one side and {famB} on the other, and cousins had to choose.`,
+    `By year {year} the {famA}s and the {famB}s were no longer speaking except to shout.`,
+    `{when} it was open feud between the {famA} and {famB} families.`,
+    `{when} the {famA}s and the {famB}s each decided that the other had started it.`,
+    `{when} a line was drawn between the {famA}s and the {famB}s, and for some weeks it was an actual line, in chalk.`,
+  ],
+  'ev.feud-then': [
+    `Before long there were {famA} jokes and {famB} jokes, and then there were no jokes.`,
+    `By the end of that week the {famA}s and the {famB}s were using different paths to the well.`,
     `From then on it was {famA} against {famB}, down to the children and one of the dogs.`,
-    `After that it was open feud between the {famA} and {famB} families.`, `By year {year} the {famA}s and the {famB}s were no longer speaking except to shout.`],
+    `After that it was open feud between the {famA} and {famB} families.`,
+  ],
   'ev.feud-end-marriage': [
     `{spouses} had been meeting behind the boat shed for a year. {when} they were married in front of it, and there was not much left to fight about.`,
     `{when} {spouses} were married. The {famA}s brought the bread and the {famB}s brought the butter, and it was some time before anyone put them together.`,
@@ -181,13 +187,13 @@ export const EVENTS: Bank = {
     `There was nothing to eat {when}.`,
     `{when} the stores were swept, and the sweepings were cooked.`,
    `The hunger came {when}.`, `Food ran out {when}.`],
-  'ev.famine-dead': [
+  'ev.famine-dead': [`It was a hungry time, beginning {when}, and it had {people} before it was done.`, `{people} died of hunger {when}. There is still nobody here who will leave a crust.`, `The jars gave out {when}. {people} starved, and the cats were not seen again.`, `{when} people began eating the seed, and then the straw, and {people} died all the same.`, 
     `There was no food {when}, and then there were {people} fewer to want it.`,
     `{people} starved {when}. The rest got thin, and careful, and good at counting.`,
     `{when} the pots were empty. {people} died, and the rest cannot remember what they ate.`,
    `{when} the food ran out, and {people} died.`, `Hunger killed {people}, beginning {when}.`],
   'ev.plague': [`{sick} went through the village {when}.`],
-  'ev.plague-dead': [
+  'ev.plague-dead': [`{when} {sick} came in with somebody's washing. {people} died.`, `{people} were carried up the hill {when}, on account of {sick}.`, `It was {sick} {when}, and it took {people}, and some of the best spoons were burned to be on the safe side.`, `{when} the shutters went up for {sick}, and when they came down there were {people} fewer behind them.`, 
     `{when} it was {sick}, and by the time it left there were {people} fewer to talk about it.`,
     `{people} died of {sick} {when}. Nobody shook hands for a year.`,
     `{when} {sick} went down the lane, missing out some doors, and {people} were dead.`,
@@ -228,7 +234,7 @@ export const EVENTS: Bank = {
     `{dead} had left a house, a pot and no instructions. {when} {claimant} and {heir} had both begun to use the pot.`,
     `{when} {claimant} and {heir} each found that {dead} had promised them the same thing.`,
    `{claimant} and {heir} had fallen out {when} over what {dead} left behind.`],
-  'ev.inheritance-quarrel-item': [`{claimant} and {heir} had fallen out {when} over what {dead} left, and above all over {item}.`],
+  'ev.inheritance-quarrel-item': [`{when} {dead} was buried, and by supper {claimant} and {heir} each had a hand on {item}.`, `{dead} had promised {item} to {claimant}, and also to {heir}. That came out {when}.`, `{claimant} and {heir} had fallen out {when} over what {dead} left, and above all over {item}.`],
   'ev.elopement': [
     `{when} {spouses} were married, with nobody there from either house, unless you count the uncle behind the hedge.`,
     `{spouses} did not ask anyone {when}. They came back married, and stood in the lane, and waited to be shouted at.`,
@@ -239,7 +245,10 @@ export const EVENTS: Bank = {
    `{finder} gave the village {craft} {when}.`],
   'ev.house-split': [`{founder} walked out {when} and began the {famB} family.`],
   'ev.departure': [`{leaver} sailed away {when} and did not come back.`],
-  'ev.return': [`{returner} came back over the sea {when}.`],
+  'ev.return': [
+    `{returner}, a child of {parent}'s, came back over the sea {when}.`,
+    `{when} {parent}'s child {returner} came in from the sea, grown, and asked where the house was.`,
+    `{when} a boat brought home {returner}, child of {parent}, who had never been here before.`],
   'ev.castaway': [`{newcomer} was washed ashore {when}.`],
   'ev.scapegoat': [
     `{when} everyone wanted to know who had brought on {blow}, and somebody said {blamed}, and nobody said anything else.`,
@@ -322,7 +331,7 @@ export const EVENTS: Bank = {
   'why.hard-winter': [
     `Nobody had opened a window since the first snow.`,
    `It had been a hard winter, with everyone shut in together breathing the same soup.`], 'why.desire': [`It was love. There was no arguing with it, though several people tried.`, `It was love, or something with the same boots.`], 'why.old-disease': [`It knew the village by now, and which doors stuck.`, `It had been here before. It seemed to remember the way.`],
-  'why.unknown': [
+  'why.unknown': [`If there was a cause, it did not come to the burial.`, `There must have been a beginning to it. The village has looked, and found only the middle.`, `Why it happened is known to at least two people, and they have left the room.`, `The reason is thought to have been small. Those are the ones that get kept.`, `Nobody has said why. Several people have said that they could say.`, 
     `The reason given at the time was goats. Nobody believed it at the time.`,
     `There was a reason. It has been handed down so carefully that nobody has been told it.`,
     `What was behind it, nobody has been able to tell this paper, though many have offered.`,
@@ -330,7 +339,7 @@ export const EVENTS: Bank = {
     `No one can now say what it was about. The people who could are the ones who are not speaking.`,
   ],
 
-  'chain.before-judgment': [
+  'chain.before-judgment': [`The thing itself did not take long to tell.`, `It went back to something everyone had seen, or had seen the end of.`, `There were two accounts of it, and they agreed on the main point, which was this.`, `The meeting had been told as follows.`, `It had not come from nowhere.`, 
     `What had been done was this.`,
     `The matter before the meeting was plain enough.`,
     `This is what it was for.`,

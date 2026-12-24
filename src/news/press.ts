@@ -58,7 +58,7 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     const a = pool.splice(best, 1)[0]!;
     if (a.roots.some((r) => taken.has(r)) || (a.thread !== null && threads.has(a.thread)) || (a.marvel && marvels.has(a.marvel))) continue;
     // Three stories always; a fourth and fifth only if they earn their place.
-    if (stories.length >= 3 && worth(a) < (stories.length === 3 ? 5.4 : 5.9)) break;
+    if (stories.length >= 3 && worth(a) < (stories.length === 3 ? 5.6 : 6.2)) break;
     for (const r of a.roots) taken.add(r);
     for (const p of a.people) inPrint.add(p);
     const ctx: Context = { desk, lead: stories.length === 0, speakers, taken, use: (e) => { taken.add(e.id); for (const x of e.who) if (!['founder'].includes(x.role)) inPrint.add(x.person); } };

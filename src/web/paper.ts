@@ -25,12 +25,27 @@ function item(x: Item): HTMLElement {
     list ? el('ul', {}, ...x.lines.map((l) => el('li', {}, l))) : el('p', {}, x.lines[0]!));
 }
 
-/** Items that sit beside the lead story, as many as three. The rest go in the small print. */
+/** Items that can sit beside the lead story, best first. The rest go in the small print. */
 const BESIDE = ['founding', 'unsettled', 'old-pages', 'weather', 'census'];
+/** Rough heights in lines, so that the two columns end near each other and leave no hole in the page. */
+const lines = (text: string, perLine: number): number => Math.ceil(text.length / perLine);
+const leadHeight = (s: Story): number => 2.7 * lines(s.headline, 30) + (s.deck ? 1.8 : 0) + s.paragraphs.reduce((n, p) => n + lines(p, 47), 0) / 2;
+const itemHeight = (x: Item): number => 2.8 + x.lines.reduce((n, l) => n + lines(l, 32) + 0.3, 0);
+/** The set of items that comes nearest to the height of the lead. */
+function besideLead(issue: Issue): Item[] {
+  const all = BESIDE.flatMap((k) => issue.items.filter((x) => x.kind === k)), room = leadHeight(issue.stories[0]!) + 2;
+  let best: Item[] = [], miss = Infinity;
+  for (let set = 1; set < 1 << all.length; set++) {
+    const some = all.filter((_, i) => set & (1 << i)), off = some.reduce((n, x) => n + itemHeight(x), 0) - room;
+    const bad = off > 0 ? off * 2 : -off;
+    if (bad < miss) { best = some; miss = bad; }
+  }
+  return best;
+}
 
 export function layPaper(issue: Issue, seed: number): Node[] {
   const { paper: p } = issue, [lead, ...rest] = issue.stories;
-  const beside = BESIDE.flatMap((k) => issue.items.filter((x) => x.kind === k)).slice(0, 3), small = issue.items.filter((x) => !beside.includes(x));
+  const beside = besideLead(issue), small = issue.items.filter((x) => !beside.includes(x));
   return [
     el('header', { class: 'masthead' },
       el('p', { class: 'motto' }, p.motto),

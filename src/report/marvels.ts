@@ -58,6 +58,17 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'dead-crew': return `a ship rowed by the dead came to ${at}, and one of the oars was empty`;
     case 'helped-by-sea': return `${a} made a bargain with the sea, and it carried them past ${FEAT_AT[(c.thing ?? '').replace('-died', '')] ?? 'every danger'}`;
     case 'never-tired': return `${a} did not sleep, eat or grow tired for a whole year, to prove that it could be done`;
+    case 'grew-in-rows': return `${they} grew out of the ground in rows, and ${a} was the tallest`;
+    case 'sack-of-wind': return `somebody untied the sack the wind was kept in, and it killed ${they}`;
+    case 'lamp-below': return n <= 1 ? `${a} followed a lamp down into the water at ${at}` : `${a} and ${others} followed a lamp down into the water at ${at}`;
+    case 'empty-coat': return `a coat with nobody in it went from door to door, and ${they} died of ${c.thing}`;
+    case 'mice': return `the mice carried off the harvest in one night, and ${they} starved`;
+    case 'footprints': return `${a} killed ${b} at ${at}, and the footprints have never washed out`;
+    case 'fire-below': return `${a} burned the house of ${b}, and the fire went into the ground and burns there still`;
+    case 'whale-back': return `${a} brought ${b} home on the back of a whale`;
+    case 'talking-fish': return `${a} let a fish go, and it paid with the secret of ${craftName(c.thing ?? '')}`;
+    case 'two-shadows': return `${a} broke faith with ${b}, and had two shadows ever after`;
+    case 'field-walked': return `${a} took a field from ${b}, and in the night it walked home`;
     default: return 'something happened that nobody could explain';
   }
 }
@@ -71,4 +82,6 @@ export const MARVEL_FAITH: Record<string, string> = {
   'from-the-dead': 'the Returned', 'endless-pot': 'the Endless Pot', 'sea-gift': 'the Sea\'s Gift', 'shadow-price': 'the Sold Shadow', 'stone-grew': 'the Grown Stone', 'stone-turns': 'the Turning Stone', giants: 'the Giants',
   spell: 'the Song', crow: 'the Crow', 'would-not-die': 'the Three Deaths', sleeper: 'the Sleeper', sealskin: 'the Sealskin', song: 'the Three Days\' Song', 'turned-stone': 'the Stone Neighbor', 'watching-eye': 'the Open Eye',
   'sea-heart': 'the Heart of the Sea', 'first-man': 'the First Man', 'fire-bird': 'the Fire Bird', giant: 'the Giant', 'dead-crew': 'the Empty Oar', 'helped-by-sea': 'the Bargain', 'never-tired': 'the Sleepless',
+  'grew-in-rows': 'the First Row', 'sack-of-wind': 'the Untied Sack', 'lamp-below': 'the Lamp Below', 'empty-coat': 'the Empty Coat', mice: 'the Grey Procession', footprints: 'the Footprints',
+  'fire-below': 'the Fire Below', 'whale-back': 'the Kind Whale', 'talking-fish': 'the Talking Fish', 'two-shadows': 'the Second Shadow', 'field-walked': 'the Walking Field',
 };

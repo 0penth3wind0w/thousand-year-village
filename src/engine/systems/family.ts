@@ -6,7 +6,7 @@ import {
 import { chooseWant, comeOfAge, freePlots, kill, makePerson, move, newFamily, newHousehold, suits, tooClose } from '../people.ts';
 import { shuffle, weighted } from '../rng.ts';
 import { seen } from './conflict.ts';
-import type { Cause, Household, Person, WorldState } from '../types.ts';
+import type { Cause, Household, Id, Person, WorldState } from '../types.ts';
 
 /** A taboo against marrying into someone's family. */
 const shunned = (w: WorldState, a: Person, b: Person) =>
@@ -95,19 +95,29 @@ function setHouse(w: WorldState, a: Person, b: Person): void {
   const own = best === ha ? a : b, other = best === ha ? b : a;
   let plots = Math.min(3, free.n), field = free.id;
   if (plots < 2 && best.plots >= 4) { plots = Math.floor(best.plots / 3); best.plots -= plots; field = best.field; }
-  const h = newHousehold(w, best.family, own, plots, field);
+  const namer = keepsName(w, a, b);
+  const h = newHousehold(w, namer.family, own, plots, field);
   h.food = best.food * 0.15; best.food *= 0.85;
   bring(own, h); bring(other, h);
-  branchOut(w, own, h);
+  branchOut(w, namer, h);
+}
+
+const kinOf = (w: WorldState, family: Id): number => living(w).filter((x) => x.family === family).length;
+
+/** A couple setting up on their own tend to pass on the rarer of their two names. */
+function keepsName(w: WorldState, a: Person, b: Person): Person {
+  if (a.family === b.family) return a;
+  const ka = kinOf(w, a.family), kb = kinOf(w, b.family);
+  return roll(w, kb / (ka + kb)) ? a : b;
 }
 
 /** When one family fills the village, ambitious young couples take a new name. */
 function branchOut(w: WorldState, p: Person, h: Household): void {
-  const kin = living(w).filter((x) => x.family === p.family).length;
+  const kin = kinOf(w, p.family);
   const share = kin / w.alive.length;
   if (kin < 9 || h.family !== p.family || p.children.length > 0) return;
   const drive = (has(p, 'proud') || has(p, 'restless') || has(p, 'bold') ? 0.3 : 0.06) + (p.want.kind === 'lead' || p.want.kind === 'remembered' ? 0.15 : 0);
-  if (!roll(w, drive * share)) return;
+  if (!roll(w, drive * share * (share > 0.3 ? 2.5 : 1))) return;
   const from = w.families[p.family]!.name;
   h.family = newFamily(w, p, p.family);
   p.family = h.family;

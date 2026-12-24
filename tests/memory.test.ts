@@ -109,7 +109,9 @@ describe('verdicts and reasons', () => {
       const role = (r: string): number | undefined => e.who.find((x) => x.role === r)?.person;
       if (id !== role('accused')) continue;
       seen++;
-      expect(verdict(w, v)).toContain(`${full(w, id)} was innocent. The thief was ${full(w, role('thief')!)}.`);
+      // Kin sometimes turn the theft into a kindness, but it still never happened.
+      const clear = v.claim.act === 'took-for-poor' ? 'never took anything, for the poor or otherwise' : 'was innocent';
+      expect(verdict(w, v)).toContain(`${full(w, id)} ${clear}. The thief was ${full(w, role('thief')!)}.`);
     }
     expect(seen).toBeGreaterThan(0);
   });

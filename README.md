@@ -15,7 +15,8 @@ npm run build
 Then open `dist/index.html` in a browser. It is one file and needs no server.
 
 - Previous and Next, or the left and right arrow keys, move between centuries.
-- Add `?seed=42` to the address for another village, or `?seed=42&century=4` for one issue.
+- Add `?seed=42` to the address for another village, or `?seed=42&century=4` for one issue. Good
+  ones: 91003 (shown first), 91001 and 93001.
 - `npm run dev` serves the page while you work on it.
 - `npm run paper -- --seed 42` prints all ten issues in the terminal.
 

@@ -58,11 +58,12 @@ export function chainOf(v: Village, root: TrueEvent, taken: ReadonlySet<Id>, lim
 }
 
 /** One clause for an event, with its sources noted. */
-export function sayEvent(v: Village, d: Draft, e: TrueEvent, from?: TrueEvent, again = false, asCause = false): string | null {
+export function sayEvent(v: Village, d: Draft, e: TrueEvent, from?: TrueEvent, again = false, asCause = false, follows = again): string | null {
   const key = asCause && e.type === 'feud' ? 'ev.feud-before' : eventKey(e);
   if (!key) return null;
   const vars = eventVars(v, e, from, again);
-  const text = d.say(e.type === 'quarrel' ? [`ev.quarrel-${e.data['about']}`, 'ev.quarrel'] : e.type === 'inheritance-quarrel' ? ['ev.inheritance-quarrel-item', key] : [key], vars);
+  const text = d.say(e.type === 'quarrel' ? [`ev.quarrel-${e.data['about']}`, 'ev.quarrel'] : e.type === 'inheritance-quarrel' ? ['ev.inheritance-quarrel-item', key]
+    : key === 'ev.feud' && follows && e.id % 2 === 0 ? ['ev.feud-then', key] : [key], vars);
   if (text) d.cite(...(v.byRoot.has(e.id) ? [{ kind: 'belief' as const, version: v.byRoot.get(e.id)!.version.id }] : [{ kind: 'event' as const, event: e.id }]));
   return text;
 }
@@ -93,7 +94,7 @@ export function sayBefore(v: Village, d: Draft, c: Chain): string | null {
   return [open, ...parts].filter(Boolean).join(' ');
 }
 export function sayAfter(v: Village, d: Draft, c: Chain): string | null {
-  const parts = c.after.map((e, i) => sayEvent(v, d, e, c.after[i - 1] ?? c.root, i > 0)).filter((x): x is string => x !== null);
+  const parts = c.after.map((e, i) => sayEvent(v, d, e, c.after[i - 1] ?? c.root, i > 0, false, true)).filter((x): x is string => x !== null);
   if (parts.length === 0) return null;
   return [d.say(parts.length === 1 ? 'chain.after-one' : 'chain.after'), ...parts].filter(Boolean).join(' ');
 }

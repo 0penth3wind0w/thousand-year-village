@@ -206,7 +206,7 @@ export const QUOTES: Bank = {
     `"One of them smiled at me once," said {q}, {qage}. "I've never found out what was meant by it."`,
     `"It's something to do in the winter," said {q}, {qage}, and would not be drawn further.`,
   ],
-  'quote.politics': [
+  'quote.politics': [`"I don't mind who it is," said {q}, {qage}, "so long as it isn't them."`, `"It's always the ones who bring a cushion," said {q}, {qage}.`, `"I was asked to stand," said {q}, {qage}. "It turned out they wanted the chair."`, `"The bench is hard," said {q}, {qage}. "I think that's how anything gets decided."`, `"They listened to everyone," said {q}, {qage}. "I watched them do it. It didn't go in."`, `"I voted for whoever would make it shorter," said {q}, {qage}.`, 
     `"They asked my opinion," said {q}, {qage}, "and then they had the meeting."`,
     `"I'd do it better," said {q}, {qage}, "but I'd have to stop saying so."`,
     
@@ -215,7 +215,7 @@ export const QUOTES: Bank = {
     `"A good elder is one you forget you have," said {q}, {qage}. "I've not forgotten one yet."`,
     `"I'd do it myself," said {q}, {qage}, "but I've got the goats."`,
   ],
-  'quote.wonder': [
+  'quote.wonder': [`"There's nothing in it," said {q}, {qage}, who had moved the bed.`, `"It's the hens I look at," said {q}, {qage}. "If the hens are all right I'm all right."`, `"I asked it what it wanted," said {q}, {qage}. "I was quite polite. I was also quite far away."`, `"We all said how beautiful," said {q}, {qage}, "and went in and shut the door."`, `"I've thought about it since," said {q}, {qage}. "It hasn't helped."`, `"My knee knew," said {q}, {qage}. "It had known for days."`, `"I wouldn't want it every year," said {q}, {qage}.`, `"It looked at me," said {q}, {qage}. "I know it looked at everyone. It looked at me first."`, `"I told my children it was nothing," said {q}, {qage}. "Then I got under the bed with them."`, 
     `"I waved at it," said {q}, {qage}. "It seemed rude not to."`,
     
     `"I looked at it, and I had the feeling I'd left something on the fire," said {q}, {qage}. "I still have it."`,
@@ -250,7 +250,7 @@ export const QUOTES: Bank = {
     `"The land doesn't owe us anything," said {q}, {qage}. "I wish it would stop saying so."`,
     `"It comes back," said {q}, {qage}. "I've not seen it come back. My uncle knew a man."`,
   ],
-  'quote.sea': [
+  'quote.sea': [`"I've never been past the rocks," said {q}, {qage}. "I've never been asked past the rocks."`, `"I set an extra place," said {q}, {qage}. "I don't say who for."`, `"What comes in goes out," said {q}, {qage}. "My mother said that. She meant us."`, `"I like to know where a person's from," said {q}, {qage}. "Pointing at the water isn't an answer."`, `"You can't shut a door on it," said {q}, {qage}. "That's what I've got against the sea."`, `"I was going to go once," said {q}, {qage}. "I'd got as far as the boat."`, `"It's only water," said {q}, {qage}, "but there's such a lot of it."`, 
     `"The sea gives you a look," said {q}, {qage}. "Then it goes back to what it was doing."`,
     
     `"I never look at the water without counting who's in," said {q}, {qage}.`,

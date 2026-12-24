@@ -14,4 +14,4 @@ State at the start: engine 0.9.0, 39 tests pass, 100 of 100 villages survive (se
 7. `src/web/`: one static page, Previous and Next, `?seed=` in the URL.
 8. Tests, `npm run paper` (read issues in the terminal), `npm run variety` (repetition over 100 seeds).
 9. Read, edit, repeat. Then screenshots at phone and desktop size.
-10. Handoff: CLAUDE.md, ROADMAP.md, docs/stage-4-prompt.md, pull request.
+10. Handoff: CLAUDE.md, ROADMAP.md, pull request.

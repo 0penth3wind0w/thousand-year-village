@@ -23,7 +23,7 @@ export const FACTS: Bank = {
     `It is {famone} and {famone}. There is nobody for that family to stop speaking to but itself.`,
     `Both were {famone}s. The family has had to decide which end of the table to grieve at.`,
   ],
-  'kill.inlaws': [
+  'kill.inlaws': [`It ran through one bed as well: {s1} on the one side of it, and {s2} on the other, and a name between them that nobody said.`, `{s1} and {s2} are married, one from each side. People stopped talking when they came in, and then stopped talking when they went out.`, `The houses were joined already, by {s1} and {s2}, who now had a funeral to go to and could not agree on where to stand.`, `{s1} had married {s2} across that very line. They ate their supper that night with the door shut and the lamp out.`, 
     `There was a marriage between the two houses, {s1} and {s2}. They heard it together, over one bowl.`,
     `{s1} is from one of those houses, and {s2} is from the other, and they were married to each other when it happened. They did not know which door to go to.`,
     `The two families had a wedding between them already, {s1} and {s2}. It is not known who sat with whom that night.`,
@@ -91,7 +91,7 @@ export const FACTS: Bank = {
     `They counted heads and got {left}. It had been {before}. They counted again, and it was still {left}.`,
     `Of {before} people there were {left} to say how it had been.`,
   ],
-  'toll.house': [
+  'toll.house': [`The {famone}s gave up {k}, and after that people crossed the lane to them rather than away.`, `Of the {famone} family there went {k}. Their table has been cut down.`, `{k} of them were {famone}s. The same shovel was used, and nobody had the heart to put it back in the shed between times.`, `The {famone}s lost {k}. They had been a loud family.`, 
     `The {famone} family lost {k} of its own. There had not been a quiet room in that house before.`,
     `{k} of the dead were {famone}s. They are all along one wall.`,
     `It fell hardest on the {famone}s, who buried {k}.`,
@@ -175,7 +175,7 @@ export const FACTS: Bank = {
   ],
 
   // ---------- how the village began, once nobody can say ----------
-  'founding.once': [
+  'founding.once': [`There is a hole where the story was. The number for year {oldyear} fits it: it says that {story}. Nobody has come forward to say that it does not.`, `This paper said in year {oldyear} that {story}. That seems a good deal to have forgotten.`, `Asked how we began, an old man said, "With breakfast." In year {oldyear} the answer was that {story}.`, `We used to know. In year {oldyear} it was printed here that {story}. It was read out at the well this week, and people clapped, as at any good story.`, 
     `In year {oldyear} this paper could still say that {story}. Nobody we asked this year had heard of it, and one of them wanted to know who had won.`,
     `The number for year {oldyear} has it that {story}. We asked round to see if that was right. People were pleased to hear it.`,
     `Nobody can say. We looked it up, and it seems that {story}. That is from year {oldyear}, when somebody knew.`,

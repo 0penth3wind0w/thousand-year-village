@@ -21,6 +21,13 @@ function addVersion(w: WorldState, teller: Person, claim: Claim, roots: Id[], pa
   return v;
 }
 
+/** A story unlike the others in one head is easier to keep: the only comet among ten killings. */
+const ODD_ONE = 1.6;
+const alone = (w: WorldState, p: Person, x: Memory): boolean => {
+  const act = version(w, x.version).claim.act;
+  return !p.memory.some((m) => m !== x && version(w, m.version).claim.act === act);
+};
+
 /** Put a version into someone's head. Weak memories give way when there is no room. */
 export function learn(w: WorldState, p: Person, v: Version, strength: number, witness = false): void {
   const old = p.memory.find((m) => m.thread === v.thread);
@@ -33,7 +40,7 @@ export function learn(w: WorldState, p: Person, v: Version, strength: number, wi
   p.memory.push(m);
   if (p.memory.length > CAPACITY + (knows(w, 'songs') ? 2 : 0)) {
     let least = 0;
-    const score = (x: Memory): number => x.strength * appeal(w, version(w, x.version));
+    const score = (x: Memory): number => x.strength * appeal(w, version(w, x.version)) * (alone(w, p, x) ? ODD_ONE : 1);
     p.memory.forEach((x, i) => { if (score(x) < score(p.memory[least]!)) least = i; });
     p.memory.splice(least, 1);
   }
@@ -95,7 +102,7 @@ export function tellStories(w: WorldState): void {
     if (!teller) continue;
     const m = weighted(w.rng, teller.memory, (x) => {
       const v = version(w, x.version);
-      return x.strength * appeal(w, v) * (inStory(w, teller.family, v.claim) ? 1.6 : 1);
+      return x.strength * appeal(w, v) * (inStory(w, teller.family, v.claim) ? 1.6 : 1) * (alone(w, teller, x) ? ODD_ONE : 1);
     });
     if (!m) continue;
     let v = version(w, m.version);

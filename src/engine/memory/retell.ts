@@ -43,7 +43,7 @@ export function distort(w: WorldState, teller: Person, v: Version): Retelling | 
     moral: age < 8 ? 0 : has(teller, 'pious') || has(teller, 'stern') ? 3 : has(teller, 'generous') || has(teller, 'patient') ? 1 : 0.4,
     merge: age < 35 ? 0 : has(teller, 'forgetful') || has(teller, 'curious') || has(teller, 'pious') ? 2.4 : 1.1,
     blame: g && g.weight > 2 ? g.weight * 0.45 : 0,
-    marvel: age < 45 ? 0 : (has(teller, 'pious') || has(teller, 'fearful') ? 0.75 : has(teller, 'boastful') ? 0.5 : 0.12) * Math.min(1.5, age / 90),
+    marvel: age < 45 ? 0 : (QUIET.has(v.claim.act) ? 3 : 1) * (has(teller, 'pious') || has(teller, 'fearful') ? 0.75 : has(teller, 'boastful') ? 0.5 : 0.12) * Math.min(1.5, age / 90),
     turnabout: age < 20 ? 0 : close(w, teller, v.claim) ? 7 : age > 130 ? 0.8 : 0,
   };
   const ops = (Object.keys(weight) as Distortion[]).filter((op) => past[op] < LIMIT[op]);
@@ -56,6 +56,9 @@ export function distort(w: WorldState, teller: Person, v: Version): Retelling | 
   }
   return null;
 }
+
+/** Stories that fade before they can grow strange, unless they are helped along. */
+const QUIET: ReadonlySet<Act> = new Set<Act>(['left', 'banished', 'arrived', 'made-peace', 'blamed', 'put-to-death', 'sign', 'ashore', 'buried', 'fed', 'martyred', 'drowned', 'saved']);
 
 /** Does the story touch the teller's own family, or one they resent? */
 const close = (w: WorldState, teller: Person, c: Claim): boolean => [c.who, c.to, c.because?.who].some((f) => {
@@ -151,7 +154,7 @@ export function moralFor(w: WorldState, c: Claim): Moral | null {
   const sea = c.place !== null && ['cove', 'reef', 'spring', 'marsh'].includes(w.places[c.place]!.kind);
   if (c.place !== null && w.places[c.place]!.kind !== 'field' && ['drowned', 'storm', 'killed', 'plague', 'warred', 'abandoned'].includes(c.act)) opts.push([{ kind: 'shun-place', place: c.place }, 2.2]);
   switch (c.act) {
-    case 'plague': opts.push([{ kind: 'shun-food', food: pick(w.rng, Object.keys(FOODS)) }, 1.8], [{ kind: 'remember' }, 0.5], [{ kind: 'wash' }, 1.5], [{ kind: 'close-doors' }, c.to ? 2 : 0.5]); break;
+    case 'plague': opts.push([{ kind: 'shun-food', food: pick(w.rng, Object.keys(FOODS)) }, 1.8], [{ kind: 'remember' }, 0.5], [{ kind: 'wash' }, 1.5], [{ kind: 'close-doors' }, c.to ? 2 : 1]); break;
     case 'starved': case 'failed-harvest': opts.push([{ kind: 'share-food' }, 2.4], [{ kind: 'remember' }, 0.8]); break;
     case 'storm': case 'drowned':
       opts.push([{ kind: 'remember' }, 1]);
@@ -199,11 +202,30 @@ const ENDINGS: Partial<Record<Act, Deed[]>> = {
 
 /** Harmless habits that come to seem dangerous. Phrased to follow "no one may". */
 const HABITS: Partial<Record<Act, string[]>> = {
-  storm: ['whistle by the sea', 'point at the horizon'], drowned: ['look back when a boat leaves', 'whistle by the sea'],
-  plague: ['count the sick aloud', 'sleep with a door open', 'drink before sunrise'], starved: ['count the grain aloud', 'eat standing up'],
-  'failed-harvest': ['count the grain aloud', 'step over a plough'], killed: ['carry a knife after dark', 'call a name twice at night'], burned: ['carry fire between two houses'],
-  sign: ['look up at the night sky', 'go bareheaded after dark'], founded: ['turn a boat over on the landing beach', 'ask why the founders left home'], taught: ['touch the tools of the dead', 'take payment for teaching'], 'raised-stone': ['walk around a stone against the sun', 'count the standing stones'],
-  feat: ['swim alone', 'turn back once a journey has begun'], saved: ['thank the sea aloud'], ashore: ['turn their back on the sea', 'throw a bone into the water'], buried: ['shout in the hills'],
+  storm: ['whistle by the sea', 'point at the horizon', 'hang a wet coat upside down', 'leave an oar standing up'],
+  drowned: ['look back when a boat leaves', 'whistle by the sea', 'step over a net', 'wish a rower good luck'],
+  plague: ['count the sick aloud', 'sleep with a door open', 'drink before sunrise', 'sneeze without saying sorry', 'sit in a chair that is still warm'],
+  starved: ['count the grain aloud', 'eat standing up', 'scrape an empty pot', 'say that they are full'],
+  'failed-harvest': ['count the grain aloud', 'step over a plough', 'praise a field out loud', 'point at a cloud'],
+  killed: ['carry a knife after dark', 'call a name twice at night', 'pass a blade from hand to hand', 'walk home the way they came'],
+  burned: ['carry fire between two houses', 'light three lamps from one flame', 'poke a neighbor\'s fire'],
+  sign: ['look up at the night sky', 'go bareheaded after dark', 'wave at the moon'],
+  founded: ['turn a boat over on the landing beach', 'ask why the founders left home', 'land on the left foot'],
+  taught: ['touch the tools of the dead', 'take payment for teaching', 'finish a job on the day it was begun'],
+  'raised-stone': ['walk around a stone against the sun', 'count the standing stones', 'lean on a stone'],
+  feat: ['swim alone', 'turn back once a journey has begun', 'say "easy" before a thing is done'],
+  saved: ['thank the sea aloud', 'let go of a rope first'],
+  ashore: ['turn their back on the sea', 'throw a bone into the water', 'take the first thing the tide brings'],
+  buried: ['shout in the hills', 'roll a stone downhill'],
+  stole: ['lend a spoon after dark', 'look into another family\'s basket'],
+  seized: ['step over a boundary stone', 'plough on a full moon'],
+  banished: ['say goodbye twice', 'sweep toward the door'],
+  left: ['say goodbye twice', 'untie another person\'s boat'],
+  arrived: ['ask a stranger\'s name before supper', 'count a guest\'s bags'],
+  betrayed: ['swear on a full stomach', 'shake hands across a doorway'],
+  warred: ['sharpen a hoe on a feast day', 'throw a stone over a wall'],
+  'made-peace': ['raise a hand at a table', 'leave a table angry'],
+  fed: ['refuse a second bowl', 'thank a cook before eating'],
 };
 
 /** What happened grows uncanny. The people and the lesson stay as they were. */

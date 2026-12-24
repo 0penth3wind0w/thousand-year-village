@@ -3,10 +3,32 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## Third round, before Stage 4
+
+- **The engine was changed after all** (0.10.0), because no wording could hide that half a village
+  had one surname. Every history is different from 0.9.0. Nothing is lost, since nobody has saved
+  games yet; this was the last cheap moment to do it.
+- **A new couple tends to keep the rarer surname**, instead of the name of whoever
+  had the better house. The village
+  explains nothing about it. It is simpler than inventing newcomers and adds no people.
+- **Odd stories are remembered better than ordinary ones.** Rare marvels were possible before, but
+  died with their first witnesses. Raising the odds of marvels instead filled every village with
+  crows, so the bonus is small and goes to stories unlike the others a person knows.
+- **Wars are smaller and more frequent.** They needed four grown people on each side who hated each
+  other, which split families seldom have.
+- **One village in several hundred dies out early**, and that is left alone. No clamp, no rescue.
+- **A quiet old story sometimes gets its turn** in the paper, on half the issues from the third on.
+- **The items beside the lead are chosen by length**, from an estimate in lines. Measuring the page
+  would be exact, but makes it jump while loading.
+- **Prompts for the next session are given in the chat, not kept in the project.** The owner asked
+  for this.
+- **Village 91003 is shown first**, because its drowned become seals, and the paper is in the end
+  named after them.
+
 ## Stage 3: the newspaper
 
 **What the paper is**
-- **The engine was not changed** (still 0.9.0). Survival and the legends were already good, so
+- **The engine was not changed** in the first two rounds (0.9.0). Survival and the legends were already good, so
   the paper is a separate layer, `src/news`, that only reads the world.
 - **The editor is a living villager**, and the paper prints a story the way the editor's house
   tells it. That gives the paper its bias, and makes issues contradict each other for a real
@@ -56,4 +78,3 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **The simulation runs on the main thread, five years at a time.** Between steps the page can
   answer, so no worker is needed. It uses messages, not timers, because browsers slow timers in
   hidden tabs.
-- **Village 7 is shown first**, because its story of Momed Nadell is among the best found.

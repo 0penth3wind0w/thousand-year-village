@@ -129,7 +129,7 @@ export function arrivals(w: WorldState): { person: Person; event: Id } | null {
     }
   }
   const shut = customOf(w, 'close-doors');
-  if (shut && roll(w, 0.7)) {
+  if (shut && roll(w, 0.85)) {
     const loud = weighted(w.rng, adults(w), (p) => (has(p, 'fearful') || has(p, 'pious') || has(p, 'stern') ? 4 : 1));
     if (loud) emit(w, { type: 'turned-away', weight: 4, place: land, who: [[loud, 'gatekeeper']], causes: [{ kind: 'custom', custom: shut.id }, ...trait(loud, 'fearful', 'pious', 'stern')], data: { count: int(w.rng, 1, 4) } });
     return null;

@@ -31,11 +31,29 @@ function rawName(w: Named, style: 'f' | 'm' | 'family' | 'place'): string {
   return cap(on() + vo() + pick(w.rng, codas) + pick(w.rng, ['a', 'ey', 'o', 'ay', 'holm']));
 }
 
-/** An unused name where possible; `ord` counts bearers. */
-export function newName(w: Named, style: 'f' | 'm' | 'family' | 'place'): { name: string; ord: number } {
-  let name = rawName(w, style);
-  for (let i = 0; i < 30 && (w.names[name] !== undefined || name.length < 3); i++) name = rawName(w, style);
-  return claimName(w, name);
+/** An unused name where possible; `ord` counts bearers. Of several, the one least like the names in `near` is taken. */
+export function newName(w: Named, style: 'f' | 'm' | 'family' | 'place', near: string[] = []): { name: string; ord: number } {
+  const fresh = (): string => {
+    let name = rawName(w, style);
+    for (let i = 0; i < 30 && (w.names[name] !== undefined || name.length < 3); i++) name = rawName(w, style);
+    return name;
+  };
+  let best = fresh(), least = likeness(best, near);
+  for (let i = 0; i < 7 && least > 0; i++) {
+    const other = fresh(), n = likeness(other, near);
+    if (n < least) { best = other; least = n; }
+  }
+  return claimName(w, best);
+}
+
+/** Readers confuse names that begin alike, more so with each letter. */
+function likeness(name: string, near: string[]): number {
+  let sum = 0;
+  for (const o of near) {
+    if (o.charAt(0) !== name.charAt(0)) continue;
+    sum += o.charAt(1) !== name.charAt(1) ? 1 : o.charAt(2) !== name.charAt(2) ? 6 : 20;
+  }
+  return sum;
 }
 
 export function claimName(w: Named, name: string): { name: string; ord: number } {
