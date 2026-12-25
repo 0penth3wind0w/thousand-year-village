@@ -27,8 +27,9 @@ function compound(sort: string, name: string, first: Record<string, string>, las
   const i = name.lastIndexOf(' '), a = first[name.slice(0, i)], b = last[name.slice(i + 1)];
   return a && b ? a + b : gap('zh-hant', `${sort}.${name}`);
 }
-const BYNAMES = ['紅髮', '長腿', '小個子', '高個子', '快腳', '駝背', '赤腳', '大嗓門', '左撇子', '雀斑臉', '吹口哨的', '矮個子', '瞇瞇眼', '早起的', '哼歌的', '大塊頭', '沙色頭髮的', '瘦竹竿', '瞌睡蟲', '寬肩膀', '迎風的', '灰撲撲的', '站得筆直的', '白頭髮的'];
-const NAMED: Record<(typeof NAMING)[number], string> = { wrathful: '火爆的', bold: '大膽的', generous: '好心的', pious: '莊重的', curious: '愛問的', proud: '抬頭的', stern: '一板一眼的', sly: '笑咪咪的', restless: '走個不停的', boastful: '愛嚷嚷的', greedy: '愛計較的' };
+// None ends in 的: they often follow 46歲的 or 頭人.
+const BYNAMES = ['紅髮', '長腿', '小個子', '高個子', '快腳', '駝背', '赤腳', '大嗓門', '左撇子', '雀斑臉', '口哨嘴', '矮個子', '瞇瞇眼', '早起鳥', '愛哼歌', '大塊頭', '沙色頭', '瘦竹竿', '瞌睡蟲', '寬肩膀', '迎風', '灰撲撲', '直腰桿', '白頭髮'];
+const NAMED: Record<(typeof NAMING)[number], string> = { wrathful: '火爆', bold: '大膽', generous: '好心', pious: '正經', curious: '愛問', proud: '抬下巴', stern: '板臉', sly: '笑面', restless: '閒不住', boastful: '愛吹牛', greedy: '愛計較' };
 const byname = (by: Byname): string => ('nth' in by ? BYNAMES[by.nth]! : NAMED[by.trait as keyof typeof NAMED]);
 const DIGITS = '零一二三四五六七八九';
 /** 23 is 二十三, 107 is 一百零七. */

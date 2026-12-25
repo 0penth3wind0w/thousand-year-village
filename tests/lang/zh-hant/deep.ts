@@ -57,7 +57,7 @@ function one(w: WorldState, issue: Issue, seed: number): void {
     const text = s.paragraphs.join('\n').replace(/「[^」]*」/g, '「」');
     const named = w.people.filter((p) => has(w, text, p.id));
     for (const p of named) {
-      if (p.died === null && p.left === null || named.some((x) => x.id !== p.id && L.names.given(x.name, x.sex) === L.names.given(p.name, p.sex))) continue;
+      if (p.died === null && p.left === null || named.some((x) => x.id !== p.id && x.name === p.name)) continue;
       expect(text, `${seed} ${issue.year} ${s.headline}: ${NAME(w, p.id)} is dead or gone`).not.toMatch(new RegExp(`(?:」|今年)\\d+歲的(?:[\\p{Script=Han}]{2,5})?${NAME(w, p.id)}(?:說|點)|${NAME(w, p.id)}(?:到現在還是|今天還|現在還)`, 'u'));
     }
   }
