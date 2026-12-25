@@ -11,7 +11,9 @@ const CX = 500, CY = 480, RX = 385, RY = 345;
 export type Ground = Pick<Place, 'id' | 'name' | 'kind'>;
 export type Point = [x: number, y: number];
 export interface Spot { place: Id; x: number; y: number }
-export interface Island { coast: Point[]; spots: Spot[]; village: { x: number; y: number }; /** Words for where a place lies, by place. */ lies: Record<Id, string> }
+export interface Island { coast: Point[]; spots: Spot[]; village: { x: number; y: number }; /** Where a place lies, by place, for those who do not look at the map. */ lies: Record<Id, Lie> }
+/** Out at sea, on the shore, inland or in the middle, and in which of eight directions, from the east clockwise. */
+export interface Lie { where: 'reef' | 'shore' | 'inland' | 'middle'; wind: number }
 
 /** A small generator of its own (mulberry32), started from the seed. */
 export function dice(seed: number): () => number {
@@ -32,10 +34,12 @@ const TURN = Math.PI * 2;
 /** The shorter way around between two directions. */
 const apart = (a: number, b: number): number => { const d = Math.abs(a - b) % TURN; return Math.min(d, TURN - d); };
 
-/** Room a name takes on a phone, where letters are largest: the mark, and its name in two lines below it. */
+/**
+ * Everything here goes by the names as the engine has them, so that the same island looks the same in every language.
+ * Room a name takes on a phone, where letters are largest: the mark, and its name in two lines below it.
+ */
 const LETTER = 21, HALF = 74;
 const words = (name: string): [string, string] => { const i = name.lastIndexOf(' '); return i < 0 ? [name, ''] : [name.slice(0, i), name.slice(i + 1)]; };
-export const nameLines = words;
 const halfWidth = (name: string): number => Math.max(44, (Math.max(...words(name).map((x) => x.length)) * LETTER) / 2);
 
 interface Body { place: Id; kind: PlaceKind | 'village'; half: number; shore: boolean; /** Direction, for the shore. */ at: number; x: number; y: number }
@@ -89,17 +93,13 @@ export function islandOf(seed: number, all: readonly Ground[], village = 'The vi
   return {
     coast: coast.map(([x, y]) => [whole(x), whole(y)]), village: { x: whole(home.x), y: whole(home.y) },
     spots: bodies.filter((b) => b !== home).map((b) => ({ place: b.place, x: whole(b.x), y: whole(b.y) })).sort((a, b) => a.place - b.place),
-    lies: Object.fromEntries(bodies.filter((b) => b !== home).map((b) => [b.place, inWords(b)])),
+    lies: Object.fromEntries(bodies.filter((b) => b !== home).map((b) => [b.place, lieOf(b)])),
   };
 }
 
-const WINDS = ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'];
-/** The same thing for people who do not look at the map. */
-function inWords(b: Body): string {
-  const dx = b.x - CX, dy = b.y - CY, wind = WINDS[Math.round(((Math.atan2(dy, dx) + TURN) % TURN) / (TURN / 8)) % 8]!;
-  if (b.kind === 'reef') return `Off the ${wind} shore`;
-  if (b.shore) return `On the ${wind} shore`;
-  return Math.hypot(dx / RX, dy / RY) < 0.24 ? 'In the middle of the island' : `Inland, to the ${wind}`;
+function lieOf(b: Body): Lie {
+  const dx = b.x - CX, dy = b.y - CY, wind = Math.round(((Math.atan2(dy, dx) + TURN) % TURN) / (TURN / 8)) % 8;
+  return { wind, where: b.kind === 'reef' ? 'reef' : b.shore ? 'shore' : Math.hypot(dx / RX, dy / RY) < 0.24 ? 'middle' : 'inland' };
 }
 
 /** Whether a point is on land. */

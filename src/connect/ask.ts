@@ -18,7 +18,7 @@ const MOST_BYTES = 1_000_000;
 
 export interface Ask {
   base: string; key: string | null; model: string; messages: readonly Message[]; /** Do not ask for a stream. */ whole: boolean;
-  /** The first name of whoever answers. */ first: string;
+  /** The first name of whoever answers, and the whole of it, as an answer may begin with them. */ first: string; name: string;
   signal: AbortSignal; heard: (text: string) => void; fetch: typeof fetch; online: () => boolean; patience?: { quiet: number; all: number };
 }
 /** What was heard, even if something went wrong after it. */
@@ -68,13 +68,13 @@ export async function ask(a: Ask): Promise<Reply> {
   const onStop = (): void => stop('stopped'), all = setTimeout(() => stop('timeout'), patience.all);
   let quiet = setTimeout(() => stop('timeout'), patience.quiet);
   const alive = (): void => { clearTimeout(quiet); quiet = setTimeout(() => stop('timeout'), patience.quiet); };
-  const heard = (): string => tidyAnswer(raw, a.first).text;
+  const heard = (): string => tidyAnswer(raw, a.first, a.name).text;
   const failed = (f: Failure): Reply => { const text = heard(); return { text, end: text ? 'lost' : 'whole', failure: f }; };
   const only = (kind: Trouble): Reply => failed({ kind, detail: '' });
   const add = (body: unknown): Failure | null => {
     const p = piece(body);
     raw += p.text; finish = p.finish ?? finish; refused ||= p.refused;
-    const t = p.text ? tidyAnswer(raw, a.first) : null;
+    const t = p.text ? tidyAnswer(raw, a.first, a.name) : null;
     if (t?.text) a.heard(t.text);
     // Bad news can come with a last piece of the answer.
     if (errorIn(body)) return classify(200, body, a.key, a.model);
@@ -135,9 +135,9 @@ export async function ask(a: Ask): Promise<Reply> {
     clearTimeout(all); clearTimeout(quiet);
     a.signal.removeEventListener('abort', onStop);
   }
-  const { text, full } = tidyAnswer(raw, a.first);
+  const { text, full } = tidyAnswer(raw, a.first, a.name);
   if (why === 'stopped') return { text, end: 'stopped', failure: null };
   if (why === 'timeout') return only('timeout');
   if (!text) return only(refused || finish === 'content_filter' ? 'refused' : 'empty');
-  return { text, end: full || why === 'full' || finish === 'length' || (finish === null && !/[.!?\u2026"\u201d]$/.test(text)) ? 'cut' : 'whole', failure: null };
+  return { text, end: full || why === 'full' || finish === 'length' || (finish === null && !/[.!?\u2026"\u201d\u00bb\u3002\uff01\uff1f\u300d\u300f\uff09]\s*$/.test(text)) ? 'cut' : 'whole', failure: null };
 }

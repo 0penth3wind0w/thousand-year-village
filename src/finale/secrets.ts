@@ -2,18 +2,15 @@
 import { accountOf, DISASTER } from '../engine/memory/claims.ts';
 import type { Id, TrueEvent, Version } from '../engine/types.ts';
 import type { Printed } from '../news/types.ts';
-import { num } from '../news/vars.ts';
-import { mark, type Vars } from '../news/write.ts';
-import { signName } from '../report/marvels.ts';
-import { MARVELS } from './bank/legends.ts';
-import { LIES, OVER } from './bank/secrets.ts';
+import type { Fact, Facts } from '../lang/facts.ts';
+import { count, only, person, year, years } from '../news/vars.ts';
 import { causeOf, truth } from './legends.ts';
 import { about, chainOf, type Fault, faults, strangers, trueCount, trueWho, turnedTitle } from './retold.ts';
 import type { Entry, Line, MapMark } from './types.ts';
-import { listed, type Pen, r, type Slot, some, text, years } from './pen.ts';
+import { type Pen, r, some, text } from './pen.ts';
 
 interface Secret { kind: string; s: number; people: Id[]; entry: (id: string) => { entry: Entry; place: Id | null; says: string } | null }
-const goods = (e: TrueEvent): string => { const x = String(e.data['what']); return x === 'food' ? 'food' : x === 'land' ? 'land' : `the ${x}`; };
+const goods = (e: TrueEvent): Fact => ({ is: 'goods', what: String(e.data['what']) });
 const leadsTo = (e: TrueEvent, id: Id): boolean => e.causes.some((c) => c.kind === 'event' && c.event === id);
 
 export function secrets(p: Pen, letters: string[], most: number): { entries: Entry[]; marks: MapMark[] } {
@@ -31,16 +28,16 @@ export function secrets(p: Pen, letters: string[], most: number): { entries: Ent
       opts.push({
         kind: 'murder', people: [k, v], s: 3 + (paper ? 2.4 : 0) + (saw ? 1.6 : 0) + (elder ? 2.2 : 0) + (blamed !== undefined ? 2.5 : 0) + (obit ? 2 : 0) + (cause ? 0.6 : 0) + Math.min(1, gap / 50),
         entry: (id) => {
-          const vars: Vars = { ...p.who('k', k, e.year), ...p.who('v', v, e.year), his: x.sex === 'f' ? 'her' : 'his', y: String(e.year), place: p.place(e.place) }, cite = { events: [e] };
-          const entry = make(id, paper ? `Year ${paper.year}: \u201c${paper.headline.replace(/[\u201c\u201d]/g, '\u2019')}\u201d` : `Year ${e.year}. Never in the paper`, p.say('true', 'murder.title', vars, cite),
+          const vars: Facts = { ...p.who('k', k, e.year), ...p.who('v', v, e.year), y: year(e.year), place: p.place(e.place) }, cite = { events: [e] };
+          const entry = make(id, p.kicker(paper ? { is: 'headline', year: paper.year, text: paper.headline } : { is: 'unprinted', year: e.year }), p.say('true', 'murder.title', vars, cite),
             p.say('true', 'murder.did', vars, cite), cause && p.say('true', 'murder.why', { cause: cause.text }, { events: [e, cause.event] }),
-            blamed !== undefined ? p.say('true', 'murder.blamed', { x: mark(blamed) }, { events: [e], versions: [story!], not: blamed }) : null,
-            saw ? p.say('true', 'murder.saw', { ...vars, s: mark(r(saw, 'blackmailer')!) }, { events: [e, saw] }) : null,
-            elder ? p.say('true', 'murder.elder', { ...vars, ey: String(elder.year) }, { events: [elder] }) : null,
-            x.died !== null && death ? p.say('true', gap > 3 ? 'murder.lived' : 'murder.soon', { ...vars, gap: years(gap), dage: String(x.died - x.born), dy: String(x.died) }, { events: [e, death] })
-              : x.left !== null ? p.say('true', 'murder.gone', { ...vars, dy: String(x.left) }, { events: w.events.filter((y) => ['departure', 'exile'].includes(y.type) && y.year === x.left && y.who.some((z) => z.person === k)) }) : p.say('true', 'murder.now', { ...vars, kage2: String(p.now - x.born) }, cite),
-            obit ? p.say('paper', 'murder.obituary', { ...vars, oy: String(obit.year) }) : null);
-          return entry && { entry, place: e.place, says: `Where ${p.name(v)} was killed` };
+            blamed !== undefined ? p.say('true', 'murder.blamed', { x: person(blamed) }, { events: [e], versions: [story!], not: blamed }) : null,
+            saw ? p.say('true', 'murder.saw', { ...vars, s: person(r(saw, 'blackmailer')!) }, { events: [e, saw] }) : null,
+            elder ? p.say('true', 'murder.elder', { ...vars, ey: year(elder.year) }, { events: [elder] }) : null,
+            x.died !== null && death ? p.say('true', gap > 3 ? 'murder.lived' : 'murder.soon', { ...vars, gap: years(gap), dage: { is: 'age', n: x.died - x.born }, dy: year(x.died) }, { events: [e, death] })
+              : x.left !== null ? p.say('true', 'murder.gone', { ...vars, dy: year(x.left) }, { events: w.events.filter((y) => ['departure', 'exile'].includes(y.type) && y.year === x.left && y.who.some((z) => z.person === k)) }) : p.say('true', 'murder.now', { ...vars, kage2: { is: 'age', n: p.now - x.born } }, cite),
+            obit ? p.say('paper', 'murder.obituary', { ...vars, oy: year(obit.year) }) : null);
+          return entry && { entry, place: e.place, says: p.label({ is: 'killed', person: v }) };
         },
       });
     }
@@ -50,8 +47,8 @@ export function secrets(p: Pen, letters: string[], most: number): { entries: Ent
       if (theft !== undefined && (out.has(theft) || w.events.some((y) => y.type === 'find' && y.data['why'] === 'visiting' && leadsTo(y, theft)))) continue;
       const after = w.events.find((y) => leadsTo(y, e.id) && ['murder', 'beating', 'arson', 'feud', 'war'].includes(y.type) && !(y.type === 'murder' && y.data['hidden'])), led = after && about(p, after.id);
       opts.push({ kind: 'framed', people: [t, x, a], s: 2.6 + (led ? 2.6 : 0) + (printed(e.id) ? 1.4 : 0), entry: (id) => {
-        const vars: Vars = { x: mark(x), a: mark(a), t: mark(t), y: String(e.year), what: goods(e) }, cite = { events: [e] };
-        const entry = make(id, `Year ${e.year}`, p.say('true', 'framed.title', vars, cite), p.say('true', 'framed.did', vars, cite), led ? p.say('true', 'framed.led', { after: led }, { events: [e, after!] }) : null);
+        const vars: Facts = { x: person(x), a: person(a), t: person(t), y: year(e.year), what: goods(e) }, cite = { events: [e] };
+        const entry = make(id, p.kicker({ is: 'year', year: e.year }), p.say('true', 'framed.title', vars, cite), p.say('true', 'framed.did', vars, cite), led ? p.say('true', 'framed.led', { after: led }, { events: [e, after!] }) : null);
         return entry && { entry, place: null, says: '' };
       } });
     }
@@ -62,26 +59,26 @@ export function secrets(p: Pen, letters: string[], most: number): { entries: Ent
       if (!affair) continue;
       opts.push({ kind: 'child', people: [c, m, f, rep], s: 2.4 + Math.min(3, now / 9) + (w.elder === c ? 1 : 0), entry: (id) => {
         const lived = (x: Id): boolean => (p.person(x).died ?? p.now) >= e.year + 8 && (p.person(x).left ?? p.now) >= e.year + 8;
-        const vars: Vars = { brought: lived(c) && lived(rep) ? 'brought' : undefined, c: mark(c), chim: child.sex === 'f' ? 'her' : 'him', m: mark(m), f: mark(f), r: mark(rep), y: String(e.year), dy: mum.died === null ? undefined : String(mum.died) }, cite = { events: [e, affair, ...w.events.filter((y) => y.type === 'death' && y.who[0]!.person === m)] };
-        const entry = make(id, `Year ${e.year}`, p.say('true', 'child.title', vars, cite), p.say('true', 'child.did', vars, cite), p.say('true', 'child.kept', vars, cite), now > 2 ? p.say('true', 'child.now', { ...vars, n: num(now) }, cite) : null);
+        const vars: Facts = { brought: only(true, lived(c) && lived(rep)), c: person(c), m: person(m), f: person(f), r: person(rep), y: year(e.year), dy: mum.died === null ? undefined : year(mum.died) }, cite = { events: [e, affair, ...w.events.filter((y) => y.type === 'death' && y.who[0]!.person === m)] };
+        const entry = make(id, p.kicker({ is: 'year', year: e.year }), p.say('true', 'child.title', vars, cite), p.say('true', 'child.did', vars, cite), p.say('true', 'child.kept', vars, cite), now > 2 ? p.say('true', 'child.now', { ...vars, n: count(now) }, cite) : null);
         return entry && { entry, place: null, says: '' };
       } });
     }
     if (e.type === 'moved-stones' && !e.data['noticed'] && !out.has(e.id)) opts.push({ kind: 'stones', people: [], s: 2.3, entry: (id) => {
-      const entry = make(id, `Year ${e.year}. Never in the paper`, p.say('voice', 'stones.title'), p.say('true', 'stones.did', { t: mark(r(e, 'thief')!), v: mark(r(e, 'victim')!), y: String(e.year), place: p.place(e.place) }, { events: [e] }));
-      return entry && { entry, place: e.place, says: 'Where the boundary stones were moved' };
+      const entry = make(id, p.kicker({ is: 'unprinted', year: e.year }), p.say('voice', 'stones.title'), p.say('true', 'stones.did', { t: person(r(e, 'thief')!), v: person(r(e, 'victim')!), y: year(e.year), place: p.place(e.place) }, { events: [e] }));
+      return entry && { entry, place: e.place, says: p.label({ is: 'stones' }) };
     } });
     if (e.type === 'plot') {
       const s = r(e, 'schemer')!, x = r(e, 'elder')!, fall = w.events.find((y) => y.type === 'elder-fall' && y.who.some((z) => z.person === x && z.role === 'elder') && leadsTo(y, e.id));
       opts.push({ kind: 'plot', people: [s, x], s: 2.2 + (fall ? 3 : 0) + (printed(e.id) ? 1.5 : 0), entry: (id) => {
-        const vars: Vars = { s: mark(s), e: mark(x), y: String(e.year), lie: LIES[String(e.data['lie'])] };
-        const entry = make(id, `Year ${e.year}`, p.say('voice', 'plot.title'), p.say('true', 'plot.did', vars, { events: [e] }), fall ? p.say('true', 'plot.fell', { ...vars, ey: String(fall.year) }, { events: [e, fall] }) : p.say('true', 'plot.held', vars, { events: [e] }));
+        const vars: Facts = { s: person(s), e: person(x), y: year(e.year), lie: { is: 'slur', of: String(e.data['lie']) } };
+        const entry = make(id, p.kicker({ is: 'year', year: e.year }), p.say('voice', 'plot.title'), p.say('true', 'plot.did', vars, { events: [e] }), fall ? p.say('true', 'plot.fell', { ...vars, ey: year(fall.year) }, { events: [e, fall] }) : p.say('true', 'plot.held', vars, { events: [e] }));
         return entry && { entry, place: null, says: '' };
       } });
     }
     if (e.type === 'blackmail' && e.data['thing'] === undefined && e.data['over'] !== 'murder') opts.push({ kind: 'squeeze', people: [r(e, 'blackmailer')!, r(e, 'squeezed')!], s: 1.9, entry: (id) => {
-      const o = r(e, 'other'), over = OVER[String(e.data['over'])]?.replace('{o}', o === null ? 'somebody' : mark(o));
-      const entry = make(id, `Year ${e.year}. Never in the paper`, p.say('voice', 'squeeze.title'), p.say('true', 'squeeze.did', { b: mark(r(e, 'blackmailer')!), q: mark(r(e, 'squeezed')!), y: String(e.year), over, what: goods(e) }, { events: [e] }));
+      const over: Fact = { is: 'secret', of: String(e.data['over']), person: r(e, 'other') };
+      const entry = make(id, p.kicker({ is: 'unprinted', year: e.year }), p.say('voice', 'squeeze.title'), p.say('true', 'squeeze.did', { b: person(r(e, 'blackmailer')!), q: person(r(e, 'squeezed')!), y: year(e.year), over, what: goods(e) }, { events: [e] }));
       return entry && { entry, place: null, says: '' };
     } });
   }
@@ -92,8 +89,8 @@ export function secrets(p: Pen, letters: string[], most: number): { entries: Ent
     const from = [...new Set(es.map((e) => r(e, 'victim')!))];
     if (es.length < 3 || es.some((e) => e.data['caught'] || out.has(e.id)) || from.length > 5) continue;
     opts.push({ kind: 'thief', people: [t, ...from], s: 2 + es.length * 0.7, entry: (id) => {
-      const vars: Vars = { ...p.who('t', t), vs: listed(from.map(mark)), n: num(es.length), y: String(es[0]!.year), y2: String(es.at(-1)!.year) }, cite = { events: es };
-      const entry = make(id, `Years ${es[0]!.year} to ${es.at(-1)!.year}`, p.say('true', 'thief.title', vars, cite), p.say('true', 'thief.did', vars, cite));
+      const vars: Facts = { ...p.who('t', t), vs: { is: 'persons', ids: from }, n: count(es.length), y: year(es[0]!.year), y2: year(es.at(-1)!.year) }, cite = { events: es };
+      const entry = make(id, p.kicker({ is: 'years', from: es[0]!.year, to: es.at(-1)!.year }), p.say('true', 'thief.title', vars, cite), p.say('true', 'thief.did', vars, cite));
       return entry && { entry, place: null, says: '' };
     } });
   }
@@ -131,7 +128,6 @@ export function judge(p: Pen, x: Printed): 'right' | 'wrong' | 'thing' {
   return v && !v.claim.lore && faults(p, v).length > 0 ? 'wrong' : 'right';
 }
 
-const headline = (x: Printed): string => x.headline.replace(/[\u201c\u201d]/g, '\u2019');
 export function headlines(p: Pen, taken: ReadonlySet<Id>): { wrong: Entry | null; right: Entry | null } {
   // A headline about a rule or a faith does not say what the story behind it was.
   const free = p.archive.printed.filter((x) => { const v = p.version(x.version); return x.thing === undefined && v !== null && !v.claim.lore && !taken.has(v.thread) && !['custom', 'faith', 'keepsake', 'taboo'].includes(x.kind); });
@@ -148,7 +144,7 @@ export function headlines(p: Pen, taken: ReadonlySet<Id>): { wrong: Entry | null
     const lines = wrongLines(p, o.v, o.f);
     if (lines.length === 0) continue;
     for (const y of o.f) used[y] = (used[y] ?? 0) + 1;
-    bad.push({ from: o.x.year, to: o.x.year, headline: headline(o.x), lines });
+    bad.push({ from: o.x.year, to: o.x.year, headline: p.L.finale.quoted(o.x.headline), lines });
   }
   if (bad.length > 0) rows.push({ type: 'rows', rows: bad.sort((a, b) => a.from - b.from) });
 
@@ -162,7 +158,7 @@ export function headlines(p: Pen, taken: ReadonlySet<Id>): { wrong: Entry | null
     if (!t) continue;
     seen.add(thread); sorts.add(o.slot);
     const gap = o.x.year - root.year;
-    good.push({ from: o.x.year, to: o.x.year, headline: headline(o.x), lines: some(o.slot === 'right.old' || o.slot === 'right.twice' ? p.say('true', o.slot, { gap: years(gap) }, { events: [root], versions: [o.x.version!] }) : p.say('voice', o.slot, {}, {}, true), t) });
+    good.push({ from: o.x.year, to: o.x.year, headline: p.L.finale.quoted(o.x.headline), lines: some(o.slot === 'right.old' || o.slot === 'right.twice' ? p.say('true', o.slot, { gap: years(gap) }, { events: [root], versions: [o.x.version!] }) : p.say('voice', o.slot, {}, {}, true), t) });
   }
   const entry = (id: string, title: Line, list: typeof bad): Entry | null => (list.length > 0 ? { id, mark: null, kicker: '', title, blocks: [{ type: 'rows', rows: list.sort((a, b) => a.from - b.from) }], brief: false } : null);
   return { wrong: entry('heads-wrong', p.say('voice', bad.length === 1 ? 'heads.wrong-one' : 'heads.wrong')!, bad), right: entry('heads-right', p.say('voice', good.length === 1 ? 'heads.right-one' : 'heads.right')!, good) };
@@ -170,8 +166,8 @@ export function headlines(p: Pen, taken: ReadonlySet<Id>): { wrong: Entry | null
 
 /** The faults that can be seen in the headline itself. "Fifteen people dead of hunger" is right, whatever stood below it. */
 function inHeadline(p: Pen, x: Printed): Fault[] {
-  const v = p.version(x.version)!, c = v.claim, f = faults(p, v), has = (id: Id | undefined): boolean => id !== undefined && x.headline.includes(p.person(id).name);
-  return f.filter((y) => y === 'marvel' || y === 'turned' ? true : y === 'count' ? c.count !== null && x.headline.toLowerCase().includes(`${num(c.count)} `)
+  const v = p.version(x.version)!, c = v.claim, f = faults(p, v), has = (id: Id | undefined): boolean => id !== undefined && x.headline.includes(p.L.names.given(p.person(id).name));
+  return f.filter((y) => y === 'marvel' || y === 'turned' ? true : y === 'count' ? c.count !== null && p.L.finale.counts(x.headline, c.count)
     : y === 'swap' || y === 'reversed' ? has(c.who?.person) : y === 'blame' || y === 'ended' ? has(c.because?.who.person) || has(c.act === 'plague' ? c.to?.person : undefined) : false);
 }
 
@@ -179,21 +175,21 @@ function inHeadline(p: Pen, x: Printed): Fault[] {
 function wrongLines(p: Pen, v: Version, f: Fault[]): Line[] {
   const c = v.claim, root = p.event(v.roots[0]!), a = trueWho(p, v), cite = { events: [root], versions: [v] }, fact = truth(p, root);
   const first = f[0] === 'turned' && turnedTitle(p, v) === null ? 'marvel' : f[0]!;
-  const who = c.because?.who.person ?? (c.act === 'plague' ? c.to?.person : undefined);
+  const n = trueCount(p, root), who = c.because?.who.person ?? (c.act === 'plague' ? c.to?.person : undefined);
   const line = first === 'turned' ? p.say('voice', turnedTitle(p, v)!)
-    : first === 'marvel' ? p.marvel(c.marvel!, MARVELS[c.marvel!]![0])
-    : first === 'reversed' ? p.say('true', 'wrong.reversed', { a: a === undefined ? undefined : mark(a), b: c.who?.person === undefined ? undefined : mark(c.who.person) }, cite)
-    : first === 'swap' || first === 'nameless' ? p.say('true', 'wrong.swap', { a: a === undefined ? undefined : mark(a), b: c.who?.person === undefined ? undefined : mark(c.who.person) }, cite)
-    : first === 'count' ? p.say('true', 'wrong.count', { n: trueCount(p, root), k: accountOf(p.w, root)!.count! > 1 ? num(accountOf(p.w, root)!.count!) : undefined, bad: DISASTER.has(c.act) || c.act === 'warred' ? 'bad' : undefined }, cite)
-    : first === 'omen' ? p.say('voice', 'wrong.omen', { sign: signName(c.because?.sign) })
+    : first === 'marvel' ? p.marvel(c.marvel!)
+    : first === 'reversed' ? p.say('true', 'wrong.reversed', { a: a === undefined ? undefined : person(a), b: c.who?.person === undefined ? undefined : person(c.who.person) }, cite)
+    : first === 'swap' || first === 'nameless' ? p.say('true', 'wrong.swap', { a: a === undefined ? undefined : person(a), b: c.who?.person === undefined ? undefined : person(c.who.person) }, cite)
+    : first === 'count' ? p.say('true', 'wrong.count', { n: n ? { is: 'people', n } : null, k: n && n > 1 ? count(n) : undefined, bad: only(true, DISASTER.has(c.act) || c.act === 'warred') }, cite)
+    : first === 'omen' ? p.say('voice', 'wrong.omen', { sign: { is: 'omen', of: c.because?.sign ?? '' } })
     : first === 'crime' ? p.say('voice', 'wrong.crime')
-    : who !== undefined && !root.who.some((x) => x.person === who) ? p.say('true', `wrong.${first}` as Slot, { x: mark(who) }, { ...cite, not: who }) : p.say('voice', first === 'ended' ? 'title.ended' : 'title.blame');
+    : who !== undefined && !root.who.some((x) => x.person === who) ? p.say('true', `wrong.${first}`, { x: person(who) }, { ...cite, not: who }) : p.say('voice', first === 'ended' ? 'title.ended' : 'title.blame');
   // A short correction says enough when the event itself is only a number.
   return some(line, first === 'count' ? null : fact);
 }
 
 /** How little one would have expected this to be true. */
-function surprise(p: Pen, x: Printed): { s: number; slot: Slot } {
+function surprise(p: Pen, x: Printed): { s: number; slot: string } {
   const v = p.version(x.version)!, root = p.event(v.roots[0]!), gap = x.year - root.year, act = v.claim.act;
   const whos = chainOf(p, v).map((y) => y.claim.who?.person), real = accountOf(p.w, root)?.who?.person;
   if (v.claim.act === 'founded') return { s: 0, slot: 'right.any' };

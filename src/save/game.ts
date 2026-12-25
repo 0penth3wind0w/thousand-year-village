@@ -12,6 +12,7 @@ import { offer, readChoices, writeChoices, type Choice } from '../news/offer.ts'
 import { leave } from '../news/play.ts';
 import { ISSUES, newArchive, printIssue, YEARS_PER_ISSUE } from '../news/press.ts';
 import type { Archive, Issue } from '../news/types.ts';
+import type { Language } from '../lang/language.ts';
 import { add, added, before, begins, road, type Page, type Saved, type Spot } from './pages.ts';
 
 /** The page after the last issue. */
@@ -19,6 +20,8 @@ export const FINALE = ISSUES + 1;
 
 export class Game {
   readonly seed: number;
+  /** What its papers are written in. */
+  readonly L: Language;
   /** Printed by another engine, which told other histories. It can be read, and not gone on with. */
   readonly frozen: boolean;
   choices: Choice[] = [];
@@ -32,14 +35,16 @@ export class Game {
   private past: { key: string; world: WorldState; year: number } | null = null;
   private readonly clock: () => number;
 
-  constructor(from: Saved | { seed: number; choices: readonly Choice[]; zone?: string }, clock: () => number) {
+  constructor(from: Saved | { seed: number; choices: readonly Choice[]; zone?: string }, clock: () => number, L: Language) {
+    if ('pages' in from && from.lang !== L.about.code) throw new Error(`This village is kept in another language: ${from.lang}`);
     this.seed = from.seed;
+    this.L = L;
     this.clock = clock;
     this.choices = [...from.choices];
     if ('pages' in from) { const { choices: _, ...book } = from; this.book = book; } else {
       const w = createWorld(from.seed), started = clock();
       this.world = w;
-      this.book = { format: 1, rev: 0, id: `${from.seed}-${started.toString(36)}`, seed: from.seed, engine: ENGINE_VERSION, village: w.village, island: w.island, places: spots(w), started, zone: from.zone ?? '', pages: {} };
+      this.book = { format: 2, rev: 0, id: `${from.seed}-${started.toString(36)}`, seed: from.seed, engine: ENGINE_VERSION, lang: L.about.code, village: w.village, island: w.island, places: spots(w), started, zone: from.zone ?? '', pages: {} };
     }
     this.frozen = this.book.engine !== ENGINE_VERSION;
   }
@@ -85,7 +90,10 @@ export class Game {
     const o = this.page(n)!.offer;
     return { objects: o.objects.flatMap((id) => objectKind(id) ?? []), places: o.places.flatMap((id) => this.book.places[id] ?? []) };
   }
-  placeName(id: number): string { return this.book.places[id]?.name ?? 'the shore'; }
+  /** Names as this language writes them. The save has them as the engine does. */
+  get village(): string { return this.L.names.village(this.book.village); }
+  get island(): string { return this.L.names.island(this.book.island); }
+  placeName(id: number): string { const p = this.book.places[id]; return p ? this.L.names.place(p.name) : this.L.ui.choice.shore; }
 
   /** Live a few more years. True when that finished an issue that was not there before. */
   step(years: number): boolean {
@@ -101,10 +109,10 @@ export class Game {
     const key = road(this.choices, n + 1), had = this.book.pages[key];
     if (had && (had.finale || (n + 1 < ISSUES && had.over === null))) return false;
     this.book.places = spots(w);
-    const archive = this.archive(n), was = before(archive), issue = had ? had.issue : printIssue(w, archive, n + 1), o = offer(w, n + 1);
+    const archive = this.archive(n), was = before(archive), issue = had ? had.issue : printIssue(w, archive, n + 1, this.L), o = offer(w, n + 1);
     const page: Page = had ?? { issue, added: added(archive, was), at: this.clock(), over: w.over, offer: { objects: o.objects.map((x) => x.id), places: o.places.map((p) => p.id) } };
     this.book.pages[key] = page;
-    if (n + 1 === ISSUES || w.over !== null) page.finale = finaleOf({ world: w, archive: this.archive(n, page), issues: [...Array.from({ length: n }, (_, i) => this.issue(i + 1)), issue] });
+    if (n + 1 === ISSUES || w.over !== null) page.finale = finaleOf({ world: w, archive: this.archive(n, page), issues: [...Array.from({ length: n }, (_, i) => this.issue(i + 1)), issue] }, this.L);
     return true;
   }
   /**

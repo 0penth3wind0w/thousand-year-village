@@ -1,7 +1,9 @@
 /** The island as a woodcut: what to draw, as plain data. The page turns it into SVG. */
 import { dot, each, type Cut } from '../art/cut.ts';
 import type { Id, PlaceKind } from '../engine/types.ts';
-import { dice, HEIGHT, islandOf, nameLines, onLand, WIDTH, type Ground, type Island, type Point } from './shape.ts';
+import type { Language } from '../lang/language.ts';
+import { width } from '../lang/width.ts';
+import { dice, HEIGHT, islandOf, onLand, WIDTH, type Ground, type Island, type Point } from './shape.ts';
 
 export interface Shape { tag: 'path' | 'circle' | 'text' | 'g' | 'rect'; attrs: Record<string, string>; text?: string; kids?: Shape[] }
 /** A small numbered disc at a place. */
@@ -50,7 +52,7 @@ const cut = (c: Cut): Shape[] => c.map(([tool, d]) => path(d, tool));
  * Trees, grass and waves where there is room for them, and which way is north. Ornament: it says nothing about the
  * village. It has its own generator, so that the places lie where they always did.
  */
-function ornament(seed: number, i: Island): Shape[] {
+function ornament(seed: number, i: Island, north: string): Shape[] {
   const r = dice(seed ^ 0x5bd1e995), trees: string[] = [], grass: string[] = [], waves: string[] = [], spots = [...i.spots, i.village];
   const free = (x: number, y: number, half: number): boolean => spots.every((s) => Math.abs(s.x - x) > 118 + half || y < s.y - 52 || y > s.y + 112);
   const land = (x: number, y: number, by: number): number => [[-by, 0], [by, 0], [0, -by], [0, by]].filter(([dx, dy]) => onLand(i, x + dx!, y + dy!)).length;
@@ -66,7 +68,7 @@ function ornament(seed: number, i: Island): Shape[] {
   const [cx, cy] = ([[58, 66], [WIDTH - 58, 66], [58, HEIGHT - 66], [WIDTH - 58, HEIGHT - 66]] as Point[]).map((c) => ({ c, room: Math.min(...spots.map((s) => Math.max(Math.abs(s.x - c[0]) / 1.3, Math.abs(s.y - c[1])))) })).reduce((a, b) => (b.room > a.room ? b : a)).c;
   const near = (d: string): boolean => { const [, x, y] = /M(\S+) (\S+?)[a-z]/.exec(d)!; return Math.abs(Number(x) - cx) < 74 && Math.abs(Number(y) - cy) < 74; };
   return [path(waves.filter((d) => !near(d)).join(''), 'h wash'), path(grass.join(''), 'h'), path(trees.join(''), 'k'),
-    { tag: 'g', attrs: { class: 'north', transform: `translate(${cx} ${cy})` }, kids: [path('M0 -22L11 24L0 15Z', 'k'), path('M0 -22L-11 24L0 15Z', 'p'), text(0, -30, 'N', 'letter')] }];
+    { tag: 'g', attrs: { class: 'north', transform: `translate(${cx} ${cy})` }, kids: [path('M0 -22L11 24L0 15Z', 'k'), path('M0 -22L-11 24L0 15Z', 'p'), text(0, -30, north, 'letter')] }];
 }
 
 export interface MapOptions {
@@ -78,17 +80,18 @@ export interface MapOptions {
 export interface Drawing { island: Island; shapes: Shape[]; width: number; height: number; box: string }
 const ABOVE = 16;
 
-export function drawIsland(seed: number, places: readonly Ground[], village: string, options: MapOptions = {}): Drawing {
-  const island = islandOf(seed, places, village), offered = new Set(options.offered ?? []);
+/** The names are the engine's. What is written on the map is up to the language. */
+export function drawIsland(seed: number, places: readonly Ground[], village: string, L: Language, options: MapOptions = {}): Drawing {
+  const island = islandOf(seed, places, village), offered = new Set(options.offered ?? []), { map } = L.ui;
   const shapes: Shape[] = [
-    ...[46, 33, 21, 11].map((far, i) => path(round(calm(island.coast, 4 - i), far), `swell s${i}`)), path(round(island.coast), 'coast'), ...ornament(seed, island),
-    { tag: 'g', attrs: { class: 'home', transform: `translate(${island.village.x} ${island.village.y})` }, kids: [...cut(HOUSES), text(0, 38, village, 'name')] },
+    ...[46, 33, 21, 11].map((far, i) => path(round(calm(island.coast, 4 - i), far), `swell s${i}`)), path(round(island.coast), 'coast'), ...ornament(seed, island, map.north),
+    { tag: 'g', attrs: { class: 'home', transform: `translate(${island.village.x} ${island.village.y})` }, kids: [...cut(HOUSES), text(0, 38, L.names.village(village), 'name')] },
   ];
   for (const s of island.spots) {
-    const p = places[s.place]!, [one, two] = nameLines(p.name), can = offered.has(s.place), kids: Shape[] = [];
+    const p = places[s.place]!, [one, two] = map.lines(L.names.place(p.name)), can = offered.has(s.place), kids: Shape[] = [];
     if (can) {
       // As wide as the name, and never over the edge of the page. The ring changes sides there.
-      const half = Math.max(74, Math.max(one.length, two.length) * 10.8), left = Math.max(-half, 4 - s.x), right = Math.min(half, WIDTH - 4 - s.x), cx = String(right < 72 ? -56 : 56);
+      const half = Math.max(74, Math.max(width(one), width(two)) * 10.8), left = Math.max(-half, 4 - s.x), right = Math.min(half, WIDTH - 4 - s.x), cx = String(right < 72 ? -56 : 56);
       kids.push({ tag: 'rect', attrs: { class: 'press', x: String(left), y: '-62', width: String(right - left), height: '152', rx: '14' } }, { tag: 'circle', attrs: { class: 'ring', cx, cy: '-6', r: '13' } }, { tag: 'circle', attrs: { class: 'dot', cx, cy: '-6', r: '7' } });
     }
     kids.push(...cut(SIGNS[p.kind as Exclude<PlaceKind, 'stone'>]), text(0, 42, one, 'name'), text(0, 74, two, 'name'));

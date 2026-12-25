@@ -2,14 +2,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { OBJECTS } from '../src/engine/objects.ts';
-import { LINES } from '../src/finale/pen.ts';
-import { TRUTHS } from '../src/finale/bank/objects.ts';
-import { MARVELS } from '../src/finale/bank/legends.ts';
-import { finaleOf, finished } from '../src/finale/index.ts';
-import { nextIssue, openPress } from '../src/news/press.ts';
+import { finished } from '../src/finale/index.ts';
+import { openPress } from '../src/news/press.ts';
 import { faults } from '../src/finale/retold.ts';
-import { Pen } from '../src/finale/pen.ts';
 import { checkFinale, finaleFor } from './check-finale.ts';
+import { finaleOf, LINES, MARVELS, nextIssue, Pen, TRUTHS } from './en.ts';
 
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : [join(dir, f.name)]));
 

@@ -3,11 +3,12 @@
  * needs. With one, up to five questions go to a language model. Nothing here is told to the game: it reads a copy of the
  * world, and keeps what was said beside the saves. Whatever comes from outside is shown as text, never as markup.
  */
-import { DEFAULT_MODEL, hostOf, isLocal, loadSettings, moveTo, OPENROUTER, readBase, readModel, saveSettings, SETTINGS, type Settings } from '../connect/base.ts';
+import { DEFAULT_MODEL, hostOf, isLocal, loadSettings, moveTo, OPENROUTER, readBase, readModel, saveSettings, SETTINGS, whereOf, type Settings } from '../connect/base.ts';
 import { ask } from '../connect/ask.ts';
 import { FORGOTTEN, KEY, Keyring, readKey } from '../connect/keys.ts';
-import { canSignIn, comeBack, DAYS, exchange, explainSignIn, LABEL, LIMIT, setOut, type Return } from '../connect/signin.ts';
-import { explain, ollama } from '../connect/trouble.ts';
+import { canSignIn, comeBack, DAYS, exchange, LIMIT, setOut, type Return } from '../connect/signin.ts';
+import type { Code } from '../lang/about.ts';
+import type { Language } from '../lang/language.ts';
 import { FINALE, type Game } from '../save/game.ts';
 import { road } from '../save/pages.ts';
 import type { Store } from '../save/shelf.ts';
@@ -15,9 +16,8 @@ import type { WorldState } from '../engine/types.ts';
 import { YEARS_PER_ISSUE } from '../news/press.ts';
 import { atHome, cardOf, type Neighbor } from '../talk/card.ts';
 import { tidyQuestion } from '../talk/hear.ts';
-import { openers, profileOf } from '../talk/profile.ts';
 import { messagesFor } from '../talk/prompt.ts';
-import { LONGEST_QUESTION, QUESTIONS, visitKey, Visits, type End, type Visit } from '../talk/visits.ts';
+import { LONGEST_QUESTION, QUESTIONS, visitKey, Visits, type Visit } from '../talk/visits.ts';
 import { el, type Child } from './paper.ts';
 import { button } from './shelf.ts';
 
@@ -29,11 +29,9 @@ const there = (x: Child): x is Node | string => !!x;
 /** A server on this computer can be reached without a connection. */
 const reachable = (base: string) => (): boolean => navigator.onLine || isLocal(base);
 const send: typeof fetch = (...a) => fetch(...a);
-const AFTER: Record<End, string> = { whole: '', cut: 'There was more, but that is as long as an answer gets.', stopped: 'You stopped the answer here.', lost: 'The rest of the answer was lost on the way.' };
 const DRAFT = 'interview:draft';
 /** For those who cannot see it: said once, wherever the focus is. */
 const aloud = (text: string): void => { const p = document.getElementById('said'); if (p) p.textContent = text; };
-const LEFT = ['no', 'one', 'two', 'three', 'four', 'five'];
 
 /** What the page knows of one visit while it is open. */
 interface Room {
@@ -55,7 +53,8 @@ export class Interviews {
   private readonly tab = storage('sessionStorage');
   private readonly device = storage('localStorage');
   private readonly keys = new Keyring(this.tab, this.device);
-  private readonly visits = new Visits(this.device);
+  private readonly visits: Visits;
+  private readonly L: Language;
   private readonly rooms = new Map<string, Room>();
   private settings: Settings = loadSettings(this.device);
   private open: Room | null = null;
@@ -67,7 +66,10 @@ export class Interviews {
   /** There was no panel yet to say it in. */
   private announce = false;
 
-  constructor() {
+  /** `keeps` is false on the page of an unfinished language, which leaves no visits behind. */
+  constructor(L: Language, keeps: boolean) {
+    this.L = L;
+    this.visits = new Visits(keeps ? this.device : null, L);
     this.keys.keepOnly(this.settings.base);
     this.back = comeBack(location.search, this.tab, history.state);
     if (this.back.kind !== 'none') {
@@ -85,7 +87,7 @@ export class Interviews {
         if (this.settings.base !== was) {
           // What was typed for one address is not for another.
           for (const id of ['visit-key', 'visit-base', 'visit-model', 'visit-agree']) this.open?.box.querySelector(`#${id}`)?.remove();
-          this.word = `Another tab has changed where questions go. It is ${hostOf(this.settings.base)} now.`;
+          this.word = this.L.ui.connection.otherTab(hostOf(this.settings.base));
           aloud(this.word);
         }
       }
@@ -106,24 +108,26 @@ export class Interviews {
     this.back = { kind: 'none' };
     if (back.kind === 'none') return;
     if (room) room.settings = true; else this.announce = true;
-    if (back.kind === 'refused') { this.say('The sign-in was not finished, and no key was kept. You can try again, or enter a key by hand.'); this.arrive(room); return; }
+    if (back.kind === 'refused') { this.say(this.L.ui.connection.refused); this.arrive(room); return; }
     this.signing = true;
     this.remember = back.pending.remember;
-    this.say('Finishing the sign-in with OpenRouter.');
+    this.say(this.L.ui.connection.finishing);
     this.arrive(room);
     void exchange(back.code, back.pending.verifier, { fetch: send, online: reachable(OPENROUTER) }).then((r) => {
       this.signing = false;
-      if ('failure' in r) { this.say(explainSignIn(r.failure)); return; }
+      if ('failure' in r) { this.say(this.L.ui.signInTrouble(r.failure)); return; }
       this.change({ ...moveTo(this.settings, OPENROUTER, (this.settings.base === OPENROUTER && this.settings.model) || DEFAULT_MODEL), agreed: OPENROUTER });
       this.keys.put(OPENROUTER, r.key, back.pending.remember);
       if (room) room.settings = false;
-      this.say('You are signed in with OpenRouter.');
+      this.say(this.L.ui.connection.signedIn);
     });
   }
   private arrive(room: Room | null): void { room?.box.querySelector<HTMLElement>('h2')?.scrollIntoView({ block: 'start' }); }
   /** With the last village of this number, its visits go as well. */
-  forget(seed: number, engine: string): void {
-    this.visits.forget(seed, engine);
+  forget(seed: number, engine: string, lang: Code): void {
+    this.visits.forget(seed, engine, lang);
+    // The villages of another language are not on this page.
+    if (lang !== this.L.about.code) return;
     for (const [k, r] of [...this.rooms]) if (r.game.seed === seed && r.game.book.engine === engine) {
       r.asking?.stop.abort();
       this.rooms.delete(k);
@@ -140,7 +144,7 @@ export class Interviews {
     this.open = null;
     if (!this.announce && !this.signing) this.word = '';
     if (n >= FINALE) return null;
-    const key = visitKey(game.seed, game.book.engine, road(game.choices, n), n), known = this.rooms.get(key);
+    const key = visitKey(game.seed, game.book.engine, road(game.choices, n), n, this.L.about.code), known = this.rooms.get(key);
     if (game.frozen && !this.visits.get(key)) return null;
     const box = el('section', { class: 'visit', 'aria-labelledby': 'visit-title' });
     const room: Room = known ? Object.assign(known, { game, box }) : { key, game, n, box, world: null, looking: false, asking: null, draft: this.drafted(key), trouble: '', offline: false, lost: false, settings: this.announce, advanced: false };
@@ -164,7 +168,7 @@ export class Interviews {
     const kept = [...r.box.querySelectorAll<HTMLInputElement>('.connection input:not(#visit-agree)')].filter((x) => (x.type === 'checkbox' ? x.checked !== x.defaultChecked : x.value !== x.defaultValue)).map((x) => [x.id, x.value, x.checked] as const);
     const chosen = r.box.querySelector<HTMLSelectElement>('#visit-who')?.value;
     r.box.replaceChildren(
-      el('h2', { id: 'visit-title', tabindex: '-1' }, 'Visit a villager ', el('span', { class: 'tag' }, 'Experimental')),
+      el('h2', { id: 'visit-title', tabindex: '-1' }, this.L.ui.visit.title, ' ', el('span', { class: 'tag' }, this.L.ui.visit.tag)),
       ...(visit ? this.inside(r, visit) : this.door(r)).filter(there));
     // What was typed and not yet used is still there.
     for (const [id, value, checked] of kept) { const x = r.box.querySelector<HTMLInputElement>(`#${id}`); if (x) { if (x.type === 'checkbox') x.checked = checked; else x.value = value; } }
@@ -176,27 +180,28 @@ export class Interviews {
 
   /** Before anybody has been chosen. */
   private door(r: Room): Child[] {
+    const words = this.L.ui.visit;
     const year = r.n * YEARS_PER_ISSUE;
-    if (r.looking) return [el('p', { class: 'intro', role: 'status' }, 'Asking who is at home.')];
+    if (r.looking) return [el('p', { class: 'intro', role: 'status' }, words.asking)];
     if (!r.world) {
-      const see = button({ text: 'See who is at home', run: () => this.knock(r) });
+      const see = button({ text: words.see, run: () => this.knock(r) });
       see.id = 'visit-see';
-      return [el('p', { class: 'intro' }, `You may call on one person in year ${year}. It changes nothing on the island, and nothing in the papers.`), el('div', { class: 'buttons' }, see),
+      return [el('p', { class: 'intro' }, words.intro(year)), el('div', { class: 'buttons' }, see),
         // Somebody came back from a sign-in that this browser does not remember.
         this.word && el('p', { class: 'intro', role: 'status' }, this.word)];
     }
-    const { known, rest } = atHome(r.world, year, r.game.issue(r.n)?.paper.editor ?? null);
-    if (known.length + rest.length === 0) return [el('p', { class: 'intro' }, 'Nobody of an age to receive visitors is left.')];
-    const list = (xs: Neighbor[]): HTMLElement[] => xs.map((x) => el('option', { value: String(x.id) }, `${x.name}, ${x.note}`));
-    const pick = el('select', { id: 'visit-who' }, el('optgroup', { label: 'People you cannot miss' }, ...list(known)), rest.length > 0 && el('optgroup', { label: 'Everybody else' }, ...list(rest))) as HTMLSelectElement;
-    const f = el('form', { class: 'call' }, el('label', { for: 'visit-who' }, 'Who will you call on?'), pick,
-      el('p', { class: 'note' }, 'One person for each century. Once you have knocked, that is who it is.'), el('div', { class: 'buttons' }, el('button', { type: 'submit' }, 'Knock')));
+    const { known, rest } = atHome(r.world, year, r.game.issue(r.n)?.paper.editor ?? null, this.L);
+    if (known.length + rest.length === 0) return [el('p', { class: 'intro' }, words.nobody)];
+    const list = (xs: Neighbor[]): HTMLElement[] => xs.map((x) => el('option', { value: String(x.id) }, words.option(x.name, x.note)));
+    const pick = el('select', { id: 'visit-who' }, el('optgroup', { label: words.known }, ...list(known)), rest.length > 0 && el('optgroup', { label: words.rest }, ...list(rest))) as HTMLSelectElement;
+    const f = el('form', { class: 'call' }, el('label', { for: 'visit-who' }, words.who), pick,
+      el('p', { class: 'note' }, words.one), el('div', { class: 'buttons' }, el('button', { type: 'submit' }, words.knock)));
     f.addEventListener('submit', (e) => {
       e.preventDefault();
       // Somebody has knocked in another tab already. That is who it is.
       if (this.visits.get(r.key)) { this.draw(r, 'visit-name'); return; }
       const who = Number(pick.value), paper = r.game.issue(r.n)!.paper;
-      r.lost = !this.visits.put(r.key, { who, card: cardOf(r.world!, who, year, paper), talk: [] });
+      r.lost = !this.visits.put(r.key, { who, card: cardOf(r.world!, who, year, paper, this.L), talk: [] });
       r.world = null;
       this.draw(r, 'visit-name');
     });
@@ -220,7 +225,7 @@ export class Interviews {
   }
 
   private inside(r: Room, visit: Visit): Child[] {
-    const p = profileOf(visit.card);
+    const p = this.L.talk.profile(visit.card);
     return [
       el('div', { class: 'profile' },
         el('h3', { id: 'visit-name', tabindex: '-1' }, p.name), el('p', { class: 'line' }, p.line), ...p.paragraphs.map((x) => el('p', {}, x)),
@@ -234,38 +239,38 @@ export class Interviews {
   }
 
   private talk(r: Room, visit: Visit): HTMLElement {
-    const { first } = visit.card, left = QUESTIONS - visit.talk.length, ready = this.ready;
-    const said = (q: string, a: string, more: string, id = ''): HTMLElement => el('li', {}, el('p', { class: 'asked' }, el('span', { class: 'unseen' }, 'You asked: '), q),
-      el('p', { class: 'answer', ...(id ? { id } : {}) }, el('span', { class: 'unseen' }, `${first} said: `), el('span', { class: 'words' }, a)), more && el('p', { class: 'note' }, more));
+    const words = this.L.ui.visit, { first } = visit.card, left = QUESTIONS - visit.talk.length, ready = this.ready;
+    const said = (q: string, a: string, more: string, id = ''): HTMLElement => el('li', {}, el('p', { class: 'asked' }, el('span', { class: 'unseen' }, words.youAsked), q),
+      el('p', { class: 'answer', ...(id ? { id } : {}) }, el('span', { class: 'unseen' }, words.said(first)), el('span', { class: 'words' }, a)), more && el('p', { class: 'note' }, more));
     const now = r.asking;
-    const log = visit.talk.length > 0 || now ? el('ol', { class: 'talk' }, ...visit.talk.map((x) => said(x.q, x.a, AFTER[x.end])), now && said(now.q, now.heard || `${first} is thinking.`, '', 'visit-now')) : null;
-    const box = el('div', { class: 'conversation' }, el('h3', {}, `Ask ${first} something`));
+    const log = visit.talk.length > 0 || now ? el('ol', { class: 'talk' }, ...visit.talk.map((x) => said(x.q, x.a, words.after[x.end])), now && said(now.q, now.heard || words.thinking(first), '', 'visit-now')) : null;
+    const box = el('div', { class: 'conversation' }, el('h3', {}, words.ask(first)));
     if (log) box.append(log);
     if (now) {
-      const stop = button({ text: 'Stop', plain: true, run: () => now.stop.abort() });
+      const stop = button({ text: words.stop, plain: true, run: () => now.stop.abort() });
       stop.id = 'visit-stop';
       box.append(el('div', { class: 'buttons' }, stop));
       return box;
     }
-    if (left <= 0) box.append(el('p', { class: 'intro' }, `That was the fifth question. ${first} has things to do.`));
-    else if (!reachable(this.settings.base)()) box.append(el('p', { class: 'intro' }, 'You are offline, so there is nobody to answer. What is written above needs no connection, and neither does the rest of the game.'));
+    if (left <= 0) box.append(el('p', { class: 'intro' }, words.fifth(first)));
+    else if (!reachable(this.settings.base)()) box.append(el('p', { class: 'intro' }, words.offline));
     else if (ready) box.append(this.question(r, visit, left));
-    else if (!r.settings) box.append(el('p', { class: 'intro' }, 'If you like, a language model can answer in this villager\u2019s place. You need an account with a provider, or a model on your own computer. The game is complete without it.'));
+    else if (!r.settings) box.append(el('p', { class: 'intro' }, words.invite));
     if (r.trouble) box.append(el('p', { class: 'trouble', role: 'alert' }, r.trouble));
-    if (r.lost) box.append(el('p', { class: 'note' }, 'There is no room left in this browser to keep this visit, so it lasts only until you close the page.'));
+    if (r.lost) box.append(el('p', { class: 'note' }, words.noRoom));
     // A key can always be forgotten, also when there is nothing left to ask.
     if (left > 0 || r.settings || this.keys.get(this.settings.base) !== null) box.append(this.connection(r, ready));
     return box;
   }
 
   private question(r: Room, visit: Visit, left: number): HTMLElement {
-    const field = el('input', { type: 'text', id: 'visit-question', maxlength: String(LONGEST_QUESTION), autocomplete: 'off', enterkeyhint: 'send', 'aria-describedby': 'visit-left' }) as HTMLInputElement;
+    const words = this.L.ui.visit, field = el('input', { type: 'text', id: 'visit-question', maxlength: String(LONGEST_QUESTION), autocomplete: 'off', enterkeyhint: 'send', 'aria-describedby': 'visit-left' }) as HTMLInputElement;
     field.value = r.draft;
     field.addEventListener('input', () => { this.draft(r, field.value); });
-    const ideas = openers(visit.card).filter((x) => !visit.talk.some((t) => t.q === x)).map((x) => button({ text: x, plain: true, run: () => { field.value = x; this.draft(r, x); field.focus(); } }));
-    const f = el('form', { class: 'question', novalidate: '' }, el('label', { for: 'visit-question' }, `Your question to ${visit.card.first}`),
-      el('div', { class: 'ask' }, field, el('button', { type: 'submit' }, 'Ask')),
-      el('p', { class: 'note', id: 'visit-left' }, `You have ${LEFT[left]} ${left === 1 ? 'question' : 'questions'} left. What comes back is made up by ${this.settings.model} at ${hostOf(this.settings.base)}. It is not part of the history.`),
+    const ideas = this.L.talk.openers(visit.card).filter((x) => !visit.talk.some((t) => t.q === x)).map((x) => button({ text: x, plain: true, run: () => { field.value = x; this.draft(r, x); field.focus(); } }));
+    const f = el('form', { class: 'question', novalidate: '' }, el('label', { for: 'visit-question' }, words.question(visit.card.first)),
+      el('div', { class: 'ask' }, field, el('button', { type: 'submit' }, words.send)),
+      el('p', { class: 'note', id: 'visit-left' }, words.left(left, this.settings.model, hostOf(this.settings.base))),
       visit.talk.length === 0 && el('div', { class: 'ideas' }, ...ideas));
     f.addEventListener('submit', (e) => { e.preventDefault(); void this.put(r, tidyQuestion(field.value)); });
     return f;
@@ -273,17 +278,17 @@ export class Interviews {
 
   /** Ask, once. A question counts as soon as any of an answer has been heard. */
   private async put(r: Room, q: string): Promise<void> {
-    const visit = this.visits.get(r.key), s = this.settings;
+    const words = this.L.ui.visit, visit = this.visits.get(r.key), s = this.settings;
     if (!visit || r.asking || visit.talk.length >= QUESTIONS || !this.ready) { this.draw(r); return; }
-    if (!q) { r.trouble = 'Write a question first.'; this.draw(r, 'visit-question'); return; }
+    if (!q) { r.trouble = words.first; this.draw(r, 'visit-question'); return; }
     const { first } = visit.card, key = this.keys.get(s.base), now = r.asking = { q, heard: '', stop: new AbortController() };
     r.trouble = '';
     r.offline = false;
     r.settings = false;
     this.draw(r, 'visit-stop');
-    aloud(`${first} is thinking.`);
+    aloud(words.thinking(first));
     const reply = await ask({
-      base: s.base, key, model: s.model, whole: s.whole, first, messages: messagesFor(visit.card, visit.talk, q), signal: now.stop.signal, fetch: send, online: reachable(s.base),
+      base: s.base, key, model: s.model, whole: s.whole, first, name: visit.card.name, messages: messagesFor(visit.card, visit.talk, q, this.L), signal: now.stop.signal, fetch: send, online: reachable(s.base),
       heard: (text) => { now.heard = text; const w = r.box.querySelector('#visit-now .words'); if (w) w.textContent = text; },
     });
     r.asking = null;
@@ -297,14 +302,14 @@ export class Interviews {
       // What has to be put right should be in sight.
       if (kind === 'key' || kind === 'model') r.settings = true;
       if (kind === 'model') r.advanced = true;
-      r.trouble = explain(reply.failure, { base: s.base, model: s.model, hasKey: key !== null, origin: location.origin });
-    } else if (!reply.text) r.trouble = 'You stopped the question before there was an answer. It has not been counted. The provider may charge for it all the same.';
+      r.trouble = this.L.ui.trouble(reply.failure, whereOf(s.base, s.model, key !== null, location.origin));
+    } else if (!reply.text) r.trouble = words.notCounted;
     if (this.open !== r) return;
     const mine = document.activeElement === document.body || r.box.contains(document.activeElement);
     // The reader may be somewhere else on the page by now, and stays there.
     this.draw(r, mine ? ((this.visits.get(r.key)?.talk.length ?? 0) < QUESTIONS ? 'visit-question' : 'visit-title') : undefined, true);
     // Read out once, when it is whole, and not word by word.
-    aloud(reply.text ? `${first} said: ${reply.text}` : '');
+    aloud(reply.text ? words.answered(first, reply.text) : '');
   }
 
   // ---------- the connection ----------
@@ -317,12 +322,12 @@ export class Interviews {
   }
 
   private connection(r: Room, ready: boolean): HTMLElement {
-    const s = this.settings, own = s.base === OPENROUTER, host = hostOf(s.base), held = this.keys.get(s.base) !== null;
+    const words = this.L.ui.connection, s = this.settings, own = s.base === OPENROUTER, host = hostOf(s.base), held = this.keys.get(s.base) !== null;
     const d = el('details', { class: 'connection', ...(r.settings ? { open: '' } : {}) }) as HTMLDetailsElement;
     // The browser says so a moment later. By then this box may have been replaced.
     d.addEventListener('toggle', () => { if (d.isConnected) r.settings = d.open; });
-    const words = el('p', { class: 'word', role: 'status' }, this.word);
-    const tell = (text: string): void => { this.word = text; words.textContent = text; };
+    const status = el('p', { class: 'word', role: 'status' }, this.word);
+    const tell = (text: string): void => { this.word = text; status.textContent = text; };
     const check = (id: string, text: string, on: boolean): [HTMLElement, HTMLInputElement] => {
       const x = el('input', { type: 'checkbox', id, ...(on ? { checked: '' } : {}) }) as HTMLInputElement;
       return [el('label', { class: 'check', for: id }, x, el('span', {}, text)), x];
@@ -334,75 +339,75 @@ export class Interviews {
     };
     const act = (id: string, text: string, run: () => void, plain = false): HTMLElement => { const b = button({ text, run, plain }); b.id = id; return b; };
 
-    const [agree, agreed] = check('visit-agree', `I have read this, and my questions may go to ${host}.`, s.agreed === s.base);
-    const consent = (): boolean => { if (!agreed.checked) { tell('Tick the box first, to say that you have read where your questions go.'); agreed.focus(); } return agreed.checked; };
+    const [agree, agreed] = check('visit-agree', words.agree(host), s.agreed === s.base);
+    const consent = (): boolean => { if (!agreed.checked) { tell(words.tick); agreed.focus(); } return agreed.checked; };
     agreed.addEventListener('change', () => { r.settings = true; r.advanced = d.querySelector<HTMLDetailsElement>('.advanced')!.open; this.change({ ...this.settings, agreed: agreed.checked ? s.base : null }); this.say(''); });
 
-    const [keep, kept] = check('visit-remember', 'Remember on this device', this.keys.remembered(s.base) || this.remember);
+    const [keep, kept] = check('visit-remember', words.remember, this.keys.remembered(s.base) || this.remember);
     kept.addEventListener('change', () => { this.remember = kept.checked; });
-    const [keyRow, key] = field('visit-key', own ? 'Or enter an OpenRouter key by hand' : `Key for ${host}, if it wants one`, '', { type: 'password', autocomplete: 'new-password', maxlength: '520' });
+    const [keyRow, key] = field('visit-key', words.key(own ? null : host), '', { type: 'password', autocomplete: 'new-password', maxlength: '520' });
     /** What stands under Advanced settings and has not been saved. A key must not go to another address than the one in sight. */
     const unsaved = (): boolean => {
       const b = readBase(base.value), m = readModel(model.value);
-      if (!('base' in b) || b.base !== s.base) { tell('You have changed the address under Advanced settings. Save that first, so that the key goes to the right place.'); open(); base.focus(); return true; }
+      if (!('base' in b) || b.base !== s.base) { tell(words.saveFirst); open(); base.focus(); return true; }
       if (m !== this.settings.model) this.change(moveTo(this.settings, s.base, m));
       return false;
     };
     const useKey = (): void => {
       if (unsaved() || !consent()) return;
       const k = readKey(key.value);
-      if (!k) { tell(key.value.trim() ? 'That does not look like a key. A key is one word without spaces.' : 'Enter a key first.'); key.focus(); return; }
+      if (!k) { tell(key.value.trim() ? words.notAKey : words.noKey); key.focus(); return; }
       key.value = '';
       this.keys.put(s.base, k, kept.checked);
       const done = this.ready;
-      this.word = `The key for ${host} is kept ${this.keys.remembered(s.base) ? 'on this device until you forget it' : 'until you close this tab'}.${done ? '' : ' Now enter the name of a model that it has, and save it.'}`;
+      this.word = words.keyKept(host, this.keys.remembered(s.base), !done);
       r.trouble = '';
       r.settings = !done;
       if (!done) r.advanced = true;
       this.draw(r, done ? 'visit-question' : 'visit-model');
       aloud(this.word);
     };
-    const forget = (): void => { this.keys.forgetEverywhere(Date.now()); this.remember = false; key.value = ''; r.settings = true; this.word = 'The key is forgotten here. To make it useless everywhere, delete it at your provider as well.'; this.draw(r, 'visit-key'); aloud(this.word); };
+    const forget = (): void => { this.keys.forgetEverywhere(Date.now()); this.remember = false; key.value = ''; r.settings = true; this.word = words.forgotten; this.draw(r, 'visit-key'); aloud(this.word); };
     const signIn = async (): Promise<void> => {
       if (unsaved() || !consent() || this.signing) return;
-      const to = await setOut(this.tab, crypto, location.origin + location.pathname, { remember: kept.checked, search: location.search, state: history.state });
-      if (to) location.assign(to); else tell('This browser keeps nothing for the page, so it cannot sign in. Enter a key by hand.');
+      const to = await setOut(this.tab, crypto, location.origin + location.pathname, words.label, { remember: kept.checked, search: location.search, state: history.state });
+      if (to) location.assign(to); else tell(words.cannotSignIn);
     };
     const can = canSignIn(location, this.tab);
 
-    const [baseRow, base] = field('visit-base', 'Address of the service', s.base, { inputmode: 'url' });
-    const [modelRow, model] = field('visit-model', 'Model', s.model);
+    const [baseRow, base] = field('visit-base', words.base, s.base, { inputmode: 'url' });
+    const [modelRow, model] = field('visit-model', words.model, s.model);
     const apply = (): void => {
       const b = readBase(base.value);
-      if ('wrong' in b) { tell(b.wrong); base.focus(); return; }
+      if ('wrong' in b) { tell(this.L.ui.wrongAddress(b.wrong)); base.focus(); return; }
       const moved = b.base !== s.base, had = held, next = moveTo(s, b.base, readModel(model.value));
       this.change(next);
       // What was typed for one address is not for another.
       if (moved) key.value = '';
       base.value = base.defaultValue = next.base; model.value = model.defaultValue = next.model;
       r.trouble = '';
-      this.word = `${moved ? `Questions now go to ${hostOf(b.base)}.${had ? ' The key for the old address has been forgotten.' : ''} Read the note above again, and tick the box.` : 'Saved.'}${next.model === '' ? ' Now enter the name of a model that it has.' : ''}`;
+      this.word = words.saved({ moved: moved ? hostOf(b.base) : null, forgotten: had, needsModel: next.model === '' });
       this.draw(r, next.model === '' ? 'visit-model' : moved ? 'visit-agree' : 'visit-apply');
       aloud(this.word);
     };
     for (const [x, run] of [[key, useKey], [base, apply], [model, apply]] as const) x.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
 
-    const parts: Child[] = [el('summary', {}, ready ? `Connected to ${host}` : 'Connect a language model'),
+    const parts: Child[] = [el('summary', {}, ready ? words.connected(host) : words.connect),
       el('div', { class: 'terms' },
-        el('p', {}, el('b', {}, 'Before you begin. '), `Your questions go from this browser straight to ${host}. With them goes what this villager knows: name, age, nature, family, wishes, grudges, the state of the village, and the stories they tell. The provider may keep what it is sent, so write nothing private.`),
-        el('p', {}, isLocal(s.base) ? 'A model on your own computer costs nothing for each answer.' : `You pay the provider for every answer. ${own && s.model === DEFAULT_MODEL ? 'That is usually far less than a cent, but it is your money: give' : 'What that comes to depends on the model. Give'} the key a low spending limit, such as ${LIMIT} dollars.`),
-        el('p', {}, 'The key is sent to that address and nowhere else. The game has no server and never sees it.'), agree),
-      own && !held && el('div', { class: 'buttons' }, act('visit-signin', 'Sign in with OpenRouter', () => void signIn())),
-      own && !held && el('p', { class: 'note' }, can ? `You leave this page for a moment and come back to it. The game asks OpenRouter for a key with a limit of ${LIMIT} dollars that ends after ${DAYS} days. Check there that it says so. In your account the key is called \u201c${LABEL}\u201d.` : 'Signing in needs the game at its https address. Here you can enter a key by hand.'),
-      held ? el('p', {}, `A key for ${host} is kept ${this.keys.remembered(s.base) ? 'on this device, until you forget it' : 'until you close this tab'}.`) : keyRow,
+        el('p', {}, el('b', {}, words.before), words.where(host)),
+        el('p', {}, isLocal(s.base) ? words.freeHere : words.cost(own && s.model === DEFAULT_MODEL, LIMIT)),
+        el('p', {}, words.keySent), agree),
+      own && !held && el('div', { class: 'buttons' }, act('visit-signin', words.signIn, () => void signIn())),
+      own && !held && el('p', { class: 'note' }, can ? words.signInNote(LIMIT, DAYS, words.label) : words.noSignIn),
+      held ? el('p', {}, words.aKeyIsKept(host, this.keys.remembered(s.base))) : keyRow,
       !held && keep,
-      !held && el('p', { class: 'note' }, 'If it is not remembered, the key is gone when you close this tab. Remember it only on a device that is yours alone.'),
-      el('div', { class: 'buttons' }, held ? act('visit-forget', 'Forget key', forget) : act('visit-use', 'Use this key', useKey, true)),
-      el('details', { class: 'advanced', ...(own && s.model !== '' && !r.advanced ? {} : { open: '' }) }, el('summary', {}, 'Advanced settings'),
-        el('p', { class: 'note' }, 'Any service with an OpenAI-compatible /chat/completions will do.'), baseRow, modelRow,
-        el('p', { class: 'note' }, `For Ollama on this computer the address is http://localhost:11434/v1, the model is one you have pulled, and no key is needed. ${ollama(location.origin)}`),
-        el('div', { class: 'buttons' }, act('visit-apply', 'Save', apply, true), (!own || s.model !== DEFAULT_MODEL) && act('visit-default', 'Back to OpenRouter', () => { base.value = OPENROUTER; model.value = DEFAULT_MODEL; apply(); }, true))),
-      words];
+      !held && el('p', { class: 'note' }, words.notRemembered),
+      el('div', { class: 'buttons' }, held ? act('visit-forget', words.forget, forget) : act('visit-use', words.use, useKey, true)),
+      el('details', { class: 'advanced', ...(own && s.model !== '' && !r.advanced ? {} : { open: '' }) }, el('summary', {}, words.advanced),
+        el('p', { class: 'note' }, words.any), baseRow, modelRow,
+        el('p', { class: 'note' }, words.ollama(location.origin)),
+        el('div', { class: 'buttons' }, act('visit-apply', words.save, apply, true), (!own || s.model !== DEFAULT_MODEL) && act('visit-default', words.toDefault, () => { base.value = OPENROUTER; model.value = DEFAULT_MODEL; apply(); }, true))),
+      status];
     d.append(...parts.filter(there));
     const inner = d.querySelector<HTMLDetailsElement>('.advanced')!;
     const open = (): void => { inner.open = true; };

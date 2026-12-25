@@ -6,12 +6,9 @@ import { requestBody } from '../src/connect/ask.ts';
 import { DEFAULT_MODEL, OPENROUTER } from '../src/connect/base.ts';
 import { playWorld } from '../src/news/play.ts';
 import type { Voice } from '../src/news/types.ts';
-import { tell } from '../src/report/tell.ts';
-import { full } from '../src/report/words.ts';
-import { cardOf, mayBeAsked, type Card, type Printed } from '../src/talk/card.ts';
-import { openers, profileOf } from '../src/talk/profile.ts';
-import { character, messagesFor } from '../src/talk/prompt.ts';
+import { mayBeAsked, type Card, type Printed } from '../src/talk/card.ts';
 import { MODERN } from './check-paper.ts';
+import { cardOf, character, full, messagesFor, openers, profileOf, tell } from './en.ts';
 
 const MOODS: Voice[] = ['plain', 'pious', 'fearful', 'legal', 'festive', 'mourning', 'feuding', 'hungry'];
 /** The other sort of secret that is avoided in the same words. */

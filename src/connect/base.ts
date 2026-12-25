@@ -1,12 +1,13 @@
 /** Which address the questions go to, and with which model. */
 import type { Store } from '../save/shelf.ts';
+import type { Where, WrongAddress } from './trouble.ts';
 
 export const OPENROUTER = 'https://openrouter.ai/api/v1';
 /** Seen on OpenRouter's own pages in December 2026, at about $0.20 for a million tokens in and $1.20 for a million out. */
 export const DEFAULT_MODEL = 'openai/gpt-5.6-luna';
 
 const LOCAL = ['localhost', '127.0.0.1'];
-export type Read = { base: string } | { wrong: string };
+export type Read = { base: string } | { wrong: WrongAddress };
 /**
  * An address as somebody typed or pasted it. HTTPS only, except for this computer. The page's own rules (`vite.config.ts`) say the
  * same. What people copy from a manual is often a little more than the address, or a little less.
@@ -14,17 +15,18 @@ export type Read = { base: string } | { wrong: string };
 export function readBase(text: string): Read {
   let url: URL;
   const typed = text.trim(), whole = /^(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(typed) ? `http://${typed}` : typed;
-  try { url = new URL(whole); } catch { return { wrong: 'That is not a whole address. It should look like https://example.com/v1, or http://localhost:11434/v1.' }; }
+  try { url = new URL(whole); } catch { return { wrong: 'incomplete' }; }
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && LOCAL.includes(url.hostname))) {
-    return { wrong: 'The address has to begin with https://. Only a server on this computer may use http://, as http://localhost or http://127.0.0.1.' };
+    return { wrong: 'insecure' };
   }
-  if (url.username || url.password || url.search || url.hash) return { wrong: 'Leave out names, passwords and anything after a question mark. The key has a box of its own.' };
+  if (url.username || url.password || url.search || url.hash) return { wrong: 'extra' };
   const path = url.pathname.replace(/\/+$/, '').replace(/\/(chat\/completions|completions|models)$/, '').replace(/\/+$/, '');
   // Every server for one's own computer that speaks this language speaks it here.
   return { base: `${url.origin}${path || (LOCAL.includes(url.hostname) ? '/v1' : '')}` };
 }
 export const isLocal = (base: string): boolean => LOCAL.includes(new URL(base).hostname);
 export const hostOf = (base: string): string => new URL(base).host;
+export const whereOf = (base: string, model: string, hasKey: boolean, origin: string): Where => ({ host: hostOf(base), own: base === OPENROUTER, local: isLocal(base), model, hasKey, origin });
 
 export interface Settings {
   base: string; model: string;

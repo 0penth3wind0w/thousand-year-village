@@ -5,6 +5,7 @@
  */
 import type { Place } from '../engine/types.ts';
 import type { Finale } from '../finale/types.ts';
+import type { Code } from '../lang/about.ts';
 import { writeChoices, type Choice } from '../news/offer.ts';
 import type { Archive, Issue } from '../news/types.ts';
 
@@ -23,10 +24,14 @@ export interface Page {
 }
 export type Spot = Pick<Place, 'id' | 'name' | 'kind'>;
 export interface Saved {
-  format: 1;
+  /** 1 had no `lang`, and was always in English. */
+  format: 2;
   /** Goes up by one with each writing, so that a second tab is noticed. */
   rev: number;
   id: string; seed: number; engine: string; choices: Choice[];
+  /** What its papers are written in. A village keeps the language it was founded in. */
+  lang: Code;
+  /** The names as the engine has them. `Names` in the language says how they are written. */
   village: string; island: string; places: Spot[];
   /** The moment and the time zone in which the village was founded. Nothing reads the zone before there is a timer. */
   started: number; zone: string;

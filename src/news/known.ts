@@ -3,6 +3,7 @@
  * The rest of the newspaper reads the world only through this file, so secrets stay out of print.
  */
 import type { Claim, Custom, Figure, Id, Person, TrueEvent, Version, WorldState } from '../engine/types.ts';
+import type { Language } from '../lang/language.ts';
 
 export interface Belief {
   thread: Id;
@@ -17,6 +18,8 @@ export interface Belief {
 }
 
 export interface Village {
+  /** The language this village tells its stories in. */
+  L: Language;
   w: WorldState; year: number; from: number;
   adults: Person[];
   editor: Person;
@@ -28,7 +31,7 @@ export interface Village {
 }
 
 /** `year` is the last finished year. */
-export function survey(w: WorldState, year: number, editor: Person): Village {
+export function survey(w: WorldState, year: number, editor: Person, L: Language): Village {
   const adults = w.alive.map((id) => w.people[id]!).filter((p) => year - p.born >= 15);
   const held = new Map<Id, Map<Id, number>>();
   for (const p of adults) for (const m of p.memory) {
@@ -56,7 +59,7 @@ export function survey(w: WorldState, year: number, editor: Person): Village {
     const thing = b.version.claim.lore?.thing;
     if (thing !== undefined && b.n >= (lore.get(thing)?.n ?? 0)) lore.set(thing, b);
   }
-  return { w, year, from: year - 99, adults, editor, beliefs, byRoot, lore };
+  return { L, w, year, from: year - 99, adults, editor, beliefs, byRoot, lore };
 }
 
 const same = (a: Figure | null, b: Figure | null): boolean => a?.person === b?.person && a?.family === b?.family;

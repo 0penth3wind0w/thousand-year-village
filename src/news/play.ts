@@ -1,6 +1,7 @@
 /** Playing a game from outside the page: what the reports and the tests use. */
 import { addInput, createWorld, runThrough } from '../engine/index.ts';
 import type { WorldState } from '../engine/types.ts';
+import type { Language } from '../lang/language.ts';
 import { inputFor, seedChoice, type Choice } from './offer.ts';
 import { ISSUES, nextIssue, openPress, YEARS_PER_ISSUE, type Press } from './press.ts';
 
@@ -13,10 +14,10 @@ export function leave(w: WorldState, issue: number, c: Choice): void {
 }
 
 /** All ten issues, with something chosen after each but the last. The seed chooses unless told otherwise. */
-export function playGame(seed: number, choose: Choose = seedChoice): { press: Press; choices: Choice[] } {
+export function playGame(seed: number, L: Language, choose: Choose = seedChoice): { press: Press; choices: Choice[] } {
   const press = openPress(seed), choices: Choice[] = [];
   while (press.issues.length < ISSUES) {
-    nextIssue(press);
+    nextIssue(press, L);
     const n = press.issues.length;
     if (n === ISSUES) break;
     const c = press.world.over === null ? choose(press.world, n) : null;

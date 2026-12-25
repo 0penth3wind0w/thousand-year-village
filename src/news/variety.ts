@@ -1,4 +1,5 @@
 /** Counting repetition over the ten papers of one seed. */
+import { width } from '../lang/width.ts';
 import type { Issue } from './types.ts';
 
 export interface Variety {
@@ -17,6 +18,8 @@ export interface Variety {
   followed: number; names: number;
 }
 
+/** Chinese and Japanese put no spaces between words. Two signs make about one. */
+const words = (t: string): number => t.split(/\s+/).reduce((n, x) => n + Math.max(1, Math.round((width(x) - x.length) / 2)), 0);
 const share = (ids: string[]): number => (ids.length === 0 ? 0 : (ids.length - new Set(ids).size) / ids.length);
 /** How much of this village's stories a reader of the last one has already met, fragment by fragment. */
 export const overlap = (now: Variety, last: Variety): number => {
@@ -40,7 +43,7 @@ export function variety(seed: number, run: readonly (Issue | null)[]): Variety {
       if (seen.has(s.id)) followed++;
       const real = s.fragments.filter((f) => !f.startsWith('kicker'));
       inStories.push(...real); here.push(...real);
-      sentences.push(...s.paragraphs.flatMap((p) => p.split(/(?<=[.!?]\u201d?) /)).filter((x) => x.split(' ').length > 5));
+      sentences.push(...s.paragraphs.flatMap((p) => p.split(/(?<=[.!?](?:\u201d|\s?\u00bb)?)\s|(?<=[\u3002\uff01\uff1f][\u300d\u300f]?)(?![\u300d\u300f])/)).filter((x) => words(x) > 5));
     });
     for (const s of i.stories) seen.add(s.id);
     sameWithin += here.length - new Set(here).size;
@@ -49,7 +52,7 @@ export function variety(seed: number, run: readonly (Issue | null)[]): Variety {
   for (const f of [...inStories, ...inItems]) add(used, f);
   return {
     seed, issues: issues.length, stories: issues.map((i) => i.stories.length), kinds, leads, voices, used, told: inStories,
-    words: issues.map((i) => [...i.stories.flatMap((s) => [s.headline, ...s.paragraphs]), ...i.items.flatMap((x) => x.lines)].join(' ').split(' ').length),
+    words: issues.map((i) => [...i.stories.flatMap((s) => [s.headline, ...s.paragraphs]), ...i.items.flatMap((x) => x.lines)]).map((xs) => xs.reduce((n, x) => n + words(x), 0)),
     repeatStories: share(inStories), repeatItems: share(inItems), sameSentences: share(sentences), sameWithin,
     followed, names: new Set(issues.map((i) => i.paper.name)).size,
   };

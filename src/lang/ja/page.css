@@ -1,0 +1,17 @@
+/* What only the Japanese page needs. */
+@import '../../web/cjk.css';
+:root {
+  --mincho: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'BIZ UDPMincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+  --gothic: 'Hiragino Sans', 'Yu Gothic', 'YuGothic', 'BIZ UDPGothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  --text: var(--mincho); --head: var(--mincho); --name: var(--mincho);
+}
+[data-voice='pious'] { --name: 'YuKyokasho', 'UD Digi Kyokasho NP-B', var(--mincho); }
+[data-voice='festive'] { --name: 'Hiragino Maru Gothic ProN', var(--gothic); }
+[data-voice='feuding'] { --name: var(--gothic); --head: var(--gothic); }
+[data-voice='feuding'] .deck { font-family: var(--mincho); }
+[data-voice='fearful'] h1 { font-family: var(--gothic); }
+/* Between phrases where the browser knows them, and not in the middle of a word. */
+h1, h2, h3, legend { word-break: auto-phrase; }
+/* Beside a picture there is no room for that. */
+.entry h2, .entry h3 { word-break: normal; }
+.text p, .text p + p { text-indent: 1em; }

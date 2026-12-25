@@ -1,14 +1,13 @@
 /** Following one matter backwards to its causes and forwards to what came of it, through known events only. */
 import type { Id, Person, TrueEvent } from '../engine/types.ts';
-import { storyClause } from '../report/tell.ts';
 import { standing, type Village } from './known.ts';
-import { eventKey, eventVars } from './vars.ts';
-import { BANK } from './bank/index.ts';
-import { familyName, mark, type Draft, type Vars } from './write.ts';
+import type { Facts } from '../lang/facts.ts';
+import { ageOf, eventFacts, eventKey, only, person, surname } from './vars.ts';
+import type { Draft } from './write.ts';
 
 const canSay = (v: Village, e: TrueEvent): boolean => {
   const k = eventKey(e);
-  return k !== null && (BANK[k] !== undefined) && e.year <= v.year && standing(v, e) === 'known';
+  return k !== null && (v.L.news.bank[k] !== undefined || !v.L.about.finished) && e.year <= v.year && standing(v, e) === 'known';
 };
 
 export interface Chain { before: TrueEvent[]; after: TrueEvent[]; /** An earlier cause existed, but nobody remembers it as it was. */ lost: boolean; root: TrueEvent }
@@ -61,7 +60,7 @@ export function chainOf(v: Village, root: TrueEvent, taken: ReadonlySet<Id>, lim
 export function sayEvent(v: Village, d: Draft, e: TrueEvent, from?: TrueEvent, again = false, asCause = false, follows = again): string | null {
   const key = asCause && e.type === 'feud' ? 'ev.feud-before' : eventKey(e);
   if (!key) return null;
-  const vars = eventVars(v, e, from, again);
+  const vars = eventFacts(v, e, from, again);
   const text = d.say(e.type === 'quarrel' ? [`ev.quarrel-${e.data['about']}`, 'ev.quarrel'] : e.type === 'inheritance-quarrel' ? ['ev.inheritance-quarrel-item', key]
     : key === 'ev.feud' && follows && e.id % 2 === 0 ? ['ev.feud-then', key] : [key], vars);
   if (text) d.cite(...(v.byRoot.has(e.id) ? [{ kind: 'belief' as const, version: v.byRoot.get(e.id)!.version.id }] : [{ kind: 'event' as const, event: e.id }]));
@@ -87,40 +86,38 @@ export function sayBefore(v: Village, d: Draft, c: Chain): string | null {
     if (x.kind === 'condition' && x.is === 'trait') {
       // A character sketch of somebody the story has not named only confuses.
       if (!d.names(x.person!)) continue;
-      const t = d.say(`why.trait-${x.trait}`, { t: mark(x.person!) }); if (t) { parts.push(t); break; } }
+      const t = d.say(`why.trait-${x.trait}`, { t: person(x.person!) }); if (t) { parts.push(t); break; } }
     else if (x.kind === 'condition') { const t = d.say(`why.${x.is}`); if (t) parts.push(t); }
   }
   if (parts.length === 0) return c.lost && !NATURE.has(c.root.type) ? d.say('why.unknown') : null;
-  if (c.before.length === 0) return parts.join(' ');
+  if (c.before.length === 0) return d.join(parts);
   const first = told[0]?.e;
   const open = d.say(NATURE.has(c.root.type) ? 'chain.before-nature' : ['execution', 'exile', 'pardon'].includes(c.root.type) ? 'chain.before-judgment' : ['discovery', 'monument', 'feat', 'gift', 'rescue', 'defended'].includes(c.root.type) ? 'chain.before-work' : 'chain.before', {
     // Only what fits what comes next: a famine is no small beginning, and there is no history between a thief and a storm.
-    ...(first && PETTY.has(first.type) ? { small: 'small', splinter: 'splinter' } : {}),
-    ...(first && first.who.length > 1 && !NATURE.has(first.type) && c.root.who.length > 1 ? { them: 'them', mended: 'mended' } : {}),
-    ...(c.root.type === 'discovery' ? { nobody: 'nobody', ideas: 'ideas', push: 'push', pinching: 'pinching', need: 'need', useful: 'useful' } : {}),
+    ...(first && PETTY.has(first.type) ? { small: true, splinter: true } : {}),
+    ...(first && first.who.length > 1 && !NATURE.has(first.type) && c.root.who.length > 1 ? { them: true, mended: true } : {}),
+    ...(c.root.type === 'discovery' ? { nobody: true, ideas: true, push: true, pinching: true, need: true, useful: true } : {}),
   });
-  return [open, ...parts].filter(Boolean).join(' ');
+  return d.join([open, ...parts]);
 }
 export function sayAfter(v: Village, d: Draft, c: Chain): string | null {
   const told = c.after.map((e, i) => ({ e, s: sayEvent(v, d, e, c.after[i - 1] ?? c.root, i > 0, false, true) })).filter((x) => x.s !== null), parts = told.map((x) => x.s);
   if (parts.length === 0) return null;
-  return [GOOD.has(told[0]!.e.type) ? d.say('chain.after-good', NATURE.has(c.root.type) ? { loss: 'it' } : {}) : d.say(parts.length === 1 ? 'chain.after-one' : 'chain.after'), ...parts].filter(Boolean).join(' ');
+  return d.join([GOOD.has(told[0]!.e.type) ? d.say('chain.after-good', NATURE.has(c.root.type) ? { loss: true } : {}) : d.say(parts.length === 1 ? 'chain.after-one' : 'chain.after'), ...parts]);
 }
 
 /** A grown villager to quote: not in the story, not quoted yet in this issue. */
 export type Speakers = (want: (p: Person) => boolean, salt: string) => Person | null;
 /** Who speaks. The words for kin have a value only if there is somebody to mention, so nobody of 17 has a mother-in-law. */
-export function speakerVars(v: Village, p: Person): Vars {
+export function speakerFacts(v: Village, p: Person): Facts {
   const age = (x: Person): number => v.year - x.born;
   const spouse = p.spouse === null ? null : v.w.people[p.spouse]!;
   const kids = p.children.map((id) => v.w.people[id]!).filter((c) => c.died === null && age(c) > 3);
   const grand = kids.some((c) => c.children.some((id) => { const g = v.w.people[id]!; return g.sex === 'f' && g.died === null && age(g) > 5; }));
   return {
-    q: mark(p.id), qage: String(age(p)), qfam: familyName(v, p.family),
-    wife: spouse?.sex === 'f' ? 'wife' : undefined, husband: spouse?.sex === 'm' ? 'husband' : undefined, inlaw: spouse ? 'mother-in-law' : undefined,
-    children: kids.length > 1 ? 'children' : undefined, son: kids.some((c) => c.sex === 'm') ? 'son' : undefined, granddaughter: grand ? 'granddaughter' : undefined,
-    thirty: age(p) > 48 ? 'thirty' : undefined, nine: age(p) > 40 ? 'nine' : undefined,
+    q: person(p.id), qage: ageOf(v, p), qfam: surname(v, p.family),
+    wife: only(true, spouse?.sex === 'f'), husband: only(true, spouse?.sex === 'm'), inlaw: only(true, spouse),
+    children: only(true, kids.length > 1), son: only(true, kids.some((c) => c.sex === 'm')), granddaughter: only(true, grand),
+    thirty: only(true, age(p) > 48), nine: only(true, age(p) > 40),
   };
 }
-
-export const beliefClause = (v: Village, version: Id): string => storyClause(v.w, v.w.versions[version]!.claim);

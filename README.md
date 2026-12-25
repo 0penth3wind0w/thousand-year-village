@@ -59,4 +59,10 @@ give the key a low spending limit.
   `OLLAMA_ORIGINS=https://0penth3wind0w.github.io`. The browser may ask whether the page may reach your computer.
 - The key is gone when you close the tab, unless you choose "Remember on this device". "Forget key" removes it at once.
 
+## Other languages
+
+The game is in English. French, Traditional Chinese and Japanese have begun: the page, the names and one short sample each. They are not linked from the game, and they save nothing yet.
+After `npm run build` they are `dist/fr/index.html`, `dist/zh-hant/index.html` and `dist/ja/index.html`. To see a sample, put
+`?seed=910071&left=cube.7,-,-,-,-,-,-,-,-&century=2` after one of these addresses. Elsewhere you will meet gaps such as `⟦fr: …⟧`: words that have not been written yet.
+
 CLAUDE.md explains the code, ROADMAP.md what is done and what is next, DECISIONS.md why.

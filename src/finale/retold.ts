@@ -1,16 +1,10 @@
 /** Who changed a story, when and why; and how far a story is from what happened. */
 import { BAD_DEEDS, GOOD_DEEDS, accountOf, DISASTER, sameFigure } from '../engine/memory/claims.ts';
-import { readingOf } from '../engine/objects.ts';
 import type { Claim, Id, TrueEvent, Version, Why } from '../engine/types.ts';
-import { people as folk, num } from '../news/vars.ts';
-import { mark, type Vars } from '../news/write.ts';
-import { signName } from '../report/marvels.ts';
-import { moralText } from '../report/tell.ts';
-import { blowName, thingName } from '../report/things.ts';
-import { brief, traitText } from '../report/words.ts';
-import { MARVELS, TURNED } from './bank/legends.ts';
+import type { Fact, Facts } from '../lang/facts.ts';
+import { count, figure, only, person, year, years } from '../news/vars.ts';
 import type { Line } from './types.ts';
-import { inClaim, type Pen, type Slot, years } from './pen.ts';
+import { inClaim, type Pen } from './pen.ts';
 
 /** From the first account to this version, along the main line of the story. */
 export function chainOf(p: Pen, v: Version): Version[] {
@@ -20,55 +14,52 @@ export function chainOf(p: Pen, v: Version): Version[] {
 }
 
 /** An event in a few words, with the people in it as marks. */
-export const about = (p: Pen, id: Id): string | null => p.try(() => { const e = p.event(id); return p.marked(brief(p.w, e), e.who.map((x) => x.person), e); });
+export const about = (p: Pen, id: Id): string | null => p.try(() => p.L.report.brief(p.w, p.event(id)));
 
-export const lesson = (p: Pen, v: Version): string | undefined => {
-  const m = v.claim.moral;
-  return m ? p.marked(moralText(p.w, m), m.figure?.person === undefined ? [] : [m.figure.person]) : undefined;
-};
+const lesson = (v: Version): Fact | undefined => { const moral = v.claim.moral; return moral ? { is: 'rule', moral, kind: null, reading: null } : undefined; };
 
 /** Somebody is still alive who was old enough at the time to know better. */
 const witnessed = (p: Pen, v: Version, root: TrueEvent): boolean => p.w.people.some((x) => x.born <= root.year - 8 && (x.died ?? Infinity) >= v.year && (x.left ?? Infinity) >= v.year);
 
+const called = (p: Pen, thing: Id, reading: string): Fact => ({ is: 'reading', kind: p.w.things[thing]!.kind, reading });
 /** One retelling in one or two sentences. Null for a change nobody needs to hear about. */
 export function step(p: Pen, v: Version): Line | null {
   const old = p.version(v.parents[0] ?? null)?.claim, c = v.claim, why = v.change?.why ?? [], root = p.event(v.roots[0]!);
   if (!old || !v.change || v.change.op === 'sequel') return null;
   const has = <K extends Why['kind']>(k: K): Extract<Why, { kind: K }> | undefined => why.find((x): x is Extract<Why, { kind: K }> => x.kind === k);
-  const trait = has('trait')?.trait, who = p.who('t', v.teller, v.year), ago = v.year - root.year, g = has('grudge');
-  const vars: Vars = {
-    t: who['t'], tage: who['tage'], the: who['the'], thim: who['thim'], this: who['this'], y: String(v.year), years: ago > 1 ? years(ago) : undefined, trait: trait && traitText(trait),
-    old: p.figure(old.who) ?? undefined, new: p.figure(c.who) ?? undefined, newhim: c.who?.person === undefined ? undefined : p.person(c.who.person).sex === 'f' ? 'her' : 'him',
-    nobody: DISASTER.has(c.act) ? 'nobody' : undefined, disaster: DISASTER.has(c.act) ? 'disaster' : undefined, could: witnessed(p, v, root) ? undefined : 'could',
-    n0: old.count === null ? undefined : num(old.count), n1: c.count === null ? undefined : num(c.count), moral: lesson(p, v), foe: g && mark(g.against), sore: (g && about(p, g.event)) ?? undefined,
+  const trait = has('trait')?.trait, ago = v.year - root.year, g = has('grudge');
+  const vars: Facts = {
+    ...p.who('t', v.teller, v.year), y: year(v.year), years: ago > 1 ? years(ago) : undefined, trait: trait && { is: 'trait', trait }, old: figure(old.who), new: figure(c.who),
+    nobody: only(true, DISASTER.has(c.act)), disaster: only(true, DISASTER.has(c.act)), could: only(true, !witnessed(p, v, root)),
+    n0: old.count === null ? undefined : count(old.count), n1: c.count === null ? undefined : count(c.count), moral: lesson(v), foe: g && person(g.against), sore: (g && about(p, g.event)) ?? undefined,
   };
   const cite = { versions: [v, v.parents[0]!, ...v.parents.slice(1)], events: g ? [g.event] : [] };
-  const say = (slot: Slot, more: Vars = {}): Line | null => p.say('retold', slot, { ...vars, ...more }, cite);
+  const say = (slot: string, more: Facts = {}): Line | null => p.say('retold', slot, { ...vars, ...more }, cite);
   switch (v.change.op) {
     case 'exaggerate': return say(trait === 'boastful' || trait === 'fearful' ? `step.exaggerate.${trait}` : 'step.exaggerate.age');
     case 'swap-name': {
       if (has('forbidden-name')) return say('step.swap.forbidden');
       if (old.to && c.who?.person !== undefined && c.who.person === old.to.person) return say('step.swap.reversed');
-      const first = c.who?.person === undefined ? undefined : p.person(c.who.person).name;
-      return say(has('ancestor') ? 'step.swap.ancestor' : has('same-name') ? 'step.swap.same-name' : 'step.swap.fame', { first, vain: why.some((x) => x.kind === 'trait' && x.trait === 'proud') ? 'proud' : 'boastful' });
+      const first: Fact | undefined = c.who?.person === undefined ? undefined : { is: 'given', name: p.person(c.who.person).name };
+      return say(has('ancestor') ? 'step.swap.ancestor' : has('same-name') ? 'step.swap.same-name' : 'step.swap.fame', { first, vain: { is: 'trait', trait: why.some((x) => x.kind === 'trait' && x.trait === 'proud') ? 'proud' : 'boastful' } });
     }
     case 'moral': return say(trait === 'pious' || trait === 'stern' || trait === 'generous' || trait === 'patient' || trait === 'fearful' ? `step.moral.${trait}` : 'step.moral.age');
     case 'marvel': {
-      const more = { put: MARVELS[c.marvel!]![1] };
+      const more: Facts = { put: { is: 'marvel', of: c.marvel! } };
       return (trait === 'pious' || trait === 'fearful' || trait === 'boastful' ? say(`step.marvel.${trait}`, more) : null) ?? say('step.marvel.age', more);
     }
     case 'merge': {
       const other = p.version(v.parents[1] ?? null);
       if (c.lore) {
-        if (c.lore.mate && !old.lore?.mate) return say('step.merge.mate', { mate: thingName(p.w, c.lore.mate.thing, c.lore.mate.reading) });
-        return c.lore.brought ? say('step.merge.brought', { blow: blowName(c.lore.brought.act) }) : null;
+        if (c.lore.mate && !old.lore?.mate) return say('step.merge.mate', { mate: called(p, c.lore.mate.thing, c.lore.mate.reading) });
+        return c.lore.brought ? say('step.merge.brought', { blow: { is: 'disaster', act: c.lore.brought.act, year: null } }) : null;
       }
       const b = c.because;
       if (b && !old.because) {
-        if (b.thing !== undefined) return say('step.merge.thing', { name: thingName(p.w, b.thing, b.reading!) });
-        if (b.deed === 'omen') return say('step.merge.omen', { sign: signName(b.sign) });
-        if (belongs(p, v)) return say('step.merge.right', { who: p.figure(b.who) });
-        return say(GOOD_DEEDS.has(b.deed) ? 'step.merge.kind' : 'step.merge.crime', { who: p.figure(b.who) });
+        if (b.thing !== undefined) return say('step.merge.thing', { name: called(p, b.thing, b.reading!) });
+        if (b.deed === 'omen') return say('step.merge.omen', { sign: { is: 'omen', of: b.sign ?? '' } });
+        if (belongs(p, v)) return say('step.merge.right', { who: figure(b.who) });
+        return say(GOOD_DEEDS.has(b.deed) ? 'step.merge.kind' : 'step.merge.crime', { who: figure(b.who) });
       }
       if (old.count !== null && c.count !== null && c.count > old.count) return say('step.merge.count');
       return other ? say('step.merge.any', { other: about(p, other.roots[0]!) }) : null;
@@ -76,20 +67,20 @@ export function step(p: Pen, v: Version): Line | null {
     case 'blame': {
       const now = c.lore ? c.lore.turn?.who : c.because && !sameFigure(c.because.who, old.because?.who ?? null) ? c.because.who : c.act === 'plague' && !sameFigure(c.to, old.to) ? c.to : c.who;
       const before = c.lore ? old.lore?.turn?.who : c.because ? (old.because?.deed === 'omen' ? null : old.because?.who) : c.act === 'plague' ? old.to : old.who;
-      return say(before ? 'step.blame.moved' : 'step.blame.first', { new: p.figure(now) });
+      return say(before ? 'step.blame.moved' : 'step.blame.first', { new: figure(now) });
     }
     case 'turnabout': {
       if (c.lore) {
-        const more = { gloss: readingOf(p.w.things[c.lore.thing]!.kind, c.lore.reading).gloss };
+        const { kind } = p.w.things[c.lore.thing]!, more: Facts = { gloss: { is: 'gloss', kind, reading: c.lore.reading } };
         const finds = p.life(c.lore.thing).filter((e) => e.type === 'find' && e.data['why'] !== 'visiting'), finder = old.who?.person, so = finder !== undefined && finds.some((e) => e.who[0]!.person === finder) ? '' : '-said';
         const line = trait ? say('step.turn.trait', more) : has('family') ? say(`step.turn.family${so}`, more) : g ? say(`step.turn.grudge${so}`, more) : say('step.turn.age', more);
         // It may become what it had been taken for before. Then the reader has to hear what it was in between.
         const seen = new Set([String(finds[0]?.data['reading']), ...chainOf(p, v).slice(0, -1).flatMap((x) => x.claim.lore?.reading ?? [])]);
-        if (line && old.lore && old.lore.reading !== c.lore.reading && seen.has(c.lore.reading)) line.text += ` ${p.say('voice', 'step.turn.was', { was: readingOf(p.w.things[c.lore.thing]!.kind, old.lore.reading).gloss })!.text}`;
+        if (line && old.lore && old.lore.reading !== c.lore.reading && seen.has(c.lore.reading)) p.append(line, p.say('voice', 'step.turn.was', { was: { is: 'gloss', kind, reading: old.lore.reading } })!);
         return line;
       }
-      const turn = DISASTER.has(c.act) ? TURNED['ended'] : TURNED[c.act], kin = has('ancestor')?.ancestor ?? has('family')?.person;
-      return kin !== undefined ? say('step.turned.kin', { turn, person: mark(kin) }) : g ? say('step.turned.grudge', { turn }) : say('step.turned.age', { turn });
+      const turn: Fact = { is: 'turned', of: DISASTER.has(c.act) ? 'ended' : c.act }, kin = has('ancestor')?.ancestor ?? has('family')?.person;
+      return kin !== undefined ? say('step.turned.kin', { turn, person: person(kin) }) : g ? say('step.turned.grudge', { turn }) : say('step.turned.age', { turn });
     }
   }
 }
@@ -145,6 +136,6 @@ export function strangers(p: Pen, v: Version): { id: Id; bad: boolean }[] {
   return [...new Set([c.who, c.to, c.because?.who].flatMap((f) => (f?.person === undefined ? [] : [f.person])))].filter((id) => !there.has(id)).map((id) => ({ id, bad: id === bad }));
 }
 /** How many died, or came, in truth. */
-export const trueCount = (p: Pen, e: TrueEvent): string | null => { const n = accountOf(p.w, e)?.count; return n ? folk(n) : null; };
+export const trueCount = (p: Pen, e: TrueEvent): number | null => accountOf(p.w, e)?.count || null;
 export { inClaim };
 export type { Claim };

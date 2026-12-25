@@ -1,11 +1,12 @@
 /** What every finale has to keep to. Used by the tests over many seeds. */
 import { expect } from 'vitest';
-import { allLines, finaleOf } from '../src/finale/index.ts';
+import { allLines } from '../src/finale/index.ts';
 import type { Finale, Line } from '../src/finale/types.ts';
-import { playGame, type Choose } from '../src/news/play.ts';
+import { type Choose } from '../src/news/play.ts';
 import type { Press } from '../src/news/press.ts';
 import { objectKind } from '../src/engine/objects.ts';
 import type { Id } from '../src/engine/types.ts';
+import { finaleOf, playGame } from './en.ts';
 
 export function finaleFor(seed: number, choose?: Choose): { press: Press; f: Finale } {
   const { press } = playGame(seed, choose);

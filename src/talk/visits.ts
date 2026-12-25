@@ -6,7 +6,8 @@ import type { Id } from '../engine/types.ts';
 import type { Store } from '../save/shelf.ts';
 import type { Card } from './card.ts';
 import { messagesFor } from './prompt.ts';
-import { profileOf } from './profile.ts';
+import type { Code } from '../lang/about.ts';
+import type { Language } from '../lang/language.ts';
 
 export const QUESTIONS = 5, LONGEST_QUESTION = 300, LONGEST_ANSWER = 1200;
 /** `whole`, or cut short by the length allowed, by the reader, or by a connection that broke. */
@@ -15,32 +16,35 @@ export interface Exchange { q: string; a: string; end: End }
 export interface Visit { who: Id; card: Card; talk: Exchange[] }
 
 const PREFIX = 'interview:visit:';
+/** Every visit to the villages with this number. English ones were there first, and their keys say nothing of a language. */
+const all = (seed: number, engine: string, lang: Code): string => `${PREFIX}${lang === 'en' ? '' : `${lang}:`}${seed}:${engine}:`;
 /** One visit for each century of each road, since another road is another history. */
-export const visitKey = (seed: number, engine: string, road: string, century: number): string => `${PREFIX}${seed}:${engine}:${century}:${road}`;
+export const visitKey = (seed: number, engine: string, road: string, century: number, lang: Code): string => `${all(seed, engine, lang)}${century}:${road}`;
 
-function read(text: string): Visit | null {
+function read(text: string, L: Language): Visit | null {
   try {
     const x = JSON.parse(text) as Visit;
     if (typeof x.who !== 'number' || !Array.isArray(x.talk) || !x.talk.every((t) => typeof t.q === 'string' && typeof t.a === 'string' && ['whole', 'cut', 'stopped', 'lost'].includes(t.end))) return null;
     // A card that cannot be put into words is of no use.
-    profileOf(x.card); messagesFor(x.card, [], '');
+    L.talk.profile(x.card); messagesFor(x.card, [], '', L);
     return { who: x.who, card: x.card, talk: x.talk.slice(0, 2 * QUESTIONS) };
   } catch { return null; }
 }
 
 export class Visits {
   private readonly store: Store | null;
+  private readonly L: Language;
   private readonly here = new Map<string, Visit>();
   /** What was said on this very page. */
   private readonly own = new Map<string, { who: Id; talk: Exchange[] }>();
   /** Thrown out in another tab, with its village. An answer that is still on its way must not bring it back. */
   private readonly gone = new Set<string>();
-  constructor(store: Store | null) { this.store = store; }
+  constructor(store: Store | null, L: Language) { this.store = store; this.L = L; }
   drop(key: string): void { if (this.here.has(key)) this.gone.add(key); }
   get(key: string): Visit | null {
     const mine = this.here.get(key) ?? null;
     let there: Visit | null = null;
-    try { const text = this.store?.getItem(key) ?? null; there = text === null ? null : read(text); } catch { /* what is known here has to do */ }
+    try { const text = this.store?.getItem(key) ?? null; there = text === null ? null : read(text, this.L); } catch { /* what is known here has to do */ }
     // Another tab may have knocked or asked since. What is written down counts, unless there was no room for what was said here.
     const best = there && (!mine || there.who !== mine.who || there.talk.length >= mine.talk.length) ? there : mine;
     if (best) this.here.set(key, best);
@@ -70,8 +74,8 @@ export class Visits {
     if (lost.length > 0) this.put(key, { ...v, talk: [...v.talk, ...lost] });
   }
   /** With the last village of this number, its visits go as well. */
-  forget(seed: number, engine: string): void {
-    const mine = `${PREFIX}${seed}:${engine}:`;
+  forget(seed: number, engine: string, lang: Code): void {
+    const mine = all(seed, engine, lang);
     for (const k of [...this.here.keys()]) if (k.startsWith(mine)) this.here.delete(k);
     for (const k of [...this.own.keys()]) if (k.startsWith(mine)) this.own.delete(k);
     try { for (const k of Array.from({ length: this.store?.length ?? 0 }, (_, i) => this.store!.key(i))) if (k?.startsWith(mine)) this.store!.removeItem(k); } catch { /* they stay */ }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, save } from '../src/engine/index.ts';
-import { drawIsland, drawingText, type Shape } from '../src/island/draw.ts';
+import { drawingText, type Shape } from '../src/island/draw.ts';
 import { HEIGHT, islandOf, onLand, onShore, WIDTH } from '../src/island/shape.ts';
+import { drawIsland, en } from './en.ts';
 
 const seeds = Array.from({ length: 60 }, (_, i) => 46001 + i);
 
@@ -25,7 +26,7 @@ describe('the map', () => {
         if (onShore(p.kind)) expect(away, at).toBeLessThan(90);
         else expect(onLand(i, s.x, s.y), at).toBe(true);
         if (p.kind === 'reef') expect(onLand(i, s.x, s.y), at).toBe(false);
-        expect(i.lies[p.id], at).toMatch(p.kind === 'reef' ? /^Off the/ : onShore(p.kind) ? /shore$/ : /[Ii]nland|middle/);
+        expect(en.ui.map.lies(i.lies[p.id]!), at).toMatch(p.kind === 'reef' ? /^Off the/ : onShore(p.kind) ? /shore$/ : /[Ii]nland|middle/);
       }
     }
   });

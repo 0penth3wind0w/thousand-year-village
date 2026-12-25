@@ -1,10 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ENGINE_VERSION } from '../src/engine/index.ts';
-import { finaleOf } from '../src/finale/index.ts';
-import { playGame } from '../src/news/play.ts';
-import { FINALE, Game } from '../src/save/game.ts';
+import { FINALE } from '../src/save/game.ts';
 import { road, type Saved } from '../src/save/pages.ts';
-import { checksum, pack, Shelf, unpack, type Store } from '../src/save/shelf.ts';
+import { checksum, pack, unpack, type Store } from '../src/save/shelf.ts';
+import { finaleOf, Game, playGame, Shelf } from './en.ts';
 
 /** localStorage, with a limit that can be set. */
 class Box implements Store {
@@ -166,7 +165,7 @@ describe('the shelf', () => {
     }
     const cut = unpack(text.slice(0, 5000));
     expect(cut.kind === 'damaged' && cut.entry?.seed).toBe(SEED);
-    expect(unpack(`${checksum('{"format":2}')}\n{"format":2}`).kind).toBe('later');
+    expect(unpack(`${checksum('{"format":3}')}\n{"format":3}`).kind).toBe('later');
   });
   it('makes its index again when that is lost', () => {
     const box = new Box(), s = new Shelf(box);

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, runThrough } from '../src/engine/index.ts';
 import type { TrueEvent } from '../src/engine/types.ts';
-import { BANK } from '../src/news/bank/index.ts';
-import { advance, ISSUES, newArchive, nextIssue, openPress, printAll, printIssue } from '../src/news/press.ts';
+import { ISSUES, newArchive, openPress } from '../src/news/press.ts';
 import { variety } from '../src/news/variety.ts';
-import { holes } from '../src/news/write.ts';
+import { holes } from '../src/lang/facts.ts';
 import { noSecrets } from './check-paper.ts';
+import { advance, BANK, nextIssue, printAll, printIssue } from './en.ts';
 
 describe('the newspaper', () => {
   it('prints the same ten issues for the same seed', () => {

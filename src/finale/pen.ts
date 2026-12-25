@@ -2,30 +2,24 @@
  * Writing lines for the finale. Every line says what kind it is and cites what it rests on.
  * Beliefs are looked up in the archive only: the world has dropped the ones that nobody tells any more.
  */
-import type { Claim, Figure, Id, Person, TrueEvent, Version, WorldState } from '../engine/types.ts';
+import type { Claim, Id, Person, TrueEvent, Version, WorldState } from '../engine/types.ts';
 import type { Archive, Issue } from '../news/types.ts';
-import { num } from '../news/vars.ts';
-import { fullName, hash, holes, mark, nameAll, type Vars } from '../news/write.ts';
-import { full, role } from '../report/words.ts';
-import { END_LINES } from './bank/ends.ts';
-import { LEGEND_LINES } from './bank/legends.ts';
-import { SECRET_LINES } from './bank/secrets.ts';
-import { THING_LINES } from './bank/things.ts';
+import { person } from '../news/vars.ts';
+import { fullName, hash, nameAll } from '../news/write.ts';
+import { role } from '../report/look.ts';
+import { fill, MARK, type Fact, type Facts } from '../lang/facts.ts';
+import type { Kicker, Label, Language } from '../lang/language.ts';
+import { gap } from '../lang/missing.ts';
 import type { Block, Entry, Line, LineKind } from './types.ts';
 
-export const LINES = { ...THING_LINES, ...LEGEND_LINES, ...SECRET_LINES, ...END_LINES };
-export type Slot = keyof typeof LINES;
 export interface Cite { events?: readonly (Id | TrueEvent)[]; versions?: readonly (Id | Version)[]; not?: Id | undefined }
 
 const idOf = (x: Id | { id: Id }): Id => (typeof x === 'number' ? x : x.id);
-const MARK = /\u0001(\d+)\u0002/g;
-export const years = (n: number): string => (n === 1 ? 'one year' : `${num(n)} years`);
-export const times = (n: number): string => (n === 1 ? 'once' : n === 2 ? 'twice' : `${num(n)} times`);
-export const listed = (xs: readonly string[]): string => (xs.length <= 1 ? xs[0] ?? '' : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 
 export class Pen {
   /** The finished world, with the beliefs the archive kept in place of its own. */
   readonly w: WorldState;
+  readonly L: Language;
   readonly archive: Archive;
   readonly issues: readonly (Issue | null)[];
   /** Everything that happened to each object, in order. */
@@ -33,7 +27,8 @@ export class Pen {
   private readonly used = new Set<string>();
   private turn = 0;
 
-  constructor(world: WorldState, archive: Archive, issues: readonly (Issue | null)[]) {
+  constructor(world: WorldState, archive: Archive, issues: readonly (Issue | null)[], L: Language) {
+    this.L = L;
     this.w = { ...world, versions: archive.versions };
     this.archive = archive; this.issues = issues;
     for (const e of world.events) {
@@ -61,11 +56,15 @@ export class Pen {
     };
   }
   /** One of the lines in this slot whose holes can all be filled. With `once`, only one that has not been used yet. */
-  say(kind: LineKind, slot: Slot, vars: Vars = {}, cite: Cite = {}, once = false): Line | null {
-    const texts = LINES[slot] as readonly string[], salt = this.turn++;
+  say(kind: LineKind, slot: string, facts: Facts = {}, cite: Cite = {}, once = false): Line | null {
+    const { finale: f, about } = this.L, texts = f.lines[slot], salt = this.turn++, words = (h: string): string | null | undefined => f.hole(h, facts, this);
+    if (!texts) {
+      if (about.finished) throw new Error(`There are no lines for ${slot}`);
+      return this.line(kind, gap(about.code, slot), cite);
+    }
     let best: string | null = null, low = Infinity, id = '';
     texts.forEach((t, i) => {
-      if (holes(t).some((h) => !vars[h])) return;
+      if (fill(t, facts, words) === null) return;
       const key = `${slot}#${i}`, old = this.used.has(key);
       if (old && once) return;
       const s = (old ? 10 : 0) + hash(this.w.seed, 'finale', slot, i, old ? salt : 0) / 4294967296;
@@ -73,36 +72,30 @@ export class Pen {
     });
     if (best === null) return null;
     this.used.add(id);
-    // A value that opens a sentence gets a capital.
-    return this.line(kind, (best as string).replace(/(^|[.?!] )?\{(\w+)\}/g, (_, start: string | undefined, h: string) => (start === undefined ? vars[h]! : start + vars[h]!.charAt(0).toUpperCase() + vars[h]!.slice(1))).replace(/\banother (?:an?|one) /g, 'another '), cite);
+    return this.line(kind, f.write(best, (h) => (h.startsWith('?') ? '' : words(h)!)), cite);
   }
   /** "There was no whale." Once: the second time it is said in another way. */
-  marvel(id: string, correction: string): Line {
+  marvel(id: string): Line {
     const first = !this.used.has(`marvel.${id}`);
     this.used.add(`marvel.${id}`);
-    return first ? this.line('voice', correction) : this.say('voice', 'marvel.again')!;
+    return first ? this.line('voice', this.L.finale.marvels[id]?.[0] ?? gap(this.L.about.code, `marvel.${id}`)) : this.say('voice', 'marvel.again')!;
   }
-  /** Name, age and pronouns: `who('f', id, 114)` gives f, fage, fhe, fhim and fhis. */
-  who(key: string, id: Id, year?: number): Vars {
-    const p = this.person(id), f = p.sex === 'f';
-    return { [key]: mark(id), [`${key}he`]: f ? 'she' : 'he', [`${key}him`]: f ? 'her' : 'him', [`${key}his`]: f ? 'her' : 'his', ...(year === undefined ? {} : { [`${key}age`]: String(year - p.born) }) };
+  /** Two lines as one. */
+  append(line: Line, more: Line): void {
+    line.text = this.L.news.join([line.text, more.text]);
+    line.people.push(...more.people.filter((x) => !line.people.includes(x)));
   }
-  figure(f: Figure | null | undefined): string | null {
-    return f?.person !== undefined ? mark(f.person) : f?.family !== undefined ? `the ${this.w.families[f.family]!.name} family` : null;
+  /** Somebody, and how old they were: `who('f', id, 114)` gives f and fage. */
+  who(key: string, id: Id, year?: number): Facts {
+    return { [key]: person(id), ...(year === undefined ? {} : { [`${key}age`]: { is: 'age', n: year - this.person(id).born } }) };
   }
-  family(id: Id): string { return this.w.families[id]!.name; }
-  place(id: Id | null): string | undefined { return id === null ? undefined : this.w.places[id]!.name; }
-  name(id: Id): string { return fullName({ w: this.w }, id); }
+  place(id: Id | null): Fact | undefined { return id === null ? undefined : { is: 'place', id }; }
+  name(id: Id): string { return fullName(this, id); }
+  kicker(k: Kicker): string { return this.L.finale.kicker(k, this); }
+  label(l: Label): string { return this.L.finale.label(l, this); }
 
-  /** The reports write names out. Turn those of the people concerned back into marks. */
-  marked(text: string, ids: readonly Id[], at?: TrueEvent): string {
-    const names = ids.flatMap((id) => [full(this.w, id, at), full(this.w, id)].map((n) => ({ n, id }))).sort((a, b) => b.n.length - a.n.length);
-    let out = text;
-    for (const { n, id } of names) out = out.split(n).join(mark(id));
-    return out;
-  }
   /** Something from the reports, unless it needs a belief that was never printed. */
-  try(f: () => string): string | null {
+  try(f: () => string | null): string | null {
     try { return f(); } catch { return null; }
   }
 }
@@ -116,6 +109,6 @@ const linesOf = (b: Block): Line[] => (b.type === 'rows' ? b.rows.flatMap((x) =>
 export const entryLines = (e: Entry): Line[] => [e.title, ...e.blocks.flatMap(linesOf)];
 /** Names in full the first time and by first name after that, where only one person fits. */
 export function putNames(p: Pen, lines: readonly Line[]): void {
-  const done = nameAll({ w: p.w }, lines.map((l) => l.text));
+  const done = nameAll(p, lines.map((l) => l.text));
   lines.forEach((l, i) => { l.text = done[i]!; });
 }

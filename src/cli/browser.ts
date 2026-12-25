@@ -14,17 +14,22 @@ import { chronicle } from '../report/chronicle.ts';
 import { legends, legendText } from '../report/legend.ts';
 import { playGame } from '../news/play.ts';
 import { args } from './args.ts';
+import { language as en } from '../lang/en/index.ts';
 
 const { from, runs, open } = args({ from: 1, runs: 6, open: 0 });
 const root = join(import.meta.dirname, '..');
 const digest = (s: string): string => createHash('sha256').update(s).digest('hex');
 const seeds = Array.from({ length: runs }, (_, i) => from + i);
 
-const PAGE = `<!doctype html><meta charset="utf-8"><title>Engine check</title><pre id="out">Running...</pre><script type="module">
+// A module that cannot be loaded never runs, so somebody else has to say so, or this would wait for ever.
+const PAGE = `<!doctype html><meta charset="utf-8"><title>Engine check</title><pre id="out">Running...</pre><script>
+addEventListener('error', (e) => { fetch('/done?error=' + encodeURIComponent(e.message ?? 'A module could not be loaded.'), { method: 'POST', body: '' }); }, true);
+</script><script type="module">
 import { createWorld, load, runThrough, save } from '/engine/index.ts';
 import { chronicle } from '/report/chronicle.ts';
 import { legends, legendText } from '/report/legend.ts';
 import { playGame } from '/news/play.ts';
+import { language as en } from '/lang/en/index.ts';
 const post = (path, body) => fetch(path, { method: 'POST', body });
 const report = (w) => chronicle(w) + legends(w).map((l) => legendText(w, l)).join('');
 try {
@@ -35,7 +40,7 @@ try {
     await post('/result?kind=report&seed=' + s, report(w));
     // A game saved in Node at year 500 must continue the same way here.
     await post('/result?kind=resumed&seed=' + s, save(runThrough(load(await (await fetch('/half?seed=' + s)).text()), 1000)));
-    const g = playGame(s);
+    const g = playGame(s, en);
     await post('/result?kind=game&seed=' + s, save(g.press.world) + JSON.stringify([g.choices, g.press.issues]));
   }
   document.getElementById('out').textContent = await (await post('/done?agent=' + encodeURIComponent(navigator.userAgent), '')).text();
@@ -50,7 +55,7 @@ for (const s of seeds) {
   size.set(s, text.length);
   want.set(`whole ${s}`, digest(text));
   want.set(`resumed ${s}`, digest(text));
-  const g = playGame(s);
+  const g = playGame(s, en);
   want.set(`game ${s}`, digest(save(g.press.world) + JSON.stringify([g.choices, g.press.issues])));
   want.set(`report ${s}`, digest(chronicle(w) + legends(w).map((l) => legendText(w, l)).join('')));
 }
@@ -85,7 +90,7 @@ const server = createServer((req, res) => {
   } else if (url.pathname === '/') send('text/html', PAGE);
   else if (url.pathname === '/seeds') send('application/json', JSON.stringify(seeds));
   else if (url.pathname === '/half') send('application/json', half.get(Number(q.get('seed'))) ?? '');
-  else if (/^\/(engine|report|news)\/[\w/-]+\.ts$/.test(url.pathname)) {
+  else if (/^\/(engine|report|news|island|finale|talk|lang)\/[\w/-]+\.ts$/.test(url.pathname)) {
     try { send('text/javascript', stripTypeScriptTypes(readFileSync(join(root, normalize(url.pathname)), 'utf8'))); } catch { send('text/plain', 'not found', 404); }
   } else send('text/plain', 'not found', 404);
 });
