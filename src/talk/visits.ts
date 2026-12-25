@@ -33,7 +33,10 @@ export class Visits {
   private readonly here = new Map<string, Visit>();
   /** What was said on this very page. */
   private readonly own = new Map<string, { who: Id; talk: Exchange[] }>();
+  /** Thrown out in another tab, with its village. An answer that is still on its way must not bring it back. */
+  private readonly gone = new Set<string>();
   constructor(store: Store | null) { this.store = store; }
+  drop(key: string): void { if (this.here.has(key)) this.gone.add(key); }
   get(key: string): Visit | null {
     const mine = this.here.get(key) ?? null;
     let there: Visit | null = null;
@@ -46,6 +49,7 @@ export class Visits {
   /** False if there is no room. Then it lasts as long as the page does, as it does where nothing can be kept at all. */
   put(key: string, visit: Visit): boolean {
     this.here.set(key, visit);
+    if (visit.talk.length === 0) this.gone.delete(key); else if (this.gone.has(key)) return true;
     try { this.store?.setItem(key, JSON.stringify(visit)); return true; } catch { return false; }
   }
   /** One more question and answer, after whatever another tab has added meanwhile. Two tabs can both ask the last question. Then there are six. */

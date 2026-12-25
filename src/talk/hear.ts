@@ -10,17 +10,19 @@ export function tidyAnswer(raw: string, first: string): { text: string; full: bo
   let s = raw.replace(/\r\n?|[\u2028\u2029]/g, '\n').replace(/[\t\u00a0\u202f]/g, ' ').replace(/<think(?:ing)?>[\s\S]*?(?:<\/think(?:ing)?>|$)/gi, '')
     // Some servers send the end of the thoughts without their beginning.
     .replace(/^[\s\S]*<\/think(?:ing)?>/i, '').replace(HIDDEN, '').trim();
-  // Some write the name in front, as in a play.
-  const cue = /^\**([\p{L} ]{1,60})\**\s*:\**\s*/u.exec(s);
-  if (cue && cue[1]!.trim().split(' ')[0] === first) s = s.slice(cue[0].length);
+  // Some write the name in front, as in a play: the whole of it or a part, and nothing else.
+  const cue = /^\**([\p{L} ]{1,60})\**\s*:\**\s*/u.exec(s), [called, ...more] = cue?.[1]!.trim().split(' ') ?? [];
+  if (cue && called === first && more.every((x) => x === 'the' || /^\p{Lu}/u.test(x))) s = s.slice(cue[0].length);
   const quoted = /^["\u201c]([^"\u201c\u201d]*)["\u201d]$/.exec(s);
   if (quoted) s = quoted[1]!.trim();
-  // Stage directions stand at the start of a line or after a sentence, and begin small with a new sentence behind them, or have the line
-  // to themselves. Everything else in stars is only leaned on, like a name, and stays without them.
+  // Stage directions stand at the start of a line or after a sentence, and begin small with a new sentence behind them, or name the speaker
+  // and have the line to themselves. Everything else in stars is only leaned on, like a name, and stays without them.
+  s = s.replace(/(^|\n)_([^_\n]+)_(?=\s|$)/g, '$1*$2*');
   s = s.replace(/(^|\n|[.!?\u2026]\s+)\*(?=[^\s*])([^*\n]*)(?:\*(?!\*)|$)[ \t]*(?=(.?))/gu, (all, before: string, x: string, next: string) => {
     const ends = next === '' || next === '\n', alone = ends && !/[.!?\u2026][ \t]+$/.test(before);
-    return (/^\p{Ll}/u.test(x) && (ends || /[\p{Lu}\p{N}"\u201c\u2026]/u.test(next))) || (alone && x.includes(' ') && !/[.!?\u2026]$/.test(x)) ? before : all;
-  }).trim();
+    return (/^\p{Ll}/u.test(x) && (ends || /[\p{Lu}\p{N}"'\u2018\u2019\u201c\u2026.\u2013\u2014-]/u.test(next))) || (alone && x.startsWith(`${first} `)) ? before : all;
+  });
+  s = s.replace(/(^|\n)[([]\p{Ll}[^()[\]\n]*[)\]][ \t]*(?=$|[\p{Lu}\n"\u201c])/gu, '$1').trim();
   s = s.replace(/\*{1,3}([^\s*](?:[^*\n]*[^\s*])?)\*{1,3}/g, '$1');
   s = s.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n');
   if (s.length <= LONGEST_ANSWER) return { text: s, full: false };

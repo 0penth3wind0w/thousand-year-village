@@ -48,7 +48,8 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
   taken and nobody can sign in, so a key never goes to another address than the one in sight.
 - **Looking for a key throws nothing away.** Another tab may be using another address. Only saving a new address, or "Forget key", removes one.
 - **The suggested model may answer with 400 tokens, any other with 2,000.** Many think first, inside the same limit, and gave nothing at all with 400.
-  The answer shown is cut to the same length for all. Thoughts and stage directions are taken out.
+  The answer shown is cut to the same length for all. Thoughts and stage directions are taken out. When it
+  is not clear whether something is a direction, it stays: a stray one does less harm than a lost word.
 - **What a provider says about an error is shown in its own words**, after our sentence and without the key. "It is busy" alone helps nobody.
 - **A half-written question is kept in the tab**, since signing in leaves the page.
 - **Two tabs may ask at the same time.** Both answers are paid for, so both are kept, even if there are then six, and the count is shared.
@@ -69,7 +70,8 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
   An address that goes another way does not: it opens as a village that is not saved, so loading a page never changes a saved one.
 - **A killer whose name has come out is never again "not yet settled"**, even when the village has long stopped talking about it.
 - **A faith is about what its own story is about.** A thing that only got the blame in that story is not said to have been holy.
-- **"Never named in the paper" looks at the small print too.** Finales that are already saved keep the old line.
+- **"Never named in the paper" looks at the small print and at other stories too**, and says where the name was. Finales that are already saved keep
+  the old line.
 - **One name for what broke.** The last lines about an object say "the cube", because "it" could be the feast before it.
 
 ## Stage 5b, part 2: art and sound

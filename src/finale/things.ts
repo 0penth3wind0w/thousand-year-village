@@ -397,7 +397,14 @@ function rest(p: Pen, f: Facts, most: number): Line[] {
 /** What the village called it, from the first name in print to the last. */
 function names(p: Pen, f: Facts): string {
   const all = [...new Set(f.printed.flatMap((x) => (x.lore ? [x.lore.name] : [])))].map((n) => `the ${n}`);
-  if (all.length === 0) return !f.first ? 'Never found' : p.issues.some((x) => inSmallPrint(x, f, p)) ? 'Only in the small print' : 'Never named in the paper';
+  if (all.length === 0) {
+    if (!f.first) return 'Never found';
+    const called = objectKind(f.t.kind)!.readings.map((x) => x.name), has = (lines: readonly string[]): boolean => lines.some((l) => called.some((n) => l.includes(n)));
+    // Its own story may only have asked what it was.
+    if (p.issues.some((x) => x?.stories.some((y) => has([y.headline, ...y.paragraphs])))) return 'Named only in passing';
+    if (p.issues.some((x) => x?.items.some((y) => has(y.lines)))) return f.printed.length > 0 ? 'Named only in the small print' : 'Only in the small print';
+    return f.printed.length === 0 && p.issues.some((x) => inSmallPrint(x, f, p)) ? 'Only in the small print' : 'Never named in the paper';
+  }
   return 'In print: '.concat(all.length === 1 ? all[0]! : all.length === 2 ? `${all[0]}, later ${all[1]}` : `${all[0]}, then ${all.slice(1, -1).join(', then ')}, and in the end ${all.at(-1)}`);
 }
 

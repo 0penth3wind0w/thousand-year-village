@@ -90,8 +90,12 @@ function begin(): void {
   if (!entry && a.seed !== null && !shelf.blocked) offerToKeep(state?.id ? 'This village is not saved.' : 'This village came by a link, and it is not saved.');
   if (shelf.blocked) note('blocked', 'This browser does not let the game save anything. You can play all the same. The address of the page holds the whole game, so keep that if you want to come back.');
 }
+let offered = '';
+/** The note names another village, which may have been thrown out since. */
+const offerAgain = (): void => { if (!kept && document.getElementById('note-visit')) offerToKeep(offered); };
 /** Why this village is not on the shelf, and how it gets there. */
 function offerToKeep(why: string): void {
+  offered = why;
   const mine = shelf.last === null ? null : shelf.entry(shelf.last);
   note('visit', `${why}${mine ? ` Your own village, ${mine.village}, is where you left it.` : ''} It will be saved if you leave something on the island, or if you keep it now.`,
     { text: 'Keep it', run: keep }, ...(mine ? [{ text: `Back to ${mine.village}`, plain: true, run: () => open(mine.id) }] : []));
@@ -130,7 +134,9 @@ function take(entry: Entry, a: Address): boolean {
   return false;
 }
 function open(id: string): void {
-  shelf.turnTo(id, shelf.entry(id)!.shown, now());
+  const entry = shelf.entry(id);
+  if (!entry) { drawShelf(); return; }
+  shelf.turnTo(id, entry.shown, now());
   // The name goes along with the page, in case the browser would not write down which village is the last.
   // Without the scrolling a browser puts the reader back where they were, far down in another paper.
   try { history.pushState({ id }, '', location.pathname); scrollTo(0, 0); location.reload(); } catch { location.assign(location.pathname); }
@@ -157,7 +163,8 @@ function another(): void {
 // ---------- saving ----------
 
 function put(quiet = false): void {
-  if (!kept || game.frozen) return;
+  // One of an older edition does not change any more, but it can be put back after it was thrown out.
+  if (!kept || (game.frozen && shelf.entry(game.book.id))) return;
   const saved = game.saved(), how = shelf.write(saved, shown, now());
   game.book.id = saved.id;
   game.book.rev = saved.rev;
@@ -191,6 +198,7 @@ function drawShelf(quiet = false): void {
     // The one on the page is still there to be read.
     if (id === game.book.id) letGo(`You have thrown out ${game.book.village}.`);
     else if (document.getElementById('note-full')) put(true);
+    offerAgain();
   } }));
   if (on) [...box.querySelectorAll<HTMLElement>('button, h2')].find((x) => named(x) === on)?.focus({ preventScroll: true });
 }
@@ -351,5 +359,6 @@ addEventListener('storage', (e) => {
   const had = kept && shelf.entry(game.book.id) !== null;
   shelf.sync();
   if (had && !shelf.entry(game.book.id)) letGo(`${game.book.village} was thrown out in another tab.`);
+  offerAgain();
   drawShelf(true);
 });

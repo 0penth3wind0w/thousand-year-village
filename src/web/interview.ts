@@ -5,7 +5,7 @@
  */
 import { DEFAULT_MODEL, hostOf, isLocal, loadSettings, moveTo, OPENROUTER, readBase, readModel, saveSettings, SETTINGS, type Settings } from '../connect/base.ts';
 import { ask } from '../connect/ask.ts';
-import { FORGOTTEN, Keyring, readKey } from '../connect/keys.ts';
+import { FORGOTTEN, KEY, Keyring, readKey } from '../connect/keys.ts';
 import { canSignIn, comeBack, DAYS, exchange, explainSignIn, LABEL, LIMIT, setOut, type Return } from '../connect/signin.ts';
 import { explain, ollama } from '../connect/trouble.ts';
 import { FINALE, type Game } from '../save/game.ts';
@@ -76,7 +76,7 @@ export class Interviews {
       try { history.replaceState(p?.state ?? null, '', location.pathname + (p?.search ?? '')); } catch { /* the code is good for one use, and only with the secret */ }
     }
     addEventListener('storage', (e) => {
-      if (e.key !== null && e.newValue !== null) this.visits.mend(e.key);
+      if (e.key !== null) { if (e.newValue === null) this.visits.drop(e.key); else this.visits.mend(e.key); }
       if (e.key === FORGOTTEN) this.keys.forget();
       else if (e.key === SETTINGS) {
         const was = this.settings.base;
@@ -89,7 +89,8 @@ export class Interviews {
           aloud(this.word);
         }
       }
-      else if (e.key !== this.open?.key || this.open?.looking) return;
+      // A key that is kept on the device is there for every tab.
+      else if (e.key !== KEY && (e.key !== this.open?.key || this.open?.looking)) return;
       if (!this.open?.asking) this.redraw();
     });
     for (const x of ['online', 'offline']) addEventListener(x, () => {
@@ -113,7 +114,7 @@ export class Interviews {
     void exchange(back.code, back.pending.verifier, { fetch: send, online: reachable(OPENROUTER) }).then((r) => {
       this.signing = false;
       if ('failure' in r) { this.say(explainSignIn(r.failure)); return; }
-      this.change({ ...moveTo(this.settings, OPENROUTER, this.settings.model || DEFAULT_MODEL), agreed: OPENROUTER });
+      this.change({ ...moveTo(this.settings, OPENROUTER, (this.settings.base === OPENROUTER && this.settings.model) || DEFAULT_MODEL), agreed: OPENROUTER });
       this.keys.put(OPENROUTER, r.key, back.pending.remember);
       if (room) room.settings = false;
       this.say('You are signed in with OpenRouter.');

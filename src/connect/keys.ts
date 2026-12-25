@@ -4,7 +4,7 @@
  */
 import type { Store } from '../save/shelf.ts';
 
-const KEY = 'interview:key';
+export const KEY = 'interview:key';
 /** Written and taken away again, so that other tabs hear of it. It holds no key. */
 export const FORGOTTEN = 'interview:forgotten';
 interface Held { base: string; key: string }

@@ -351,7 +351,10 @@ describe('text from outside', () => {
     // What a villager does is not what a villager says.
     for (const [x, y] of [['*wipes hands* Aye.', 'Aye.'], ['Aye. *looks away* No.', 'Aye. No.'], ['*sighs', ''], ['*Aye.*', 'Aye.'], ['It was *very* good.', 'It was very good.'], ['I **never** said *that thing*.', 'I never said that thing.'], ['*shrugs*\nWell. *He* knows.', 'Well. He knows.'], ['2 * 3', '2 * 3'], ['* one\n* two', '* one\n* two'],
       ['*The Griavey Register* says otherwise.', 'The Griavey Register says otherwise.'], ['**Ega Thovun** killed her.', 'Ega Thovun killed her.'], ['Ask the elder. **Nun Grunand** will tell you.', 'Ask the elder. Nun Grunand will tell you.'], ['No. *Nobody here* asks.', 'No. Nobody here asks.'],
-      ['The Tooth. *that* is what I mean.', 'The Tooth. that is what I mean.'], ['*sighs* Aye.', 'Aye.'], ['Aye.\n*Gur looks at the sea*', 'Aye.'], ['**Aye**', 'Aye']] as const) expect(say(x)).toBe(y);
+      ['The Tooth. *that* is what I mean.', 'The Tooth. that is what I mean.'], ['*sighs* Aye.', 'Aye.'], ['Aye.\n*Gur looks at the sea*', 'Aye.'], ['**Aye**', 'Aye'],
+      ['*The Yellow Witness*', 'The Yellow Witness'], ['We had one law.\n*Nobody eats the gull*\nThat was it.', 'We had one law.\nNobody eats the gull\nThat was it.'], ["*sighs* 'Twas my mother.", "'Twas my mother."], ['*sighs* ...Aye.', '...Aye.'],
+      ['(sighs) Aye.', 'Aye.'], ['[looks away]\nNo.', 'No.'], ['_sighs_ Aye.', 'Aye.'], ['(or so they say) it was cold.', '(or so they say) it was cold.'],
+      ['Gur said it plainly: never go.', 'Gur said it plainly: never go.'], ['Gur Staikar the Second: Aye.', 'Aye.']] as const) expect(say(x)).toBe(y);
   });
   it('is cut into events the way the standard says', () => {
     const e = new Events();

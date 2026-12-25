@@ -178,6 +178,9 @@ describe('visits on the device', () => {
     // Both ask the last question. Both have paid.
     one.put('k', { ...v, talk: ['a', 'b', 'c', 'd'].map(said) }); one.add('k', v.who, said('e')); two.add('k', v.who, said('f'));
     expect(one.get('k')!.talk).toHaveLength(QUESTIONS + 1);
+    // An answer on its way does not bring back a visit that went with its village. A new knock does.
+    box.map.clear(); one.drop('k'); expect(one.add('k', v.who, said('g'))).toBe(true); expect(box.map.has('k')).toBe(false); expect(one.get('k')!.talk).toHaveLength(QUESTIONS + 2);
+    one.put('k', { ...v, talk: [] }); expect(box.map.has('k')).toBe(true);
     // Not after the village was thrown out.
     box.map.clear(); one.forget(1, 'x'); const three = new Visits(box); three.mend('k'); expect(box.map.has('k')).toBe(false);
   });
