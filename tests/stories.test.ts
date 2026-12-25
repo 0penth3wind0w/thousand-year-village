@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createWorld, runThrough, type TrueEvent } from '../src/engine/index.ts';
 import { marvelsFor } from '../src/engine/memory/marvels.ts';
 import { lifeLines, lives } from '../src/report/lives.ts';
-import { MARVEL_FAITH, marvelText } from '../src/report/marvels.ts';
 import { chainOf } from '../src/report/legend.ts';
-import { describe as say } from '../src/report/words.ts';
+import { MARVEL_FAITH, marvelText, say } from './en.ts';
 
 const worlds = [11, 12, 13].map((s) => runThrough(createWorld(s), 700));
 const events = (type: string): TrueEvent[] => worlds.flatMap((w) => w.events.filter((e) => e.type === type));

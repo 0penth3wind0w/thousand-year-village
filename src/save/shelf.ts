@@ -4,12 +4,14 @@
  */
 import { readChoices, writeChoices } from '../news/offer.ts';
 import { ISSUES } from '../news/press.ts';
+import type { Code } from '../lang/about.ts';
+import { isCode } from '../lang/all.ts';
 import { begins, road, type Saved } from './pages.ts';
 
 /** The part of localStorage that is used. */
 export interface Store { readonly length: number; key(i: number): string | null; getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 /** One line of the index: enough to list a village, and to make it again if its entry is damaged. */
-export interface Entry { id: string; seed: number; engine: string; choices: string; village: string; started: number; played: number; shown: number; printed: number; done: boolean }
+export interface Entry { id: string; seed: number; engine: string; lang: Code; choices: string; village: string; started: number; played: number; shown: number; printed: number; done: boolean }
 export type Written = 'saved' | 'copied' | 'full' | 'blocked';
 export type Found = { kind: 'saved'; saved: Saved } | { kind: 'damaged'; entry: Entry | null } | { kind: 'later' } | { kind: 'none' };
 
@@ -23,8 +25,8 @@ export function checksum(s: string): string {
 }
 export function pack(s: Saved): string {
   // The recipe comes first, so that it can be read out of an entry whose end is missing.
-  const { format, rev, id, seed, engine, choices, ...rest } = s;
-  const body = JSON.stringify({ format, rev, id, seed, engine, left: writeChoices(choices), ...rest });
+  const { format, rev, id, seed, engine, lang, choices, ...rest } = s;
+  const body = JSON.stringify({ format, rev, id, seed, engine, lang, left: writeChoices(choices), ...rest });
   return `${checksum(body)}\n${body}`;
 }
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -34,24 +36,32 @@ export function unpack(text: string): Found {
   try {
     const x: unknown = JSON.parse(body);
     if (!isObject(x)) return { kind: 'damaged', entry: null };
-    if (typeof x['format'] === 'number' && x['format'] > 1) return { kind: 'later' };
-    const { left, ...rest } = x;
-    if (typeof left !== 'string' || typeof x['seed'] !== 'number' || typeof x['id'] !== 'string' || typeof x['engine'] !== 'string' || !isObject(x['pages']) || !Array.isArray(x['places'])) return { kind: 'damaged', entry: salvage(body) };
-    return { kind: 'saved', saved: { ...rest, choices: readChoices(left, ISSUES - 1) } as unknown as Saved };
+    if (typeof x['format'] === 'number' && x['format'] > 2) return { kind: 'later' };
+    // The first format knew of no language but English. One that this edition does not have came with a later one.
+    const lang = x['format'] === 1 ? 'en' : x['lang'], { left, ...rest } = x;
+    if (typeof lang === 'string' && !isCode(lang)) return { kind: 'later' };
+    if (typeof left !== 'string' || typeof x['seed'] !== 'number' || typeof x['id'] !== 'string' || typeof x['engine'] !== 'string' || !isCode(lang) || !isObject(x['pages']) || !Array.isArray(x['places'])) return { kind: 'damaged', entry: salvage(body) };
+    return { kind: 'saved', saved: { ...rest, format: 2, lang, choices: readChoices(left, ISSUES - 1) } as unknown as Saved };
   } catch { return { kind: 'damaged', entry: salvage(body) }; }
 }
 /** The recipe out of a damaged entry, if that part can still be read. */
 function salvage(body: string): Entry | null {
-  const m = /"id":"([\w-]+)","seed":(\d+),"engine":"([\d.]+)","left":"([a-z\d.,-]*)"/.exec(body);
-  return m ? { id: m[1]!, seed: Number(m[2]), engine: m[3]!, choices: m[4]!, village: `Village ${m[2]}`, started: 0, played: 0, shown: 1, printed: 0, done: false } : null;
+  const m = /"id":"([\w-]+)","seed":(\d+),"engine":"([\d.]+)",(?:"lang":"([\w-]+)",)?"left":"([a-z\d.,-]*)"/.exec(body);
+  const lang = m?.[4] ?? 'en';
+  return m && isCode(lang) ? { id: m[1]!, seed: Number(m[2]), engine: m[3]!, lang, choices: m[5]!, village: `Village ${m[2]}`, started: 0, played: 0, shown: 1, printed: 0, done: false } : null;
 }
 const isEntry = (x: unknown): x is Entry => isObject(x) && typeof x['id'] === 'string' && typeof x['seed'] === 'number' && typeof x['engine'] === 'string' && typeof x['choices'] === 'string' && typeof x['village'] === 'string'
-  && ['started', 'played', 'shown', 'printed'].every((k) => typeof x[k] === 'number');
+  && (x['lang'] === undefined || isCode(x['lang'])) && ['started', 'played', 'shown', 'printed'].every((k) => typeof x[k] === 'number');
+
+/** An index from before there were languages says nothing of them. */
+const entriesOf = (xs: readonly unknown[]): Entry[] => xs.filter(isEntry).map((e) => ({ ...e, lang: e.lang ?? 'en' }));
 
 export class Shelf {
   private readonly store: Store | null;
+  /** The language of the page. The shelf holds villages of all languages, and the page opens those of its own. */
+  private readonly lang: Code;
   private entries: Entry[] = [];
-  /** The village played last. */
+  /** The village played last, of those in this language. */
   last: string | null = null;
   /** The index was gone or damaged, and has been made again from the villages themselves. */
   mended = false;
@@ -59,8 +69,9 @@ export class Shelf {
   newest = 0;
 
   /** `null` when the browser gives no storage at all. */
-  constructor(store: Store | null) {
+  constructor(store: Store | null, lang: Code) {
     this.store = store;
+    this.lang = lang;
     if (!store) return;
     let bad = false, keys: string[] = [];
     try {
@@ -70,7 +81,7 @@ export class Shelf {
         try {
           const x: unknown = JSON.parse(text);
           if (isObject(x) && Array.isArray(x['entries'])) {
-            this.entries = x['entries'].filter(isEntry); bad = this.entries.length < x['entries'].length;
+            this.entries = entriesOf(x['entries']); bad = this.entries.length < x['entries'].length;
             this.last = typeof x['last'] === 'string' ? x['last'] : null;
             if (typeof x['newest'] === 'number') this.newest = x['newest'];
           } else bad = true;
@@ -82,16 +93,17 @@ export class Shelf {
         if (this.entries.some((e) => e.id === id)) continue;
         bad = true;
         const f = unpack(store.getItem(k) ?? '');
-        this.entries.push(f.kind === 'saved' ? entryOf(f.saved, 0, null) : { ...(f.kind === 'damaged' && f.entry ? f.entry : { seed: 0, engine: '', choices: '', village: 'A village that cannot be read', started: 0, played: 0, shown: 1, printed: 0, done: false }), id });
+        this.entries.push(f.kind === 'saved' ? entryOf(f.saved, 0, null) : { ...(f.kind === 'damaged' && f.entry ? f.entry : { seed: 0, engine: '', lang, choices: '', village: 'A village that cannot be read', started: 0, played: 0, shown: 1, printed: 0, done: false }), id });
       }
     } catch { this.store = null; this.entries = []; return; }
-    if (this.last === null || !this.entries.some((e) => e.id === this.last)) this.last = this.list()[0]?.id ?? null;
+    if (this.entry(this.last ?? '')?.lang !== lang) this.last = this.latest();
     this.mended = bad;
     if (bad) this.index();
   }
   get blocked(): boolean { return this.store === null; }
   /** The one played last comes first. */
   list(): Entry[] { return [...this.entries].sort((a, b) => b.played - a.played || b.started - a.started || (a.id < b.id ? -1 : 1)); }
+  private latest(): string | null { return this.list().find((e) => e.lang === this.lang)?.id ?? null; }
   entry(id: string): Entry | null { return this.entries.find((e) => e.id === id) ?? null; }
 
   read(id: string): Found {
@@ -115,7 +127,7 @@ export class Shelf {
     try {
       const there = this.store.getItem(GAME + saved.id), rev = there === null ? null : Number(/"rev":(\d+)/.exec(there.slice(0, 60))?.[1] ?? -1);
       const other = rev !== null && rev !== saved.rev ? unpack(there!) : null;
-      const same = other?.kind === 'saved' && other.saved.seed === saved.seed && other.saved.engine === saved.engine ? other.saved : null;
+      const same = other?.kind === 'saved' && other.saved.seed === saved.seed && other.saved.engine === saved.engine && other.saved.lang === saved.lang ? other.saved : null;
       if (same && begins(same.choices, saved.choices)) { Object.assign(saved.pages, same.pages); saved.rev = same.rev; }
       // The other tab has been here already and gone further. There is nothing to add to that.
       else if (same && begins(saved.choices, same.choices)) return 'saved';
@@ -147,12 +159,12 @@ export class Shelf {
     try { this.store?.removeItem(GAME + id); } catch { /* it stays, and so does its line */ return; }
     this.sync();
     this.entries = this.entries.filter((e) => e.id !== id);
-    if (this.last === id) this.last = this.list()[0]?.id ?? null;
+    if (this.last === id) this.last = this.latest();
     this.index();
   }
-  /** A village that has been lived along these choices, whoever asks for it. */
+  /** A village in the language of the page that has been lived along these choices, whoever asks for it. */
   find(seed: number, engine: string, choices: string): Entry | null {
-    return this.list().find((e) => e.seed === seed && e.engine === engine && (`${e.choices},`.startsWith(choices === '' ? '' : `${choices},`))) ?? null;
+    return this.list().find((e) => e.lang === this.lang && e.seed === seed && e.engine === engine && (`${e.choices},`.startsWith(choices === '' ? '' : `${choices},`))) ?? null;
   }
   private put(k: string, v: string): boolean { try { this.store!.setItem(k, v); return true; } catch { return false; } }
   /** The list as it is now. Another tab may have gone on with a village, founded one or thrown one out. */
@@ -163,9 +175,9 @@ export class Shelf {
       if (text === null) { this.entries = this.entries.filter((e) => this.store?.getItem(GAME + e.id) != null); return; }
       const x: unknown = JSON.parse(text);
       if (!isObject(x) || !Array.isArray(x['entries'])) return;
-      const there = x['entries'].filter(isEntry);
+      const there = entriesOf(x['entries']);
       this.entries = [...there, ...this.entries.filter((e) => !there.some((y) => y.id === e.id) && this.store!.getItem(GAME + e.id) !== null)];
-      if (typeof x['last'] === 'string') this.last = x['last'];
+      if (typeof x['last'] === 'string' && this.entry(x['last'])?.lang === this.lang) this.last = x['last'];
       if (typeof x['newest'] === 'number') this.founded(x['newest']);
     } catch { /* what is known here has to do, and is written anew */ }
   }
@@ -175,5 +187,5 @@ export class Shelf {
 export const SHELF_KEY = INDEX;
 function entryOf(s: Saved, shown: number, now: number | null): Entry {
   const on = Array.from({ length: Math.min(ISSUES, s.choices.length + 1) }, (_, i) => s.pages[road(s.choices, i + 1)]), printed = on.findIndex((p) => !p) < 0 ? on.length : on.findIndex((p) => !p);
-  return { id: s.id, seed: s.seed, engine: s.engine, choices: writeChoices(s.choices), village: s.village, started: s.started, played: now ?? on.at(printed - 1)?.at ?? s.started, shown: shown || Math.max(1, printed), printed, done: on.some((p) => p?.finale) };
+  return { id: s.id, seed: s.seed, engine: s.engine, lang: s.lang, choices: writeChoices(s.choices), village: s.village, started: s.started, played: now ?? on.at(printed - 1)?.at ?? s.started, shown: shown || Math.max(1, printed), printed, done: on.some((p) => p?.finale) };
 }

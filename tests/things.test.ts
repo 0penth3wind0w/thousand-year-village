@@ -1,18 +1,17 @@
-import { speakerVars } from '../src/news/chain.ts';
+import { speakerFacts } from '../src/news/chain.ts';
 import { describe, expect, it } from 'vitest';
 import { addInput, createWorld, load, runThrough, save, stepSeason } from '../src/engine/index.ts';
 import { accountOf } from '../src/engine/memory/claims.ts';
 import { objectKind, OBJECTS } from '../src/engine/objects.ts';
 import type { WorldState } from '../src/engine/types.ts';
-import { OBJECT_LINES } from '../src/news/bank/objects/index.ts';
-import { HINTS } from '../src/news/bank/objects/hints.ts';
 import { offer, readChoices, seedChoice, writeChoices, type Choice } from '../src/news/offer.ts';
-import { leave, playGame, playWorld } from '../src/news/play.ts';
-import { nextIssue, openPress, printAll } from '../src/news/press.ts';
-import { holes } from '../src/news/write.ts';
+import { leave, playWorld } from '../src/news/play.ts';
+import { openPress } from '../src/news/press.ts';
+import { holes } from '../src/lang/facts.ts';
 import { fateOf } from '../src/report/fates.ts';
 import { chainOf, traceable } from '../src/report/legend.ts';
 import { MODERN } from './check-paper.ts';
+import { HINTS, nextIssue, OBJECT_LINES, playGame, printAll } from './en.ts';
 
 const worlds = [42, 9311, 9312].map((seed) => playWorld(seed));
 
@@ -207,9 +206,9 @@ describe('the paper about an object', () => {
     expect(rules).toBeGreaterThan(5);
     const p = openPress(9318);
     nextIssue(p);
-    const w = p.world, v = { w, year: w.year } as Parameters<typeof speakerVars>[0];
+    const w = p.world, v = { w, year: w.year } as Parameters<typeof speakerFacts>[0];
     for (const id of w.alive) {
-      const x = w.people[id]!, k = speakerVars(v, x);
+      const x = w.people[id]!, k = speakerFacts(v, x);
       if (x.spouse === null) expect([k['wife'], k['husband'], k['inlaw']]).toEqual([undefined, undefined, undefined]);
       if (x.children.length === 0) expect([k['children'], k['son'], k['granddaughter']]).toEqual([undefined, undefined, undefined]);
     }

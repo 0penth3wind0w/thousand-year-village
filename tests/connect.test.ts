@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ask, Events, requestBody, type Ask } from '../src/connect/ask.ts';
-import { DEFAULT_MODEL, loadSettings, moveTo, OPENROUTER, readBase, saveSettings } from '../src/connect/base.ts';
+import { DEFAULT_MODEL, loadSettings, moveTo, OPENROUTER, readBase, saveSettings, whereOf } from '../src/connect/base.ts';
 import { FORGOTTEN, Keyring, readKey } from '../src/connect/keys.ts';
-import { AUTHORIZE, canSignIn, challengeOf, comeBack, exchange, EXCHANGE, explainSignIn, setOut } from '../src/connect/signin.ts';
-import { classify, explain, redact, type Trouble } from '../src/connect/trouble.ts';
+import { AUTHORIZE, canSignIn, challengeOf, comeBack, exchange, EXCHANGE, setOut } from '../src/connect/signin.ts';
+import { classify, redact, type Trouble } from '../src/connect/trouble.ts';
 import type { Store } from '../src/save/shelf.ts';
-import { tidyAnswer, tidyQuestion } from '../src/talk/hear.ts';
+import { tidyQuestion } from '../src/talk/hear.ts';
+import { explain, explainSignIn, tidyAnswer } from './en.ts';
 
 class Box implements Store {
   map = new Map<string, string>(); shut = false;
@@ -40,9 +41,10 @@ function stream(parts: (string | Uint8Array)[], then: 'end' | 'break' | 'hang' =
   }) as unknown as typeof fetch;
   return Object.assign(f, { calls, aborted: () => aborted });
 }
-const base = (over: Partial<Ask> & Pick<Ask, 'fetch'>): Ask => ({ base: OPENROUTER, key: KEY, model: DEFAULT_MODEL, messages: [{ role: 'user', content: 'Who are you?' }], whole: false, first: 'Gur', signal: new AbortController().signal, heard: () => {}, online: () => true, ...over });
+const base = (over: Partial<Ask> & Pick<Ask, 'fetch'>): Ask => ({ base: OPENROUTER, key: KEY, model: DEFAULT_MODEL, messages: [{ role: 'user', content: 'Who are you?' }], whole: false, first: 'Gur', name: 'Gur', signal: new AbortController().signal, heard: () => {}, online: () => true, ...over });
 const one = (r: Response | Error): typeof fetch => (async () => { if (r instanceof Error) throw r; return r; }) as unknown as typeof fetch;
 
+const LABEL = 'The 1,000-Year Village';
 describe('a question', () => {
   it('is sent once, to the right place, with the key in the header only', async () => {
     const f = stream([chunk('Gur.', 'stop'), 'data: [DONE]\n\n']);
@@ -178,7 +180,7 @@ describe('what goes wrong', () => {
   for (const [kind, status, body, says] of cases) it(`${status}: ${kind}, ${JSON.stringify(body).slice(0, 60)}`, async () => {
     const fetch = vi.fn(one(json(status, body))), r = await ask(base({ fetch }));
     expect(r).toMatchObject({ text: '', failure: { kind } });
-    expect(explain(r.failure!, { base: OPENROUTER, model: 'x/y', hasKey: true, origin: 'https://a.example' })).toMatch(says);
+    expect(explain(r.failure!, whereOf(OPENROUTER, 'x/y', true, 'https://a.example'))).toMatch(says);
     // Whether to pay for a second try is for the reader to say.
     expect(fetch).toHaveBeenCalledTimes(1);
   });
@@ -187,17 +189,17 @@ describe('what goes wrong', () => {
     expect(blocked.failure?.kind).toBe('blocked');
     let calls = 0;
     expect((await ask(base({ fetch: one(new TypeError('Failed to fetch')), online: () => calls++ === 0 }))).failure?.kind).toBe('offline');
-    const at = (base: string, origin: string): string => explain(blocked.failure!, { base, model: 'm', hasKey: true, origin });
+    const at = (base: string, origin: string): string => explain(blocked.failure!, whereOf(base, 'm', true, origin));
     expect(at(OPENROUTER, 'https://a.example')).not.toMatch(/Ollama/);
     expect(at(HOME, 'https://a.example')).toMatch(/OLLAMA_ORIGINS set to https:\/\/a\.example/);
     expect(at(HOME, 'null')).toMatch(/opened as a file/);
-    expect(explain({ kind: 'offline', detail: '' }, { base: OPENROUTER, model: 'm', hasKey: true, origin: '' })).toMatch(/You are offline/);
-    expect(explain({ kind: 'key', detail: '' }, { base: OPENROUTER, model: 'm', hasKey: false, origin: '' })).toMatch(/none has been entered/);
+    expect(explain({ kind: 'offline', detail: '' }, whereOf(OPENROUTER, 'm', true, ''))).toMatch(/You are offline/);
+    expect(explain({ kind: 'key', detail: '' }, whereOf(OPENROUTER, 'm', false, ''))).toMatch(/none has been entered/);
   });
   it('never says the key, even when the provider does', async () => {
     for (const said of [`Bad key ${KEY}`, 'Incorrect key: sk-or-v1-0123*****cdef', `Bearer ${KEY}`, `abc${KEY}`, 'x'.repeat(60)]) for (const status of [400, 401, 403, 418, 500]) {
       const r = await ask(base({ fetch: one(json(status, { error: { message: said } })) }));
-      const all = JSON.stringify(r) + explain(r.failure!, { base: OPENROUTER, model: 'm', hasKey: true, origin: '' });
+      const all = JSON.stringify(r) + explain(r.failure!, whereOf(OPENROUTER, 'm', true, ''));
       expect(all).not.toMatch(/0123|sk-or|x{40}/);
     }
     expect(redact('a \u202e b\u0000c', null)).toBe('a b c');
@@ -290,32 +292,32 @@ describe('signing in with OpenRouter', () => {
     expect(await challengeOf('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk', crypto)).toBe('E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
   });
   it('sends the challenge and keeps the secret', async () => {
-    const tab = new Box(), url = new URL((await setOut(tab, crypto, 'https://a.example/game/', trip))!), kept = JSON.parse(tab.getItem('interview:signin')!) as { verifier: string };
+    const tab = new Box(), url = new URL((await setOut(tab, crypto, 'https://a.example/game/', LABEL, trip))!), kept = JSON.parse(tab.getItem('interview:signin')!) as { verifier: string };
     expect(url.origin + url.pathname).toBe(AUTHORIZE);
     expect(Object.fromEntries(url.searchParams)).toEqual({ callback_url: 'https://a.example/game/', code_challenge: await challengeOf(kept.verifier, crypto), code_challenge_method: 'S256', limit: '2', expiration: '30-days', key_label: 'The 1,000-Year Village' });
     expect(kept.verifier).toMatch(/^[\w-]{43}$/); expect(url.href).not.toContain(kept.verifier);
-    const other = new Box(); await setOut(other, crypto, 'https://a.example/', trip);
+    const other = new Box(); await setOut(other, crypto, 'https://a.example/', LABEL, trip);
     expect(other.text).not.toContain(kept.verifier);
     const shut = new Box(); shut.shut = true;
-    expect(await setOut(shut, crypto, 'https://a.example/', trip)).toBeNull(); expect(await setOut(null, crypto, 'https://a.example/', trip)).toBeNull();
+    expect(await setOut(shut, crypto, 'https://a.example/', LABEL, trip)).toBeNull(); expect(await setOut(null, crypto, 'https://a.example/', LABEL, trip)).toBeNull();
   });
   it('comes back once with a code, to where the reader was', async () => {
-    const tab = new Box(); await setOut(tab, crypto, 'https://a.example/', trip);
+    const tab = new Box(); await setOut(tab, crypto, 'https://a.example/', LABEL, trip);
     expect(comeBack('?seed=5', tab)).toEqual({ kind: 'none' }); expect(tab.map.size).toBe(1);
     const back = comeBack('?code=abc', tab);
     expect(back).toMatchObject({ kind: 'code', code: 'abc', pending: trip });
     // The secret is used up, so the same address does nothing the second time. Nor does a code that nobody here asked for.
     expect(tab.map.size).toBe(0);
     expect(comeBack('?code=abc', tab)).toEqual({ kind: 'refused', pending: null }); expect(comeBack('?code=abc', null)).toEqual({ kind: 'refused', pending: null });
-    await setOut(tab, crypto, 'https://a.example/', trip);
+    await setOut(tab, crypto, 'https://a.example/', LABEL, trip);
     expect(comeBack('?error=access_denied', tab)).toMatchObject({ kind: 'refused', pending: trip });
     // The page's own addresses come with a note.
-    await setOut(tab, crypto, 'https://a.example/', trip); expect(comeBack('', tab, { id: 'x' })).toEqual({ kind: 'none' }); tab.map.clear();
+    await setOut(tab, crypto, 'https://a.example/', LABEL, trip); expect(comeBack('', tab, { id: 'x' })).toEqual({ kind: 'none' }); tab.map.clear();
     // Sent back with nothing at all: still to where the reader was. Without a sign-in under way, a bare address is only an address.
     expect(comeBack('', tab)).toEqual({ kind: 'none' }); expect(comeBack('', null)).toEqual({ kind: 'none' });
-    await setOut(tab, crypto, 'https://a.example/', trip);
+    await setOut(tab, crypto, 'https://a.example/', LABEL, trip);
     expect(comeBack('', tab)).toMatchObject({ kind: 'refused', pending: trip }); expect(tab.map.size).toBe(0);
-    await setOut(tab, crypto, 'https://a.example/', { ...trip, search: '' });
+    await setOut(tab, crypto, 'https://a.example/', LABEL, { ...trip, search: '' });
     expect(comeBack('', tab)).toEqual({ kind: 'none' }); expect(comeBack('?code=abc', tab)).toMatchObject({ kind: 'code' });
   });
   it('changes the code for a key', async () => {

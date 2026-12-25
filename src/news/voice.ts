@@ -40,8 +40,8 @@ export function paperFor(v: Village, desk: Desk): Paper {
   const old = desk.archive.papers.at(-1), faith = faithName(v);
   const say = (part: string): string => (desk.pick([`paper.${part}`, `paper.${part}@plain`], {}, part)?.text ?? '');
   // The name holds as long as the paper's temper does, and as long as the faith in its title.
-  const keep = old && old.voice === desk.voice && (!/ of the /.test(old.name) || (faith !== undefined && old.name.includes(faith)));
-  const name = keep ? old.name : say('name').replace(/^the /, 'The ');
+  const keep = old && old.voice === desk.voice && v.L.news.keepsTitle(old.name, faith);
+  const name = keep ? old.name : v.L.news.title(say('name'));
   return {
     name, motto: say('motto'), price: say('price'), voice: desk.voice, formerly: old && old.name !== name ? old.name : null,
     editor: v.editor.id, editorName: fullName(v, v.editor.id),

@@ -1,6 +1,7 @@
 /** The shelf below the paper, and the notes above it that say what happened to a save. */
 import { ENGINE_VERSION } from '../engine/index.ts';
-import { objectKind } from '../engine/objects.ts';
+import { LANGUAGES } from '../lang/all.ts';
+import type { Language } from '../lang/language.ts';
 import { readChoices, writeChoices, type Choice } from '../news/offer.ts';
 import { ISSUES, YEARS_PER_ISSUE } from '../news/press.ts';
 import type { Entry, Shelf } from '../save/shelf.ts';
@@ -20,12 +21,13 @@ export function note(id: string, text: string, ...acts: Act[]): void {
 }
 export const unnote = (id: string): void => document.getElementById(`note-${id}`)?.remove();
 
-const day = (at: number): string => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const state = (e: Entry): string => (e.done ? 'Played to the end' : e.printed === 0 ? 'Not a paper printed yet' : `Year ${e.printed * YEARS_PER_ISSUE} of ${ISSUES * YEARS_PER_ISSUE}`);
+/** Only the bare recipe of a damaged village is known, and sometimes not even that. */
+export const villageOf = (e: Entry, L: Language): string => (e.started > 0 ? L.names.village(e.village) : e.engine === '' ? L.ui.shelf.unreadable : L.ui.shelf.unnamed(e.seed));
 
 export interface ShelfActs { address: () => string; open: (id: string) => void; begin: () => void; thrown: (id: string, entry: Entry) => void; redraw: () => void }
 /** Every village on this browser. `here` is the one on the page. */
-export function layShelf(shelf: Shelf, here: string | null, acts: ShelfActs): Node[] {
+export function layShelf(shelf: Shelf, here: string | null, L: Language, acts: ShelfActs): Node[] {
+  const words = L.ui.shelf, several = LANGUAGES.filter((x) => x.finished).length > 1;
   /** A village can be there twice, with another life. What was left tells them apart. */
   const apart = (e: Entry): string => {
     const same = shelf.list().filter((x) => x.seed === e.seed && x.started > 0);
@@ -40,37 +42,38 @@ export function layShelf(shelf: Shelf, here: string | null, acts: ShelfActs): No
     }
     if (at.length === 0) return '';
     const kept = shelf.read(e.id), places = kept.kind === 'saved' ? kept.saved.places : [];
-    return `the one ${at.sort((a, b) => a - b).map((n) => {
-      const c = left(e)[n], year = (n + 1) * YEARS_PER_ISSUE;
-      return c === undefined ? `that has not come past year ${year}` : c ? `with ${objectKind(c.object)!.name} left ${places[c.place] ? `at ${places[c.place]!.name} ` : ''}in year ${year}` : `with nothing left in year ${year}`;
-    }).join(' and ')}`;
+    return words.apart(at.sort((a, b) => a - b).map((n) => {
+      const c = left(e)[n], place = c && places[c.place];
+      return { year: (n + 1) * YEARS_PER_ISSUE, left: c === undefined ? 'unread' : c && { kind: c.object, place: place ? L.names.place(place.name) : null } };
+    }));
   };
   const row = (e: Entry): HTMLElement => {
-    const which = apart(e);
-    // Only the bare recipe of a damaged one is known, and sometimes not even that.
-    const broken = e.started === 0;
+    const which = apart(e), village = villageOf(e, L), at = e.id === here, tongue = LANGUAGES.find((x) => x.code === e.lang)!;
     const li = el('li', e.id === here ? { 'aria-current': 'true' } : {},
-      el('p', {}, el('b', {}, e.village), broken ? '. The saved copy is damaged.' : `, village ${e.seed}. ${state(e)}${e.started > 0 ? `, begun ${day(e.started)}` : ''}${e.engine === ENGINE_VERSION || e.engine === '' ? '' : ', printed by another edition'}${which && `, ${which}`}.${e.id === here ? ' It is the one on this page.' : ''}`));
+      el('p', {}, el('b', {}, village), e.started === 0 ? words.broken(at) : words.line({
+        seed: e.seed, year: e.printed * YEARS_PER_ISSUE, of: ISSUES * YEARS_PER_ISSUE, done: e.done, begun: e.started, other: e.engine !== ENGINE_VERSION, which, here: at,
+        language: several || e.lang !== L.about.code ? tongue.name : null,
+      })));
     const ask = (): void => {
-      const box = el('div', { class: 'buttons asking' }, el('span', {}, `Throw out ${e.village} for good?`), button({ text: 'Throw it out', run: () => { shelf.remove(e.id); acts.thrown(e.id, e); acts.redraw(); } }), button({ text: 'Keep it', plain: true, run: acts.redraw }));
+      const box = el('div', { class: 'buttons asking' }, el('span', {}, words.sure(village)), button({ text: words.yes, run: () => { shelf.remove(e.id); acts.thrown(e.id, e); acts.redraw(); } }), button({ text: words.no, plain: true, run: acts.redraw }));
       li.replaceChildren(li.firstElementChild!, box);
       box.addEventListener('keydown', (k) => { if (k.key === 'Escape') acts.redraw(); });
       box.querySelectorAll('button')[1]!.focus();
     };
-    const name = (b: HTMLElement, what: string): HTMLElement => { b.setAttribute('aria-label', `${what} ${e.village}${which && `, ${which}`}`); return b; };
+    const name = (what: 'open' | 'copy' | 'throwOut', b: HTMLElement): HTMLElement => { b.setAttribute('aria-label', words.named(what, village, which)); return b; };
     // The address holds the whole game, for another browser or for somebody else.
     const copy = (): void => {
-      const text = acts.address(), field = el('input', { type: 'text', readonly: '', value: text, 'aria-label': `The address of ${e.village}` }) as HTMLInputElement, slip = el('p', { role: 'status', class: 'copied' });
+      const text = acts.address(), field = el('input', { type: 'text', readonly: '', value: text, 'aria-label': words.addressOf(village) }) as HTMLInputElement, slip = el('p', { role: 'status', class: 'copied' });
       li.querySelector('.copied')?.remove();
       li.append(slip);
-      const show = (): void => { slip.replaceChildren('Here it is, to be copied: ', field); field.focus(); field.select(); };
-      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { slip.textContent = 'The address has been copied. It holds the whole game.'; }, show); else show();
+      const show = (): void => { slip.replaceChildren(words.here, field); field.focus(); field.select(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { slip.textContent = words.copied; }, show); else show();
     };
-    li.append(el('div', { class: 'buttons' }, e.id === here && name(button({ text: 'Copy the address', run: copy }), 'Copy the address of'), e.id !== here && name(button({ text: 'Open', run: () => acts.open(e.id) }), 'Open'), name(button({ text: 'Throw out', plain: true, run: ask }), 'Throw out')));
+    li.append(el('div', { class: 'buttons' }, at && name('copy', button({ text: words.copy, run: copy })), !at && name('open', button({ text: words.open, run: () => acts.open(e.id) })), name('throwOut', button({ text: words.throwOut, plain: true, run: ask }))));
     return li;
   };
   const list = shelf.list();
-  return [el('h2', { id: 'shelf-title', tabindex: '-1' }, 'Your villages'),
-    el('p', { class: 'intro' }, shelf.blocked ? 'This browser does not let the game keep anything. The address of the page holds the whole game, so keep that.' : list.length === 0 ? 'There is nothing here yet.' : 'They are kept in this browser, and nowhere else.'),
-    list.length > 0 && el('ul', { role: 'list' }, ...list.map(row)), el('div', { class: 'buttons' }, button({ text: 'Begin another village', run: acts.begin }))].filter((x): x is HTMLElement => !!x);
+  return [el('h2', { id: 'shelf-title', tabindex: '-1' }, words.title),
+    el('p', { class: 'intro' }, shelf.blocked ? words.blocked : list.length === 0 ? words.empty : words.kept),
+    list.length > 0 && el('ul', { role: 'list' }, ...list.map(row)), el('div', { class: 'buttons' }, button({ text: words.begin, run: acts.begin }))].filter((x): x is HTMLElement => !!x);
 }

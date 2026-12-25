@@ -5,8 +5,9 @@ import type { Id, TrueEvent, WorldState } from '../src/engine/types.ts';
 import { issueText } from '../src/news/text.ts';
 import { seedChoice } from '../src/news/offer.ts';
 import { leave } from '../src/news/play.ts';
-import { ISSUES, nextIssue, openPress } from '../src/news/press.ts';
+import { ISSUES, openPress } from '../src/news/press.ts';
 import type { Archive, Issue } from '../src/news/types.ts';
+import { nextIssue } from './en.ts';
 
 interface Snapshot { issue: Issue; world: WorldState }
 /** Every issue with the world as it stood when it was printed. */

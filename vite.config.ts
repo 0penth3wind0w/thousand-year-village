@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { languageOf } from './src/lang/all.ts';
+import { EVERY } from './src/lang/every.ts';
+import type { Language } from './src/lang/language.ts';
 
 /**
  * What the finished page may do: run its own script, load nothing, and send only what the script itself sends. That has to be
@@ -41,8 +45,30 @@ const oneFile: Plugin = {
   },
 };
 
-export default defineConfig({
-  root: 'src/web', base: './',
-  build: { outDir: '../../dist', emptyOutDir: true, assetsInlineLimit: 1_000_000, cssCodeSplit: false, modulePreload: false, target: 'es2023' },
-  plugins: [oneFile],
+/** Puts the words of the language into what stands in the page before the script has run. */
+const words = ({ about, ui }: Language): Plugin => ({
+  name: 'words',
+  transformIndexHtml: {
+    order: 'pre',
+    handler(html) {
+      const { heading } = ui.languages, all: Record<string, string> = { ...ui.page, tag: about.tag, languages: heading };
+      return html.replace('%robots%', about.finished ? '' : '<meta name="robots" content="noindex">\n')
+        .replace(/%([a-z]+)%/g, (_, name: string) => { const x = all[name]; if (x === undefined) throw new Error(`The page wants ${name}`); return `${x}`.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`); });
+    },
+  },
+});
+
+/**
+ * One page for each language. `--mode fr` says which, and any other mode is English. The page gets the words of its own language
+ * and no others. `scripts/build.ts` makes them all.
+ */
+export default defineConfig(({ mode }) => {
+  const about = languageOf(mode) ?? languageOf('en')!, home = about.path === '';
+  return {
+    root: 'src/web', base: './',
+    resolve: { alias: { 'page-language': fileURLToPath(new URL(`./src/lang/${about.code}/index.ts`, import.meta.url)) } },
+    // English is built first, and clears away what was there.
+    build: { outDir: `../../dist/${about.path}`, emptyOutDir: home, assetsInlineLimit: 1_000_000, cssCodeSplit: false, modulePreload: false, target: 'es2023' },
+    plugins: [words(EVERY[about.code]), oneFile],
+  };
 });

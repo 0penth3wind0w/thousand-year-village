@@ -11,8 +11,6 @@ import { classify, type Failure } from './trouble.ts';
 export const AUTHORIZE = 'https://openrouter.ai/auth', EXCHANGE = `${OPENROUTER}/auth/keys`;
 /** In dollars and days. OpenRouter fills them in on its form, where the reader can change them. Left out, there would be no limit and no end. */
 export const LIMIT = 2, DAYS = 30;
-/** What the key is called in the reader's account, so that it can be found there and thrown out. */
-export const LABEL = 'The 1,000-Year Village';
 const KEY = 'interview:signin', PATIENCE = 30_000;
 
 export interface Pending { verifier: string; remember: boolean; /** Where the reader was: the end of the address, and what the browser had noted with it. */ search: string; state: unknown }
@@ -25,15 +23,15 @@ export const challengeOf = async (verifier: string, c: Crypt): Promise<string> =
 /** OpenRouter sends people back only to HTTPS, or to this computer. Browsers give no SHA-256 to other pages either. */
 export const canSignIn = (page: { protocol: string; hostname: string }, tab: Store | null): boolean => tab !== null && (page.protocol === 'https:' || (page.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(page.hostname)));
 
-/** Notes where the reader is, and gives the address to send them to. Null if the browser keeps nothing. */
-export async function setOut(tab: Store | null, c: Crypt, callback: string, p: Omit<Pending, 'verifier'>): Promise<string | null> {
+/** Notes where the reader is, and gives the address to send them to. `label` is what the key will be called in their account. Null if the browser keeps nothing. */
+export async function setOut(tab: Store | null, c: Crypt, callback: string, label: string, p: Omit<Pending, 'verifier'>): Promise<string | null> {
   const verifier = makeVerifier(c), url = new URL(AUTHORIZE);
   url.searchParams.set('callback_url', callback);
   url.searchParams.set('code_challenge', await challengeOf(verifier, c));
   url.searchParams.set('code_challenge_method', 'S256');
   url.searchParams.set('limit', String(LIMIT));
   url.searchParams.set('expiration', `${DAYS}-days`);
-  url.searchParams.set('key_label', LABEL);
+  url.searchParams.set('key_label', label);
   try { if (!tab) return null; tab.setItem(KEY, JSON.stringify({ verifier, ...p } satisfies Pending)); } catch { return null; }
   return url.href;
 }
@@ -70,12 +68,4 @@ export async function exchange(code: string, verifier: string, o: { fetch: typeo
     const key = typeof body?.key === 'string' ? readKey(body.key) : null;
     return key ? { key } : fail('garbled');
   } catch { return fail(gate.signal.aborted ? 'timeout' : o.online() ? 'blocked' : 'offline'); } finally { clearTimeout(late); }
-}
-export function explainSignIn(f: Failure): string {
-  switch (f.kind) {
-    case 'offline': return 'You are offline, so the sign-in could not be finished. Sign in again when you are back.';
-    case 'blocked': return 'The browser could not get through to openrouter.ai to finish the sign-in. Try again, or enter a key by hand.';
-    case 'timeout': case 'busy': case 'rate': return 'OpenRouter took too long to finish the sign-in. Try again in a minute.';
-    default: return 'OpenRouter did not finish the sign-in. The code it gave may have been used or have expired. Sign in once more, or enter a key by hand.';
-  }
 }

@@ -1,16 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { save } from '../src/engine/index.ts';
 import { TRAITS, type WorldState } from '../src/engine/types.ts';
-import { playGame, playWorld } from '../src/news/play.ts';
+import { playWorld } from '../src/news/play.ts';
 import type { Voice } from '../src/news/types.ts';
-import { Game } from '../src/save/game.ts';
 import { pack, unpack, type Store } from '../src/save/shelf.ts';
 import { road, type Saved } from '../src/save/pages.ts';
-import { MOOD, TOPIC, TRAIT, WANT } from '../src/talk/bank.ts';
-import { atHome, cardOf, mayBeAsked, OF_AGE, type Card } from '../src/talk/card.ts';
-import { openers, profileOf } from '../src/talk/profile.ts';
-import { character, messagesFor } from '../src/talk/prompt.ts';
-import { QUESTIONS, visitKey, Visits, type Visit } from '../src/talk/visits.ts';
+import { mayBeAsked, OF_AGE, type Card } from '../src/talk/card.ts';
+import { QUESTIONS, type Visit } from '../src/talk/visits.ts';
+import { atHome, cardOf, character, Game, messagesFor, MOOD, openers, playGame, profileOf, TOPIC, TRAIT, visitKey, Visits, WANT } from './en.ts';
 
 class Box implements Store {
   map = new Map<string, string>(); shut = false;

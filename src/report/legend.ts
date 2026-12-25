@@ -1,8 +1,9 @@
 /** Finding the best legends and printing their whole path from truth to custom. */
 import { BAD, BAD_DEEDS, DISASTER } from '../engine/memory/claims.ts';
 import type { Custom, Id, TrueEvent, Version, WorldState } from '../engine/types.ts';
-import { changeText, customEffect, customKind, customName, tell, who, whyText } from './tell.ts';
-import { capital, causesText, describe, full, num, SEASONS, span, traitText } from './words.ts';
+import { changeText, customEffect, customName, tell, who, whyText } from '../lang/en/report/tell.ts';
+import { customKind } from './look.ts';
+import { capital, causesText, describe, full, num, SEASONS, span, traitText } from '../lang/en/report/words.ts';
 
 export interface Legend { version: Version; chain: Version[]; customs: Custom[]; effects: TrueEvent[]; score: number }
 

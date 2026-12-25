@@ -4,7 +4,7 @@ import { BLOCKS, blockFor, FITS, nameOfBlock } from '../src/art/blocks.ts';
 import type { Cut } from '../src/art/cut.ts';
 import { OBJECTS } from '../src/art/objects.ts';
 import { OBJECTS as KINDS } from '../src/engine/objects.ts';
-import { playGame } from '../src/news/play.ts';
+import { playGame } from './en.ts';
 
 const root = new URL('../src/', import.meta.url);
 const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts')).map((f) => f.replaceAll('\\', '/'));

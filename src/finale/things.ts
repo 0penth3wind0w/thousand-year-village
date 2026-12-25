@@ -1,28 +1,25 @@
 /** What you left: what each thing truly was, who truly found it, what the papers called it, and where it is now. */
 import { objectKind, readingOf } from '../engine/objects.ts';
 import type { Claim, Custom, Id, Moral, Thing, TrueEvent, Version } from '../engine/types.ts';
-import { BANK } from '../news/bank/index.ts';
+import type { Fact, Facts } from '../lang/facts.ts';
+import type { Kicker, ObjectTruth } from '../lang/language.ts';
+import { gap } from '../lang/missing.ts';
 import type { Issue, Printed } from '../news/types.ts';
-import { num } from '../news/vars.ts';
-import { mark, type Vars } from '../news/write.ts';
-import { blowName } from '../report/things.ts';
-import { customName, moralText } from '../report/tell.ts';
-import { MARVELS, RULES } from './bank/legends.ts';
-import { TRUTHS } from './bank/objects.ts';
+import { count as number, figure, only, person, year as inYear, years } from '../news/vars.ts';
 import { chainOf, step } from './retold.ts';
 import type { Block, Entry, Line, MapMark, Row } from './types.ts';
-import { type Pen, r, some, text, times, years } from './pen.ts';
+import { type Pen, r, some, text } from './pen.ts';
 
-const ERRANDS: Record<string, string> = {
-  water: 'fetching water', washing: 'washing clothes', plough: 'ploughing', hoeing: 'hoeing', tide: 'walking the tide line', net: 'pulling in a net', visit: 'visiting the graves', firewood: 'gathering firewood', goat: 'looking for a goat',
-  shortcut: 'taking a shortcut', mussels: 'picking mussels', reeds: 'cutting reeds', stuck: 'pulling one foot out of the mud', eggs: 'collecting eggs', dare: 'climbing for a dare', playing: 'playing', digging: 'digging', rafters: 'clearing out the rafters', visiting: 'visiting',
+export const errandOf = (e: TrueEvent): Fact => ({ is: 'errand', of: e.data['why'] === 'visit' && e.data['again'] ? 'visit-again' : String(e.data['why']) });
+export const trueName = (t: Thing): Fact => ({ is: 'object', kind: t.kind });
+
+const truthOf = (p: Pen, t: Thing): ObjectTruth => {
+  const say = (x: string): string => gap(p.L.about.code, `${t.kind}.${x}`);
+  return p.L.finale.objects[t.kind] ?? { head: say('head'), what: [say('what'), say('what')], near: {}, stays: say('stays') };
 };
-export const errandOf = (e: TrueEvent): string => (e.data['why'] === 'visit' && e.data['again'] ? 'paying a visit' : ERRANDS[String(e.data['why'])] ?? 'passing by');
-export const trueName = (t: Thing): string => objectKind(t.kind)!.name;
-const theThing = (t: Thing): string => trueName(t).replace(/^an? /, 'the ');
 
 /** Everything true about one object that the page may want to tell. */
-export interface Facts {
+export interface Life {
   t: Thing; left: TrueEvent; issue: number;
   life: readonly TrueEvent[]; finds: TrueEvent[]; first: TrueEvent | null;
   printed: Printed[]; customs: Custom[];
@@ -32,7 +29,7 @@ export interface Facts {
 }
 
 /** The nearest killing, feud, fighting or hunt for a culprit that this led to, at most three steps on. */
-function bloodOf(p: Pen, life: readonly TrueEvent[]): Facts['blood'] {
+function bloodOf(p: Pen, life: readonly TrueEvent[]): Life['blood'] {
   let level: { id: Id; path: Id[] }[] = life.map((e) => ({ id: e.id, path: [e.id] }));
   const seen = new Set(level.map((x) => x.id)), found: { event: TrueEvent; path: Id[] }[] = [];
   for (let i = 0; i < 3; i++) {
@@ -55,7 +52,7 @@ function ownersOf(p: Pen, c: Custom): Id[] {
   const named = [c.moral, ...c.was.map((x) => x.moral)].flatMap((m) => (m.thing === undefined ? [] : [m.thing])), from = p.version(c.founding)?.claim, other = from?.lore?.thing ?? (c.kind === 'religion' ? undefined : from?.because?.thing);
   return named.length > 0 ? named : other === undefined ? [] : [other];
 }
-export function factsOf(p: Pen, t: Thing): Facts {
+export function factsOf(p: Pen, t: Thing): Life {
   // The world now and then lets somebody steal from their own house. There is nothing to tell about that.
   const life = p.life(t.id).filter((e) => e.type !== 'input' && !(e.type === 'theft' && r(e, 'thief') === r(e, 'victim'))), left = p.event(t.left);
   const finds = life.filter((e) => e.type === 'find' && e.data['why'] !== 'visiting');
@@ -70,42 +67,42 @@ export function factsOf(p: Pen, t: Thing): Facts {
 }
 
 /** Something about it in an issue, apart from the stories. */
-function inSmallPrint(issue: Issue | null, f: Facts, p: Pen): boolean {
+function inSmallPrint(issue: Issue | null, f: Life, p: Pen): boolean {
   if (!issue) return false;
-  const names = objectKind(f.t.kind)!.readings.map((x) => x.name), looks = BANK[`thing.${f.t.kind}.short`] ?? [], own = new Set(f.life.map((e) => e.id));
-  return issue.items.some((x) => x.lines.some((l) => names.some((n) => l.includes(n)) || looks.some((s) => l.includes(s.replace(/'/g, '\u2019')) || l.includes(s)))
+  const names = objectKind(f.t.kind)!.readings.map((x) => p.L.names.reading(f.t.kind, x.key)), looks = p.L.news.bank[`thing.${f.t.kind}.short`] ?? [], own = new Set(f.life.map((e) => e.id));
+  return issue.items.some((x) => x.lines.some((l) => names.some((n) => l.includes(n)) || looks.some((s) => p.L.news.uses(l, s)))
     || x.sources.some((s) => (s.kind === 'event' && own.has(s.event)) || (s.kind === 'belief' && p.version(s.version)?.claim.lore?.thing === f.t.id)));
 }
 
 // ---------- the parts of an entry ----------
 
-function finding(p: Pen, f: Facts, full: boolean): Line[] {
-  const { t, left, first } = f, k = TRUTHS[t.kind]!;
+function finding(p: Pen, f: Life, full: boolean): Line[] {
+  const { t, left, first } = f, k = truthOf(p, t);
   const what = p.line('voice', k.what[p.w.seed % 2]!);
   if (!first) return some(what, p.say('true', 'never', { span: years(p.now - left.year) }, { events: [left] }), p.say('voice', 'never.after', {}, {}, true));
   const who = first.who[0]!.person, wait = first.year - left.year, g = readingOf(t.kind, String(first.data['reading']));
-  const vars: Vars = { ...p.who('f', who, first.year), y: String(first.year), wait: wait > 0 ? years(wait) : undefined, errand: errandOf(first), gloss: g.gloss };
+  const vars: Facts = { ...p.who('f', who, first.year), y: inYear(first.year), wait: wait > 0 ? years(wait) : undefined, errand: errandOf(first), gloss: { is: 'gloss', kind: t.kind, reading: g.key } };
   const cite = { events: [left, first] };
   // The same person cannot be named as having found it and nothing more: what they made of it is the point.
   if (!full) return some(p.say('true', 'brief.find', vars, cite), near(p, f, g.key));
   return some(
     what, p.say('true', wait < 1 ? 'find.soon' : wait < 12 ? 'find.short' : 'find.long', vars, cite),
-    p.say('voice', `aside.${first.data['why']}` as 'aside.water', {}, {}, true),
-    p.say('true', 'took', vars, { events: [first] }), near(p, f, g.key), p.say('true', `then.${first.data['then']}` as 'then.kept', vars, { events: [first] }),
+    p.say('voice', `aside.${first.data['why']}`, {}, {}, true),
+    p.say('true', 'took', vars, { events: [first] }), near(p, f, g.key), p.say('true', `then.${first.data['then']}`, vars, { events: [first] }),
   );
 }
 /** One reading beside the truth, once for each entry. */
 const said = new WeakMap<Pen, Set<string>>();
-function near(p: Pen, f: Facts, key: string): Line | null {
+function near(p: Pen, f: Life, key: string): Line | null {
   const done = said.get(p) ?? new Set<string>();
   said.set(p, done);
   if (done.has(`${f.t.id}.${key}`)) return null;
   done.add(`${f.t.id}.${key}`);
-  return p.line('voice', TRUTHS[f.t.kind]!.near[key]!);
+  return p.line('voice', truthOf(p, f.t).near[key] ?? gap(p.L.about.code, `${f.t.kind}.near.${key}`));
 }
 
 /** What it truly was, by name, once for each entry. The title has said it already. */
-function called(p: Pen, t: Thing): string | undefined {
+function called(p: Pen, t: Thing): Fact | undefined {
   const done = said.get(p) ?? new Set<string>(), key = `${t.id}.name`;
   said.set(p, done);
   if (done.has(key)) return undefined;
@@ -114,29 +111,29 @@ function called(p: Pen, t: Thing): string | undefined {
 }
 
 /** Who the paper said had found it, beside who did. */
-function credit(p: Pen, f: Facts, v: Version): Line | null {
+function credit(p: Pen, f: Life, v: Version): Line | null {
   // The story may have grown from a later find, or from somebody who only saw it on a visit.
   const root = p.event(v.roots[0]!), c = v.claim.who?.person, first = f.first!, visit = root.type === 'find' && root.data['why'] === 'visiting';
-  const finder = first.who[0]!.person, base: Vars = { ...p.who('f', finder), r: mark(finder) }, versions = [v];
+  const finder = first.who[0]!.person, base: Facts = { ...p.who('f', finder), r: person(finder) }, versions = [v];
   if (c === undefined) return v.claim.who?.family !== undefined ? p.say('true', 'credit.family', base, { events: [first], versions }) : p.say('true', 'credit.nobody', base, { events: [first], versions });
   // Somebody who kept it, broke it or quarreled over it was in it after all.
-  const who = p.person(c), out = !f.life.some((e) => e.who.some((x) => x.person === c)), vars: Vars = { ...base, ...p.who('c', c), nothing: out ? 'nothing' : undefined, anywhere: out ? 'anywhere' : undefined };
+  const who = p.person(c), out = !f.life.some((e) => e.who.some((x) => x.person === c)), vars: Facts = { ...base, ...p.who('c', c), nothing: only(true, out), anywhere: only(true, out) };
   if (c === first.who[0]!.person) return p.say('true', 'credit.right', vars, { events: [first], versions });
   const own = f.finds.find((e) => e.who[0]!.person === c);
   if (own) return p.say('true', 'credit.later', { ...vars, gap: own.year - first.year > 0 ? years(own.year - first.year) : undefined }, { events: [first, own], versions });
-  if (visit && root.who[0]!.person === c) return p.say('true', 'credit.visit', { ...vars, cy: String(root.year) }, { events: [root, first], versions });
+  if (visit && root.who[0]!.person === c) return p.say('true', 'credit.visit', { ...vars, cy: inYear(root.year) }, { events: [root, first], versions });
   const not = c, stole = f.life.find((e) => e.type === 'theft' && e.who[0]!.person === c);
-  if (stole) return p.say('true', 'credit.thief', { ...vars, cy: String(stole.year) }, { events: [stole], versions });
+  if (stole) return p.say('true', 'credit.thief', { ...vars, cy: inYear(stole.year) }, { events: [stole], versions });
   const end = f.life.find((e) => e.type === 'thing-end' && e.who[0]?.person === c);
   const how = end && { broke: 'credit.broke', lost: 'credit.lost', buried: 'credit.cast', sunk: 'credit.cast', burned: 'credit.cast' }[String(end.data['how'])];
-  if (end && how) return p.say('true', how as 'credit.broke', { ...vars, cy: String(end.year) }, { events: [end], versions });
+  if (end && how) return p.say('true', how, { ...vars, cy: inYear(end.year) }, { events: [end], versions });
   if (who.born > first.year) return p.say('true', 'credit.unborn', { ...vars, gap: years(who.born - first.year) }, { events: [first], versions, not });
   if (who.died !== null && who.died < first.year) return p.say('true', 'credit.dead', { ...vars, gap: years(first.year - who.died) }, { events: [first], versions, not });
-  if (root.type === 'find' && !visit && root.id !== first.id && root.who[0]!.person !== finder) return p.say('true', 'credit.again', { ...vars, r: mark(root.who[0]!.person), ry: String(root.year) }, { events: [root], versions, not });
+  if (root.type === 'find' && !visit && root.id !== first.id && root.who[0]!.person !== finder) return p.say('true', 'credit.again', { ...vars, r: person(root.who[0]!.person), ry: inYear(root.year) }, { events: [root], versions, not });
   return p.say('true', 'credit.other', vars, { events: [first], versions, not });
 }
 
-function rows(p: Pen, f: Facts): Row[] {
+function rows(p: Pen, f: Life): Row[] {
   const out: Row[] = [], t = f.t, met = { credit: new Set<string>(), marvel: new Set<string>(), brought: false, mate: false };
   let quiet: 'small' | 'silence' | 'quiet' = 'silence';
   for (let n = f.issue + 1; n <= p.issues.length; n++) {
@@ -158,14 +155,14 @@ function rows(p: Pen, f: Facts): Row[] {
       if (c.marvel && !met.marvel.has(c.marvel)) {
         met.marvel.add(c.marvel);
         const x = c.who?.person === undefined ? null : p.person(c.who.person), death = x && p.w.events.findLast((e) => e.type === 'death' && e.who[0]!.person === x.id);
-        lines.push(c.marvel === 'keeps-young' && x && death ? p.say('true', 'young', { ...p.who('c', x.id), dy: String(death.year), dage: String(death.year - x.born) }, { events: [death], versions: [v] }) : p.marvel(c.marvel, MARVELS[c.marvel]![0]));
+        lines.push(c.marvel === 'keeps-young' && x && death ? p.say('true', 'young', { ...p.who('c', x.id), dy: inYear(death.year), dage: { is: 'age', n: death.year - x.born } }, { events: [death], versions: [v] }) : p.marvel(c.marvel));
       }
       if (l.brought && !met.brought) {
         met.brought = true;
-        const blow = blowName(l.brought.act), found = f.first!, bad = v.roots.concat(p.version(v.parents[1] ?? null)?.roots ?? []).map((id) => p.event(id)).find((e) => e.year === l.brought!.year && e.data['thing'] === undefined);
+        const blow: Fact = { is: 'disaster', act: l.brought.act, year: null }, found = f.first!, bad = v.roots.concat(p.version(v.parents[1] ?? null)?.roots ?? []).map((id) => p.event(id)).find((e) => e.year === l.brought!.year && e.data['thing'] === undefined);
         const early = found.year - l.brought.year;
         const cite = { events: [found, ...(bad ? [bad] : [])], versions: [v] };
-        lines.push(early > 0 && bad ? p.say('true', 'brought.before', { blow, gap: years(early), you: bad.year >= f.left.year ? 'you' : undefined }, cite) : p.say('voice', l.brought.good ? 'brought.good' : 'brought.after', { true: called(p, t), blow }, {}, true));
+        lines.push(early > 0 && bad ? p.say('true', 'brought.before', { blow, gap: years(early), you: only(true, bad.year >= f.left.year) }, cite) : p.say('voice', l.brought.good ? 'brought.good' : 'brought.after', { true: called(p, t), blow }, {}, true));
       }
       if (l.mate && !met.mate) {
         met.mate = true;
@@ -219,18 +216,18 @@ export function changes(p: Pen, versions: readonly Version[], most: number, last
   return some(...chosen.sort((a, b) => a.year - b.year || a.id - b.id).map((v) => {
     const line = step(p, v), start = chainOf(p, v)[0]!.claim, first = start.count, old = p.version(v.parents[0] ?? null)?.claim, before = old?.count ?? null;
     if (v.change!.op === 'swap-name' && line && old && !v.claim.lore) {
-      const is = (f: Claim['who']): string => JSON.stringify(f), a = p.figure(start.who);
+      const is = (f: Claim['who']): string => JSON.stringify(f), a = figure(start.who);
       // Once the deed itself has become another one, its people cannot be compared any more.
       if (who === null && a && start.act === v.claim.act && is(old.who) !== is(start.who) && is(v.claim.who) !== is(start.who)) {
         const more = p.say('retold', 'step.swap.start', { a })!;
-        line.text += ` ${more.text}`; line.people.push(...more.people.filter((x) => !line.people.includes(x)));
+        p.append(line, more);
       }
       who = is(v.claim.who);
     }
     if (v.change!.op !== 'exaggerate' || !line) return line;
     // Where the steps in between are left out, say where the number started.
     const gap = first !== null && before !== null && before !== (count ?? first);
-    if (gap && count === null) line.text += ` ${p.say('voice', 'step.count.start', { n: num(first!) })!.text}`;
+    if (gap && count === null) p.append(line, p.say('voice', 'step.count.start', { n: number(first!) })!);
     count = v.claim.count;
     return line;
   }));
@@ -239,13 +236,12 @@ export function changes(p: Pen, versions: readonly Version[], most: number, last
 // ---------- rules ----------
 
 const WATER = ['cove', 'reef', 'spring', 'marsh'];
-/** What everybody did, in the past tense, and what is still held, in the present. */
-export function ruleWords(p: Pen, m: Moral): { rule: string; must: string } {
-  const sea = m.place !== undefined && WATER.includes(p.w.places[m.place]!.kind), boat = m.place !== undefined && ['cove', 'reef'].includes(p.w.places[m.place]!.kind);
-  const f = m.figure, fam = f?.family ?? (f?.person === undefined ? undefined : p.person(f.person).family);
-  const holes: Vars = { place: p.place(m.place ?? null), food: m.food, act: m.act, name: m.name?.replace(/^(?!the )/, ''), harvest: sea ? 'first catch' : 'harvest', x: p.figure(f) ?? undefined, fam: fam === undefined ? undefined : p.family(fam) };
-  const rule = (RULES[m.kind === 'shun-place' && boat ? 'shun-water' : m.kind] ?? RULES['remember']!).replace(/\{(\w+)\}/g, (_, h: string) => holes[h] ?? '');
-  return { rule, must: p.marked(moralText(p.w, m), f?.person === undefined ? [] : [f.person]) };
+export const ruleOf = (moral: Moral, kind: string | null = null): Fact => ({ is: 'rule', moral, kind, reading: null });
+/** What people had to do because of it. Two morals with the same key ask for the same. */
+export function ruleKey(p: Pen, m: Moral): string {
+  const { figure: f, kind } = m, fam = f?.family ?? (f?.person === undefined ? undefined : p.person(f.person).family);
+  const what = ['shun-place', 'offering', 'keep-fire'].includes(kind) ? m.place : kind === 'shun-food' ? m.food : ['shun-family', 'bar-from-rule'].includes(kind) ? fam : ['honor', 'unname'].includes(kind) ? f : ['shun-act', 'must-act'].includes(kind) ? m.act : kind === 'thing-feast' ? m.name : null;
+  return JSON.stringify([kind, what]);
 }
 /**
  * What a custom was about, and from when until when. Its explanation can change, and then "nobody may marry a Ziland"
@@ -260,7 +256,7 @@ export function phases(p: Pen, c: Custom): Phase[] {
   for (const x of [...out, { moral: c.moral, from, to: c.ended }]) {
     const last = all.at(-1);
     // A change that nobody would notice from what they had to do is none.
-    if (last && ruleWords(p, last.moral).rule === ruleWords(p, x.moral).rule) last.to = x.to;
+    if (last && ruleKey(p, last.moral) === ruleKey(p, x.moral)) last.to = x.to;
     else if (c.was.length === 0 || (x.to ?? p.now) > x.from) all.push(x);
   }
   return all;
@@ -273,17 +269,15 @@ const mostly = (p: Pen, c: Custom, t: Thing): Phase => (c.kind === 'religion' ? 
 /** The event that began a phase. */
 export const beganWith = (p: Pen, c: Custom, x: Phase): TrueEvent => (x.from === c.begun ? undefined : p.w.events.find((e) => e.type === 'custom-changed' && e.data['custom'] === c.id && e.year === x.from)) ?? p.event(c.event);
 /** One custom in one sentence, with the true reason in it: what it was about for the longest time. */
-function ruleLine(p: Pen, f: Facts, c: Custom): Line | null {
+function ruleLine(p: Pen, f: Life, c: Custom): Line | null {
   const faith = c.kind === 'religion', x = mostly(p, c, f.t);
   const start = beganWith(p, c, x), span = years(spanOf(p, x)), t = called(p, f.t), now = x.to === null && p.w.over === null;
   const cite = { events: [start, f.left, ...(x.to === null || x.to === c.ended ? [] : p.w.events.filter((e) => e.type === 'custom-changed' && e.data['custom'] === c.id && e.year === x.to))], versions: [c.founding, c.story] };
-  const vars: Vars = { y: String(x.from), y2: String(x.to ?? p.now), span, true: t, law: c.kind === 'holiday' ? undefined : 'rule' };
+  const vars: Facts = { y: inYear(x.from), y2: inYear(x.to ?? p.now), span, true: t, law: only(true, c.kind !== 'holiday') };
   if (faith) return p.say('true', now ? 'faith.now' : 'faith', vars, cite);
-  const m = x.moral, words = ruleWords(p, m);
-  if (now && m.kind === 'thing-feast' && m.name) return p.say('true', 'feast.now', { ...vars, name: m.name }, cite);
-  // A duty can pass from the gnome to a thing that is nobody.
-  const must = f.t.kind === 'gnome' ? words.must : words.must.replace(/\bgreet him\b/, 'greet it');
-  return now ? p.say('true', 'rule.now', { ...vars, must }, cite) : p.say('true', 'rule', { ...vars, rule: words.rule }, cite);
+  const m = x.moral;
+  if (now && m.kind === 'thing-feast' && m.name) return p.say('true', 'feast.now', { ...vars, name: { is: 'feast', name: m.name } }, cite);
+  return p.say('true', now ? 'rule.now' : 'rule', { ...vars, rule: ruleOf(m, f.t.kind) }, cite);
 }
 
 // ---------- what nobody put together ----------
@@ -291,15 +285,15 @@ function ruleLine(p: Pen, f: Facts, c: Custom): Line | null {
 interface Dated { at: number; lines: Line[] }
 /** When it happened, and within a year in what order. */
 const when = (e: TrueEvent): number => e.year + e.id / 1e7;
-function also(p: Pen, f: Facts, most: number): Dated[] {
+function also(p: Pen, f: Life, most: number): Dated[] {
   const { life, t } = f, opts: { s: number; at?: number; line: () => (Line | null)[] }[] = [];
-  const nth = (e: TrueEvent, role: string): string | undefined => { const id = r(e, role); return id === null ? undefined : mark(id); };
+  const nth = (e: TrueEvent, role: string): Fact | undefined => { const id = r(e, role); return id === null ? undefined : person(id); };
   const customs = [...f.customs].sort((a, b) => (b.kind === 'religion' ? 60 : 0) - (a.kind === 'religion' ? 60 : 0) + ((b.ended ?? p.now) - b.begun) - ((a.ended ?? p.now) - a.begun));
   if (customs[0]) {
     // The same rule can be dropped and made again.
     const c = customs[0], key = (m: Moral): string => `${m.kind}|${m.act}|${m.name}`, same = customs.find((x) => x !== c && x.kind === c.kind && c.kind !== 'religion' && key(x.moral) === key(c.moral));
     const cite = same && { events: [same.event], versions: [same.founding] };
-    const twin = !same || !cite ? null : same.ended !== null && same.ended <= c.begun ? () => p.say('true', 'rule.earlier', { y: String(same.begun), y2: String(same.ended) }, cite) : c.ended !== null && same.begun >= c.ended ? () => p.say('true', 'rule.later', { y: String(same.begun) }, cite) : null;
+    const twin = !same || !cite ? null : same.ended !== null && same.ended <= c.begun ? () => p.say('true', 'rule.earlier', { y: inYear(same.begun), y2: inYear(same.ended!) }, cite) : c.ended !== null && same.begun >= c.ended ? () => p.say('true', 'rule.later', { y: inYear(same.begun) }, cite) : null;
     opts.push({ s: 9, at: when(beganWith(p, c, mostly(p, c, t))), line: () => [ruleLine(p, f, c), twin && twin()] });
   }
   if (customs[1] && customs[1].moral.kind !== customs[0]!.moral.kind) opts.push({ s: 4.2, at: when(beganWith(p, customs[1], mostly(p, customs[1], t))), line: () => [ruleLine(p, f, customs[1]!)] });
@@ -310,18 +304,18 @@ function also(p: Pen, f: Facts, most: number): Dated[] {
   const never = hidden.filter((e) => !seen(e)), twice = never.find((e) => never.some((x) => x.id > e.id && x.who[0]!.person === e.who[0]!.person));
   if (twice) {
     const again = never.find((x) => x.id > twice.id && x.who[0]!.person === twice.who[0]!.person)!;
-    opts.push({ s: 8, line: () => [p.say('true', 'theft.twice', { ...p.who('p', twice.who[0]!.person), y: String(twice.year), y2: String(again.year), two: r(twice, 'victim') !== r(again, 'victim') ? 'two different people' : undefined }, { events: [twice, again] })] });
+    opts.push({ s: 8, line: () => [p.say('true', 'theft.twice', { ...p.who('p', twice.who[0]!.person), y: inYear(twice.year), y2: inYear(again.year), two: only(true, r(twice, 'victim') !== r(again, 'victim')) }, { events: [twice, again] })] });
   } else for (const e of hidden.slice(0, 1)) {
-    const thief = e.who[0]!.person, vars: Vars = { ...p.who('p', thief), v: nth(e, 'victim'), y: String(e.year) }, found = seen(e);
+    const thief = e.who[0]!.person, vars: Facts = { ...p.who('p', thief), v: nth(e, 'victim'), y: inYear(e.year) }, found = seen(e);
     const blamed = p.w.events.find((x) => x.type === 'false-accusation' && x.causes.some((c) => c.kind === 'event' && c.event === e.id));
     if (blamed) opts.push({ s: 6.5, line: () => [p.say('true', 'theft.blamed', { ...vars, x: nth(blamed, 'accused') }, { events: [e, blamed] })] });
-    else if (found && found.year > e.year) opts.push({ s: 5, line: () => [p.say('true', 'theft.seen', { ...vars, gap: years(found.year - e.year), g: nth(found, 'finder'), k: r(found, 'keeper') === thief ? undefined : nth(found, 'keeper'), own: r(found, 'keeper') === thief ? vars['phis'] : undefined }, { events: [e, found] })] });
+    else if (found && found.year > e.year) opts.push({ s: 5, line: () => [p.say('true', 'theft.seen', { ...vars, gap: years(found.year - e.year), g: nth(found, 'finder'), k: r(found, 'keeper') === thief ? undefined : nth(found, 'keeper'), own: only(true, r(found, 'keeper') === thief) }, { events: [e, found] })] });
     else if (!found) opts.push({ s: 5.6, line: () => [p.say('true', p.now - e.year > 15 ? 'theft.hidden' : 'theft.recent', vars, { events: [e] })] });
   }
   if (f.blood) {
-    const e = f.blood.event, cite = { events: f.blood.path }, vars: Vars = { y: String(e.year), true: called(p, t), fa: e.data['a'] === undefined ? undefined : String(e.data['a']), fb: e.data['b'] === undefined ? undefined : String(e.data['b']), p: nth(e, 'killer'), v: nth(e, 'victim') ?? nth(e, 'blamed') };
+    const e = f.blood.event, cite = { events: f.blood.path }, house = (x: unknown): Fact | undefined => (x === undefined ? undefined : { is: 'surname', name: String(x) }), vars: Facts = { y: inYear(e.year), true: called(p, t), fa: house(e.data['a']), fb: house(e.data['b']), p: nth(e, 'killer'), v: nth(e, 'victim') ?? nth(e, 'blamed') };
     if (e.type === 'murder' && !e.data['hidden']) opts.push({ s: 7.5, at: e.year, line: () => [p.say('true', 'blood.murder', vars, cite)] });
-    else if (e.type === 'war' && Number(e.data['deaths']) > 0) opts.push({ s: 7.6, at: e.year, line: () => [p.say('true', 'blood.war', { ...vars, n: num(Number(e.data['deaths'])) }, cite)] });
+    else if (e.type === 'war' && Number(e.data['deaths']) > 0) opts.push({ s: 7.6, at: e.year, line: () => [p.say('true', 'blood.war', { ...vars, n: number(Number(e.data['deaths'])) }, cite)] });
     else if (e.type === 'feud') opts.push({ s: 6, at: e.year, line: () => [p.say('true', 'blood.feud', vars, cite)] });
     else if (e.type === 'scapegoat') opts.push({ s: 6.2, at: e.year, line: () => [p.say('true', 'blood.scapegoat', vars, cite)] });
   }
@@ -331,46 +325,43 @@ function also(p: Pen, f: Facts, most: number): Dated[] {
     if (!cause) continue;
     // The sea brings things back, and spades find them.
     const up = life.find((x) => x.type === 'find' && x.data['why'] !== 'visiting' && x.id > e.id);
-    opts.push({ s: 4.8, line: () => [p.say('true', 'cast', { ...p.who('p', e.who[0]!.person), y: String(e.year), n: num(Number(cause.data['deaths'])), died: diedOf(cause), threw: threw(e), true: called(p, t) }, { events: [e, cause] }), up ? p.say('true', 'back', { g: nth(up, 'finder'), gy: String(up.year) }, { events: [up] }) : null] });
+    opts.push({ s: 4.8, line: () => [p.say('true', 'cast', { ...p.who('p', e.who[0]!.person), y: inYear(e.year), n: number(Number(cause.data['deaths'])), died: { is: 'died', of: cause.type, name: cause.type === 'plague' ? String(cause.data['name']) : null }, threw: { is: 'cast', how: String(e.data['how']) }, true: called(p, t) }, { events: [e, cause] }), up ? p.say('true', 'back', { g: nth(up, 'finder'), gy: inYear(up.year) }, { events: [up] }) : null] });
   }
   const grave = life.find((e) => e.type === 'thing-end' && e.data['how'] === 'grave');
   if (grave) {
     const up = life.find((e) => e.type === 'find' && e.id > grave.id);
-    opts.push({ s: 4.4, line: () => [p.say('true', up && up.year > grave.year ? 'grave.up' : 'grave', { ...p.who('p', grave.who[0]!.person), y: String(grave.year), gap: up ? years(up.year - grave.year) : undefined }, { events: up ? [grave, up] : [grave] })] });
+    opts.push({ s: 4.4, line: () => [p.say('true', up && up.year > grave.year ? 'grave.up' : 'grave', { ...p.who('p', grave.who[0]!.person), y: inYear(grave.year), gap: up ? years(up.year - grave.year) : undefined }, { events: up ? [grave, up] : [grave] })] });
   }
   const quarrels = life.filter((e) => e.type === 'thing-quarrel'), won = quarrels.filter((e) => e.data['won']).length;
-  if (quarrels.length > 2) opts.push({ s: 3.6 + quarrels.length * 0.15, line: () => [p.say('true', 'quarrel', { times: times(quarrels.length), won: won === 0 ? 'Nobody got it that way' : `It changed houses ${won === 1 ? 'once' : times(won)} that way` }, { events: quarrels })] });
+  if (quarrels.length > 2) opts.push({ s: 3.6 + quarrels.length * 0.15, line: () => [p.say('true', 'quarrel', { times: { is: 'times', n: quarrels.length }, won: { is: 'won', n: won } }, { events: quarrels })] });
   const fresh = f.finds.filter((e) => !e.data['known']).length;
-  if (f.finds.length > 3 && fresh > 1) opts.push({ s: 3.4 + f.finds.length * 0.12, line: () => [p.say('true', fresh === f.finds.length ? 'again.all' : 'again', { n: num(f.finds.length), k: num(fresh), different: new Set(f.finds.map((e) => e.who[0]!.person)).size === f.finds.length ? 'different' : undefined }, { events: f.finds })] });
+  if (f.finds.length > 3 && fresh > 1) opts.push({ s: 3.4 + f.finds.length * 0.12, line: () => [p.say('true', fresh === f.finds.length ? 'again.all' : 'again', { n: number(f.finds.length), k: number(fresh), different: only(true, new Set(f.finds.map((e) => e.who[0]!.person)).size === f.finds.length) }, { events: f.finds })] });
   const woke = life.filter((e) => e.type === 'thing-woke');
-  if (woke.length > 2) opts.push({ s: 3 + woke.length * 0.08, line: () => [p.say('true', 'woke', { woke: TRUTHS[t.kind]!.woke, n: num(woke.length) }, { events: woke })] });
+  if (woke.length > 2) opts.push({ s: 3 + woke.length * 0.08, line: () => [p.say('true', 'woke', { woke: { is: 'woke', kind: t.kind }, n: number(woke.length) }, { events: woke })] });
   const price = life.find((e) => e.type === 'blackmail');
-  if (price) opts.push({ s: 5.2, line: () => [p.say('true', 'squeezed', { p: nth(price, 'blackmailer'), q: nth(price, 'squeezed'), y: String(price.year) }, { events: [price] })] });
+  if (price) opts.push({ s: 5.2, line: () => [p.say('true', 'squeezed', { p: nth(price, 'blackmailer'), q: nth(price, 'squeezed'), y: inYear(price.year) }, { events: [price] })] });
   const debt = life.find((e) => e.type === 'seizure');
-  if (debt) opts.push({ s: 2.6, line: () => [p.say('true', 'seized', { p: nth(debt, 'lender'), q: nth(debt, 'debtor'), y: String(debt.year), gap: Number(debt.data['years']) > 0 ? years(Number(debt.data['years'])) : undefined }, { events: [debt] })] });
+  if (debt) opts.push({ s: 2.6, line: () => [p.say('true', 'seized', { p: nth(debt, 'lender'), q: nth(debt, 'debtor'), y: inYear(debt.year), gap: Number(debt.data['years']) > 0 ? years(Number(debt.data['years'])) : undefined }, { events: [debt] })] });
   // The best of it, in the order in which it happened.
   const at = (l: Line): number => Math.min(...l.events.map((id) => p.event(id)).filter((e) => e.type !== 'input').map(when));
   return opts.sort((a, b) => b.s - a.s).slice(0, most).map((o) => ({ o, lines: some(...o.line()) })).filter((x) => x.lines.length > 0).map(({ o, lines }) => ({ at: o.at ?? at(lines[0]!), lines })).sort((a, b) => a.at - b.at);
 }
-const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
-const threw = (e: TrueEvent): string => ({ buried: 'buried it', sunk: 'threw it into the sea', burned: 'burned it' })[String(e.data['how'])]!;
-const diedOf = (e: TrueEvent): string => (e.type === 'plague' ? `died of ${String(e.data['name'])}` : { storm: 'died in a storm', famine: 'starved', 'boat-lost': 'drowned' }[e.type as string]!);
 
 /** Where it is at the end, or how it ended. */
-function ending(p: Pen, f: Facts): Line[] {
-  const t = f.t, w = p.w;
-  const dry = t.place !== null && ['lying', 'common'].includes(t.state) && !WATER.includes(p.w.places[t.place]!.kind), stays = p.line('voice', dry ? TRUTHS[t.kind]!.stays : TRUTHS[t.kind]!.away ?? TRUTHS[t.kind]!.stays);
+function ending(p: Pen, f: Life): Line[] {
+  const t = f.t, w = p.w, k = truthOf(p, t);
+  const dry = t.place !== null && ['lying', 'common'].includes(t.state) && !WATER.includes(p.w.places[t.place]!.kind), stays = p.line('voice', dry ? k.stays : k.away ?? k.stays);
   if (!f.first) return some(stays, w.over === null ? null : p.say('voice', 'gone.after', {}, {}, true));
   const last = p.event(t.last ?? t.found!), who = last.who[0]?.person, spot = p.place(t.place);
-  const vars: Vars = { ...(who === undefined ? {} : p.who('p', who)), y: String(last.year), span: years(last.year - f.left.year), spot, the: trueName(t).replace(/^an? /, 'the ') }, cite = { events: [f.left, last] };
+  const vars: Facts = { ...(who === undefined ? {} : p.who('p', who)), y: inYear(last.year), span: years(last.year - f.left.year), spot, the: trueName(t) }, cite = { events: [f.left, last] };
   if (t.state === 'gone') {
-    return some(p.say('true', `end.${last.data['how']}` as 'end.broke', vars, cite));
+    return some(p.say('true', `end.${last.data['how']}`, vars, cite));
   }
   const dead = w.over === null ? null : p.say('voice', 'gone.after', {}, {}, true);
   if (w.over === null && t.state === 'held') { const h = w.households[t.holder!]; 
     // Whoever got it not long ago knows very well that it was not always there.
     const moved = Math.max(...f.life.filter((e) => ['find', 'theft', 'seizure', 'blackmail'].includes(e.type) || (e.type === 'thing-quarrel' && e.data['won'])).map((e) => e.year));
-    return some(h ? p.say('true', 'end.held', { ...p.who('k', h.head, p.now), always: p.now - moved >= 25 ? 'always' : undefined }, cite) : null, stays);
+    return some(h ? p.say('true', 'end.held', { ...p.who('k', h.head, p.now), always: only(true, p.now - moved >= 25) }, cite) : null, stays);
   }
   if (w.over === null && t.state === 'common') return some(p.say('true', t.place === null ? 'end.elder' : 'end.stands', vars, cite), stays);
   if (t.state === 'buried') return some(p.say('true', 'end.buried', vars, cite), stays, dead);
@@ -380,13 +371,13 @@ function ending(p: Pen, f: Facts): Line[] {
 }
 
 /** What else came of it and how it ended, in the order in which it happened. */
-function rest(p: Pen, f: Facts, most: number): Line[] {
+function rest(p: Pen, f: Life, most: number): Line[] {
   const told = also(p, f, most), end = ending(p, f), last = f.t.state === 'gone' ? p.event(f.t.last!) : null;
   if (!last) return [...told.flatMap((x) => x.lines), ...end];
   const before = told.filter((x) => x.at <= when(last)), after = told.filter((x) => x.at > when(last));
   // A rule that was told above and went on without it.
   const c = p.w.over !== null ? undefined : f.customs.find((x) => x.begun <= last.year && (x.ended ?? p.now) > last.year + 1 && before.some((b) => b.lines.some((l) => l.events.includes(x.event))));
-  const outlived = c && p.say('true', 'end.outlived', { over: years((c.ended ?? p.now) - last.year), custom: c.kind === 'religion' ? 'faith' : c.kind === 'holiday' ? 'feast' : 'rule' }, { events: [last, c.event], versions: [c.founding] });
+  const outlived = c && p.say('true', 'end.outlived', { over: years((c.ended ?? p.now) - last.year), custom: { is: 'sort', of: c.kind } }, { events: [last, c.event], versions: [c.founding] });
   // The next thing has to be the next thing: nothing else on this page may lie between the two, and no rule may have gone on all the while.
   const next = Math.floor(after[0]?.at ?? 0), more = [...f.printed.map((x) => x.issue * 100), ...f.printed.flatMap((x) => { const v = p.version(x.version); return v ? chainOf(p, v).map((y) => y.year) : []; }), ...f.customs.map((x) => x.begun)];
   const quiet = next > last.year && !more.some((y) => y > last.year && y < next) && !f.customs.some((x) => x.begun <= last.year && (x.ended ?? p.now) > last.year);
@@ -395,21 +386,19 @@ function rest(p: Pen, f: Facts, most: number): Line[] {
 }
 
 /** What the village called it, from the first name in print to the last. */
-function names(p: Pen, f: Facts): string {
-  const all = [...new Set(f.printed.flatMap((x) => (x.lore ? [x.lore.name] : [])))].map((n) => `the ${n}`);
-  if (all.length === 0) {
-    if (!f.first) return 'Never found';
-    const called = objectKind(f.t.kind)!.readings.map((x) => x.name), has = (lines: readonly string[]): boolean => lines.some((l) => called.some((n) => l.includes(n)));
-    // Its own story may only have asked what it was.
-    if (p.issues.some((x) => x?.stories.some((y) => has([y.headline, ...y.paragraphs])))) return 'Named only in passing';
-    if (p.issues.some((x) => x?.items.some((y) => has(y.lines)))) return f.printed.length > 0 ? 'Named only in the small print' : 'Only in the small print';
-    return f.printed.length === 0 && p.issues.some((x) => inSmallPrint(x, f, p)) ? 'Only in the small print' : 'Never named in the paper';
-  }
-  return 'In print: '.concat(all.length === 1 ? all[0]! : all.length === 2 ? `${all[0]}, later ${all[1]}` : `${all[0]}, then ${all.slice(1, -1).join(', then ')}, and in the end ${all.at(-1)}`);
+function names(p: Pen, f: Life): Extract<Kicker, { is: 'left' }>['names'] {
+  const all = [...new Set(f.printed.flatMap((x) => (x.lore ? [x.lore.name] : [])))];
+  if (all.length > 0) return all;
+  if (!f.first) return 'not-found';
+  const called = objectKind(f.t.kind)!.readings.map((x) => p.L.names.reading(f.t.kind, x.key)), has = (lines: readonly string[]): boolean => lines.some((l) => called.some((n) => l.includes(n)));
+  // Its own story may only have asked what it was.
+  if (p.issues.some((x) => x?.stories.some((y) => has([y.headline, ...y.paragraphs])))) return 'in-passing';
+  if (p.issues.some((x) => x?.items.some((y) => has(y.lines)))) return f.printed.length > 0 ? 'named-in-small-print' : 'only-small-print';
+  return f.printed.length === 0 && p.issues.some((x) => inSmallPrint(x, f, p)) ? 'only-small-print' : 'never-named';
 }
 
-export function thingEntry(p: Pen, f: Facts, full: boolean): Entry {
-  const k = TRUTHS[f.t.kind]!, blocks: Block[] = [];
+export function thingEntry(p: Pen, f: Life, full: boolean): Entry {
+  const k = truthOf(p, f.t), blocks: Block[] = [];
   blocks.push(...text(...finding(p, f, full)));
   if (f.first && full) {
     if (f.printed.length > 0) blocks.push({ type: 'rows', rows: rows(p, f).map(({ from, to, headline, lines }) => ({ from, to, headline, lines })) });
@@ -419,14 +408,13 @@ export function thingEntry(p: Pen, f: Facts, full: boolean): Entry {
   } else if (f.first) {
     (blocks[0] as { lines: Line[] }).lines.push(...rest(p, f, 1));
   } else (blocks[0] as { lines: Line[] }).lines.push(...ending(p, f));
-  return { id: `thing-${f.t.id}`, mark: String(f.issue), kicker: `Left at ${p.place(f.left.place)}, year ${f.left.year}. ${names(p, f)}`, title: p.line('true', k.head, { events: [f.left] }), blocks, brief: !full || !f.first };
+  return { id: `thing-${f.t.id}`, mark: String(f.issue), kicker: p.kicker({ is: 'left', place: f.left.place!, year: f.left.year, names: names(p, f) }), title: p.line('true', k.head, { events: [f.left] }), blocks, brief: !full || !f.first };
 }
 
 /** Where it was left, and where it is now if that is somewhere else. */
-export function thingMarks(f: Facts): MapMark[] {
-  const label = String(f.issue), entry = `thing-${f.t.id}`, name = theThing(f.t), out: MapMark[] = [];
-  if (f.left.place !== null) out.push({ place: f.left.place, label, entry, says: `You left ${trueName(f.t)} here` });
-  if (f.first && f.t.place !== null && f.t.state !== 'gone' && f.t.place !== f.left.place) out.push({ place: f.t.place, label, hollow: true, entry, says: `${cap(name)} is here now` });
+export function thingMarks(p: Pen, f: Life): MapMark[] {
+  const label = String(f.issue), entry = `thing-${f.t.id}`, out: MapMark[] = [];
+  if (f.left.place !== null) out.push({ place: f.left.place, label, entry, says: p.label({ is: 'left', kind: f.t.kind }) });
+  if (f.first && f.t.place !== null && f.t.state !== 'gone' && f.t.place !== f.left.place) out.push({ place: f.t.place, label, hollow: true, entry, says: p.label({ is: 'now', kind: f.t.kind }) });
   return out;
 }
-export { customName };

@@ -1,6 +1,6 @@
 import type { TrueEvent, WorldState } from '../engine/types.ts';
 import { lifeLines, lives } from './lives.ts';
-import { causesText, describe, SEASONS } from './words.ts';
+import { causesText, describe, SEASONS } from '../lang/en/report/words.ts';
 
 /** Weight of an event plus the weight of what grew out of it. */
 export function importance(w: WorldState, e: TrueEvent): number {

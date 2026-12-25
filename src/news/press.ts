@@ -8,6 +8,7 @@ import { MOST } from './things.ts';
 import type { Archive, Issue, Story } from './types.ts';
 import { chooseEditor, paperFor, temper } from './voice.ts';
 import { Desk, hash } from './write.ts';
+import type { Language } from '../lang/language.ts';
 
 export const ISSUES = 10;
 export const YEARS_PER_ISSUE = 100;
@@ -17,14 +18,14 @@ export const newArchive = (): Archive => ({ used: {}, printed: [], versions: {},
  * Print the issue for the century that has just ended. The world must stand at the end of
  * year `issue` x 100. The world is only read; the archive is updated. Null if nobody is left to print it.
  */
-export function printIssue(w: WorldState, archive: Archive, issue: number): Issue | null {
+export function printIssue(w: WorldState, archive: Archive, issue: number, L: Language): Issue | null {
   const year = issue * YEARS_PER_ISSUE;
   if (w.census.length !== year && w.over === null) throw new Error(`The world is at year ${w.census.length}, not ${year}`);
   const editor = w.over === null ? chooseEditor(w, year) : null;
   if (!editor) return null;
-  const v = survey(w, year, editor);
+  const v = survey(w, year, editor, L);
   const voice = temper(v, archive);
-  const desk = new Desk(v, archive, issue, voice, { village: w.village, island: w.island, faith: faithName(v), when: undefined });
+  const desk = new Desk(v, archive, issue, voice, { village: L.names.village(w.village), island: L.names.island(w.island), faith: faithName(v) });
   const paper = paperFor(v, desk);
 
   const quoted = new Set<Id>([editor.id]);
@@ -85,7 +86,7 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     // A rule can outlive the story behind it. The finale has to say what both were.
     if (s.kind === 'custom') { const c = w.customs[s.custom]!; remember(w, archive, c.founding); remember(w, archive, c.story); }
   }
-  return { number: issue, year, village: w.village, island: w.island, paper, stories, items };
+  return { number: issue, year, village: L.names.village(w.village), island: L.names.island(w.island), paper, stories, items };
 }
 
 /** Keep a version, and all it grew from. Copies, since the world goes on changing its own. */
@@ -104,20 +105,20 @@ export const openPress = (seed: number, inputs: readonly PlayerInput[] = []): Pr
  * Move at most this many years towards the next issue, and print it on arrival. True once it is printed.
  * Small steps let a slow phone keep answering its buttons. The history is the same either way.
  */
-export function advance(p: Press, years: number): boolean {
+export function advance(p: Press, years: number, L: Language): boolean {
   const n = p.issues.length + 1, due = n * YEARS_PER_ISSUE;
   p.reached = Math.min(due, p.reached + years);
   runThrough(p.world, p.reached);
   if (p.reached < due) return false;
-  p.issues.push(printIssue(p.world, p.archive, n));
+  p.issues.push(printIssue(p.world, p.archive, n, L));
   return true;
 }
-export function nextIssue(p: Press): Issue | null {
-  advance(p, YEARS_PER_ISSUE);
+export function nextIssue(p: Press, L: Language): Issue | null {
+  advance(p, YEARS_PER_ISSUE, L);
   return p.issues.at(-1)!;
 }
-export function printAll(seed: number, inputs: readonly PlayerInput[] = []): (Issue | null)[] {
+export function printAll(seed: number, L: Language, inputs: readonly PlayerInput[] = []): (Issue | null)[] {
   const p = openPress(seed, inputs);
-  while (p.issues.length < ISSUES) nextIssue(p);
+  while (p.issues.length < ISSUES) nextIssue(p, L);
   return p.issues;
 }

@@ -4,8 +4,7 @@ import { accountOf } from '../src/engine/memory/claims.ts';
 import { work } from '../src/engine/systems/land.ts';
 import { BAD_DEEDS } from '../src/engine/memory/claims.ts';
 import { chainOf, legends, legendText, traceable, verdict } from '../src/report/legend.ts';
-import { whyText } from '../src/report/tell.ts';
-import { full } from '../src/report/words.ts';
+import { full, whyText } from './en.ts';
 
 const worlds = [1, 2, 3, 6].map((s) => runThrough(createWorld(s), 700));
 

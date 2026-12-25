@@ -1,7 +1,7 @@
 /** Following one person: what they did, how they ended, and what was made of them later. */
 import type { Id, TrueEvent, Version, WorldState } from '../engine/types.ts';
-import { tell } from './tell.ts';
-import { brief, capital, describe, full, list, num, span, traitText } from './words.ts';
+import { tell } from '../lang/en/report/tell.ts';
+import { brief, capital, describe, full, list, num, span, traitText } from '../lang/en/report/words.ts';
 
 /** Roles in which a person is only a bystander or a name on a list. */
 const PASSIVE = new Set(['founder', 'wronged', 'gossip', 'orphan', 'father', 'mother', 'child', 'parent', 'dead', 'heir', 'borrower', 'loved', 'other', 'survivor', 'last', 'last-knower', 'side-a', 'side-b']);
