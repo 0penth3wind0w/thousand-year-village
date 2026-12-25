@@ -22,7 +22,7 @@ back, opening a link, a damaged save, a save of another engine, full storage and
 1280 pixels in four voices (plain, pious, festive, fearful). A finished game opened from a link shows its finale after
 about 2 seconds. **Not checked:** a real phone, Safari, Firefox (for this stage), a screen reader.
 
-Finales read whole: 33006, 42007, 42090, 44310, 50011, 50027, 50033, 50041, 50052, 52003, 52019, 52031, 52044, 52058, 43001 (dies
+Finales read whole: 33006, 42007, 42090, 44310, 50011, 50027, 50033, 50041 (nothing left), 50052, 52003, 52019, 52031, 52044, 52058, 43001 (dies
 out in 616), 43105 (nothing left) and 51342 (nothing left, dies out in 497). The best are in README.md.
 
 ## Stage 4: the object the player leaves
