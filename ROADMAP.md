@@ -1,7 +1,7 @@
 # Roadmap
 
 Done: Stage 1 (simulation), Stage 2 (memory and distortion), Stage 3 (the newspaper), Stage 4 (the object the
-player leaves) and Stage 5a (saving, the map and the finale). Next: Stage 5b (art, sound and publishing).
+player leaves), Stage 5a (saving, the map and the finale) and the publishing part of Stage 5b. Next: art and sound.
 
 ## Stage 5a: saving, the map and the finale
 
@@ -180,7 +180,7 @@ Histories change with the engine version, so all examples here only fit 0.11.0.
   big for localStorage.
 - **Keep old engine builds.** A game lasts 10 real days, so each game should load the
   engine version it started with (for example `/engine/0.10.0/`). No migration is needed.
-  `engineOf` reads the version from a save. Hosting the old builds comes with Stage 5b.
+  `engineOf` reads the version from a save. Hosting the old builds comes with the next engine (see Publishing).
 
 ## Known problems
 
@@ -223,6 +223,10 @@ Saving:
   makes the same history but not necessarily the same words in a later edition.
 - "Choose again from here" keeps the issues of the old road in the save, so changing one's mind often makes it bigger.
   When there is no room, those go first, and then there is no going back to them.
+- Saves belong to the address of the site. Villages played from `dist/index.html` on a computer do not appear in the online game,
+  and renaming the repository or the account would lose everybody's. Only the address of a game can be carried over.
+- Safari may delete what a site has saved after seven days of use in which nobody has opened that site. This matters for the timer.
+- GitHub lets browsers keep the page for about ten minutes, so a new edition can arrive a little late.
 - Two tabs that are opened at the same moment in a browser without any village can still found two.
 
 Technical:
@@ -241,9 +245,15 @@ Technical:
   positions from `islandOf` and leave the rest alone. Objects have no pictures yet. Every voice has its own look, and
   the finale a sixth one.
 - **Sound.** There is none. It must be off until the player asks for it, and the game must lose nothing without it.
-- **Publishing.** The page is one file and needs no server. Each game has to be able to load the engine it began with, so
-  old builds must stay where they were (for example `/engine/0.11.0/`). Until then a save from another engine can be read
-  but not continued.
+- **Publishing: ready.** `.github/workflows/check.yml` puts `dist` online with GitHub Pages after every push to main that passes
+  the checks, at https://0penth3wind0w.github.io/thousand-year-village/. In the repository's settings the source under Pages
+  has to be "GitHub Actions". Checked before the first publication: whole games to the last page in Chromium as a phone and in
+  WebKitGTK (the engine of Safari), a village begun in the build before this one, and that a request to elsewhere is refused.
+  **Not checked:** a real phone.
+- **To do before the engine changes, not now:** each game has to be able to load the engine it began with. Take the last build of
+  the old engine (from its commit), keep it in the repository so that it goes online as `/engine/0.11.0/`, and let the page
+  send a frozen village or an old link there. Saves belong to the whole site, so the old page finds the same ones. Until
+  0.11.0 is replaced there is no older save that could need this.
 
 ### After the first test version is online: the real-day timer
 The owner left the choice open, and this is what was chosen (reasons in DECISIONS.md). It is not built.

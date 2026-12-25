@@ -3,6 +3,18 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## Stage 5b, part 1: publishing
+- **GitHub Pages, and the repository is public.** Both were chosen by the owner. Cloudflare Pages was the first plan, but its
+  documentation now sends new projects to Cloudflare Workers. GitHub Pages needs no second account, and is free only for
+  public repositories.
+- **What goes online is the build that passed the tests**, in the same workflow, and only from main. The build is not kept in the
+  repository.
+- **The page forbids itself every outside request.** "No tracking" is then a rule the browser enforces and not a promise. It
+  stands in the page because GitHub Pages cannot send headers, and so it also holds for the file opened from a disk.
+  GitHub itself logs the network addresses of visitors, which the game cannot change.
+- **`fonts.txt` goes online beside the page**, because the licence of the fonts asks for it.
+- **Old engine builds are not hosted yet.** There are no saves from before 0.11.0, so there is nothing to host.
+
 ## The real-day timer (decided, not built)
 - **Two paces, picked when a village is founded.** One paper a day is the idea of the game: the player has to wait to see
   what became of a thing, and cannot take it back. But somebody who forgets to come back never sees the finale, so reading

@@ -12,8 +12,9 @@ leaves) and 5a (saving, the map and the finale) are done.** Engine 0.11.0. A sta
 choices on a map of the island, saves itself in the browser, and ends with "Corrections": the true history beside the
 villagers' version.
 
-**Next is Stage 5b: art, sound and publishing.** It is described in ROADMAP.md. Do not start it, or build the real-day
-timer, until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
+**Stage 5b is under way, in two parts.** Part 1, publishing, is ready: every push to main that passes the checks goes online
+with GitHub Pages. Part 2, art and sound, is described in ROADMAP.md. Do not start it until the owner has tried the game on a
+phone and says so. Do not build the real-day timer until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
 known problems and DECISIONS.md for why things are as they are.
 
 ## Rules
@@ -52,6 +53,11 @@ known problems and DECISIONS.md for why things are as they are.
   shows place names and what the player left, and nothing else.
 - A save keeps every printed issue word for word. A saved issue is never printed again from the recipe. Opening a link
   never changes a save. A save that cannot be used is explained, never thrown away without asking.
+- The page makes no request to anywhere. The build writes a rule into it (`rules` in `vite.config.ts`) with which the browser
+  refuses any. Pictures have to be `data:` or drawn. Sound made in the page works, but a sound file needs `media-src` there.
+- Never rename the repository or move the game to another address without asking the owner. Saves belong to the address,
+  and everybody would lose their villages.
+- Before `ENGINE_VERSION` is raised, the last build of the old engine has to be kept online (see Publishing in ROADMAP.md).
 - Changing what a save looks like means a new `format` in `src/save/pages.ts` and code that still reads the old one.
 - Fragments are hand-written whole sentences with specific details and dry humor. No generic
   fantasy prose and no em dashes. Never state a fact the world does not hold (a number of
@@ -105,7 +111,7 @@ known problems and DECISIONS.md for why things are as they are.
   voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/cli/`: thin wrappers.
 - `docs/`: plans.
-- `.github/workflows/check.yml`: type check, tests and build on every pull request.
+- `.github/workflows/check.yml`: type check, tests and build on every pull request. On main it then publishes `dist`.
 
 To add an object: one entry in `objects.ts`, one in `bank/objects/`, one hint, one in `src/finale/bank/objects.ts`, and its
 forbidden words in `tests/check-paper.ts`. The tests say what is missing. Then run `npm run objects`.
