@@ -1,5 +1,8 @@
 # Traditional Chinese for Taiwan (zh-Hant)
 
+**Finished.** Every line exists (6,501 in the paper, the last page and the visits, as many as in English, slot by slot), the page offers it, and it saves. What follows is for whoever
+changes or adds a line. What a native reader should look at first is at the end.
+
 For whoever writes the Chinese game. The steps, the files and the commands are in CLAUDE.md under "Translating a language". Decisions about
 Chinese go here, at the end, and not into DECISIONS.md, because three languages are written at the same time.
 
@@ -122,3 +125,39 @@ Kinds of line, the same in every language: `true` lines may only say what the En
 - **No character that is also a word at the edge of a name.** 札喬可說 could be read as "but says", 澤伊爾能節 as "can". 可, 能, 肯, 曾, 和, 孫, 湯 and 春 are gone from the table. So are combinations that mean something else in Taiwan: 阿拉, 阿達, 歐巴, 達賴.
 - **A name of one syllable gets two characters** (林恩, not 林), since the given name stands alone from the second time on.
 - **石滬 and 水圳** for the stone fish-traps and the watering ditches: both are words that people in Taiwan have for exactly these.
+- **A byname has no 的**, and nothing after an age gets one twice: 28歲的火爆莎妲, not 28歲的火爆的莎妲. "Dusty" is 灰頭髮, because 灰撲撲 before 克 made the word for playing cards.
+- **Rules**: what is forbidden is 不可以…的規矩, what has to be done is only …的規矩 (到沉默證人面前許下承諾的規矩), without 人人都要. A closed place is 鰻淺灘的禁令, and nobody 踏進 it (some are wells): 誰都不可以到雙子井去. Stones are 雲雀壟的立石.
+- **`{short}`**, what a thing looks like in a few words, has no comma inside, so that it can stand in the middle of any sentence.
+- **Names of things can end in 了 or look like a verb** (沉不了, 光會瞪, 過來過來). So no 了 straight after `{name}`, and no `{name}` where it would be read as what somebody does.
+- An object that was stolen or seized is called by what the village calls it (`names.item` knows the readings as well as the heirlooms).
+- A person in the name of a paper or a faith goes by the given name alone. Pious papers named after a faith end in 見證 or 明燈: `keepsTitle` in `news/holes.ts` knows them by that. A new ending has to be added there.
+- **唸** for reading aloud, reciting and nagging. 念 only in 想念, 懷念, 紀念, 念頭, 觀念.
+- The first year is 元年春天 in the stories of the landing, and 1年 on the last page, where years stand in a column.
+- Not `{a}家` or `{b}家` when it may be a family already (芮爾農家家): 屋裡, 那邊 or 他們家. A test looks for 家家 after a name.
+- Not `{a}…，{a}…` in one sentence. Chinese drops the second one.
+- Numbers: years, ages and the number of an issue in figures. How many people, eggs, days or years later in characters. In the texts of the page, figures wherever something is counted on screen (第3個世紀，共10個).
+- The gnome is 他 in its own lines, since what makes them funny is that somebody is there, and 它 in the lines all objects share.
+- 滿月 where English has a christening, 辦桌 and 大鬧熱 for the festive paper, 阿嬤 for "your own grandmother". No temples and no gods of ours: the faiths of the island are its own.
+- The legal voice is the only one with 壹 and 公文 words (逾期, 故為事實, 恕不接受).
+- `rules.ts` holds what would give an object away and common slips, `simplified.ts` the characters that are simplified or written otherwise in Taiwan, `words.test.ts` looks for them in every file of the language, and `deep.ts` reads whole
+  villages: doubled words, who may speak today, years that run ahead, and whether each true line names only those who were there.
+- The shared check in `tests/lang/sample.ts` says "gives the finder away" for a few villages in a hundred that are right (97002, 97059, 97068, 97099, 98016, 98028). It asks who is credited in the memories of the living, while a faith
+  or a feast goes on telling a belief that nobody carries any more, and `checkWhole` asks the living of the year 1000 about every issue. The paper cites a belief that names the finder each time, and English prints the same name.
+
+## What a native reader should check first
+Jokes and turns of phrase that were made up here, and that nobody in Taiwan has read yet:
+1. 大概有一個念頭那麼大
+2. 它在想家，而且是往北邊想。
+3. {name}是等到暗掉的，它也就問了那麼一句。
+4. 先是露水，再來是毛毛雨，再來是老人家說的「潤」，我們說的「溼」。
+5. 水圳那件事是他擺平的，到現在還是平的。
+6. 替病人守了九夜。第十夜，換別人到他家來守。
+7. 村裡多了一戶新人家，說穿了，是舊的那一家摔了一次門。
+8. 他們表示可以說，要收費，限屋外。
+9. {people}不用再餵了 (a headline about a famine: is it too hard?)
+10. 肯讀到最後的人，自有好報 (報 for the reward and for the paper)
+11. 和氣日的座位，有過節的人照例排在一起。 (過節 for a grudge and for a feast)
+12. 小心鄰居 as the name of the fearful paper, 一碗水端平 as one of the feuding ones, 大鬧熱 as the festive one
+13. 有幾年，大家得意這件事，比真的去開門還起勁。
+14. 最早蓋的那幾間，現在叫老房子了。 and the other short remarks on the number of people, which come back most often
+15. Bynames that stand often: 板臉, 抬下巴, 瘦竹竿, 早起鳥, 沙色頭
