@@ -21,7 +21,7 @@ export function tidyAnswer(raw: string, first: string, name = first): { text: st
     // Some servers send the end of the thoughts without their beginning.
     .replace(/^[\s\S]*<\/think(?:ing)?>/i, '').replace(HIDDEN, '').trim();
   // Some write the name in front, as in a play: the whole of it or a part, and nothing else.
-  const cue = /^\**([\p{L}\p{M} \u30fb\u00b7'\u2019-]{1,60})\**\s*[:\uff1a]\**\s*/u.exec(s), whole = cue?.[1]!.trim() ?? '', [called, ...more] = whole.split(' ');
+  const cue = /^\**([\p{L}\p{M} \u30fb\u00b7\u2027'\u2019-]{1,60})\**\s*[:\uff1a]\**\s*/u.exec(s), whole = cue?.[1]!.trim() ?? '', [called, ...more] = whole.split(' ');
   if (cue && (whole === name || whole === first || (called === first && more.every((x) => x === 'the' || /^\p{Lu}/u.test(x))))) s = s.slice(cue[0].length);
   // In a Chinese or Japanese story the name may stand before the opening mark with nothing between them.
   else for (const x of [name, first]) if (new RegExp(`^${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\u300c[^\u300c\u300d]*\u300d$`, 'u').test(s)) { s = s.slice(x.length); break; }
