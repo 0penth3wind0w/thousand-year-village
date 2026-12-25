@@ -35,7 +35,9 @@ export interface MapOptions {
   /** Places that can be chosen, and get a ring like the ones in the list, and a wide area to press. */
   offered?: readonly Id[];
 }
-export interface Drawing { island: Island; shapes: Shape[]; width: number; height: number }
+/** `box` is the part of the plane to show. It begins a little above the sea, for the discs of the northernmost place. */
+export interface Drawing { island: Island; shapes: Shape[]; width: number; height: number; box: string }
+const ABOVE = 16;
 
 export function drawIsland(seed: number, places: readonly Ground[], village: string, options: MapOptions = {}): Drawing {
   const island = islandOf(seed, places, village), offered = new Set(options.offered ?? []);
@@ -45,7 +47,11 @@ export function drawIsland(seed: number, places: readonly Ground[], village: str
   ];
   for (const s of island.spots) {
     const p = places[s.place]!, [one, two] = nameLines(p.name), can = offered.has(s.place), kids: Shape[] = [];
-    if (can) kids.push({ tag: 'rect', attrs: { class: 'press', x: '-95', y: '-62', width: '190', height: '152', rx: '14' } }, { tag: 'circle', attrs: { class: 'ring', cx: '56', cy: '-6', r: '13' } }, { tag: 'circle', attrs: { class: 'dot', cx: '56', cy: '-6', r: '7' } });
+    if (can) {
+      // As wide as the name, and never over the edge of the page. The ring changes sides there.
+      const half = Math.max(74, Math.max(one.length, two.length) * 9.5), left = Math.max(-half, 4 - s.x), right = Math.min(half, WIDTH - 4 - s.x), cx = String(right < 72 ? -56 : 56);
+      kids.push({ tag: 'rect', attrs: { class: 'press', x: String(left), y: '-62', width: String(right - left), height: '152', rx: '14' } }, { tag: 'circle', attrs: { class: 'ring', cx, cy: '-6', r: '13' } }, { tag: 'circle', attrs: { class: 'dot', cx, cy: '-6', r: '7' } });
+    }
     kids.push(path(SIGNS[p.kind as Exclude<PlaceKind, 'stone'>]), text(0, 42, one, 'name'), text(0, 74, two, 'name'));
     shapes.push({ tag: 'g', attrs: { class: can ? 'spot offered' : 'spot', 'data-place': String(s.place), transform: `translate(${s.x} ${s.y})` }, kids });
   }
@@ -56,17 +62,18 @@ export function drawIsland(seed: number, places: readonly Ground[], village: str
     const s = island.spots.find((x) => x.place === place);
     if (!s) continue;
     const each = marks.length > 4 ? 34 : 42;
-    shapes.push({ tag: 'g', attrs: { class: 'marks', transform: `translate(${s.x - ((marks.length - 1) * each) / 2} ${s.y - 46})` }, kids: marks.map((m, i): Shape => ({
+    const wide = (marks.length - 1) * each, x = Math.max(22, Math.min(WIDTH - 22 - wide, s.x - wide / 2));
+    shapes.push({ tag: 'g', attrs: { class: 'marks', transform: `translate(${x} ${s.y - 46})` }, kids: marks.map((m, i): Shape => ({
       tag: 'g', attrs: { class: m.hollow ? 'mark hollow' : 'mark', transform: `translate(${i * each} 0)` },
       kids: [{ tag: 'circle', attrs: { r: '19' } }, text(0, 8, m.label, 'number')],
     })) });
   }
-  return { island, shapes, width: WIDTH, height: HEIGHT };
+  return { island, shapes, width: WIDTH, height: HEIGHT, box: `0 -${ABOVE} ${WIDTH} ${HEIGHT + ABOVE}` };
 }
 
 /** For reports, tests and looking at it without the page. */
 export function drawingText(d: Drawing, style = ''): string {
   const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const one = (s: Shape): string => `<${s.tag}${Object.entries(s.attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${s.text === undefined ? '' : esc(s.text)}${(s.kids ?? []).map(one).join('')}</${s.tag}>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${d.width} ${d.height}">${style ? `<style>${style}</style>` : ''}${d.shapes.map(one).join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${d.box}">${style ? `<style>${style}</style>` : ''}${d.shapes.map(one).join('')}</svg>`;
 }

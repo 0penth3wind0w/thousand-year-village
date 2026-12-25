@@ -1,5 +1,5 @@
 /** What never came out, and a few headlines looked at again. */
-import { accountOf } from '../engine/memory/claims.ts';
+import { accountOf, DISASTER } from '../engine/memory/claims.ts';
 import type { Id, TrueEvent, Version } from '../engine/types.ts';
 import type { Printed } from '../news/types.ts';
 import { num } from '../news/vars.ts';
@@ -18,7 +18,7 @@ const leadsTo = (e: TrueEvent, id: Id): boolean => e.causes.some((c) => c.kind =
 
 export function secrets(p: Pen, letters: string[], most: number): { entries: Entry[]; marks: MapMark[] } {
   const w = p.w, opts: Secret[] = [], printed = (id: Id): Printed | undefined => p.archive.printed.find((x) => x.roots.includes(id));
-  const out = new Set(w.events.filter((e) => e.type === 'secret-out').flatMap((e) => e.causes.flatMap((c) => (c.kind === 'event' ? [c.event] : []))));
+  const out = { has: (id: Id): boolean => p.out(p.event(id)) };
   const make = (id: string, kicker: string, title: Line | null, ...lines: (Line | null | undefined)[]): Entry | null => (title ? { id, mark: null, kicker, title, blocks: text(...lines), brief: false } : null);
 
   for (const e of w.events) {
@@ -46,7 +46,8 @@ export function secrets(p: Pen, letters: string[], most: number): { entries: Ent
     }
     if (e.type === 'false-accusation' && e.data['what'] !== undefined) {
       const t = r(e, 'thief')!, x = r(e, 'accused')!, a = r(e, 'accuser')!, theft = e.causes.flatMap((c) => (c.kind === 'event' ? [c.event] : []))[0];
-      if (theft !== undefined && out.has(theft)) continue;
+      // It came out, or a visitor saw the thing in the thief's house.
+      if (theft !== undefined && (out.has(theft) || w.events.some((y) => y.type === 'find' && y.data['why'] === 'visiting' && leadsTo(y, theft)))) continue;
       const after = w.events.find((y) => leadsTo(y, e.id) && ['murder', 'beating', 'arson', 'feud', 'war'].includes(y.type) && !(y.type === 'murder' && y.data['hidden'])), led = after && about(p, after.id);
       opts.push({ kind: 'framed', people: [t, x, a], s: 2.6 + (led ? 2.6 : 0) + (printed(e.id) ? 1.4 : 0), entry: (id) => {
         const vars: Vars = { x: mark(x), a: mark(a), t: mark(t), y: String(e.year), what: goods(e) }, cite = { events: [e] };
@@ -60,7 +61,8 @@ export function secrets(p: Pen, letters: string[], most: number): { entries: Ent
       const now = w.over === null ? living(p, c) : 0, mum = p.person(m), affair = e.causes.flatMap((y) => (y.kind === 'event' ? [p.event(y.event)] : [])).find((y) => y.type === 'affair' && y.who.some((z) => z.person === f));
       if (!affair) continue;
       opts.push({ kind: 'child', people: [c, m, f, rep], s: 2.4 + Math.min(3, now / 9) + (w.elder === c ? 1 : 0), entry: (id) => {
-        const vars: Vars = { c: mark(c), chim: child.sex === 'f' ? 'her' : 'him', m: mark(m), f: mark(f), r: mark(rep), y: String(e.year), dy: mum.died === null ? undefined : String(mum.died) }, cite = { events: [e, affair, ...w.events.filter((y) => y.type === 'death' && y.who[0]!.person === m)] };
+        const lived = (x: Id): boolean => (p.person(x).died ?? p.now) >= e.year + 8 && (p.person(x).left ?? p.now) >= e.year + 8;
+        const vars: Vars = { brought: lived(c) && lived(rep) ? 'brought' : undefined, c: mark(c), chim: child.sex === 'f' ? 'her' : 'him', m: mark(m), f: mark(f), r: mark(rep), y: String(e.year), dy: mum.died === null ? undefined : String(mum.died) }, cite = { events: [e, affair, ...w.events.filter((y) => y.type === 'death' && y.who[0]!.person === m)] };
         const entry = make(id, `Year ${e.year}`, p.say('true', 'child.title', vars, cite), p.say('true', 'child.did', vars, cite), p.say('true', 'child.kept', vars, cite), now > 2 ? p.say('true', 'child.now', { ...vars, n: num(now) }, cite) : null);
         return entry && { entry, place: null, says: '' };
       } });
@@ -179,10 +181,10 @@ function wrongLines(p: Pen, v: Version, f: Fault[]): Line[] {
   const first = f[0]!;
   const who = c.because?.who.person ?? (c.act === 'plague' ? c.to?.person : undefined);
   const line = first === 'turned' ? p.say('voice', `title.${c.act}` as 'title.sacrificed')
-    : first === 'marvel' ? p.line('voice', MARVELS[c.marvel!]![0])
+    : first === 'marvel' ? p.marvel(c.marvel!, MARVELS[c.marvel!]![0])
     : first === 'reversed' ? p.say('true', 'wrong.reversed', { a: a === undefined ? undefined : mark(a), b: c.who?.person === undefined ? undefined : mark(c.who.person) }, cite)
     : first === 'swap' || first === 'nameless' ? p.say('true', 'wrong.swap', { a: a === undefined ? undefined : mark(a), b: c.who?.person === undefined ? undefined : mark(c.who.person) }, cite)
-    : first === 'count' ? p.say('true', 'wrong.count', { n: trueCount(p, root) }, cite)
+    : first === 'count' ? p.say('true', 'wrong.count', { n: trueCount(p, root), k: accountOf(p.w, root)!.count! > 1 ? num(accountOf(p.w, root)!.count!) : undefined, bad: DISASTER.has(c.act) || c.act === 'warred' ? 'bad' : undefined }, cite)
     : first === 'omen' ? p.say('voice', 'wrong.omen', { sign: signName(c.because?.sign) })
     : first === 'crime' ? p.say('voice', 'wrong.crime')
     : who !== undefined && !root.who.some((x) => x.person === who) ? p.say('true', `wrong.${first}` as Slot, { x: mark(who) }, { ...cite, not: who }) : p.say('voice', first === 'ended' ? 'title.ended' : 'title.blame');
@@ -198,7 +200,7 @@ function surprise(p: Pen, x: Printed): { s: number; slot: Slot } {
   if (real !== undefined && whos.some((y) => y !== undefined && y !== real)) return { s: 6, slot: 'right.twice' };
   if (gap >= 130) return { s: 3 + gap / 100, slot: 'right.old' };
   if (act === 'ashore') return { s: root.data['what'] === 'ship' ? 3.6 : 3.1, slot: 'right.ashore' };
-  if (act === 'feat') return { s: 3.4, slot: 'right.feat' };
+  if (act === 'feat') return { s: 3.4, slot: r(root, 'loved') === null ? 'right.feat' : 'right.feat-why' };
   if (act === 'sign') return { s: root.type === 'wildfire' ? 0 : 3, slot: 'right.sign' };
   if (act === 'saved' && root.data['enemies']) return { s: 3.2, slot: 'right.saved' };
   return { s: ['fed', 'spared', 'wed'].includes(act) ? 1.4 : 0, slot: 'right.any' };

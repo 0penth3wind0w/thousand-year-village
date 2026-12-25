@@ -1,9 +1,10 @@
 /**
  * What every object truly was. Only the player ever reads this.
  * `what` says what it is for. `near` sets each of the village's readings beside the truth. `woke` follows "it", and
- * `stays` is for one that is still on the island at the end.
+ * `stays` is for one that is still on the island at the end, and `away` takes its place where that would only be so on dry land
+ * and out of doors.
  */
-export interface ObjectTruth { head: string; what: readonly [string, string]; near: Readonly<Record<string, string>>; woke?: string; stays: string }
+export interface ObjectTruth { head: string; what: readonly [string, string]; near: Readonly<Record<string, string>>; woke?: string; stays: string; away?: string }
 
 export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
   umbrella: {
@@ -15,7 +16,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       mouth: 'It does shut on people. That much is fair.',
       flower: 'It opens in the rain and closes when the rain stops. They had watched it carefully, and were right about everything except what it was.',
     },
-    woke: 'opened by itself', stays: 'It is getting wet, which is what it was for.',
+    woke: 'opened by itself', stays: 'It is getting wet, which is what it was for.', away: 'Nobody is standing under it.',
   },
   mirror: {
     head: 'It was a mirror.',
@@ -26,7 +27,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       thief: 'It gives every face back at once, and always has.',
       water: 'It is flat, it is bright, and there is somebody in it. As a guess it deserved better.',
     },
-    stays: 'If it is lying face up, it is full of sky.',
+    stays: 'If it is lying face up, it is full of sky.', away: 'There is nobody in it at the moment.',
   },
   clock: {
     head: 'It was an alarm clock.',
@@ -70,7 +71,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       chick: 'It was not going to grow, and it was not happy. It was painted that way.',
       float: 'As a use for a duck, this cannot be faulted. It floats, and it does look as if it likes company.',
     },
-    woke: 'squeaked', stays: 'It will float, if there is ever anything there to float in.',
+    woke: 'squeaked', stays: 'It will float, if there is ever anything there to float in.', away: 'It was made to float.',
   },
   glasses: {
     head: 'It was a pair of glasses.',
@@ -103,7 +104,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       torch: 'It lights fires, and it does need the sun. It is difficult to find the mistake in this.',
       door: 'Everybody looks at ants with one of these sooner or later. Not everybody is polite to them.',
     },
-    woke: 'set fire to something', stays: 'On dry days it is a danger to the grass.',
+    woke: 'set fire to something', stays: 'On dry days it is a danger to the grass.', away: 'It makes whatever is next to it look more important than it is.',
   },
   musicbox: {
     head: 'It was a music box.',
@@ -202,7 +203,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       horn: 'It works very well. Neighbors have asked people to stop.',
       hill: 'It is orange, and it gets steeper toward the top. They had the essentials.',
     },
-    stays: 'The goats go around it.',
+    stays: 'The goats go around it.', away: 'It is not warning anybody of anything.',
   },
   compass: {
     head: 'It was a compass.',

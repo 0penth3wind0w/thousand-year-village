@@ -65,7 +65,8 @@ function alive(p: Pen, facts: readonly Facts[]): Finale['ending'] {
   const second: Line[] = [];
   if (kept) {
     const cite = { events: [p.event(kept.event)], versions: [kept.story] }, act = duty(p, kept);
-    second.push(...some(kept.moral.kind === 'must-act' ? p.say('true', 'last.rule', { act }, cite) : kept.moral.kind === 'shun-act' ? p.say('true', 'last.ban', { act }, cite) : p.say('true', 'last.feast', { name: kept.moral.name }, cite)));
+    const thing = p.w.things.find((t) => t.id === kept.moral.thing), end = thing?.state === 'gone' ? p.event(thing.last!) : null;
+    second.push(...some(kept.moral.kind === 'must-act' && end ? p.say('true', 'last.rule-gone', { act, it: the(facts.find((f) => f.t === thing)!), gy: String(end.year) }, { ...cite, events: [...cite.events, end] }) : kept.moral.kind === 'must-act' ? p.say('true', 'last.rule', { act }, cite) : kept.moral.kind === 'shun-act' ? p.say('true', 'last.ban', { act }, cite) : p.say('true', 'last.feast', { name: kept.moral.name }, cite)));
   } else if (about) {
     const t = about.t, cite = { events: [about.left, ...(t.last === null ? [] : [t.last])] }, vars: Vars = { it: the(about), spot: p.place(t.place), errand: t.place === null ? undefined : t.state === 'buried' ? 'with a spade' : PASSING[p.w.places[t.place]!.kind] };
     if (t.state === 'held') { const h = p.w.households[t.holder!]; if (h) second.push(...some(p.say('true', 'last.held', { ...vars, ...p.who('k', h.head) }, cite))); }

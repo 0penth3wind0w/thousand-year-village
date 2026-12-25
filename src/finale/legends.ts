@@ -1,4 +1,5 @@
 /** The great stories: what happened, what was told, and the few people in between. Also how it all began, and the rules. */
+import { DISASTER, moralKey } from '../engine/memory/claims.ts';
 import { customKind, customName, tell } from '../report/tell.ts';
 import { capital, describe } from '../report/words.ts';
 import type { Custom, Id, TrueEvent, Version } from '../engine/types.ts';
@@ -7,7 +8,7 @@ import { num } from '../news/vars.ts';
 import { mark, type Vars } from '../news/write.ts';
 import { MARVELS } from './bank/legends.ts';
 import { about, chainOf, type Fault, faults, inClaim, strangers, trueCount, trueWho } from './retold.ts';
-import { changes, ruleWords } from './things.ts';
+import { beganWith, changes, type Phase, phases, ruleWords, spanOf } from './things.ts';
 import type { Block, Entry, Line, MapMark, Row, Section } from './types.ts';
 import { type Pen, r, some, text, times, years } from './pen.ts';
 
@@ -19,7 +20,7 @@ export function truth(p: Pen, e: TrueEvent): Line | null {
   return s === null ? null : p.line('true', p.marked(spell(s), e.who.map((x) => x.person), e), { events: [e] });
 }
 /** Numbers in words, but not years, ages or the names of places. */
-const spell = (s: string): string => s.replace(/(?<!year |of |aged )\b(\d{1,3})\b(?= (?:people|nights|deaths|years|others))/g, (_, n: string) => num(Number(n)));
+const spell = (s: string): string => s.replace(/(year |of |aged )?\b(\d{1,3})\b(?= (?:people|nights|deaths|years|others))/g, (all: string, before: string | undefined, n: string) => (before ? all : num(Number(n))));
 export const told = (p: Pen, v: Version, moral = true): Line | null => {
   const s = p.try(() => tell(p.w, moral ? v.claim : { ...v.claim, moral: null }));
   return s === null ? null : p.line('told', p.marked(spell(s), inClaim(v.claim)), { versions: [v] });
@@ -58,32 +59,34 @@ export function correction(p: Pen, l: Pick<Legend, 'v' | 'faults' | 'root'>): Li
     if (!l.faults.includes(f)) continue;
     let line: Line | null = null;
     if (f === 'turned') line = p.say('voice', `title.${v.claim.act}` as 'title.sacrificed');
-    else if (f === 'marvel') line = p.line('voice', MARVELS[v.claim.marvel!]![0]);
+    else if (f === 'marvel') line = p.marvel(v.claim.marvel!, MARVELS[v.claim.marvel!]![0]);
     else if (f === 'swap' || f === 'nameless') line = first === undefined ? null : p.say('true', `title.${f}`, { a: mark(first) }, cite);
     else if (f === 'count') { const n = trueCount(p, root); line = n ? p.say('true', 'title.count', { n }, cite) : null; }
     else line = p.say('voice', `title.${f}`);
     if (line) return line;
+    if (f === 'swap') return p.say('voice', 'title.somebody')!;
   }
   return p.say('voice', 'title.moral')!;
 }
 
 /** What became of it: a rule, a faith, somebody punished, or nothing. */
 function became(p: Pen, l: Legend): Line[] {
-  // A rule that honors somebody this story no longer mentions would only puzzle the reader.
-  const known = new Set([...inClaim(l.v.claim), ...l.root.who.map((x) => x.person)]);
-  const out: (Line | null)[] = [], cs = l.customs.filter((c) => c.moral.figure?.person === undefined || known.has(c.moral.figure.person)).sort((a, b) => (b.kind === 'religion' ? 1 : 0) - (a.kind === 'religion' ? 1 : 0) || (b.ended ?? p.now) - b.begun - ((a.ended ?? p.now) - a.begun))
+  // The same story can teach different things to different people. A rule beside the wrong lesson would only puzzle the reader.
+  const known = new Set([...inClaim(l.v.claim), ...l.root.who.map((x) => x.person)]), m = l.v.claim.moral, key = m && moralKey(m);
+  const out: (Line | null)[] = [], cs = l.customs.filter((c) => c.kind === 'religion' || (key ? phases(p, c).some((x) => moralKey(x.moral) === key) : c.moral.figure?.person === undefined || known.has(c.moral.figure.person))).sort((a, b) => (b.kind === 'religion' ? 1 : 0) - (a.kind === 'religion' ? 1 : 0) || (b.ended ?? p.now) - b.begun - ((a.ended ?? p.now) - a.begun))
     .filter((c, i, all) => all.findIndex((x) => x.kind === 'religion' ? c.kind === 'religion' : c.kind !== 'religion' && x.moral.kind === c.moral.kind) === i).slice(0, 2);
   for (const c of cs) {
-    const start = p.event(c.event), now = c.ended === null && p.w.over === null, span = years(Math.max(1, (c.ended ?? p.now) - c.begun)), cite = { events: [start], versions: [c.founding, c.story] };
-    if (c.kind === 'religion') { const by = r(start, 'prophet'); out.push(by === null ? null : p.say('true', now ? 'became.faith-now' : 'became.faith', { y: String(c.begun), span, p: mark(by) }, cite)); } else {
-      const words = ruleWords(p, c.moral);
+    const all = phases(p, c), x: Phase = c.kind === 'religion' ? { moral: c.moral, from: c.begun, to: c.ended } : all.find((y) => key && moralKey(y.moral) === key) ?? all[0]!;
+    const start = beganWith(p, c, x), now = x.to === null && p.w.over === null, span = years(spanOf(p, x)), cite = { events: [start], versions: [c.founding, c.story] };
+    if (c.kind === 'religion') { const by = r(p.event(c.event), 'prophet'); out.push(by === null ? null : p.say('true', now ? 'became.faith-now' : 'became.faith', { y: String(c.begun), span, p: mark(by) }, cite)); } else {
+      const words = ruleWords(p, x.moral);
       out.push(now ? p.say('true', 'became.now', { must: words.must }, cite) : p.say('true', 'became.custom', { rule: words.rule, span }, cite));
     }
   }
   const chain = new Set(chainOf(p, l.v).map((v) => v.id));
   const hit = p.w.events.find((e) => e.type === 'scapegoat' && e.causes.some((c) => c.kind === 'belief' && chain.has(c.version)));
   if (hit) out.push(p.say('true', 'became.punished', { y: String(hit.year), v: mark(r(hit, 'blamed')!) }, { events: [hit] }));
-  if (out.length === 0) out.push(p.say('voice', 'became.story', {}, {}, true));
+  if (out.length === 0 && l.customs.length === 0) out.push(p.say('voice', 'became.story', {}, {}, true));
   return some(...out);
 }
 
@@ -93,7 +96,9 @@ function cleared(p: Pen, v: Version, root: TrueEvent): Line[] {
     const x = p.person(id), cite = { events: v.roots, versions: [v], not: id }, vars: Vars = { x: mark(id) };
     if (x.born > root.year) return p.say('true', 'unborn', { ...vars, gap: years(x.born - root.year) }, cite);
     if (x.died !== null && x.died < root.year) return p.say('true', 'dead', { ...vars, gap: years(root.year - x.died) }, cite);
-    return p.say('true', 'innocent', vars, cite);
+    if (root.consequences.some((y) => y.kind === 'death' && y.person === id)) return p.say('true', 'innocent.died', vars, cite);
+    // A hunger or a sickness came to everybody. Whoever lived then was there.
+    return p.say('true', 'innocent', { ...vars, there: DISASTER.has(v.claim.act) || root.type === 'founding' ? undefined : 'there' }, cite);
   }));
 }
 
@@ -101,9 +106,9 @@ export function legendEntry(p: Pen, l: Legend, id: string, letter: string | null
   const { v, root } = l, last = l.printed.find((x) => x.version === v.id && !['faith', 'custom'].includes(x.kind)) ?? l.printed.findLast((x) => x.version === v.id)!, cause = root.type === 'false-accusation' ? null : causeOf(p, root);
   const blocks: Block[] = [{
     type: 'pair', year: root.year, toldYear: last.year,
-    truth: some(truth(p, root), cause && p.say('true', 'behind', { cause: cause.text }, { events: [root, cause.event] })), told: some(told(p, v)),
+    truth: some(truth(p, root), cause && !(root.type === 'feud-end' && cause.event.type === 'feud') && p.say('true', 'behind', { cause: cause.text }, { events: [root, cause.event] })), told: some(told(p, v)),
   }];
-  const steps = changes(p, [v], 4);
+  const steps = changes(p, [v], 4, true);
   if (steps.length > 0) blocks.push({ type: 'steps', lines: steps });
   blocks.push(...text(...cleared(p, v, root), ...became(p, l)));
   return { id, mark: letter, kicker: `Year ${last.year}: \u201c${last.headline.replace(/[\u201c\u201d]/g, '\u2019')}\u201d`, title: correction(p, l), blocks, brief: false };
@@ -115,6 +120,8 @@ export function causeOf(p: Pen, e: TrueEvent): { event: TrueEvent; text: string 
     if (c.kind !== 'event') continue;
     const x = p.event(c.event);
     if (['death', 'birth', 'inheritance', 'harvest-failure', 'loan', 'input', 'elder', 'fish-gone', 'famine-end'].includes(x.type) || x.year > e.year) continue;
+    // What came out is not what brought it out.
+    if (e.type === 'secret-out' && ['affair', 'murder', 'theft', 'false-accusation'].includes(x.type)) continue;
     const s = about(p, x.id);
     if (s) return { event: x, text: s };
   }
@@ -140,10 +147,10 @@ export function beginning(p: Pen): Section | null {
     rows.push(Object.assign({ from: issue.year, to: issue.year, headline: null, lines: some(v ? told(p, v, false) : p.say('paper', 'began.lost')) }, { key }));
   }
   const leader = r(root, 'leader')!, count = Number(root.data['count']);
-  const open = p.say('true', 'began.true', { count: capital(num(count)), l: mark(leader), origin: ORIGIN[String(root.data['origin'])], place: p.place(root.place) }, { events: [root] });
+  const open = p.say('true', 'began.true', { count: num(count), l: mark(leader), origin: ORIGIN[String(root.data['origin'])], place: p.place(root.place) }, { events: [root] });
   const wrong = seen.some((v) => faults(p, v).length > 0), blocks: Block[] = text(open, wrong ? p.say('voice', 'began.close', { count: num(count) }, {}, true) : null);
   if (rows.length > 0) blocks.push({ type: 'rows', rows: rows.map(({ from, to, headline, lines }) => ({ from, to, headline, lines })) });
-  const steps = changes(p, seen, 3);
+  const steps = changes(p, seen, 3, false, false);
   if (steps.length > 0) blocks.push({ type: 'steps', lines: steps });
   const worst = [...seen].sort((a, b) => faults(p, b).length - faults(p, a).length)[0];
   const title = worst && wrong ? correction(p, { v: worst, faults: faults(p, worst), root }) : p.say('voice', 'title.moral')!;
@@ -162,18 +169,23 @@ export function rules(p: Pen, taken: ReadonlySet<Id>, most: number): { entry: En
   for (const { c, v } of ripe) {
     if (out.length === most) break;
     if (kinds.has(c.moral.kind) || threads.has(c.thread)) continue;
-    const root = p.event(v.roots[0]!), start = p.event(c.event), by = r(start, 'champion'), now = c.ended === null && p.w.over === null, words = ruleWords(p, c.moral), happened = truth(p, root);
+    const root = p.event(v.roots[0]!), start = p.event(c.event), by = r(start, 'champion'), all = phases(p, c), x = all[0]!, now = x.to === null && p.w.over === null, words = ruleWords(p, x.moral), then = all.findLast((y) => ruleWords(p, y.moral).rule !== words.rule) ?? null, happened = truth(p, root);
     if (!happened) continue;
+    // Between what happened and the rule somebody had an idea.
+    const steps = faults(p, v).length === 0 && !v.claim.moral ? [] : changes(p, [v], 2, true);
     kinds.add(c.moral.kind); threads.add(c.thread);
-    const cite = { events: [start], versions: [c.founding, c.story] }, vars: Vars = { ...words, y: String(c.begun), y2: String(c.ended ?? p.now), span: years(Math.max(1, (c.ended ?? p.now) - c.begun)) };
+    const turn = then && beganWith(p, c, then), next = all[1] && beganWith(p, c, all[1]);
+    const cite = { events: [start, ...(next ? [next] : [])], versions: [c.founding, c.story] }, vars: Vars = { ...words, y: String(x.from), y2: String(x.to ?? p.now), span: years(spanOf(p, x)) };
+    const later = then && turn && p.say('true', then.to === null && p.w.over === null ? 'rule.then-now' : 'rule.then', { ...ruleWords(p, then.moral), y: String(then.from), span: years(spanOf(p, then)) }, { events: [turn], versions: [c.founding, c.story] });
     const broken = p.w.events.filter((e) => e.type === 'taboo-broken' && Number(e.data['custom']) === c.id);
     const name = p.marked(customName(p.w, c), c.moral.figure?.person === undefined ? [] : [c.moral.figure.person]);
     const tale = told(p, v, false), exact = faults(p, v).length === 0;
     out.push({ thread: c.thread, entry: {
       id: `rule-${c.id}`, mark: null, kicker: capital(customKind(c)), title: p.line('told', `${capital(name)}.`, { versions: [c.founding] }), brief: false,
       blocks: [
-        ...text(now ? p.say('true', 'rule.still', vars, cite) : p.say('true', 'rule.for', vars, cite), by === null ? null : p.say('true', 'rule.champion', { p: mark(by) }, { events: [start] }), broken.length > 0 ? p.say('true', 'rule.broken', { times: times(broken.length) }, { events: broken }) : null),
+        ...text(now ? p.say('true', 'rule.still', vars, cite) : p.say('true', 'rule.for', vars, cite), later, by === null ? null : p.say('true', 'rule.champion', { p: mark(by) }, { events: [start] }), broken.length > 0 ? p.say('true', 'rule.broken', { times: times(broken.length) }, { events: broken }) : null),
         ...(exact ? text(happened, p.say('voice', 'rule.exact', {}, {}, true)) : [{ type: 'pair' as const, year: root.year, toldYear: Math.max(c.begun, v.year), truth: [happened], told: some(tale) }]),
+        ...(steps.length > 0 ? [{ type: 'steps' as const, lines: steps }] : []),
         ...text(exact ? null : c.moral.kind === 'wash' ? p.say('voice', 'rule.wash') : p.say('voice', 'rule.after', {}, {}, true)),
       ],
     } });

@@ -10,31 +10,38 @@ export function button({ text, run, plain }: Act): HTMLElement {
   b.addEventListener('click', run);
   return b;
 }
-/** A slip above the paper. The same `id` replaces the one before it. */
+/** A slip above the paper. The same `id` replaces the one before it. The box they go in is read out when it changes. */
 export function note(id: string, text: string, ...acts: Act[]): void {
-  document.getElementById(`note-${id}`)?.remove();
-  const box = el('aside', { class: 'older', id: `note-${id}`, role: 'status' }, el('p', {}, text), acts.length > 0 && el('div', { class: 'buttons' }, ...acts.map(button)));
-  document.getElementById('paper')!.before(box);
+  unnote(id);
+  const box = el('aside', { class: 'older', id: `note-${id}` }, el('p', {}, text), acts.length > 0 && el('div', { class: 'buttons' }, ...acts.map(button)));
+  document.getElementById('notes')!.append(box);
 }
 export const unnote = (id: string): void => document.getElementById(`note-${id}`)?.remove();
 
 const day = (at: number): string => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const state = (e: Entry): string => (e.done ? 'Played to the end' : e.printed === 0 ? 'Not a paper printed yet' : `Year ${e.printed * YEARS_PER_ISSUE} of ${ISSUES * YEARS_PER_ISSUE}`);
 
-export interface ShelfActs { open: (id: string) => void; begin: () => void; thrown: (id: string) => void }
+export interface ShelfActs { address: () => string; open: (id: string) => void; begin: () => void; thrown: (id: string) => void; redraw: () => void }
 /** Every village on this browser. `here` is the one on the page. */
 export function layShelf(shelf: Shelf, here: string | null, acts: ShelfActs): Node[] {
-  const again = (): void => { document.getElementById('shelf')!.replaceChildren(...layShelf(shelf, here, acts)); document.getElementById('shelf-title')!.focus(); };
   const row = (e: Entry): HTMLElement => {
     const li = el('li', e.id === here ? { 'aria-current': 'true' } : {},
       el('p', {}, el('b', {}, e.village), `, village ${e.seed}. ${state(e)}${e.started > 0 ? `, begun ${day(e.started)}` : ''}${e.engine === ENGINE_VERSION || e.engine === '' ? '' : ', printed by another edition'}.${e.id === here ? ' It is the one on this page.' : ''}`));
     const ask = (): void => {
-      const box = el('div', { class: 'buttons' }, el('span', {}, `Throw out ${e.village} for good?`), button({ text: 'Throw it out', run: () => { shelf.remove(e.id); acts.thrown(e.id); again(); } }), button({ text: 'Keep it', plain: true, run: again }));
+      const box = el('div', { class: 'buttons asking' }, el('span', {}, `Throw out ${e.village} for good?`), button({ text: 'Throw it out', run: () => { shelf.remove(e.id); acts.thrown(e.id); acts.redraw(); } }), button({ text: 'Keep it', plain: true, run: acts.redraw }));
       li.replaceChildren(li.firstElementChild!, box);
       box.querySelectorAll('button')[1]!.focus();
     };
     const name = (b: HTMLElement, what: string): HTMLElement => { b.setAttribute('aria-label', `${what} ${e.village}`); return b; };
-    li.append(el('div', { class: 'buttons' }, e.id !== here && name(button({ text: 'Open', run: () => acts.open(e.id) }), 'Open'), name(button({ text: 'Throw out', plain: true, run: ask }), 'Throw out')));
+    // The address holds the whole game, for another browser or for somebody else.
+    const copy = (): void => {
+      const text = acts.address(), field = el('input', { type: 'text', readonly: '', value: text, 'aria-label': `The address of ${e.village}` }) as HTMLInputElement, slip = el('p', { role: 'status', class: 'copied' });
+      li.querySelector('.copied')?.remove();
+      li.append(slip);
+      const show = (): void => { slip.replaceChildren('Here it is, to be copied: ', field); field.focus(); field.select(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { slip.textContent = 'The address has been copied. It holds the whole game.'; }, show); else show();
+    };
+    li.append(el('div', { class: 'buttons' }, e.id === here && name(button({ text: 'Copy the address', run: copy }), 'Copy the address of'), e.id !== here && name(button({ text: 'Open', run: () => acts.open(e.id) }), 'Open'), name(button({ text: 'Throw out', plain: true, run: ask }), 'Throw out')));
     return li;
   };
   const list = shelf.list();

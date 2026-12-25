@@ -92,7 +92,8 @@ known problems and DECISIONS.md for why things are as they are.
 - `src/island/`: `shape.ts` (coast and positions from the seed, words for where a place lies), `draw.ts` (the map as
   plain shapes, used by the choice and the finale).
 - `src/finale/`: the finale. `index.ts` (start here: `finaleOf`, which sections there are), `pen.ts` (picks a line, puts in
-  names, notes what it cites), `things.ts` (the objects), `legends.ts` (legends, customs, the founding), `retold.ts` (who
+  names, notes what it cites), `things.ts` (the objects; `phases`: a custom can change what it is about, so never tell
+  `custom.moral` as if it had always been so), `legends.ts` (legends, customs, the founding), `retold.ts` (who
   changed a story and why, and what is wrong with it), `secrets.ts` (killers, thieves, fathers, headlines), `last.ts`
   (the last moment), `text.ts` (plain text), `types.ts`.
 - `src/finale/bank/`: every sentence of it. `objects.ts` has, for each of the 28, what it truly is and a remark on

@@ -12,7 +12,8 @@
   --gap: 1.75rem;
 }
 * { box-sizing: border-box; }
-html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
+/* The bar at the bottom must not cover what the Tab key comes to. */
+html { scroll-padding-bottom: 5rem; font-size: 106.25%; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--table); color: var(--ink);
   font-family: var(--text); line-height: 1.45; font-variant-numeric: oldstyle-nums;
@@ -196,6 +197,11 @@ section.where { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0
 .shelf { max-width: 76rem; margin: 0 auto; padding: 2rem clamp(1rem, 3vw, 2.75rem) 3rem; }
 .shelf h2 { text-align: center; outline: none; }
 .shelf .intro { text-align: center; }
+.shelf li .copied { flex: 1 1 100%; font-style: italic; }
+.copied input { font: inherit; font-size: .9rem; width: 100%; box-sizing: border-box; padding: .5rem; margin-top: .3rem; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); }
+.others { list-style: none; max-width: 44rem; margin: .5rem auto 1.25rem; padding: 0; }
+.others li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; padding: .6rem 0; border-top: var(--hair); margin: 0; }
+.others li p { flex: 1 1 18rem; margin: 0; }
 .shelf ul { max-width: 52rem; margin: 1rem auto; }
 .shelf li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1.5rem; padding: 0.6rem 0; border-top: var(--hair); margin: 0; }
 .shelf li:last-child { border-bottom: var(--hair); }
@@ -300,6 +306,7 @@ h1:focus-visible { outline: none; }
   .row .truth { padding-left: 0; }
   .shelf li .buttons { flex: 1 1 100%; justify-content: flex-start; }
   .leave .buttons button { flex: 1 1 100%; }
+  .map .name { font-size: 35px; }
   .folio { flex-wrap: wrap; justify-content: center; text-align: center; }
   .folio span { flex: 0 0 auto; }
   .folio span:last-child { flex: 1 0 100%; text-align: center; font-style: italic; }

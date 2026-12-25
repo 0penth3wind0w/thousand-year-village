@@ -4,7 +4,7 @@
  */
 import { readChoices, writeChoices } from '../news/offer.ts';
 import { ISSUES } from '../news/press.ts';
-import { road, type Saved } from './pages.ts';
+import { begins, road, type Saved } from './pages.ts';
 
 /** The part of localStorage that is used. */
 export interface Store { readonly length: number; key(i: number): string | null; getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
@@ -96,13 +96,14 @@ export class Shelf {
       const text = this.store?.getItem(GAME + id) ?? null;
       if (text === null) { const e = this.entry(id); return e ? { kind: 'damaged', entry: e } : { kind: 'none' }; }
       const f = unpack(text);
-      return f.kind === 'damaged' ? { kind: 'damaged', entry: this.entry(id)?.seed ? this.entry(id) : f.entry } : f;
+      return f.kind === 'damaged' ? { kind: 'damaged', entry: this.entry(id)?.engine ? this.entry(id) : f.entry } : f;
     } catch { return { kind: 'none' }; }
   }
 
   /**
-   * Put a village on the shelf, or its newest state. If somebody has gone on with it in another tab, this one becomes a
-   * copy under a name of its own (`saved.id` changes). When there is no room, pages of abandoned roads go first; if
+   * Put a village on the shelf, or its newest state. If somebody has gone another way with it in another tab, this one
+   * becomes a copy under a name of its own (`saved.id` changes). On the same road it is still one village: whoever is
+   * further on is kept, and the papers of both. When there is no room, pages of abandoned roads go first; if
    * that is not enough, what was there before stays as it was.
    */
   write(saved: Saved, shown: number, now: number): Written {
@@ -110,20 +111,27 @@ export class Shelf {
     let how: Written = 'saved';
     try {
       const there = this.store.getItem(GAME + saved.id), rev = there === null ? null : Number(/"rev":(\d+)/.exec(there.slice(0, 60))?.[1] ?? -1);
-      if (rev !== null && rev !== saved.rev) { saved.id = `${saved.seed}-${now.toString(36)}`; how = 'copied'; }
+      const other = rev !== null && rev !== saved.rev ? unpack(there!) : null;
+      const same = other?.kind === 'saved' && other.saved.seed === saved.seed && other.saved.engine === saved.engine ? other.saved : null;
+      if (same && begins(same.choices, saved.choices)) { Object.assign(saved.pages, same.pages); saved.rev = same.rev; }
+      // The other tab has been here already and gone further. There is nothing to add to that.
+      else if (same && begins(saved.choices, same.choices)) return 'saved';
+      else if (rev !== null && rev !== saved.rev) { saved.id = `${saved.seed}-${now.toString(36)}`; how = 'copied'; }
     } catch { return 'blocked'; }
     saved.rev++;
     if (!this.put(GAME + saved.id, pack(saved))) {
-      const on = new Set(Array.from({ length: ISSUES }, (_, i) => road(saved.choices, i + 1))), off = Object.keys(saved.pages).filter((k) => !on.has(k));
-      for (const k of off) delete saved.pages[k];
-      if (off.length === 0 || !this.put(GAME + saved.id, pack(saved))) { saved.rev--; return 'full'; }
+      const on = new Set(Array.from({ length: ISSUES }, (_, i) => road(saved.choices, i + 1))), off = Object.entries(saved.pages).filter(([k]) => !on.has(k));
+      for (const [k] of off) delete saved.pages[k];
+      if (off.length === 0 || !this.put(GAME + saved.id, pack(saved))) { for (const [k, page] of off) saved.pages[k] = page; saved.rev--; return 'full'; }
     }
+    this.sync();
     this.entries = [...this.entries.filter((e) => e.id !== saved.id), entryOf(saved, shown, now)];
     this.last = saved.id;
     return this.index() ? how : 'full';
   }
   /** Remember where the reader is, without writing the whole village again. */
   turnTo(id: string, shown: number, now: number): void {
+    this.sync();
     const e = this.entry(id);
     if (!e) return;
     e.shown = shown; e.played = now;
@@ -132,6 +140,7 @@ export class Shelf {
   }
   remove(id: string): void {
     try { this.store?.removeItem(GAME + id); } catch { /* it stays, and so does its line */ return; }
+    this.sync();
     this.entries = this.entries.filter((e) => e.id !== id);
     if (this.last === id) this.last = this.list()[0]?.id ?? null;
     this.index();
@@ -141,14 +150,20 @@ export class Shelf {
     return this.list().find((e) => e.seed === seed && e.engine === engine && (`${e.choices},`.startsWith(choices === '' ? '' : `${choices},`))) ?? null;
   }
   private put(k: string, v: string): boolean { try { this.store!.setItem(k, v); return true; } catch { return false; } }
-  private index(): boolean {
-    // Another tab may have put a village there in the meantime.
-    let more: Entry[] = [];
-    try { const x: unknown = JSON.parse(this.store!.getItem(INDEX) ?? 'null'); if (isObject(x) && Array.isArray(x['entries'])) more = x['entries'].filter(isEntry).filter((e) => !this.entry(e.id) && this.store!.getItem(GAME + e.id) !== null); } catch { /* it is written anew */ }
-    this.entries.push(...more);
-    return this.put(INDEX, JSON.stringify({ last: this.last, entries: this.entries }));
+  /** The list as it is now. Another tab may have gone on with a village, founded one or thrown one out. */
+  sync(): void {
+    try {
+      const x: unknown = JSON.parse(this.store?.getItem(INDEX) ?? 'null');
+      if (!isObject(x) || !Array.isArray(x['entries'])) return;
+      const there = x['entries'].filter(isEntry);
+      this.entries = [...there, ...this.entries.filter((e) => !there.some((y) => y.id === e.id) && this.store!.getItem(GAME + e.id) !== null)];
+      if (typeof x['last'] === 'string') this.last = x['last'];
+    } catch { /* what is known here has to do, and is written anew */ }
   }
+  private index(): boolean { return this.put(INDEX, JSON.stringify({ last: this.last, entries: this.entries })); }
 }
+/** Where the list is kept, for whoever wants to hear of a change to it. */
+export const SHELF_KEY = INDEX;
 function entryOf(s: Saved, shown: number, now: number | null): Entry {
   const on = Array.from({ length: Math.min(ISSUES, s.choices.length + 1) }, (_, i) => s.pages[road(s.choices, i + 1)]), printed = on.findIndex((p) => !p) < 0 ? on.length : on.findIndex((p) => !p);
   return { id: s.id, seed: s.seed, engine: s.engine, choices: writeChoices(s.choices), village: s.village, started: s.started, played: now ?? on.at(printed - 1)?.at ?? s.started, shown: shown || Math.max(1, printed), printed, done: on.some((p) => p?.finale) };

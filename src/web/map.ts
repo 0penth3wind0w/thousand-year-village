@@ -12,7 +12,7 @@ function draw(s: Shape): SVGElement {
 }
 export function mapOf(game: Game, label: string, marks: readonly Mark[], offered: readonly number[] = []): { svg: SVGSVGElement; lies: Record<number, string> } {
   const d = drawIsland(game.seed, game.book.places, game.book.village, { marks, offered }), svg = document.createElementNS(NS, 'svg');
-  for (const [k, v] of Object.entries({ viewBox: `0 0 ${d.width} ${d.height}`, class: 'map', role: 'img', 'aria-label': label })) svg.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ viewBox: d.box, class: 'map', role: 'img', 'aria-label': label })) svg.setAttribute(k, v);
   svg.append(...d.shapes.map(draw));
   return { svg, lies: d.island.lies };
 }

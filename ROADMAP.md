@@ -17,13 +17,32 @@ objects.
 - **The map** comes from the seed. In the choice it stands beside the list of places, and in the finale it shows
   where things truly happened.
 
-Checked: 150 tests. Playing a whole game in Chromium with only the keyboard, closing the page halfway and coming
+Checked: 157 tests. Playing a whole game in Chromium with only the keyboard, closing the page halfway and coming
 back, opening a link, a damaged save, a save of another engine, full storage and blocked storage. The page at 390, 820 and
 1280 pixels in four voices (plain, pious, festive, fearful). A finished game opened from a link shows its finale after
 about 2 seconds. **Not checked:** a real phone, Safari, Firefox (for this stage), a screen reader.
 
+### Repairs before Stage 5b
+No history changed, so the engine is still 0.11.0. The wording of issues did, so a village begun before this prints its
+next papers with the new lines, and keeps the old papers as they are. Two reviews and about 650 further games found
+these, among others, and they are repaired:
+- **False or senseless in the finale:** rules that had changed their meaning were told as if they never had; thefts "never
+  came out" that did; an elder "never knew" who had plotted; somebody "was not there" in a famine they lived through;
+  "it was X, not X"; duties kept with a thing that was broken; "that much is true" over a false story; the end of an
+  object told before what came earlier; places marked on the map that were not on it.
+- **Wrong in the papers:** peace and a new war between the same families in one issue; jokes about borrowing or breaking
+  a craft that is no object, or that has just been lost; quarrels that were over spoken of as if they were not; the
+  founding "forgotten" beside a story that told it; head counts that did not add up; "a Onion Board".
+- **Saving and the page:** two tabs undid each other's list of villages; two tabs on the same road made two villages; the
+  last issue could be lost if the finale failed; an address asking for the last page too early waited forever; papers of
+  another choice could not be reached; the bar covered what the Tab key came to; discs were cut off at the edge of the map.
+- **New:** "Go back to that" under an issue leads to what was printed after another choice, "Copy the address" for the
+  village on the page, and larger names on the map on a phone.
+
+`tests/check-finale.ts` and `tests/check-paper.ts` now look for each kind of these that a program can recognize.
+
 Finales read whole: 33006, 42007, 42090, 44310, 50011, 50027, 50033, 50041 (nothing left), 50052, 52003, 52019, 52031, 52044, 52058, 43001 (dies
-out in 616), 43105 (nothing left) and 51342 (nothing left, dies out in 497). The best are in README.md.
+out in 616), 43105 (nothing left) and 51342 (nothing left, dies out in 497). After the repairs also 54455, 54474, 54611, and 42007 and 43001 again. The best are in README.md.
 
 ## Stage 4: the object the player leaves
 
@@ -116,7 +135,8 @@ Every legend traced back to a true event. Seeds already looked at, besides these
 34401-34404, 34501-34509, 35001-35100, 35201-35212, 35301-35302, 35401-35403, 35501-35512, 40001-40060, 50001-50200, 90001-90060,
 91001-91003, 92001-92048, 93001-93002 and 95001-95002. For Stage 5a: 0-299 (map only), 41001-41060, 42001-42180,
 43001-43200, 44001-44120, 44310, 45001-45024, 45101-45116, 46001-46060, 47001, 48001-48004, 49001-49040, 50001-50700,
-51001-51450, 52003-52058. Use new ones next time.
+51001-51450, 52003-52058, 53001-53140, 54001-54108, 54201-54206, 54301-54316, 54401-54720, 55501-55510, 61000-61049, 62000-62049,
+63000-63049, 64000-64049. Use new ones next time.
 
 Good ones to read, without objects:
 - `npm run legend -- --seed 91001`: four drowned people followed a lamp down into the water. The ban
@@ -202,6 +222,8 @@ Saving:
 - Saves live in one browser. Clearing its data, or a private window, loses them. The address is the only way out, and it
   makes the same history but not necessarily the same words in a later edition.
 - "Choose again from here" keeps the issues of the old road in the save, so changing one's mind often makes it bigger.
+  When there is no room, those go first, and then there is no going back to them.
+- Two tabs that are opened at the same moment in a browser without any village can still found two.
 
 Technical:
 - About one village in a hundred dies out, with or without objects. The issues after that are blank,

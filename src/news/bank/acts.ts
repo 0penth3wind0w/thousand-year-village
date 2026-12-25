@@ -319,20 +319,20 @@ export const ACTS: Bank = {
     `Nobody had asked {a} for {craft}. That did not stop {ahim}: {when} {a} {first}, and by the next year nobody could remember managing without.`,
   ],
   'new.taught.more': [
-    `The neighbors borrowed it to see, and that was the last {a} saw of it.`,
-    `Somebody has already found a way to hurt themselves with it.`,
-    `{a}'s own family use it when they think nobody is looking.`,
+    `The neighbors borrowed {tool} to see, and that was the last {a} saw of it.`,
+    `Somebody has already found a way to hurt themselves with {tool}.`,
+    `{a}'s own family use {tool} when they think nobody is looking.`,
     `A song was made about it, and left out {a}, who has noticed.`,
     `People come and stand at the gate. They say that they were passing.`,
    
-    `The first one is kept on a shelf. It does not work, and it is dusted.`,
+    `The first one is kept on a shelf. {handy} does not work, and is dusted.`,
     `An aunt had said years ago that no good would come of {a}. The aunt now charges to show people round.`,
-    `There was a meeting about whether it was allowed. It was in use at the meeting.`,
+    `There was a meeting about whether it was allowed. Most of the meeting had been doing it for a year.`,
     `It has been improved since by several people, and {a} has been polite about it.`,
     
     `Two others now say they had been about to think of it.`,
     `{a} has been asked to explain it so often that a child has learned the speech and gives it for eggs.`,
-    `The old way has its defenders. They are eating less than the others.`,
+    `The old way has its defenders. They are eating {less} than the others.`,
   ],
   'new.raised-stone.head': [`{a} raises a stone at {ground}`, `A stone now stands at {ground}`, `{a} puts up a stone. It is large`],
   'new.raised-stone.lead': [

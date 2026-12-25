@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, save } from '../src/engine/index.ts';
-import { drawIsland, drawingText } from '../src/island/draw.ts';
+import { drawIsland, drawingText, type Shape } from '../src/island/draw.ts';
 import { HEIGHT, islandOf, onLand, onShore, WIDTH } from '../src/island/shape.ts';
 
 const seeds = Array.from({ length: 60 }, (_, i) => 46001 + i);
@@ -27,6 +27,21 @@ describe('the map', () => {
         if (p.kind === 'reef') expect(onLand(i, s.x, s.y), at).toBe(false);
         expect(i.lies[p.id], at).toMatch(p.kind === 'reef' ? /^Off the/ : onShore(p.kind) ? /shore$/ : /[Ii]nland|middle/);
       }
+    }
+  });
+  it('keeps the discs, and the frame and the ring of a place to choose, on the page', () => {
+    for (const seed of seeds) {
+      const w = createWorld(seed), all = w.places.filter((p) => p.kind !== 'stone').map((p) => p.id);
+      const d = drawIsland(seed, w.places, w.village, { offered: all, marks: all.flatMap((place) => ['1', '2', '3'].map((label) => ({ place, label }))) }), top = Number(d.box.split(' ')[1]);
+      const look = (s: Shape, x: number, y: number): void => {
+        const a = s.attrs, m = /translate\((\S+) (\S+)\)/.exec(a['transform'] ?? '');
+        if (m) { x += Number(m[1]); y += Number(m[2]); }
+        const n = (k: string): number => Number(a[k] ?? 0), r = n('r');
+        const edges = s.tag === 'circle' ? [x + n('cx') - r, x + n('cx') + r, y + n('cy') - r] : s.tag === 'rect' ? [x + n('x'), x + n('x') + n('width'), 0] : null;
+        if (edges) expect(edges[0]! >= 0 && edges[1]! <= WIDTH && edges[2]! >= top, `${seed} ${s.tag} ${edges.join(' ')}`).toBe(true);
+        for (const k of s.kids ?? []) look(k, x, y);
+      };
+      for (const s of d.shapes) look(s, 0, 0);
     }
   });
   it('shows only what it is told to show', () => {

@@ -37,6 +37,9 @@ export interface Saved {
 /** The road to issue `n`: everything that was left before it. */
 export const road = (choices: readonly Choice[], n: number): string => writeChoices(Array.from({ length: n - 1 }, (_, i) => choices[i] ?? null));
 
+/** Whether the first of two roads is the beginning of the second, or all of it. */
+export const begins = (a: readonly Choice[], b: readonly Choice[]): boolean => a.length === 0 || `${writeChoices(b)},`.startsWith(`${writeChoices(a)},`);
+
 /** How far the archive had got, so that afterwards what is new can be told from what is old. */
 export function before(a: Archive): { used: Record<string, string>; printed: number; versions: Set<string>; papers: number; buried: number } {
   return { used: Object.fromEntries(Object.entries(a.used).map(([k, v]) => [k, v.join()])), printed: a.printed.length, versions: new Set(Object.keys(a.versions)), papers: a.papers.length, buried: a.buried.length };

@@ -8,11 +8,11 @@ import { objectKind, type ObjectKind } from '../engine/objects.ts';
 import type { WorldState } from '../engine/types.ts';
 import { finaleOf } from '../finale/index.ts';
 import type { Finale } from '../finale/types.ts';
-import { offer, type Choice } from '../news/offer.ts';
+import { offer, readChoices, writeChoices, type Choice } from '../news/offer.ts';
 import { leave } from '../news/play.ts';
 import { ISSUES, newArchive, printIssue, YEARS_PER_ISSUE } from '../news/press.ts';
 import type { Archive, Issue } from '../news/types.ts';
-import { add, added, before, road, type Page, type Saved, type Spot } from './pages.ts';
+import { add, added, before, begins, road, type Page, type Saved, type Spot } from './pages.ts';
 
 /** The page after the last issue. */
 export const FINALE = ISSUES + 1;
@@ -66,6 +66,19 @@ export class Game {
   /** Something still has to be worked out, if only the world behind papers that are already there. */
   get busy(): boolean { return !this.frozen && (this.printed < this.due || (this.year < this.due * YEARS_PER_ISSUE && this.finale === null)); }
 
+  /** The other roads from issue `n` that were taken before, each as far as its papers go. */
+  others(n: number): Choice[][] {
+    const now = writeChoices(this.choices.slice(0, n)), out = new Map<string, Choice[]>();
+    for (const k of Object.keys(this.book.pages)) {
+      const cs = readChoices(k, ISSUES - 1);
+      // A road is only as good as its papers: when room was short, the older ones may be gone.
+      if (cs.length < n || !begins(this.choices.slice(0, n - 1), cs) || writeChoices(cs.slice(0, n)) === now || cs.some((_, i) => !this.book.pages[road(cs, i + 1)])) continue;
+      const first = writeChoices(cs.slice(0, n));
+      if (cs.length > (out.get(first)?.length ?? 0)) out.set(first, cs);
+    }
+    return [...out.values()];
+  }
+
   offer(n: number): { objects: ObjectKind[]; places: Spot[] } {
     const o = this.page(n)!.offer;
     return { objects: o.objects.flatMap((id) => objectKind(id) ?? []), places: o.places.flatMap((id) => this.book.places[id] ?? []) };
@@ -88,8 +101,8 @@ export class Game {
     this.book.places = spots(w);
     const archive = this.archive(n), was = before(archive), issue = had ? had.issue : printIssue(w, archive, n + 1), o = offer(w, n + 1);
     const page: Page = had ?? { issue, added: added(archive, was), at: this.clock(), over: w.over, offer: { objects: o.objects.map((x) => x.id), places: o.places.map((p) => p.id) } };
-    if (n + 1 === ISSUES || w.over !== null) page.finale = finaleOf({ world: w, archive: this.archive(n, page), issues: [...Array.from({ length: n }, (_, i) => this.issue(i + 1)), issue] });
     this.book.pages[key] = page;
+    if (n + 1 === ISSUES || w.over !== null) page.finale = finaleOf({ world: w, archive: this.archive(n, page), issues: [...Array.from({ length: n }, (_, i) => this.issue(i + 1)), issue] });
     return true;
   }
   /** The press's memory after `n` issues, put together from what each of them added. */

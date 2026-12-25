@@ -445,17 +445,17 @@ export const EVENTS: Bank = {
   ],
   // Only for quarrels long enough to be grown up in.
   'feud.lead-over-long': [
-    `There are grandparents in both houses who were born into it. The {famA}s and the {famB}s have stopped, after {feudspan}, and the old ones keep crossing the lane out of habit, and then crossing back.`,
-    `It began in {start}, and nobody who was in at the start is alive to see the finish. The {famA} and {famB} feud is over. {feudspan}, all told, and both sides have asked for the time back.`,
+    `There are {grandparents} in both houses who were born into it. The {famA}s and the {famB}s have stopped, after {feudspan}, and the old ones keep crossing the lane out of habit, and then crossing back.`,
+    `It began in {start}, and {nobody} who was in at the start was alive to see the finish. The {famA} and {famB} feud is over. {feudspan}, all told, and both sides have asked for the time back.`,
    
     `The feud between the {famA} and {famB} families, which began in {start}, is finished. It lasted {feudspan}. Children were born into it and grew up thinking it was weather.`,
-    `A {famA} of twenty has never known a time when {famA}s and {famB}s could share a bench. They can now, after {feudspan}, and nobody knows how to sit.`,
+    `By the end a {famA} of twenty had never known a time when {famA}s and {famB}s could share a bench. Then they could, after {feudspan}, and nobody knew how to sit.`,
   ],
   'feud.lead-over': [
     `A {famA} and a {famB} were seen carrying the same plank, from opposite ends, in the same direction. That was how people learned it was over. It had gone on for {feudspan}, since {start}.`,
     `There were {feudspan} of it, counting from {start}. The {famA}s are tired and the {famB}s are tired, and each side says the other side looked tired first.`,
-    `{start} to now is {feudspan}, and in that time no {famA} has said a {famB}'s name without a pause before it. The pause has been getting shorter. People agree that it is now just breath.`,
-    `The gate between the {famA}s and the {famB}s is open. It was nailed up {feudspan} ago, or a little after. It took two people to get the nails out, one from each side, and they had to talk.`,
+    `From {start} to {finish} is {feudspan}, and in that time no {famA} has said a {famB}'s name without a pause before it. The pause has been getting shorter. People agree that it is now just breath.`,
+    `The gate between the {famA}s and the {famB}s is open. It had been nailed up for {feudspan}, or a little less. It took two people to get the nails out, one from each side, and they had to talk.`,
    
     `The {famA} and {famB} families are done with their feud. It ran {feudspan} from {start}, and was conducted chiefly at the well.`,
     `It lasted {feudspan}, from {start}. The {famA} and {famB} families have agreed to stop, and have not yet agreed who won.`,
@@ -475,6 +475,8 @@ export const EVENTS: Bank = {
     `Put it at {deaths}. There were also windows.`,
     `{deaths}, and a well rope, and a very good dog.`,
    `The count stands at {deaths}. Each family has its own count, and each says it is behind.`, `{deaths} so far, and that is without counting dogs.`, `The price of it was {deaths}, and any number of fences.`, `That is {deaths}, not counting the people who stopped singing.`],
+  // After a peace, when it did not last
+  'feud.again': [`It did not hold.`, `That was the peace. This is what came of it.`, `The gate was open for a while.`, `Both houses meant it, at the time.`],
   'feud.toll-none': [
     `No one was killed. A good deal of crockery was.`,
     `There were no deaths in it, and both families would like some credit.`,
@@ -499,7 +501,7 @@ export const EVENTS: Bank = {
     `{last} was the last who knew {craft}. {when} {last} died, and at the burying somebody asked who would do it now, and people looked at one another all the way round.`,
     `The village no longer has {craft}. {last} had offered to teach it for years. People were busy. {when} {last} died.`,
   ],
-  'public.lost-craft.more': [`The tools are all still there, hung in order. People come and look at them and try to work it out from the wear.`, `Several people believe they could do it if they had to. So far each attempt has been buried, or eaten with a brave face.`],
+  'public.lost-craft.more': [`The last of the work is still there, hung in order. People come and take {tool} down, and look at it, and hang it up again.`, `Several people believe they could do it if they had to. So far each attempt has been buried, or eaten with a brave {face}.`, `Several people believe they could do it if they had to. They have asked not to have to.`, `Two people remember half of it each. It is the same half.`, `Everybody can do the first part. {last} used to say that anybody could do the first part.`],
   'public.family-end.head': [
     `The {famA} house is dark`,
     `After {years} years, no {famA}s`,

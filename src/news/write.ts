@@ -71,6 +71,8 @@ export function tidy(text: string): string {
     .replace(/\b(one (?:person|death)(?: fewer)?) (were|are|have)\b/gi, (_, one: string, verb: string) => `${one} ${verb === 'were' ? 'was' : verb === 'are' ? 'is' : 'has'}`)
     .replace(/\b(there|now) (were|are) (one (?:person|death))\b/gi, (_, a: string, verb: string, one: string) => `${a} ${verb === 'were' ? 'was' : 'is'} ${one}`)
     .replace(/\bafter that that\b/g, 'later that')
+    // Names begin with anything: an Onion Board, an Eketi. Only One- sounds like a W.
+    .replace(/\b([Aa]) (?=[AEIOU]\p{Ll})(?!One\b)/gu, '$1n ')
     // After a closing quote only when it ended in a full stop: "How?" said Wod.
     .replace(/(^["']?|[.!?]\s+["']?|\.["']\s+)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
     .replace(/(^|[\s(\u2014])"/g, '$1\u201c').replace(/"/g, '\u201d')
@@ -143,6 +145,8 @@ export class Draft {
     const text = parts.filter((x): x is string => !!x).join(' ');
     if (text) this.paragraphs.push(text);
   }
+  /** Are these words in the paragraph before this one? Then a line can answer them without saying what it is about. */
+  fresh(words: string | null | undefined): boolean { return !!words && new RegExp(`\\b${words}\\b`, 'i').test(this.paragraphs.at(-1) ?? ''); }
   /** Has the story named this person yet? */
   names(id: Id): boolean { return this.said.includes(mark(id)); }
   cite(...s: Source[]): void {

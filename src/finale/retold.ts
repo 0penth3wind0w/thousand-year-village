@@ -27,6 +27,9 @@ export const lesson = (p: Pen, v: Version): string | undefined => {
   return m ? p.marked(moralText(p.w, m), m.figure?.person === undefined ? [] : [m.figure.person]) : undefined;
 };
 
+/** Somebody is still alive who was old enough at the time to know better. */
+const witnessed = (p: Pen, v: Version, root: TrueEvent): boolean => p.w.people.some((x) => x.born <= root.year - 8 && (x.died ?? Infinity) >= v.year && (x.left ?? Infinity) >= v.year);
+
 /** One retelling in one or two sentences. Null for a change nobody needs to hear about. */
 export function step(p: Pen, v: Version): Line | null {
   const old = p.version(v.parents[0] ?? null)?.claim, c = v.claim, why = v.change?.why ?? [], root = p.event(v.roots[0]!);
@@ -36,6 +39,7 @@ export function step(p: Pen, v: Version): Line | null {
   const vars: Vars = {
     t: who['t'], tage: who['tage'], the: who['the'], thim: who['thim'], this: who['this'], y: String(v.year), years: ago > 1 ? years(ago) : undefined, trait: trait && traitText(trait),
     old: p.figure(old.who) ?? undefined, new: p.figure(c.who) ?? undefined, newhim: c.who?.person === undefined ? undefined : p.person(c.who.person).sex === 'f' ? 'her' : 'him',
+    nobody: DISASTER.has(c.act) ? 'nobody' : undefined, could: witnessed(p, v, root) ? undefined : 'could',
     n0: old.count === null ? undefined : num(old.count), n1: c.count === null ? undefined : num(c.count), moral: lesson(p, v), foe: g && mark(g.against), sore: (g && about(p, g.event)) ?? undefined,
   };
   const cite = { versions: [v, v.parents[0]!, ...v.parents.slice(1)], events: g ? [g.event] : [] };
@@ -87,15 +91,23 @@ export function step(p: Pen, v: Version): Line | null {
 // ---------- how far it went ----------
 
 export type Fault = 'turned' | 'marvel' | 'swap' | 'reversed' | 'nameless' | 'blame' | 'crime' | 'omen' | 'ended' | 'count';
+/** The first account of an event, with whoever truly did it, also where the village never found out. */
+function account(p: Pen, e: TrueEvent): (Claim & { known: boolean }) | null {
+  const a = accountOf(p.w, e), did = e.type === 'false-accusation' ? 'thief' : e.type === 'murder' ? 'killer' : null;
+  if (!a) return null;
+  const x = a.who === null && did ? e.who.find((y) => y.role === did) : undefined;
+  return { ...a, who: x ? { person: x.person } : a.who, known: !x };
+}
 /** Everything in this belief that did not happen, the worst first. A lesson is not a fault: nobody can check a lesson. */
 export function faults(p: Pen, v: Version): Fault[] {
-  const c = v.claim, root = p.event(v.roots[0]!), a = accountOf(p.w, root);
+  const c = v.claim, root = p.event(v.roots[0]!), a = account(p, root);
   if (!a) return [];
   const out: Fault[] = [];
   if (c.act !== a.act) out.push('turned');
   if (c.marvel) out.push('marvel');
   if (c.act === a.act && !sameFigure(c.who, a.who) && !(DISASTER.has(c.act) && a.who === null)) {
-    out.push(!c.who ? 'nameless' : a.to && sameFigure(c.who, a.to) && sameFigure(c.to, a.who) ? 'reversed' : 'swap');
+    // Nobody ever knew: a story that leaves the name out is not wrong.
+    if (c.who || a.known) out.push(!c.who ? 'nameless' : a.to && sameFigure(c.who, a.to) && sameFigure(c.to, a.who) ? 'reversed' : 'swap');
   } else if (c.act === 'plague' && c.to && !sameFigure(c.to, a.to)) out.push('blame');
   if (c.because) {
     if (c.because.deed === 'omen') out.push('omen');
@@ -106,7 +118,7 @@ export function faults(p: Pen, v: Version): Fault[] {
 }
 
 /** The person the story should have named, if it names somebody else or nobody. */
-export const trueWho = (p: Pen, v: Version): Id | undefined => accountOf(p.w, p.event(v.roots[0]!))?.who?.person;
+export const trueWho = (p: Pen, v: Version): Id | undefined => account(p, p.event(v.roots[0]!))?.who?.person;
 /** People this belief speaks of who had no part in any of the events behind it. */
 export function strangers(p: Pen, v: Version): { id: Id; bad: boolean }[] {
   const c = v.claim, there = new Set(v.roots.flatMap((e) => p.event(e).who.map((x) => x.person)));

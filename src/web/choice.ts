@@ -74,7 +74,7 @@ export function closing(game: Game, last: () => void): HTMLElement {
 }
 
 /** Below issue `n`: the choice, or what was chosen, or at the end everything that was left. */
-export function choicePanel(game: Game, n: number, choose: (c: Choice) => void, last: () => void): HTMLElement | null {
+export function choicePanel(game: Game, n: number, choose: (c: Choice) => void, last: () => void, take: (road: Choice[]) => void): HTMLElement | null {
   if (n >= game.end) return closing(game, last);
   if (game.frozen && !game.answered(n)) return section('The rest was never printed', el('p', { class: 'intro' }, 'This village was printed by another edition of the game, and this one cannot go on with it. What you have can still be read.'));
   if (!game.answered(n)) {
@@ -82,11 +82,18 @@ export function choicePanel(game: Game, n: number, choose: (c: Choice) => void, 
       el('p', { class: 'intro' }, 'You may leave one thing on the island. Nobody will see you do it, and nobody there will know what it is.'), form(game, n, choose), soFar(game, n));
   }
   if (game.frozen) return section('What you left here', el('p', { class: 'intro' }, `After reading this number you left ${what(game, game.choices[n - 1]!)}.`), soFar(game, n));
+  // What was printed after another choice is kept, and can be read again.
+  const others = game.others(n).map((cs) => {
+    const b = el('button', { type: 'button', class: 'plain' }, `Go back to that`);
+    b.setAttribute('aria-label', `Go back to when you left ${what(game, cs[n - 1]!)}`);
+    b.addEventListener('click', () => take(cs));
+    return el('li', {}, el('p', {}, `You have also left ${what(game, cs[n - 1]!)} here, and read as far as year ${Math.min((cs.length + 1) * YEARS_PER_ISSUE, 1000)}.`), b);
+  });
   const again = el('button', { type: 'button', class: 'plain' }, 'Choose again from here'), box = section('What you left here',
     el('p', { class: 'intro' }, `After reading this number you left ${what(game, game.choices[n - 1]!)}.`),
-    el('div', { class: 'buttons' }, again), soFar(game, n));
+    el('div', { class: 'buttons' }, again), others.length > 0 && el('ul', { class: 'others' }, ...others), soFar(game, n));
   again.addEventListener('click', () => {
-    const old = game.choices.length > n ? 'Every paper after this one will be printed anew. The old ones can still be reached with the Back button.' : 'The next paper will be printed anew. The old one can still be reached with the Back button.';
+    const old = game.choices.length > n ? 'Every paper after this one will be printed anew. The old ones are kept, and you can go back to them from here.' : 'The next paper will be printed anew. The old one is kept, and you can go back to it from here.';
     const fresh = section('Before the next hundred years', el('p', { class: 'intro' }, old), form(game, n, choose));
     box.replaceWith(fresh);
     fresh.querySelector<HTMLElement>('#leave-title')!.focus();

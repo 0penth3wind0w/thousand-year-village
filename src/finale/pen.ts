@@ -41,6 +41,12 @@ export class Pen {
       if (typeof t === 'number') this.lives.set(t, [...(this.lives.get(t) ?? []), e]);
     }
   }
+  /** Everything that came out in the end, by its event. */
+  private cameOut: Set<Id> | null = null;
+  out(e: TrueEvent): boolean {
+    this.cameOut ??= new Set(this.w.events.filter((x) => x.type === 'secret-out').flatMap((x) => x.causes.flatMap((c) => (c.kind === 'event' ? [c.event] : []))));
+    return this.cameOut.has(e.id);
+  }
   person(id: Id): Person { return this.w.people[id]!; }
   event(id: Id): TrueEvent { return this.w.events[id]!; }
   version(id: Id | null): Version | null { return id === null ? null : this.archive.versions[id] ?? null; }
@@ -69,6 +75,12 @@ export class Pen {
     this.used.add(id);
     // A value that opens a sentence gets a capital.
     return this.line(kind, (best as string).replace(/(^|[.?!] )?\{(\w+)\}/g, (_, start: string | undefined, h: string) => (start === undefined ? vars[h]! : start + vars[h]!.charAt(0).toUpperCase() + vars[h]!.slice(1))).replace(/\banother an? /g, 'another '), cite);
+  }
+  /** "There was no whale." Once: the second time it is said in another way. */
+  marvel(id: string, correction: string): Line {
+    const first = !this.used.has(`marvel.${id}`);
+    this.used.add(`marvel.${id}`);
+    return first ? this.line('voice', correction) : this.say('voice', 'marvel.again')!;
   }
   /** Name, age and pronouns: `who('f', id, 114)` gives f, fage, fhe, fhim and fhis. */
   who(key: string, id: Id, year?: number): Vars {

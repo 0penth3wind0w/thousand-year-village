@@ -10,7 +10,7 @@ export const CUSTOMS: Bank = {
   'rule.shun-place.keep': [`The way round {place} is longer, and wetter, and is taken by everyone, including those who say it is nonsense.`, `Things dropped near {place} stay dropped. There is a very good basket there, and it can be seen from the path.`, `Nobody has been to {place} in years, they say. The path is oddly clear for that.`, `So nobody goes to {place}. There is no fence. There is a bend in the path where the path thought better of it.`, `{place} is left alone. Children dare one another as far as the last bush, and the last bush is quite worn.`, `Good ground and good water lie idle at {place}, and people who are short of both walk past with their eyes front.`],
   'rule.shun-place.notice': [`{place} remains closed. Goats that stray there are to be considered gone.`, `Nobody is to go to {place}. Whoever has been moving the marker: it is not funny, and you know why.`, `A hat has been seen at {place}. Its owner may wave to it.`, `The path to {place} has been left to the nettles. The nettles are thanked.`, `{place}: no. We are asked every year, and it is no again.`],
   'rule.shun-food.head': [
-    `Put down that {food}`,
+    `Put down the {food}`,
     `The village will do without {food}`,
     `{food}: thrown back`,
    `No more {food}`, `{food}: off the table`],
@@ -21,7 +21,7 @@ export const CUSTOMS: Bank = {
   'rule.shun-food.notice': [
     `A pot has been found. It has been washed, but not well enough. Somebody has been eating {food}.`,
     `Children who dare each other to lick {food} are reminded that licking is eating.`,
-   `Households are reminded that there is food, and there is {food}, and that these are two things.`, `Whoever is cooking {food} at night should know that smells also travel at night.`],
+   `Households are reminded that food is one thing, and {food} another.`, `Whoever is cooking {food} at night should know that smells also travel at night.`],
   'rule.shun-family.head': [
     `Dance with a {figfam}, by all means. Then go home`,
     `The {figfam}s will have to look elsewhere, and there is no elsewhere`,

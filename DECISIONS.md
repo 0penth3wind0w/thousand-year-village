@@ -49,7 +49,11 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **A save from another engine can be read but not continued**, since its history would be a different one. The same
   island can be founded again beside it.
 - **When storage is full or blocked the game goes on** and says that the address holds the whole game.
-- **Two tabs on one village** make a second copy instead of overwriting each other.
+- **Two tabs on one village** make a second copy instead of overwriting each other, but only where they went different ways.
+  On the same road it stays one village, with the papers of both.
+- **What was printed after another choice can be read again.** "Go back to that" under the issue leads there. The Back button
+  cannot promise it, since a new choice throws away what was ahead.
+- **The address can be copied**, because it is the only way to take a village to another browser.
 - **For the timer** a save holds the moment and time zone of the founding and the moment each issue was printed. Nothing
   reads them yet.
 

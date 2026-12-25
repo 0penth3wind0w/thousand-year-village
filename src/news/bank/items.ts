@@ -141,7 +141,7 @@ export const ITEMS: Bank = {
   'obit.how-killed': [
     `Was killed. The coat has been mended, though nobody will wear it.`,
     `Was killed. It is not a thing we get used to printing.`,
-   `Did not die of anything natural.`, `Was killed, as readers will know.`],
+   `Did not die of anything natural.`, `Was killed. The door has been left as it was.`],
   'obit.how-storm': [
     `Was out in the storm, bringing in somebody else's washing.`,
     `In the big wind. The hat was found first.`,

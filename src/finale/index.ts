@@ -30,8 +30,8 @@ export function finaleOf(o: Over): Finale {
   // ---------- the tally ----------
   const all = p.archive.printed, right = all.filter((x) => judge(p, x) === 'right').length, things = all.filter((x) => x.thing !== undefined).length, wrong = all.length - right - things;
   const opening = some(
-    p.say('voice', over === null ? 'open' : 'open.over'), p.say('paper', 'tally', { all: num(all.length), right: num(right) }),
-    things > 1 ? p.say('paper', 'tally.things', { things: num(things) }) : null, wrong > 0 ? p.say('paper', 'tally.wrong', { wrong: num(wrong) }) : null, p.say('voice', 'open.you'),
+    p.say('voice', over === null ? 'open' : 'open.over'), p.say('paper', right > 1 ? 'tally' : right === 1 ? 'tally.right-one' : 'tally.right-none', { all: num(all.length), right: num(right) }),
+    things > 1 ? p.say('paper', 'tally.things', { things: num(things) }) : things === 1 ? p.say('paper', 'tally.thing-one') : null, wrong > 0 ? p.say('paper', wrong > 1 ? 'tally.wrong' : 'tally.wrong-one', { wrong: num(wrong) }) : null, p.say('voice', 'open.you'),
   );
 
   // ---------- what you left ----------
@@ -59,9 +59,9 @@ export function finaleOf(o: Over): Finale {
   const usedThreads = new Set(told.map((l) => l.v.thread));
   if (told.length > 0) {
     const entries = told.sort((a, b) => a.root.year - b.root.year).map((l, i) => {
-      const id = `legend-${i}`, letter = l.root.place === null ? null : letters.shift()!, m = letter && legendMark(l, id, letter, 'Where it truly happened');
+      const id = `legend-${i}`, letter = l.root.place === null ? null : letters.shift()!, entry = legendEntry(p, l, id, letter), m = letter && legendMark(l, id, letter, `Where this truly happened: ${entry.kicker.replace(/^Year \d+: /, '')}`);
       if (m) marks.push(m);
-      return legendEntry(p, l, id, letter);
+      return entry;
     });
     sections.push({ id: 'legends', title: 'What they believed', intro: some(facts.length === 0 ? p.say('voice', 'legends.none') : p.say('voice', 'legends.intro')), entries });
   }
@@ -91,6 +91,8 @@ export function finaleOf(o: Over): Finale {
   putNames(p, opening);
   for (const s of sections) putNames(p, s.intro);
   putNames(p, ending.paragraphs.flat());
+  // A stone that somebody raised is a place of its own in the world, but not on the map: there it is part of where it stands.
+  for (const m of marks) if (w.places[m.place]!.kind === 'stone') m.place = w.places[m.place]!.size;
   return { format: 1, village: w.village, island: w.island, seed: w.seed, over, opening, marks, sections, ending };
 }
 

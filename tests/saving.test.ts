@@ -45,6 +45,18 @@ describe('a saved village', () => {
     expect(Object.values(whole.pages).every((p) => p.at > whole.started)).toBe(true);
     expect(pack(whole).length).toBeLessThan(600_000);
   });
+  it('can go back to a road that was taken before', () => {
+    const g = new Game(again(whole), clock), old = [...g.choices];
+    expect(g.others(4)).toEqual([]);
+    g.play([...old.slice(0, 3), old[3] === null ? { object: 'duck', place: 1 } : null]);
+    run(g);
+    expect(g.others(4)).toEqual([old]);
+    expect(g.others(3)).toEqual([]);
+    g.play(g.others(4)[0]!);
+    expect(g.busy).toBe(false);
+    expect(g.finale).toEqual(whole.pages[road(old, 10)]!.finale);
+    expect(g.others(4).map((x) => x.length)).toEqual([4]);
+  });
   it('goes on where it stopped, with the archive as it was and not as it would be printed today', () => {
     const half = again({ ...whole, choices: whole.choices.slice(0, 4), pages: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [road(whole.choices, n), whole.pages[road(whole.choices, n)]!])) });
     // An older edition had another sentence here.
@@ -159,14 +171,69 @@ describe('the shelf', () => {
     expect(box.map.get('village:game:1-a')).toBe(was);
     expect(new Shelf(box).read('1-a').kind).toBe('saved');
   });
-  it('makes a copy when the same village has been gone on with in another tab', () => {
+  it('makes a copy when the same village has gone another way in another tab', () => {
     const box = new Box(), one = new Shelf(box), a = small(1);
     one.write(a, 1, 10);
-    const b = again(a), two = new Shelf(box);
-    expect(two.write(b, 1, 20)).toBe('saved');
-    expect(one.write(a, 1, 30)).toBe('copied');
+    const b = { ...again(a), choices: [null] }, two = new Shelf(box);
+    expect(two.write(b, 2, 20)).toBe('saved');
+    a.choices = [{ object: 'duck', place: 1 }];
+    expect(one.write(a, 2, 30)).toBe('copied');
     expect(a.id).not.toBe(b.id);
     expect(new Shelf(box).list()).toHaveLength(2);
+  });
+  it('stays one village when two tabs print the same papers', () => {
+    const box = new Box(), page = whole.pages['']!, a = { ...small(1), pages: {} as Saved['pages'] };
+    new Shelf(box).write(a, 1, 10);
+    const b = again(a), one = new Shelf(box), two = new Shelf(box);
+    a.pages[''] = page; b.pages[''] = page;
+    expect(one.write(a, 1, 20)).toBe('saved');
+    expect(two.write(b, 1, 21)).toBe('saved');
+    // One of them goes on, and then the other, further along the same road.
+    b.choices = [null]; b.pages['-'] = page;
+    expect(two.write(b, 2, 30)).toBe('saved');
+    a.choices = [null, null]; a.pages['-,-'] = page;
+    expect(one.write(a, 3, 40)).toBe('saved');
+    // The one that is behind has nothing to add, and takes nothing away.
+    expect(two.write(b, 2, 50)).toBe('saved');
+    const list = new Shelf(box).list(), f = new Shelf(box).read('1-a');
+    expect(list.map((e) => [e.id, e.choices])).toEqual([['1-a', '-,-']]);
+    expect(f.kind === 'saved' && Object.keys(f.saved.pages).sort()).toEqual(['', '-', '-,-']);
+  });
+  it('does not undo in one tab what was done in another', () => {
+    const box = new Box(), one = new Shelf(box), a = small(1), b = small(2);
+    one.write(a, 1, 10); one.write(b, 1, 11);
+    const two = new Shelf(box), later = { ...again(a), choices: [null] };
+    expect(two.write(later, 2, 20)).toBe('saved');
+    // The first tab only looks around. What it remembers of the list is old.
+    one.turnTo(b.id, 1, 30);
+    expect(new Shelf(box).entry(a.id)?.choices).toBe('-');
+    two.remove(b.id);
+    one.turnTo(a.id, 2, 40);
+    const now = new Shelf(box);
+    expect(now.list().map((e) => e.id)).toEqual([a.id]);
+    expect(now.mended).toBe(false);
+    // A copy leaves the line of the other one alone.
+    a.choices = [{ object: 'duck', place: 1 }];
+    expect(one.write(a, 1, 50)).toBe('copied');
+    expect(new Shelf(box).entry('1-a')?.choices).toBe('-');
+    // A village whose entry is gone, but which nobody threw out, stays on the list with its recipe.
+    box.map.delete('village:game:1-a');
+    one.turnTo(a.id, 1, 60);
+    expect(new Shelf(box).read('1-a').kind).toBe('damaged');
+  });
+  it('loses no papers over a save that did not fit', () => {
+    const box = new Box(), s = new Shelf(box), a = { ...small(1), pages: { '': whole.pages['']!, 'duck.1': whole.pages['']! }, choices: [null] };
+    box.room = 1000;
+    expect(s.write(a, 1, 10)).toBe('full');
+    expect(Object.keys(a.pages).sort()).toEqual(['', 'duck.1']);
+    expect(a.rev).toBe(0);
+  });
+  it('knows the recipe of village 0 as well', () => {
+    const box = new Box(), s = new Shelf(box);
+    s.write({ ...small(0), choices: [null] }, 1, 10);
+    box.map.set('village:game:0-a', 'nonsense');
+    const f = new Shelf(box).read('0-a');
+    expect(f.kind === 'damaged' && f.entry?.choices).toBe('-');
   });
   it('does not break where the browser forbids storage', () => {
     const no = (): never => { throw new Error('SecurityError'); }, s = new Shelf({ get length(): number { return no(); }, key: no, getItem: no, setItem: no, removeItem: no });

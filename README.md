@@ -20,11 +20,11 @@ Then open `dist/index.html` in a browser. It is one file and needs no server.
   Space and Enter are enough.
 - Previous and Next, or the left and right arrow keys, move between centuries already printed.
 - On an old issue, "Choose again from here" starts over from that century. The issues up to it stay
-  as they were, and the browser's Back button returns to the old game.
+  as they were, and "Go back to that" under the issue returns to the old game.
 - Choose the place in the list or on the map.
 - The game saves itself in the browser. Close the page, come back, and it goes on where you were. Under the paper is a
   list of your villages. Starting another one keeps the ones you have.
-- The address holds the whole game as well. Copy it to pass it on. Opening somebody's link does not touch your own
+- The address holds the whole game as well. "Copy the address" under "Your villages" copies it, to pass it on. Opening somebody's link does not touch your own
   villages: it is only kept if you leave something there, or press "Keep it". If the engine has changed since a link was
   made, the page says so.
 - The last page, Corrections, comes after the tenth issue, or sooner if everybody has died.
