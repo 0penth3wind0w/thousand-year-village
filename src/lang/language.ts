@@ -148,8 +148,10 @@ export interface Talk {
   character(c: Card): string;
 }
 
+/** The same shape with any words in it. */
+type Shape<T> = T extends string ? string : T extends (...a: infer A) => infer R ? (...a: A) => Shape<R> : T extends object ? { [K in keyof T]: Shape<T[K]> } : T;
 /** The words of the page itself. English has the pattern, and TypeScript holds the others to it. */
-export type Ui = typeof ui;
+export type Ui = Shape<typeof ui>;
 
 export interface Language {
   about: About;

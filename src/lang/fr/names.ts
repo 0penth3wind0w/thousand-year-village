@@ -5,6 +5,7 @@
 import type { Byname, Names, NAMING } from '../language.ts';
 import { gap } from '../missing.ts';
 import { READINGS } from './objects.ts';
+import { capital } from './words.ts';
 
 /** Masculine or feminine, one or several, and whether the article before it loses its vowel. */
 export interface Noun { word: string; f?: true; many?: true; elide?: true }
@@ -47,14 +48,8 @@ export const placeNoun = (name: string): Noun => compound(name, PLACE, WHICH) ??
 export const sicknessNoun = (name: string): Noun => compound(name.replace(/^the /, ''), SICK, SICK_WHICH) ?? missing('sickness', name);
 export const itemNoun = (name: string): Noun => ITEM[name] ?? missing('item', name);
 
-/** Noun with its article, and with `à` or `de` before that: "la crique", "au bois", "des hauts-fonds". */
-export function withArticle(n: Noun, before: '' | 'à' | 'de' = ''): string {
-  if (n.many) return `${{ '': 'les', à: 'aux', de: 'des' }[before]} ${n.word}`;
-  if (n.elide) return `${before && `${before} `}l’${n.word}`;
-  if (n.f) return `${before && `${before} `}la ${n.word}`;
-  return `${{ '': 'le', à: 'au', de: 'du' }[before]} ${n.word}`;
-}
-export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+/** A noun with its article. `after` in words.ts melts it into `de` or `à`. */
+export const withArticle = (n: Noun): string => (n.many ? `les ${n.word}` : n.elide ? `l’${n.word}` : `${n.f ? 'la' : 'le'} ${n.word}`);
 
 const BYNAMES: readonly (readonly [m: string, f: string])[] = [['Roux', 'Rousse'], ['Long', 'Longue'], ['Petit', 'Petite'], ['Grand', 'Grande'], ['Vif', 'Vive'], ['Tordu', 'Tordue'], ['Pieds-Nus', 'Pieds-Nus'], ['Bruyant', 'Bruyante'], ['Gaucher', 'Gauchère'], ['Tacheté', 'Tachetée'], ['Siffleur', 'Siffleuse'], ['Court', 'Courte'],
   ['Bigle', 'Bigle'], ['Matinal', 'Matinale'], ['Chantonneur', 'Chantonneuse'], ['Gros', 'Grosse'], ['Blond', 'Blonde'], ['Maigre', 'Maigre'], ['Dormeur', 'Dormeuse'], ['Carré', 'Carrée'], ['Venteux', 'Venteuse'], ['Poussiéreux', 'Poussiéreuse'], ['Droit', 'Droite'], ['Gris', 'Grise']];
@@ -66,10 +61,13 @@ export function roman(n: number): string {
   return out;
 }
 
+/** With its article. */
+export const nameOf = (kind: string, reading: string): string => READINGS[kind]?.[reading]?.name ?? gap('fr', `reading.${kind}.${reading}`);
+
 const same = (name: string): string => name;
 export const names: Names = {
   full: (given, family, ord, by, sex) => `${given} ${family}${ord > 1 ? ` ${roman(ord)}` : ''}${by ? ` ${byname(by, sex === 'f')}` : ''}`,
   given: same, family: same, village: same, island: same,
   place: (name) => capital(placeNoun(name).word), sickness: (name) => withArticle(sicknessNoun(name)), item: (name) => withArticle(itemNoun(name)), food: (name) => FOOD[name] ?? gap('fr', `food.${name}`),
-  reading: (kind, reading) => READINGS[kind]?.[reading]?.name ?? gap('fr', `reading.${kind}.${reading}`),
+  reading: (kind, reading) => nameOf(kind, reading).replace(/^(le |la |les |l’)/, ''),
 };
