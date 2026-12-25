@@ -19,7 +19,7 @@ export const ITEMS: Bank = {
   'obit.deed-good': [`C’est écrit sur la planche : {il d} {deed}. Il n’y avait plus de place pour autre chose.`],
   'obit.elder': [`A tenu la chaise d’ancien, sans grand merci. Voici le merci.`],
   'obit.kin': [`Laisse {children}, qui n’ont pas réussi à retirer la bague, et n’essaient plus.`],
-  'obit.kin-one': [`Laisse un seul enfant, qui n’a rien dit sur la tombe, et n’a pas dit pourquoi.`],
+  'obit.kin-one': [`Laisse un seul enfant, qui n’a rien dit devant la tombe, et n’a pas dit pourquoi.`],
   'obit.nokin': [`Il n’y avait personne à qui donner le chapeau. Il est resté au clou.`],
   'head.notice@pious': [`Observances`],
   'head.weather@pious': [`Ce qui nous est envoyé`],

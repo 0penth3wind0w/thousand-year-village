@@ -15,7 +15,7 @@ export const NATURE: Record<Trait, readonly [m: string, f: string]> = {
 export const TRAIT: Partial<Record<Trait, { profile: readonly string[]; speech: string }>> = {
   bold: { profile: ['{n} vous a demandé ce que vous vouliez avant que vous ayez passé la porte, et a attendu la réponse.'], speech: 'Tu dis les choses tout droit, et tu ne les adoucis pas ensuite.' },
   curious: { profile: ['{n} aimerait savoir ce que vous avez dans les poches, et dans quel ordre.'], speech: 'Tu poses une question en retour, parce que toi aussi tu veux savoir.' },
-  restless: { profile: ['{n} a encore changé le banc de mur. Il était mieux là-bas le mois dernier, et il y sera mieux le mois prochain.'], speech: 'Tu regardes souvent la mer, et tes phrases ne s’attendent pas toujours les unes les autres.' },
+  restless: { profile: ['{n} a encore poussé le banc contre l’autre mur. Il y était mieux le mois dernier, et il y sera mieux le mois prochain.'], speech: 'Tu regardes souvent la mer, et tes phrases ne s’attendent pas toujours les unes les autres.' },
 };
 export const WANT: Partial<Record<WantKind, Want>> = {
   leave: { profile: ['Ce {que n} voudrait, c’est un bateau, un bon vent, et personne pour demander quand on rentre.'], plain: 'voir un jour ce qu’il y a de l’autre côté de l’eau.' },

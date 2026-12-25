@@ -11,7 +11,7 @@ export const ITEMS: Bank = {
   'obit.how-killed': [`被人殺害。外套已經補好了，只是沒有人肯穿。`],
   'obit.how-age': [
     `死因是活過，花了不少時間。`,
-    `閉上眼睛，好聽得清楚一點。`,
+    `{他 d}閉上了眼睛，好聽得清楚一點。`,
   ],
   'obit.how-hunger': [`說自己不餓。大家信得太久了。`],
   'obit.trait-restless': [`聽道、喝湯、看日落，從來沒有一次坐到最後。`],
