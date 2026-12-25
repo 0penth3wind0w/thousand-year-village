@@ -138,7 +138,8 @@ export function noFinders(w: WorldState, issue: Issue): void {
     // A story about something else may name who brought the thing home, and be believed.
     const people = new Set([...about.flatMap((c) => [c.who?.person, c.lore!.turn?.who?.person]), ...all.flatMap(({ claim: c }) => (c.because?.thing === t.id ? [c.because.who.person] : []))]);
     const never = (id: Id, what: RegExp): void => {
-      if (people.has(id)) return;
+      // A namesake of somebody who is credited gives nobody away.
+      if (people.has(id) || [...people].some((x) => x !== undefined && fullNames(w, x) === fullNames(w, id))) return;
       for (const line of text) if (line.includes(fullNames(w, id)) && names.some((n) => line.includes(n))) expect(line, `${issue.year}: gives somebody away`).not.toMatch(what);
     };
     // Whoever found it again later is no secret. Whoever the story began with may be.

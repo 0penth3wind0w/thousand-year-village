@@ -28,10 +28,11 @@ finales already saved stay as they are, and new ones print the mended lines.
   broken, kept or right that were not; a key "left standing"; "a coat with nobody in it in it".
 - **The page:** a village thrown out in one tab came back from the other; a reload wrote to the save; there was no saving again after making
   room; the sound button could say "on" in silence; the arrow keys turned the page while a place was being chosen; an answer half given
-  was lost on turning a page; trees in the sea on some maps. New: "Skip to the paper", printing, high contrast, large letters.
+  was lost on turning a page; trees in the sea on some maps. The Back button after "Back to your own village"
+  could write a link's choices into that village. New: "Skip to the paper", printing, high contrast, large letters.
 - `tests/check-paper.ts` now also looks for the dead who speak and for killers both named and unknown.
 
-Checked: 169 tests, and the same checks on 420 further villages for the papers and 300 for the finale. Whole games in Chromium as a phone and
+Checked: 169 tests, and the same checks on about 570 further villages for the papers and 450 for the finale. Whole games in Chromium as a phone and
 in WebKitGTK, a village saved by the build before, axe-core on six pages, 320 to 1600 pixels, letters up to twice the size.
 **Not checked:** a real phone, a screen reader, Firefox, and how the sound sounds.
 
@@ -169,7 +170,7 @@ Every legend traced back to a true event. Seeds already looked at, besides these
 43001-43200, 44001-44120, 44310, 45001-45024, 45101-45116, 46001-46060, 47001, 48001-48004, 49001-49040, 50001-50700,
 51001-51450, 52003-52058, 53001-53140, 54001-54108, 54201-54206, 54301-54316, 54401-54720, 55501-55510, 61000-61049, 62000-62049,
 63000-63049, 64000-64049. For Stage 5b: 70001-70040, 71001-71039, 72001-72035, 73001-73008, 74001-74008, 75001-75060, 76001-76014,
-77001-77260, 78001-78012, 78201-78285, 79001-79034, 80001-80545, 81001-81125, 82001-82003, 83001-83240, 84001-84500, 85001-85500, 87001-87100. Use new ones next time.
+77001-77260, 78001-78012, 78201-78285, 79001-79034, 80001-80545, 81001-81125, 82001-82003, 83001-83240, 84001-84500, 85001-85500, 87001-87450, 88001-88500. Use new ones next time.
 
 Good ones to read, without objects:
 - `npm run legend -- --seed 91001`: four drowned people followed a lamp down into the water. The ban

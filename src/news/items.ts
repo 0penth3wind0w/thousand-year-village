@@ -83,7 +83,7 @@ export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Pape
   });
   if (w.things.length > 0) item('things', (d) => thingNotes(v, d, desk, stories));
   item('wanted', (d) => {
-    const vars = (p: Person): Vars => ({ p: mark(p.id), page: String(v.year - p.born), pfam: familyName(v, p.family), phe: p.sex === 'f' ? 'she' : 'he' });
+    const vars = (p: Person): Vars => ({ p: mark(p.id), page: String(v.year - p.born), pfam: familyName(v, p.family), phe: p.sex === 'f' ? 'she' : 'he', phis: p.sex === 'f' ? 'her' : 'his' });
     const lines: Line[] = [];
     const kinds = new Set<string>();
     for (let i = 0; i < 2; i++) {

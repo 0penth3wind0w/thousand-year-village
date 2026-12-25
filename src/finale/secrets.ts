@@ -87,7 +87,7 @@ export function secrets(p: Pen, letters: string[], most: number): { entries: Ent
   }
   // Somebody who took things again and again, and was never thought of.
   const by = new Map<Id, TrueEvent[]>();
-  for (const e of w.events) if (e.type === 'theft') by.set(e.who[0]!.person, [...(by.get(e.who[0]!.person) ?? []), e]);
+  for (const e of w.events) if (e.type === 'theft' && r(e, 'thief') !== r(e, 'victim')) by.set(e.who[0]!.person, [...(by.get(e.who[0]!.person) ?? []), e]);
   for (const [t, es] of by) {
     const from = [...new Set(es.map((e) => r(e, 'victim')!))];
     if (es.length < 3 || es.some((e) => e.data['caught'] || out.has(e.id)) || from.length > 5) continue;

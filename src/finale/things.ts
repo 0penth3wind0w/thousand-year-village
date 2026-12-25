@@ -56,7 +56,8 @@ function ownersOf(p: Pen, c: Custom): Id[] {
   return named.length > 0 ? named : other === undefined ? [] : [other];
 }
 export function factsOf(p: Pen, t: Thing): Facts {
-  const life = p.life(t.id).filter((e) => e.type !== 'input'), left = p.event(t.left);
+  // The world now and then lets somebody steal from their own house. There is nothing to tell about that.
+  const life = p.life(t.id).filter((e) => e.type !== 'input' && !(e.type === 'theft' && r(e, 'thief') === r(e, 'victim'))), left = p.event(t.left);
   const finds = life.filter((e) => e.type === 'find' && e.data['why'] !== 'visiting');
   const printed = p.archive.printed.filter((x) => x.thing === t.id);
   const customs = p.w.customs.filter((c) => ownersOf(p, c).includes(t.id)).filter((c) => p.version(c.founding) && p.version(c.story));

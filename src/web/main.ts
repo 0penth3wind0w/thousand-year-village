@@ -39,11 +39,11 @@ function address(): Address {
 const link = (n: number): string => `?seed=${game.seed}${game.choices.length > 0 ? `&left=${writeChoices(game.choices)}` : ''}&century=${n === FINALE ? 'end' : n}&engine=${game.book.engine}`;
 /** Some browsers refuse this for a page opened straight from a file. The paper still turns. */
 function mark(n: number, anew: boolean): void {
-  if (kept) names.add(game.book.id);
+  names.add(kept ? game.book.id : null);
   try { history[anew ? 'pushState' : 'replaceState']({ id: kept ? game.book.id : null }, '', link(n)); } catch { /* the address stays as it was */ }
 }
-/** What the village on this page has been called on the shelf. A copy gets a new name, and the Back button still knows the old one. */
-const names = new Set<string>();
+/** What the village on this page has been called on the shelf. A copy gets a new name, and the Back button still knows the old one. Null: it was a link that is on no shelf. */
+const names = new Set<string | null>();
 
 // ---------- which village ----------
 
@@ -205,10 +205,11 @@ function show(n: number, moved: boolean): void {
   document.title = finale ? `Corrections: ${game.book.village}` : issue ? `${issue.paper.name}, year ${year}` : `Year ${year}`;
   where.textContent = last ? 'The last page' : `Century ${n}\u00a0of\u00a0${ISSUES}`;
   previous.disabled = n === 1;
-  skip.hidden = !page || game.answered(n);
+  const open = page !== null && !game.frozen && !game.answered(n);
+  skip.hidden = !open;
   next.disabled = last || !page || (n >= game.end && !game.finale) || (game.frozen && n >= game.printed && !game.finale);
   label(previous, 'Previous', n === 1 ? '' : last ? `: year ${year}` : `: year ${year - YEARS_PER_ISSUE}`);
-  if (page && !game.answered(n)) label(next, 'Choose', ' what to leave');
+  if (open) label(next, 'Choose', ' what to leave');
   else label(next, 'Next', last ? '' : n >= game.end ? ': corrections' : `: year ${year + YEARS_PER_ISSUE}`);
   if (moved) {
     scrollTo(0, 0);
@@ -265,7 +266,8 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('popstate', (e) => {
   const to = address(), id = (e.state as { id?: string } | null)?.id ?? null;
-  if (to.seed !== game.seed || (kept && id !== null && !names.has(id))) { location.reload(); return; }
+  // The same island can be another game: a link beside the reader's own village. Then the page begins again, and no save is touched.
+  if (to.seed !== game.seed || !names.has(id)) { location.reload(); return; }
   // Going back to an earlier paper of the same road does not undo what was left after it.
   if (!begins(to.choices, game.choices)) { game.play(to.choices); put(); }
   show(to.century ?? 1, true);
@@ -295,7 +297,8 @@ function work(): void {
       const here = document.activeElement === $('name');
       show(shown, here);
       // Whoever has gone somewhere else meanwhile is told, and left there.
-      $('said').textContent = here ? '' : `Year ${Math.min(shown, game.end) * YEARS_PER_ISSUE} is printed.`;
+      const there = sheet.getAttribute('aria-busy') === 'false';
+      $('said').textContent = here || !there ? '' : shown === FINALE ? 'The last page is printed.' : `Year ${Math.min(shown, game.end) * YEARS_PER_ISSUE} is printed.`;
       mark(shown, false);
       sound.play('press');
     }

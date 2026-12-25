@@ -25,6 +25,8 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **What the dead said is in the past tense.** Rewriting to "said" was preferred to dropping a line, wherever the joke survived it.
 - **A village thrown out in one tab stays thrown out in the others**, and the page there says so and offers to keep it after all. Writing it
   back without a word undid what the player had just decided.
+- **The page goes on in the same document only with a game it has already shown.** Any other entry of the browser's history begins the page
+  again, because the same island may be a link on one entry and the reader's own village on the next.
 - **A reload writes nothing.** Only founding, leaving something and printing do.
 - **What was half chosen is remembered per issue until the page is closed**, so looking something up in an old paper costs nothing.
 

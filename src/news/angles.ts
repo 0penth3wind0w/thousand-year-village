@@ -241,7 +241,7 @@ function quote(v: Village, d: Draft, ctx: Context, topic: string, vars: Vars, si
   // A temperament speaks to trouble. About anything else it sounds beside the point.
   const keys = ['blood', 'crime', 'disaster', 'politics'].includes(topic) && hash(v.w.seed, p.id, topic) % 10 < 3 ? [`quote.trait.${trait}`, `quote.${topic}`] : [`quote.${topic}`, `quote.trait.${trait}`];
   return d.say(keys, {
-    ...vars, ...speakerVars(v, p), ...(['blood', 'politics'].includes(topic) ? { them: 'them', side: 'side' } : {}), from: vars['origin'] && topic === 'sea' ? 'from' : undefined,
+    ...vars, ...speakerVars(v, p), ...(['blood', 'politics'].includes(topic) ? { them: 'them', side: 'side' } : {}), from: vars['stranger'] && topic === 'sea' ? 'from' : undefined,
   });
 }
 

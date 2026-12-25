@@ -28,7 +28,7 @@ export function layShelf(shelf: Shelf, here: string | null, acts: ShelfActs): No
     // Only the bare recipe of a damaged one is known, and sometimes not even that.
     const broken = e.started === 0;
     const li = el('li', e.id === here ? { 'aria-current': 'true' } : {},
-      el('p', {}, el('b', {}, e.village), broken ? '. The saved copy is damaged' : `, village ${e.seed}. ${state(e)}${e.started > 0 ? `, begun ${day(e.started)}` : ''}${e.engine === ENGINE_VERSION || e.engine === '' ? '' : ', printed by another edition'}.${e.id === here ? ' It is the one on this page.' : ''}`));
+      el('p', {}, el('b', {}, e.village), broken ? '. The saved copy is damaged.' : `, village ${e.seed}. ${state(e)}${e.started > 0 ? `, begun ${day(e.started)}` : ''}${e.engine === ENGINE_VERSION || e.engine === '' ? '' : ', printed by another edition'}.${e.id === here ? ' It is the one on this page.' : ''}`));
     const ask = (): void => {
       const box = el('div', { class: 'buttons asking' }, el('span', {}, `Throw out ${e.village} for good?`), button({ text: 'Throw it out', run: () => { shelf.remove(e.id); acts.thrown(e.id); acts.redraw(); } }), button({ text: 'Keep it', plain: true, run: acts.redraw }));
       li.replaceChildren(li.firstElementChild!, box);

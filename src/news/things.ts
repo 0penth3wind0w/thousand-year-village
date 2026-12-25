@@ -10,7 +10,7 @@ import type { Angle, Context } from './angles.ts';
 import { chainOf, sayEvent, speakerVars, type Speakers } from './chain.ts';
 import { type Belief, standing, storyOfThing, type Village } from './known.ts';
 import type { Archive, Printed, Story } from './types.ts';
-import { claimVars, customVars, readingVars, sizeVars } from './vars.ts';
+import { claimVars, customVars, readingVars, sizeVars, thingCalled } from './vars.ts';
 import { type Desk, type Draft, familyName, figure, hash, mark, type Vars } from './write.ts';
 
 type Line = string | null | undefined;
@@ -172,7 +172,7 @@ function writeThing(v: Village, d: Draft, ctx: Context, t: Thing, b: Belief, cus
     let s = e.type === 'thing-woke' ? d.say(`${slot}.woke`, { when: whenOf(v, e), p: mark(p!) }, true) : null;
     if (s) d.cite({ kind: 'event', event: e.id }); else s = sayEvent(v, d, e, run[i - 1], i > 0);
     if (s && e.type === 'thing-quarrel') s += ` ${d.say(e.data['won'] ? 'ev.thing-won' : 'ev.thing-lost', {
-      claimant: mark(p!), keeper: mark(e.who[1]!.person), claimanthere: living(v, p!), keeperstill: where(v, t)?.person === e.who[1]!.person && t.hidden === null ? mark(e.who[1]!.person) : undefined,
+      ...sizeVars(v, t.id), name: thingCalled(v, t.id), claimant: mark(p!), keeper: mark(e.who[1]!.person), claimanthere: living(v, p!), keeperstill: where(v, t)?.person === e.who[1]!.person && t.hidden === null ? mark(e.who[1]!.person) : undefined,
     }) ?? ''}`;
     if (s && e.data['thing'] !== undefined) told++;
     return s;

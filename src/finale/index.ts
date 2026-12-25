@@ -81,7 +81,7 @@ export function finaleOf(o: Over): Finale {
 
   // ---------- what never came out, and the headlines ----------
   const dark = secrets(p, letters, facts.length === 0 ? 4 : 3);
-  if (dark.entries.length > 0) sections.push({ id: 'secrets', title: 'Never found out', intro: some(p.say('voice', 'secrets.intro', { ever: dark.entries.some((e) => /\u201c|\bpaper\b/i.test([e.kicker, ...entryLines(e).map((l) => l.text)].join(' '))) ? undefined : 'ever' })), entries: dark.entries });
+  if (dark.entries.length > 0) sections.push({ id: 'secrets', title: 'Never found out', intro: some(p.say('voice', 'secrets.intro', { ever: dark.entries.some((e) => /\u201c|\bpaper\b/i.test([e.kicker, ...entryLines(e).map((l) => l.text)].join(' ').replace('Never in the paper', ''))) ? undefined : 'ever' })), entries: dark.entries });
   marks.push(...dark.marks);
   const heads = headlines(p, usedThreads), pages = [heads.wrong, heads.right].filter((e): e is Entry => e !== null);
   if (pages.length > 0) sections.push({ id: 'heads', title: 'Headlines', intro: some(p.say('voice', 'heads.intro')), entries: pages });

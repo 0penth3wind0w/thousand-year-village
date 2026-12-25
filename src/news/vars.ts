@@ -126,7 +126,7 @@ export function claimVars(v: Village, c: Claim, root: TrueEvent): Vars {
     longago: longAgo(v.year - root.year), longspan: longSpan(v.year - root.year),
     thing, goods: thing === 'food' ? 'food' : thing === 'land' ? 'a strip of land' : thing ? `the ${thing}` : undefined,
     ...(c.act === 'taught' ? craftWords(thing) : {}), craft: craftName(thing), first: CRAFTS.find((x) => x.id === thing)?.first, sick: c.act === 'plague' ? thing : undefined,
-    how: HOW[thing], crime: CRIME[thing] ?? 'a crime', origin: ORIGIN[thing], blow: BLOW[thing], blowword: BLOW[thing]?.replace('the ', ''),
+    how: HOW[thing], crime: CRIME[thing] ?? 'a crime', origin: ORIGIN[thing], stranger: c.act === 'arrived' && !c.to ? 'stranger' : undefined, blow: BLOW[thing], blowword: BLOW[thing]?.replace('the ', ''),
     ...(['sign', 'ashore', 'feat'].includes(c.act) ? { sign: tell(w, { ...c, because: null, moral: null, marvel: null, to: null }).replace(/\.$/, '') } : {}),
     ...(c.because ? { f: figure(v, c.because.who), ...pronouns(v, c.because.who, 'f'), fcraft: c.because.craft ? craftName(c.because.craft) : undefined, omen: signName(c.because.sign), ...(c.because.thing === undefined ? {} : { thingname: readingAs(w, c.because.thing, c.because.reading!).name }) } : {}),
     ...(c.lore ? readingVars(v, c.lore.thing, c.lore.reading) : {}),
@@ -237,6 +237,8 @@ export function eventVars(v: Village, e: TrueEvent, from?: TrueEvent, again = fa
     ...out,
     ...(d['thing'] === undefined ? {} : sizeVars(v, Number(d['thing']))),
     name: d['thing'] === undefined ? undefined : thingCalled(v, Number(d['thing'])),
+    // It can be visited only while it is where everybody may go.
+    visit: d['thing'] !== undefined && v.w.things[Number(d['thing'])]!.hidden === null && v.w.things[Number(d['thing'])]!.state === 'common' ? 'visit' : undefined,
     what: d['thing'] !== undefined ? `the ${thingCalled(v, Number(d['thing']))}` : what === 'food' ? 'food' : what === 'land' ? 'land' : what === undefined ? undefined : `the ${what}`,
     item: d['item'] === undefined ? undefined : `the ${d['item']}`,
     crime: CRIME[String(d['crime'])] ?? 'a crime', how: HOW[String(d['how'])], sick: e.type === 'plague' ? String(d['name']) : undefined,
