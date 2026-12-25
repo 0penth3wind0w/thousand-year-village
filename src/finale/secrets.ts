@@ -8,7 +8,7 @@ import { signName } from '../report/marvels.ts';
 import { MARVELS } from './bank/legends.ts';
 import { LIES, OVER } from './bank/secrets.ts';
 import { causeOf, truth } from './legends.ts';
-import { about, chainOf, type Fault, faults, strangers, trueCount, trueWho } from './retold.ts';
+import { about, chainOf, type Fault, faults, strangers, trueCount, trueWho, turnedTitle } from './retold.ts';
 import type { Entry, Line, MapMark } from './types.ts';
 import { listed, type Pen, r, type Slot, some, text, years } from './pen.ts';
 
@@ -178,9 +178,9 @@ function inHeadline(p: Pen, x: Printed): Fault[] {
 /** What is wrong with it, said shortly. */
 function wrongLines(p: Pen, v: Version, f: Fault[]): Line[] {
   const c = v.claim, root = p.event(v.roots[0]!), a = trueWho(p, v), cite = { events: [root], versions: [v] }, fact = truth(p, root);
-  const first = f[0]!;
+  const first = f[0] === 'turned' && turnedTitle(p, v) === null ? 'marvel' : f[0]!;
   const who = c.because?.who.person ?? (c.act === 'plague' ? c.to?.person : undefined);
-  const line = first === 'turned' ? p.say('voice', `title.${c.act}` as 'title.sacrificed')
+  const line = first === 'turned' ? p.say('voice', turnedTitle(p, v)!)
     : first === 'marvel' ? p.marvel(c.marvel!, MARVELS[c.marvel!]![0])
     : first === 'reversed' ? p.say('true', 'wrong.reversed', { a: a === undefined ? undefined : mark(a), b: c.who?.person === undefined ? undefined : mark(c.who.person) }, cite)
     : first === 'swap' || first === 'nameless' ? p.say('true', 'wrong.swap', { a: a === undefined ? undefined : mark(a), b: c.who?.person === undefined ? undefined : mark(c.who.person) }, cite)
@@ -200,7 +200,7 @@ function surprise(p: Pen, x: Printed): { s: number; slot: Slot } {
   if (real !== undefined && whos.some((y) => y !== undefined && y !== real)) return { s: 6, slot: 'right.twice' };
   if (gap >= 130) return { s: 3 + gap / 100, slot: 'right.old' };
   if (act === 'ashore') return { s: root.data['what'] === 'ship' ? 3.6 : 3.1, slot: 'right.ashore' };
-  if (act === 'feat') return { s: 3.4, slot: r(root, 'loved') === null ? 'right.feat' : 'right.feat-why' };
+  if (act === 'feat') return { s: 3.4, slot: r(root, 'loved') !== null ? 'right.feat-why' : root.data['what'] === 'row' ? 'right.any' : 'right.feat' };
   if (act === 'sign') return { s: root.type === 'wildfire' ? 0 : 3, slot: 'right.sign' };
   if (act === 'saved' && root.data['enemies']) return { s: 3.2, slot: 'right.saved' };
   return { s: ['fed', 'spared', 'wed'].includes(act) ? 1.4 : 0, slot: 'right.any' };

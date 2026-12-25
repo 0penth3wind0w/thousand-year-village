@@ -1,7 +1,7 @@
 /** How each marvel is told. The engine decides which story grows into which. */
 import type { Claim, WorldState } from '../engine/types.ts';
 import { thingName } from './things.ts';
-import { craftName, num, people, place } from './words.ts';
+import { craftName, him, num, people, place } from './words.ts';
 
 const SIGN: Record<string, string> = { comet: 'the star with a tail', eclipse: 'the dark noon', glow: 'the shining sea', 'red-moon': 'the red moon', 'old-bones': 'the old bones', 'red-sea': 'the red sea', fire: 'the great fire' };
 export const signName = (s: string | null | undefined): string => SIGN[s ?? ''] ?? 'the sign';
@@ -46,18 +46,18 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'giants': return `${a} and ${b} were giants in those days, and their fight at ${at} killed ${they}`;
     case 'spell': return `a stranger's song put a spell on ${a}, who forgot ${c.to ? b : 'home and marriage'}`;
     case 'crow': return `${a} banished ${b}, who flew away as a crow`;
-    case 'would-not-die': return c.act === 'martyred' ? `${b} tried three times to put ${a} to death, and ${a} forgave them each time` : `${a} had ${b} put to death three times before it held`;
+    case 'would-not-die': return c.act === 'martyred' ? `${b} tried three times to put ${a} to death, and ${a} forgave ${him(w, c.to?.person)} each time` : `${a} had ${b} put to death three times before it held`;
     case 'sleeper': return `${a} sleeps under the sea, and will come back when the village needs it`;
     case 'sealskin': return `${a} came out of the sea carrying a sealskin, and hid it`;
     case 'song': return `${a} sang for three days until the ${c.thing} families put down their knives`;
-    case 'turned-stone': return `${a} was blamed for a disaster, and turned to stone before anyone could touch them`;
+    case 'turned-stone': return `${a} was blamed for a disaster, and turned to stone before anyone could touch ${him(w, c.who?.person)}`;
     case 'watching-eye': return `an eye opened in the sky and looked down at the village`;
     case 'sea-heart': return `the heart of the sea came up to ${at} to look at the village`;
     case 'first-man': return `the first man who ever lived was found asleep under ${at}`;
     case 'fire-bird': return `a bird made of fire nested in ${at}`;
     case 'giant': return `a giant lay down at ${at} and died, and the village ate for a month`;
     case 'dead-crew': return `a ship rowed by the dead came to ${at}, and one of the oars was empty`;
-    case 'helped-by-sea': return `${a} made a bargain with the sea, and it carried them past ${FEAT_AT[(c.thing ?? '').replace('-died', '')] ?? 'every danger'}`;
+    case 'helped-by-sea': return `${a} made a bargain with the sea, and it carried ${him(w, c.who?.person)} past ${FEAT_AT[(c.thing ?? '').replace('-died', '')] ?? 'every danger'}`;
     case 'never-tired': return `${a} did not sleep, eat or grow tired for a whole year, to prove that it could be done`;
     case 'grew-in-rows': return `${they} grew out of the ground in rows, and ${a} was the tallest`;
     case 'sack-of-wind': return `somebody untied the sack the wind was kept in, and it killed ${they}`;

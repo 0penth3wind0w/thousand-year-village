@@ -39,7 +39,7 @@ export function step(p: Pen, v: Version): Line | null {
   const vars: Vars = {
     t: who['t'], tage: who['tage'], the: who['the'], thim: who['thim'], this: who['this'], y: String(v.year), years: ago > 1 ? years(ago) : undefined, trait: trait && traitText(trait),
     old: p.figure(old.who) ?? undefined, new: p.figure(c.who) ?? undefined, newhim: c.who?.person === undefined ? undefined : p.person(c.who.person).sex === 'f' ? 'her' : 'him',
-    nobody: DISASTER.has(c.act) ? 'nobody' : undefined, could: witnessed(p, v, root) ? undefined : 'could',
+    nobody: DISASTER.has(c.act) ? 'nobody' : undefined, disaster: DISASTER.has(c.act) ? 'disaster' : undefined, could: witnessed(p, v, root) ? undefined : 'could',
     n0: old.count === null ? undefined : num(old.count), n1: c.count === null ? undefined : num(c.count), moral: lesson(p, v), foe: g && mark(g.against), sore: (g && about(p, g.event)) ?? undefined,
   };
   const cite = { versions: [v, v.parents[0]!, ...v.parents.slice(1)], events: g ? [g.event] : [] };
@@ -67,6 +67,7 @@ export function step(p: Pen, v: Version): Line | null {
       if (b && !old.because) {
         if (b.thing !== undefined) return say('step.merge.thing', { name: thingName(p.w, b.thing, b.reading!) });
         if (b.deed === 'omen') return say('step.merge.omen', { sign: signName(b.sign) });
+        if (belongs(p, v)) return say('step.merge.right', { who: p.figure(b.who) });
         return say(GOOD_DEEDS.has(b.deed) ? 'step.merge.kind' : 'step.merge.crime', { who: p.figure(b.who) });
       }
       if (old.count !== null && c.count !== null && c.count > old.count) return say('step.merge.count');
@@ -80,7 +81,12 @@ export function step(p: Pen, v: Version): Line | null {
     case 'turnabout': {
       if (c.lore) {
         const more = { gloss: readingOf(p.w.things[c.lore.thing]!.kind, c.lore.reading).gloss };
-        return trait ? say('step.turn.trait', more) : has('family') ? say('step.turn.family', more) : g ? say('step.turn.grudge', more) : say('step.turn.age', more);
+        const finds = p.life(c.lore.thing).filter((e) => e.type === 'find' && e.data['why'] !== 'visiting'), finder = old.who?.person, so = finder !== undefined && finds.some((e) => e.who[0]!.person === finder) ? '' : '-said';
+        const line = trait ? say('step.turn.trait', more) : has('family') ? say(`step.turn.family${so}`, more) : g ? say(`step.turn.grudge${so}`, more) : say('step.turn.age', more);
+        // It may become what it had been taken for before. Then the reader has to hear what it was in between.
+        const seen = new Set([String(finds[0]?.data['reading']), ...chainOf(p, v).slice(0, -1).flatMap((x) => x.claim.lore?.reading ?? [])]);
+        if (line && old.lore && old.lore.reading !== c.lore.reading && seen.has(c.lore.reading)) line.text += ` ${p.say('voice', 'step.turn.was', { was: readingOf(p.w.things[c.lore.thing]!.kind, old.lore.reading).gloss })!.text}`;
+        return line;
       }
       const turn = DISASTER.has(c.act) ? TURNED['ended'] : TURNED[c.act], kin = has('ancestor')?.ancestor ?? has('family')?.person;
       return kin !== undefined ? say('step.turned.kin', { turn, person: mark(kin) }) : g ? say('step.turned.grudge', { turn }) : say('step.turned.age', { turn });
@@ -98,6 +104,11 @@ function account(p: Pen, e: TrueEvent): (Claim & { known: boolean }) | null {
   const x = a.who === null && did ? e.who.find((y) => y.role === did) : undefined;
   return { ...a, who: x ? { person: x.person } : a.who, known: !x };
 }
+/** The deed that was joined to this one truly led to it, and whoever is named did it. */
+function belongs(p: Pen, v: Version): boolean {
+  const b = v.claim.because, root = p.event(v.roots[0]!);
+  return !!b && v.roots.slice(1).some((id) => root.causes.some((c) => c.kind === 'event' && c.event === id) && sameFigure(account(p, p.event(id))?.who ?? null, b.who));
+}
 /** Everything in this belief that did not happen, the worst first. A lesson is not a fault: nobody can check a lesson. */
 export function faults(p: Pen, v: Version): Fault[] {
   const c = v.claim, root = p.event(v.roots[0]!), a = account(p, root);
@@ -109,7 +120,7 @@ export function faults(p: Pen, v: Version): Fault[] {
     // Nobody ever knew: a story that leaves the name out is not wrong.
     if (c.who || a.known) out.push(!c.who ? 'nameless' : a.to && sameFigure(c.who, a.to) && sameFigure(c.to, a.who) ? 'reversed' : 'swap');
   } else if (c.act === 'plague' && c.to && !sameFigure(c.to, a.to)) out.push('blame');
-  if (c.because) {
+  if (c.because && !belongs(p, v)) {
     if (c.because.deed === 'omen') out.push('omen');
     else out.push(GOOD_DEEDS.has(c.because.deed) ? 'ended' : c.because.year === null ? 'blame' : 'crime');
   }
@@ -117,6 +128,14 @@ export function faults(p: Pen, v: Version): Fault[] {
   return out;
 }
 
+/** What to say of a deed that became another one. Null where something else about the story says more. */
+export function turnedTitle(p: Pen, v: Version): 'title.sacrificed' | null {
+  const c = v.claim, root = p.event(v.roots[0]!);
+  // A banishment under the sea is not a voyage.
+  if (c.act === 'left' && c.marvel) return null;
+  const nothing = c.act === 'took-for-poor' && root.type === 'false-accusation' && c.who?.person !== undefined && c.who.person !== trueWho(p, v);
+  return (nothing ? 'title.took-nothing' : `title.${c.act}`) as 'title.sacrificed';
+}
 /** The person the story should have named, if it names somebody else or nobody. */
 export const trueWho = (p: Pen, v: Version): Id | undefined => account(p, p.event(v.roots[0]!))?.who?.person;
 /** People this belief speaks of who had no part in any of the events behind it. */

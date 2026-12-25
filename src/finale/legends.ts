@@ -7,7 +7,7 @@ import type { Printed } from '../news/types.ts';
 import { num } from '../news/vars.ts';
 import { mark, type Vars } from '../news/write.ts';
 import { MARVELS } from './bank/legends.ts';
-import { about, chainOf, type Fault, faults, inClaim, strangers, trueCount, trueWho } from './retold.ts';
+import { about, chainOf, type Fault, faults, inClaim, strangers, trueCount, trueWho, turnedTitle } from './retold.ts';
 import { beganWith, changes, type Phase, phases, ruleWords, spanOf } from './things.ts';
 import type { Block, Entry, Line, MapMark, Row, Section } from './types.ts';
 import { type Pen, r, some, text, times, years } from './pen.ts';
@@ -58,7 +58,7 @@ export function correction(p: Pen, l: Pick<Legend, 'v' | 'faults' | 'root'>): Li
   for (const f of order) {
     if (!l.faults.includes(f)) continue;
     let line: Line | null = null;
-    if (f === 'turned') line = p.say('voice', `title.${v.claim.act}` as 'title.sacrificed');
+    if (f === 'turned') { const t = turnedTitle(p, v); line = t && p.say('voice', t); }
     else if (f === 'marvel') line = p.marvel(v.claim.marvel!, MARVELS[v.claim.marvel!]![0]);
     else if (f === 'swap' || f === 'nameless') line = first === undefined ? null : p.say('true', `title.${f}`, { a: mark(first) }, cite);
     else if (f === 'count') { const n = trueCount(p, root); line = n ? p.say('true', 'title.count', { n }, cite) : null; }
@@ -86,7 +86,8 @@ function became(p: Pen, l: Legend): Line[] {
   const chain = new Set(chainOf(p, l.v).map((v) => v.id));
   const hit = p.w.events.find((e) => e.type === 'scapegoat' && e.causes.some((c) => c.kind === 'belief' && chain.has(c.version)));
   if (hit) out.push(p.say('true', 'became.punished', { y: String(hit.year), v: mark(r(hit, 'blamed')!) }, { events: [hit] }));
-  if (out.length === 0 && l.customs.length === 0) out.push(p.say('voice', 'became.story', {}, {}, true));
+  // The same lesson can come out of another story.
+  if (out.length === 0 && l.customs.length === 0 && !(key && p.w.customs.some((c) => phases(p, c).some((x) => moralKey(x.moral) === key)))) out.push(p.say('voice', 'became.story', {}, {}, true));
   return some(...out);
 }
 
@@ -154,18 +155,20 @@ export function beginning(p: Pen): Section | null {
   if (steps.length > 0) blocks.push({ type: 'steps', lines: steps });
   const worst = [...seen].sort((a, b) => faults(p, b).length - faults(p, a).length)[0];
   const title = worst && wrong ? correction(p, { v: worst, faults: faults(p, worst), root }) : p.say('voice', 'title.moral')!;
-  return { id: 'began', title: 'How it began', intro: some(rows.length > 1 && wrong ? p.say('voice', 'began.intro') : null), entries: [{ id: 'began-0', mark: null, kicker: `${p.w.village}, year ${root.year}`, title, blocks, brief: false }] };
+  return { id: 'began', title: 'How it began', intro: some(rows.length > 1 && wrong ? p.say('voice', 'began.intro', { still: rows[0]!.from === 100 && seen[0] && p.issues[0]!.year === 100 && faults(p, seen[0]).length > 0 ? 'still' : undefined }) : null), entries: [{ id: 'began-0', mark: null, kicker: `${p.w.village}, year ${root.year}`, title, blocks, brief: false }] };
 }
 
 // ---------- rules ----------
 
-export function rules(p: Pen, taken: ReadonlySet<Id>, most: number): { entry: Entry; thread: Id }[] {
+/** With what may be said of all of them together: how long the shortest was kept, whether one had the true reason, whether one was broken. */
+export interface Rule { entry: Entry; thread: Id; span: number; exact: boolean; broken: boolean }
+export function rules(p: Pen, taken: ReadonlySet<Id>, most: number): Rule[] {
   const ripe = p.w.customs.filter((c) => !taken.has(c.thread) && c.kind !== 'religion' && p.version(c.founding) && p.version(c.story)).map((c) => {
     const v = p.version(c.story)!, span = (c.ended ?? p.now) - c.begun, f = v.claim.lore ? ['object'] : faults(p, v);
     const s = Math.min(3, span / 90) + (f.length > 0 ? 1.4 : 0) + (v.claim.lore ? 1.5 : 0) + (['shun-act', 'must-act', 'thing-feast', 'shun-food', 'offering', 'empty-seat', 'wash', 'unname', 'shun-family'].includes(c.moral.kind) ? 1.6 : 0) + Math.min(1, c.breaches * 0.2);
     return { c, v, s };
   }).sort((a, b) => b.s - a.s || a.c.id - b.c.id);
-  const out: { entry: Entry; thread: Id }[] = [], kinds = new Set<string>(), threads = new Set<Id>();
+  const out: Rule[] = [], kinds = new Set<string>(), threads = new Set<Id>();
   for (const { c, v } of ripe) {
     if (out.length === most) break;
     if (kinds.has(c.moral.kind) || threads.has(c.thread)) continue;
@@ -180,7 +183,7 @@ export function rules(p: Pen, taken: ReadonlySet<Id>, most: number): { entry: En
     const broken = p.w.events.filter((e) => e.type === 'taboo-broken' && Number(e.data['custom']) === c.id);
     const name = p.marked(customName(p.w, c), c.moral.figure?.person === undefined ? [] : [c.moral.figure.person]);
     const tale = told(p, v, false), exact = faults(p, v).length === 0;
-    out.push({ thread: c.thread, entry: {
+    out.push({ thread: c.thread, span: Math.min(...all.map((y) => spanOf(p, y))), exact, broken: broken.length > 0, entry: {
       id: `rule-${c.id}`, mark: null, kicker: capital(customKind(c)), title: p.line('told', `${capital(name)}.`, { versions: [c.founding] }), brief: false,
       blocks: [
         ...text(now ? p.say('true', 'rule.still', vars, cite) : p.say('true', 'rule.for', vars, cite), later, by === null ? null : p.say('true', 'rule.champion', { p: mark(by) }, { events: [start] }), broken.length > 0 ? p.say('true', 'rule.broken', { times: times(broken.length) }, { events: broken }) : null),

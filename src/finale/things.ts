@@ -50,11 +50,16 @@ function bloodOf(p: Pen, life: readonly TrueEvent[]): Facts['blood'] {
   return found.sort((a, b) => rank(b.event) - rank(a.event) || a.path.length - b.path.length || a.event.id - b.event.id)[0] ?? null;
 }
 
+/** The objects a custom is about: what it says itself comes before the story that it was made from. */
+function ownersOf(p: Pen, c: Custom): Id[] {
+  const named = [c.moral, ...c.was.map((x) => x.moral)].flatMap((m) => (m.thing === undefined ? [] : [m.thing])), from = p.version(c.founding)?.claim, other = from?.lore?.thing ?? from?.because?.thing;
+  return named.length > 0 ? named : other === undefined ? [] : [other];
+}
 export function factsOf(p: Pen, t: Thing): Facts {
   const life = p.life(t.id).filter((e) => e.type !== 'input'), left = p.event(t.left);
   const finds = life.filter((e) => e.type === 'find' && e.data['why'] !== 'visiting');
   const printed = p.archive.printed.filter((x) => x.thing === t.id);
-  const customs = p.w.customs.filter((c) => c.moral.thing === t.id || p.version(c.founding)?.claim.lore?.thing === t.id || p.version(c.founding)?.claim.because?.thing === t.id).filter((c) => p.version(c.founding) && p.version(c.story));
+  const customs = p.w.customs.filter((c) => ownersOf(p, c).includes(t.id)).filter((c) => p.version(c.founding) && p.version(c.story));
   const blood = bloodOf(p, life), hidden = life.filter((e) => e.type === 'theft' && !e.data['caught'] && !p.out(e));
   const thieves = hidden.map((e) => e.who[0]!.person), first = finds[0] ?? null;
   const wrong = printed.some((x) => { const c = p.version(x.version)?.claim; return c?.who?.person !== undefined && c.who.person !== first?.who[0]!.person; });
@@ -113,7 +118,8 @@ function credit(p: Pen, f: Facts, v: Version): Line | null {
   const root = p.event(v.roots[0]!), c = v.claim.who?.person, first = f.first!, visit = root.type === 'find' && root.data['why'] === 'visiting';
   const finder = first.who[0]!.person, base: Vars = { ...p.who('f', finder), r: mark(finder) }, versions = [v];
   if (c === undefined) return v.claim.who?.family !== undefined ? p.say('true', 'credit.family', base, { events: [first], versions }) : p.say('true', 'credit.nobody', base, { events: [first], versions });
-  const who = p.person(c), vars: Vars = { ...base, ...p.who('c', c) };
+  // Somebody who kept it, broke it or quarreled over it was in it after all.
+  const who = p.person(c), out = !f.life.some((e) => e.who.some((x) => x.person === c)), vars: Vars = { ...base, ...p.who('c', c), nothing: out ? 'nothing' : undefined, anywhere: out ? 'anywhere' : undefined };
   if (c === first.who[0]!.person) return p.say('true', 'credit.right', vars, { events: [first], versions });
   const own = f.finds.find((e) => e.who[0]!.person === c);
   if (own) return p.say('true', 'credit.later', { ...vars, gap: own.year - first.year > 0 ? years(own.year - first.year) : undefined }, { events: [first, own], versions });
@@ -158,7 +164,7 @@ function rows(p: Pen, f: Facts): Row[] {
         const blow = blowName(l.brought.act), found = f.first!, bad = v.roots.concat(p.version(v.parents[1] ?? null)?.roots ?? []).map((id) => p.event(id)).find((e) => e.year === l.brought!.year && e.data['thing'] === undefined);
         const early = found.year - l.brought.year;
         const cite = { events: [found, ...(bad ? [bad] : [])], versions: [v] };
-        lines.push(early > 0 && bad ? p.say('true', 'brought.before', { blow, gap: years(early) }, cite) : p.say('voice', l.brought.good ? 'brought.good' : 'brought.after', { true: called(p, t), blow }, {}, true));
+        lines.push(early > 0 && bad ? p.say('true', 'brought.before', { blow, gap: years(early), you: bad.year >= f.left.year ? 'you' : undefined }, cite) : p.say('voice', l.brought.good ? 'brought.good' : 'brought.after', { true: called(p, t), blow }, {}, true));
       }
       if (l.mate && !met.mate) {
         met.mate = true;
@@ -213,7 +219,8 @@ export function changes(p: Pen, versions: readonly Version[], most: number, last
     const line = step(p, v), start = chainOf(p, v)[0]!.claim, first = start.count, old = p.version(v.parents[0] ?? null)?.claim, before = old?.count ?? null;
     if (v.change!.op === 'swap-name' && line && old && !v.claim.lore) {
       const is = (f: Claim['who']): string => JSON.stringify(f), a = p.figure(start.who);
-      if (who === null && a && is(old.who) !== is(start.who) && is(v.claim.who) !== is(start.who)) {
+      // Once the deed itself has become another one, its people cannot be compared any more.
+      if (who === null && a && start.act === v.claim.act && is(old.who) !== is(start.who) && is(v.claim.who) !== is(start.who)) {
         const more = p.say('retold', 'step.swap.start', { a })!;
         line.text += ` ${more.text}`; line.people.push(...more.people.filter((x) => !line.people.includes(x)));
       }
@@ -258,13 +265,15 @@ export function phases(p: Pen, c: Custom): Phase[] {
   return all;
 }
 export const spanOf = (p: Pen, x: Phase): number => Math.max(1, (x.to ?? p.now) - x.from);
+/** In these years it was about another object. */
+const foreign = (x: Phase, t: Thing): boolean => x.moral.thing !== undefined && x.moral.thing !== t.id;
 /** What it was for the longest time. A faith is one thing from beginning to end. */
-const mostly = (p: Pen, c: Custom): Phase => (c.kind === 'religion' ? { moral: c.moral, from: c.begun, to: c.ended } : phases(p, c).sort((a, b) => spanOf(p, b) - spanOf(p, a) || a.from - b.from)[0]!);
+const mostly = (p: Pen, c: Custom, t: Thing): Phase => (c.kind === 'religion' ? { moral: c.moral, from: c.begun, to: c.ended } : phases(p, c).sort((a, b) => Number(foreign(a, t)) - Number(foreign(b, t)) || spanOf(p, b) - spanOf(p, a) || a.from - b.from)[0]!);
 /** The event that began a phase. */
 export const beganWith = (p: Pen, c: Custom, x: Phase): TrueEvent => (x.from === c.begun ? undefined : p.w.events.find((e) => e.type === 'custom-changed' && e.data['custom'] === c.id && e.year === x.from)) ?? p.event(c.event);
 /** One custom in one sentence, with the true reason in it: what it was about for the longest time. */
 function ruleLine(p: Pen, f: Facts, c: Custom): Line | null {
-  const faith = c.kind === 'religion', x = mostly(p, c);
+  const faith = c.kind === 'religion', x = mostly(p, c, f.t);
   const start = beganWith(p, c, x), span = years(spanOf(p, x)), t = called(p, f.t), now = x.to === null && p.w.over === null;
   const cite = { events: [start, f.left, ...(x.to === null || x.to === c.ended ? [] : p.w.events.filter((e) => e.type === 'custom-changed' && e.data['custom'] === c.id && e.year === x.to))], versions: [c.founding, c.story] };
   const vars: Vars = { y: String(x.from), y2: String(x.to ?? p.now), span, true: t, law: c.kind === 'holiday' ? undefined : 'rule' };
@@ -279,6 +288,8 @@ function ruleLine(p: Pen, f: Facts, c: Custom): Line | null {
 // ---------- what nobody put together ----------
 
 interface Dated { at: number; lines: Line[] }
+/** When it happened, and within a year in what order. */
+const when = (e: TrueEvent): number => e.year + e.id / 1e7;
 function also(p: Pen, f: Facts, most: number): Dated[] {
   const { life, t } = f, opts: { s: number; at?: number; line: () => (Line | null)[] }[] = [];
   const nth = (e: TrueEvent, role: string): string | undefined => { const id = r(e, role); return id === null ? undefined : mark(id); };
@@ -288,9 +299,9 @@ function also(p: Pen, f: Facts, most: number): Dated[] {
     const c = customs[0], key = (m: Moral): string => `${m.kind}|${m.act}|${m.name}`, same = customs.find((x) => x !== c && x.kind === c.kind && c.kind !== 'religion' && key(x.moral) === key(c.moral));
     const cite = same && { events: [same.event], versions: [same.founding] };
     const twin = !same || !cite ? null : same.ended !== null && same.ended <= c.begun ? () => p.say('true', 'rule.earlier', { y: String(same.begun), y2: String(same.ended) }, cite) : c.ended !== null && same.begun >= c.ended ? () => p.say('true', 'rule.later', { y: String(same.begun) }, cite) : null;
-    opts.push({ s: 9, at: mostly(p, c).from, line: () => [ruleLine(p, f, c), twin && twin()] });
+    opts.push({ s: 9, at: when(beganWith(p, c, mostly(p, c, t))), line: () => [ruleLine(p, f, c), twin && twin()] });
   }
-  if (customs[1] && customs[1].moral.kind !== customs[0]!.moral.kind) opts.push({ s: 4.2, at: mostly(p, customs[1]).from, line: () => [ruleLine(p, f, customs[1]!)] });
+  if (customs[1] && customs[1].moral.kind !== customs[0]!.moral.kind) opts.push({ s: 4.2, at: when(beganWith(p, customs[1], mostly(p, customs[1], t))), line: () => [ruleLine(p, f, customs[1]!)] });
 
   // Thefts, the ones that never came out first.
   const thefts = life.filter((e) => e.type === 'theft'), hidden = thefts.filter((e) => !e.data['caught'] && !p.out(e));
@@ -303,7 +314,7 @@ function also(p: Pen, f: Facts, most: number): Dated[] {
     const thief = e.who[0]!.person, vars: Vars = { ...p.who('p', thief), v: nth(e, 'victim'), y: String(e.year) }, found = seen(e);
     const blamed = p.w.events.find((x) => x.type === 'false-accusation' && x.causes.some((c) => c.kind === 'event' && c.event === e.id));
     if (blamed) opts.push({ s: 6.5, line: () => [p.say('true', 'theft.blamed', { ...vars, x: nth(blamed, 'accused') }, { events: [e, blamed] })] });
-    else if (found && found.year > e.year) opts.push({ s: 5, line: () => [p.say('true', 'theft.seen', { ...vars, gap: years(found.year - e.year), g: nth(found, 'finder'), k: nth(found, 'keeper'), own: r(found, 'keeper') === thief ? vars['phis'] : undefined }, { events: [e, found] })] });
+    else if (found && found.year > e.year) opts.push({ s: 5, line: () => [p.say('true', 'theft.seen', { ...vars, gap: years(found.year - e.year), g: nth(found, 'finder'), k: r(found, 'keeper') === thief ? undefined : nth(found, 'keeper'), own: r(found, 'keeper') === thief ? vars['phis'] : undefined }, { events: [e, found] })] });
     else if (!found) opts.push({ s: 5.6, line: () => [p.say('true', p.now - e.year > 15 ? 'theft.hidden' : 'theft.recent', vars, { events: [e] })] });
   }
   if (f.blood) {
@@ -329,7 +340,7 @@ function also(p: Pen, f: Facts, most: number): Dated[] {
   const quarrels = life.filter((e) => e.type === 'thing-quarrel'), won = quarrels.filter((e) => e.data['won']).length;
   if (quarrels.length > 2) opts.push({ s: 3.6 + quarrels.length * 0.15, line: () => [p.say('true', 'quarrel', { times: times(quarrels.length), won: won === 0 ? 'Nobody got it that way' : `It changed houses ${won === 1 ? 'once' : times(won)} that way` }, { events: quarrels })] });
   const fresh = f.finds.filter((e) => !e.data['known']).length;
-  if (f.finds.length > 3 && fresh > 1) opts.push({ s: 3.4 + f.finds.length * 0.12, line: () => [p.say('true', fresh === f.finds.length ? 'again.all' : 'again', { n: num(f.finds.length), k: num(fresh) }, { events: f.finds })] });
+  if (f.finds.length > 3 && fresh > 1) opts.push({ s: 3.4 + f.finds.length * 0.12, line: () => [p.say('true', fresh === f.finds.length ? 'again.all' : 'again', { n: num(f.finds.length), k: num(fresh), different: new Set(f.finds.map((e) => e.who[0]!.person)).size === f.finds.length ? 'different' : undefined }, { events: f.finds })] });
   const woke = life.filter((e) => e.type === 'thing-woke');
   if (woke.length > 2) opts.push({ s: 3 + woke.length * 0.08, line: () => [p.say('true', 'woke', { woke: TRUTHS[t.kind]!.woke, n: num(woke.length) }, { events: woke })] });
   const price = life.find((e) => e.type === 'blackmail');
@@ -337,7 +348,7 @@ function also(p: Pen, f: Facts, most: number): Dated[] {
   const debt = life.find((e) => e.type === 'seizure');
   if (debt) opts.push({ s: 2.6, line: () => [p.say('true', 'seized', { p: nth(debt, 'lender'), q: nth(debt, 'debtor'), y: String(debt.year), gap: Number(debt.data['years']) > 0 ? years(Number(debt.data['years'])) : undefined }, { events: [debt] })] });
   // The best of it, in the order in which it happened.
-  const at = (l: Line): number => Math.min(...l.events.map((id) => p.event(id)).filter((e) => e.type !== 'input').map((e) => e.year));
+  const at = (l: Line): number => Math.min(...l.events.map((id) => p.event(id)).filter((e) => e.type !== 'input').map(when));
   return opts.sort((a, b) => b.s - a.s).slice(0, most).map((o) => ({ o, lines: some(...o.line()) })).filter((x) => x.lines.length > 0).map(({ o, lines }) => ({ at: o.at ?? at(lines[0]!), lines })).sort((a, b) => a.at - b.at);
 }
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
@@ -355,7 +366,11 @@ function ending(p: Pen, f: Facts): Line[] {
     return some(p.say('true', `end.${last.data['how']}` as 'end.broke', vars, cite));
   }
   const dead = w.over === null ? null : p.say('voice', 'gone.after', {}, {}, true);
-  if (w.over === null && t.state === 'held') { const h = w.households[t.holder!]; return some(h ? p.say('true', 'end.held', p.who('k', h.head, p.now), cite) : null, stays); }
+  if (w.over === null && t.state === 'held') { const h = w.households[t.holder!]; 
+    // Whoever got it not long ago knows very well that it was not always there.
+    const moved = Math.max(...f.life.filter((e) => ['find', 'theft', 'seizure', 'blackmail'].includes(e.type) || (e.type === 'thing-quarrel' && e.data['won'])).map((e) => e.year));
+    return some(h ? p.say('true', 'end.held', { ...p.who('k', h.head, p.now), always: p.now - moved >= 25 ? 'always' : undefined }, cite) : null, stays);
+  }
   if (w.over === null && t.state === 'common') return some(p.say('true', t.place === null ? 'end.elder' : 'end.stands', vars, cite), stays);
   if (t.state === 'buried') return some(p.say('true', 'end.buried', vars, cite), stays, dead);
   if (t.state === 'sunk') return some(p.say('true', 'end.sunk', vars, cite), stays, dead);
@@ -367,11 +382,14 @@ function ending(p: Pen, f: Facts): Line[] {
 function rest(p: Pen, f: Facts, most: number): Line[] {
   const told = also(p, f, most), end = ending(p, f), last = f.t.state === 'gone' ? p.event(f.t.last!) : null;
   if (!last) return [...told.flatMap((x) => x.lines), ...end];
-  const before = told.filter((x) => x.at <= last.year), after = told.filter((x) => x.at > last.year);
+  const before = told.filter((x) => x.at <= when(last)), after = told.filter((x) => x.at > when(last));
   // A rule that was told above and went on without it.
   const c = p.w.over !== null ? undefined : f.customs.find((x) => x.begun <= last.year && (x.ended ?? p.now) > last.year + 1 && before.some((b) => b.lines.some((l) => l.events.includes(x.event))));
   const outlived = c && p.say('true', 'end.outlived', { over: years((c.ended ?? p.now) - last.year), custom: c.kind === 'religion' ? 'faith' : c.kind === 'holiday' ? 'feast' : 'rule' }, { events: [last, c.event], versions: [c.founding] });
-  const gap = after.length > 0 && !outlived ? p.say('true', 'end.after', { over: years(after[0]!.at - last.year) }, { events: [last, ...after[0]!.lines[0]!.events] }) : null;
+  // The next thing has to be the next thing: nothing else on this page may lie between the two, and no rule may have gone on all the while.
+  const next = Math.floor(after[0]?.at ?? 0), more = [...f.printed.map((x) => x.issue * 100), ...f.printed.flatMap((x) => { const v = p.version(x.version); return v ? chainOf(p, v).map((y) => y.year) : []; }), ...f.customs.map((x) => x.begun)];
+  const quiet = next > last.year && !more.some((y) => y > last.year && y < next) && !f.customs.some((x) => x.begun <= last.year && (x.ended ?? p.now) > last.year);
+  const gap = quiet && !outlived ? p.say('true', 'end.after', { over: years(next - last.year) }, { events: [last, ...after[0]!.lines[0]!.events] }) : null;
   return some(...before.flatMap((x) => x.lines), ...end, outlived ?? null, gap, ...after.flatMap((x) => x.lines));
 }
 

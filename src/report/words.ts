@@ -31,6 +31,9 @@ export const article = (s: string): string => (/^[A-Z]/.test(s) ? `the ${s}` : /
 
 /** Same event, same wording, but different events vary. */
 const vary = (e: TrueEvent, ...options: string[]): string => options[((e.id * 7919 + e.year * 31) >>> 3) % options.length]!;
+/** "him" or "her", for one person who has just been named. */
+export const him = (w: WorldState, id: Id | null | undefined): string => (id === null || id === undefined ? 'them' : w.people[id]!.sex === 'f' ? 'her' : 'him');
+export const his = (w: WorldState, id: Id | null | undefined): string => (id === null || id === undefined ? 'their' : w.people[id]!.sex === 'f' ? 'her' : 'his');
 export const role = (e: TrueEvent, r: string): Id | null => e.who.find((x) => x.role === r)?.person ?? null;
 export const roles = (e: TrueEvent, r: string): Id[] => e.who.filter((x) => x.role === r).map((x) => x.person);
 
@@ -93,12 +96,12 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'landslide': return `Part of ${at} came down and buried good soil at ${d['field']}${dead > 0 ? `. It killed ${people(dead)}` : ''}.`;
     case 'feat': return `${n('hero')} ${({
       swim: d['died'] ? 'tried to swim around the island and drowned' : 'swam right around the island', row: d['died'] ? `rowed out alone from ${at} to find what lay beyond, and was never seen again` : `rowed out alone from ${at} and came back nine days later`,
-      climb: d['died'] ? `fell to their death climbing ${at}` : `climbed ${at}, which nobody had done`, winter: d['died'] ? `tried to live alone at ${at} all winter and froze` : `lived alone at ${at} for a whole winter`,
+      climb: d['died'] ? `fell to ${his(w, role(e, 'hero'))} death climbing ${at}` : `climbed ${at}, which nobody had done`, winter: d['died'] ? `tried to live alone at ${at} all winter and froze` : `lived alone at ${at} for a whole winter`,
       stone: d['died'] ? `was crushed carrying a boulder up ${at}` : `carried a boulder to the top of ${at}`,
     })[String(d['what'])]}${role(e, 'loved') !== null ? `, to impress ${n('loved')}` : ''}.`;
     case 'blackmail': return `${n('blackmailer')} knew that ${n('squeezed')} ${overText(w, e)}, and took ${d['what'] === 'land' || d['what'] === 'food' ? d['what'] : `the ${d['what']}`} to stay silent.`;
     case 'moved-stones': return `${n('thief')} moved the boundary stones at ${at} by night and took a strip of ${n('victim')}'s land${d['noticed'] ? '' : '. Nobody noticed'}.`;
-    case 'plot': return `${n('schemer')} spread a lie that the elder, ${n('elder')}, ${({ hoard: 'was hiding food', bribe: 'took gifts for favors', kin: 'only ever judged for their own kin', mad: 'was losing their mind', well: 'had fouled the spring' })[String(d['lie'])]}.`;
+    case 'plot': return `${n('schemer')} spread a lie that the elder, ${n('elder')}, ${({ hoard: 'was hiding food', bribe: 'took gifts for favors', kin: `only ever judged for ${his(w, role(e, 'elder'))} own kin`, mad: 'was losing their mind', well: 'had fouled the spring' })[String(d['lie'])]}.`;
     case 'turned-away': return `${capital(people(Number(d['count'])))} came in from the sea in a broken boat. The village would not let them land. ${n('gatekeeper')} spoke loudest.`;
     case 'birth': if (d['unwed']) return `${n('child')} was born to ${n('mother')} and ${n('father')}, who was married to someone else. Nobody hid it.`;
       return d['hidden'] ? `${n('mother')} bore ${n('child')} and never said that ${n('father')} was not the father.` : `${n('child')} was born.`;
@@ -136,7 +139,7 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'fine': return `${n('elder')} made ${n('guilty')} pay for ${crimeText(d['crime'])}.`;
     case 'exile': return `${n('elder')} banished ${n('guilty')} for ${crimeText(d['crime'])}.`;
     case 'execution': return `${n('elder')} had ${n('guilty')} put to death for ${crimeText(d['crime'])}.`;
-    case 'pardon': return `${n('elder')} let ${n('guilty')}, their own kin, go free after ${crimeText(d['crime'])}.`;
+    case 'pardon': return `${n('elder')} let ${n('guilty')}, ${his(w, role(e, 'elder'))} own kin, go free after ${crimeText(d['crime'])}.`;
     case 'elder': return `${n('elder')} became elder.`;
     case 'elder-contest': return `${n('elder')} became elder over the loud objections of ${n('rival')}.`;
     case 'elder-fall': return `${n('rebel')} led the village in throwing out the elder, ${n('elder')}.`;
@@ -167,14 +170,14 @@ function taunt(w: WorldState, e: TrueEvent, form: 'past' | 'ing'): string {
       const c = e.causes.find((y) => y.kind === 'belief');
       const old = c && c.kind === 'belief' ? w.versions[c.version]!.claim : null;
       const who = old ? (old.who?.person !== undefined ? full(w, old.who.person) : null) : null;
-      if (old?.who?.person === role(e, 'target')) return `${mocked} ${x} over their own old disgrace`;
+      if (old?.who?.person === role(e, 'target')) return `${mocked} ${x} over ${his(w, role(e, 'target'))} own old disgrace`;
       return who ? `${mocked} ${x} over the old story of ${who}` : `${mocked} ${x} over an old story`;
     }
     case 'begging': return `${called} ${x} a beggar`;
     case 'debt': return `${mocked} ${x} over an unpaid debt`;
-    case 'father': return `${told} ${x} to go and look for their real father`;
+    case 'father': return `${told} ${x} to go and look for ${his(w, role(e, 'target'))} real father`;
     case 'childless': return `${mocked} ${x} for having no children`;
-    case 'stranger': return `${told} ${x} to swim back to where they came from`;
+    case 'stranger': return `${told} ${x} to swim back to where ${w.people[role(e, 'target')!]!.sex === 'f' ? 'she' : 'he'} came from`;
     case 'thief': return `${called} ${x} a thief`;
     case 'marriage': return `${mocked} ${x} over a marriage`;
     case 'inheritance': return `${called} ${x} a grave robber over an inheritance`;
