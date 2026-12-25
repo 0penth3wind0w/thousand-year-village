@@ -18,11 +18,18 @@ function round(points: Point[], grow = 0): string {
   return `M${mid(ps.at(-1)!, ps[0]!)}${ps.map((p, i) => `Q${Math.round(p[0])} ${Math.round(p[1])} ${mid(p, ps[(i + 1) % ps.length]!)}`).join('')}Z`;
 }
 
-/** The coast without its small bays, for the lines out at sea: they would run into each other there. */
-const calm = (points: Point[], by: number): Point[] => points.map((_, i) => {
-  const near = Array.from({ length: by * 2 + 1 }, (_, k) => points[(i + k - by + points.length) % points.length]!);
-  return [near.reduce((n, p) => n + p[0], 0) / near.length, near.reduce((n, p) => n + p[1], 0) / near.length];
-});
+/** The coast without its small bays, for the lines out at sea: they would run into each other there. Never inside the coast itself. */
+const calm = (points: Point[], by: number): Point[] => {
+  const cx = WIDTH / 2, cy = HEIGHT / 2, far = points.map(([x, y]) => Math.hypot(x - cx, y - cy)), n = points.length;
+  // The furthest nearby point, and then the mean of those, never less than the coast.
+  const wide = far.map((_, i) => Math.max(...Array.from({ length: by * 2 + 1 }, (_, k) => far[(i + k - by + n) % n]!)));
+  return points.map(([x, y], i) => {
+    let sum = 0;
+    for (let k = -by; k <= by; k++) sum += wide[(i + k + n) % n]!;
+    const m = Math.max(far[i]!, sum / (by * 2 + 1)) / (far[i]! || 1);
+    return [cx + (x - cx) * m, cy + (y - cy) * m];
+  });
+};
 
 /** Each kind of place, drawn around 0,0 and about 70 wide. */
 const tree = (x: number, y: number, h: number): string => `M${x - 2} ${y}v-6h4v6zM${x - h * 0.42} ${y - 5}L${x} ${y - h * 0.62}L${x + h * 0.42} ${y - 5}zM${x - h * 0.32} ${y - h * 0.4}L${x} ${y - h}L${x + h * 0.32} ${y - h * 0.4}z`;
@@ -45,7 +52,7 @@ const cut = (c: Cut): Shape[] => c.map(([tool, d]) => path(d, tool));
  */
 function ornament(seed: number, i: Island): Shape[] {
   const r = dice(seed ^ 0x5bd1e995), trees: string[] = [], grass: string[] = [], waves: string[] = [], spots = [...i.spots, i.village];
-  const free = (x: number, y: number, half: number): boolean => spots.every((s) => Math.abs(s.x - x) > 118 + half || y < s.y - 52 || y > s.y + 100);
+  const free = (x: number, y: number, half: number): boolean => spots.every((s) => Math.abs(s.x - x) > 118 + half || y < s.y - 52 || y > s.y + 112);
   const land = (x: number, y: number, by: number): number => [[-by, 0], [by, 0], [0, -by], [0, by]].filter(([dx, dy]) => onLand(i, x + dx!, y + dy!)).length;
   for (let gy = 0; gy < 19; gy++) for (let gx = 0; gx < 17; gx++) {
     const x = Math.round(36 + gx * 58 + (gy % 2) * 26 + (r() - 0.5) * 26), y = Math.round(40 + gy * 50 + (r() - 0.5) * 20), what = r();
@@ -53,7 +60,7 @@ function ornament(seed: number, i: Island): Shape[] {
     if (land(x, y, 34) === 4) {
       if (what < 0.34) trees.push(tree(x, y, 24) + (what < 0.2 ? tree(x + 15, y + 4, 19) : ''));
       else if (what < 0.8) grass.push(`M${x - 5} ${y}l-3 -7M${x} ${y}v-10M${x + 5} ${y}l3 -7`);
-    } else if (land(x, y, 66) === 0 && what < 0.62) waves.push(`M${x - 18} ${y}q9 -9 18 0t18 0`);
+    } else if (land(x, y, 88) === 0 && what < 0.62) waves.push(`M${x - 18} ${y}q9 -9 18 0t18 0`);
   }
   // In the corner with the most room.
   const [cx, cy] = ([[58, 66], [WIDTH - 58, 66], [58, HEIGHT - 66], [WIDTH - 58, HEIGHT - 66]] as Point[]).map((c) => ({ c, room: Math.min(...spots.map((s) => Math.max(Math.abs(s.x - c[0]) / 1.3, Math.abs(s.y - c[1])))) })).reduce((a, b) => (b.room > a.room ? b : a)).c;
@@ -74,7 +81,7 @@ const ABOVE = 16;
 export function drawIsland(seed: number, places: readonly Ground[], village: string, options: MapOptions = {}): Drawing {
   const island = islandOf(seed, places, village), offered = new Set(options.offered ?? []);
   const shapes: Shape[] = [
-    ...[46, 33, 21, 11].map((far, i) => path(round(calm(island.coast, 5 - i), far), `swell s${i}`)), path(round(island.coast), 'coast'), ...ornament(seed, island),
+    ...[46, 33, 21, 11].map((far, i) => path(round(calm(island.coast, 4 - i), far), `swell s${i}`)), path(round(island.coast), 'coast'), ...ornament(seed, island),
     { tag: 'g', attrs: { class: 'home', transform: `translate(${island.village.x} ${island.village.y})` }, kids: [...cut(HOUSES), text(0, 38, village, 'name')] },
   ];
   for (const s of island.spots) {

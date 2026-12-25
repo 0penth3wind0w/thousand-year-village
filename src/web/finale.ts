@@ -18,8 +18,8 @@ function row(r: Row): HTMLElement {
 function block(b: Block): HTMLElement {
   switch (b.type) {
     case 'text': return el('p', {}, text(b.lines));
-    case 'rows': return el('ol', { class: 'rows' }, ...b.rows.map(row));
-    case 'steps': return el('ol', { class: 'steps' }, ...b.lines.map((l) => el('li', {}, l.text)));
+    case 'rows': return el('ol', { class: 'rows', role: 'list' }, ...b.rows.map(row));
+    case 'steps': return el('ol', { class: 'steps', role: 'list' }, ...b.lines.map((l) => el('li', {}, l.text)));
     case 'pair': return el('div', { class: 'pair' },
       el('div', { class: 'happened' }, el('h4', {}, `What happened, year ${b.year}`), el('p', {}, text(b.truth))),
       el('div', { class: 'clipping told' }, el('h4', {}, `What was told, year ${b.toldYear}`), el('p', {}, text(b.told))));
@@ -36,7 +36,7 @@ const section = (s: Section, left: readonly Choice[]): HTMLElement => el('sectio
   el('h2', { id: `part-${s.id}` }, s.title), s.intro.length > 0 && el('p', { class: 'intro' }, text(s.intro)), el('div', { class: 'entries' }, ...s.entries.map((e) => entry(e, left))));
 
 function key(f: Finale): HTMLElement {
-  const list = el('ol', { class: 'key' }, ...f.marks.map((m) => {
+  const list = el('ol', { class: 'key', role: 'list' }, ...f.marks.map((m) => {
     const a = el('a', { href: `#${m.entry}` }, m.says);
     a.addEventListener('click', (e) => {
       e.preventDefault();

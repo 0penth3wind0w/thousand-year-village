@@ -73,6 +73,10 @@ export function blankSheet(year: number, after: Node | null): Node[] {
   return [el('header', { class: 'masthead' }, el('h1', { id: 'name', tabindex: '-1' }, `Year ${year}`)),
     el('p', { class: 'wait' }, 'No paper was printed. There was nobody left to read it.'), ...(after ? [after] : [])];
 }
+/** An earlier edition was closed before its first paper came out, and this one cannot go on with it. */
+export function unprintedSheet(year: number): Node[] {
+  return [el('header', { class: 'masthead' }, el('h1', { id: 'name', tabindex: '-1' }, `Year ${year}`)), el('p', { class: 'wait' }, 'No paper of this village was ever printed.')];
+}
 /** Shown while the years before this issue are still being worked out. */
 export function waitingSheet(year: number): Node[] {
   return [el('header', { class: 'masthead' }, el('h1', { id: 'name', tabindex: '-1' }, `Year ${year}`)),

@@ -156,6 +156,8 @@ legend { font-family: var(--head); font-weight: 700; font-size: 1.35rem; line-he
 .map .ring { fill: var(--paper); stroke: var(--ink); stroke-width: 3.5; }
 .map .dot { fill: none; }
 .map .offered { cursor: pointer; }
+/* A number lies on top of the place that it belongs to, and must not catch the finger. */
+.map .marks { pointer-events: none; }
 .map .offered .name { font-weight: 700; }
 .map .offered:hover .press { stroke: var(--ink); stroke-width: 2.5; }
 .map .chosen .press { fill: var(--ink); }
@@ -246,6 +248,8 @@ section.where { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0
   position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.75rem;
   max-width: 76rem; margin: 0 auto; padding: 0.55rem clamp(1rem, 3vw, 2.75rem); background: var(--ink); color: var(--paper);
 }
+.skip { position: absolute; left: 50%; top: 0.5rem; z-index: 1; transform: translate(-50%, -8rem); border-color: var(--ink); }
+.skip:focus { transform: translateX(-50%); }
 .turn p { font-size: 0.95rem; text-align: center; }
 .middle { display: flex; align-items: center; gap: 0.35rem; }
 #sound { min-width: 2.75rem; padding: 0; background: none; color: inherit; border-color: transparent; display: grid; place-items: center; }
@@ -363,4 +367,34 @@ h1:focus-visible { outline: none; }
   [data-voice='pious'] .lead .kicker { align-self: center; }
   .to { display: none; }
 }
-@media print { .turn, .leave, .older, .shelf { display: none; } body, .sheet { background: none; } }
+/* Large letters on a small screen: things go below each other instead of off the side. */
+@media (max-width: 22rem) { [data-voice='mourning'] h1 { font-size: clamp(2.1rem, 9.2vw, 6.75rem); } }
+@media (max-width: 19.9rem) {
+  /* The bar stays in sight, so its letters may not grow as far as the rest. */
+  .turn { padding: 7px 10px; gap: 6px; }
+  .turn button { font-size: min(1rem, 5vw); min-height: 44px; padding: 4px 2.8vw; }
+  .turn p { font-size: min(0.85rem, 4vw); }
+  .turn #sound { min-width: 40px; padding: 0; }
+  #sound svg { width: 26px; height: 26px; }
+  .pictured { grid-template-columns: 1.6rem minmax(0, 1fr); }
+  .pictured .thing { grid-area: 3 / 2; width: 5rem; }
+  h1, h2, .deck { hyphens: auto; overflow-wrap: anywhere; }
+  [data-voice] .masthead h1 { font-size: min(2.5rem, 11vw); }
+}
+/* The reader's own colors. What is full, open or chosen has to be told apart without ours. */
+@media (forced-colors: active) {
+  :root, [data-voice] { --paper: Canvas; --news: Canvas; --ink: CanvasText; --soft: CanvasText; }
+  .option input { appearance: auto; -webkit-appearance: auto; }
+  .option:has(input:checked) { outline: 3px solid Highlight; outline-offset: -3px; }
+  .disc:not(.hollow) { forced-color-adjust: none; }
+  .clipping { border: 1px dashed; }
+  .sheet, .last { border: 1px solid; }
+}
+@media print {
+  .turn, .leave, .older, .shelf, .skip { display: none; }
+  body, .sheet { background: none; }
+  .last { background: none; color: var(--ink); padding: 2rem 0; break-inside: avoid; }
+  .disc, .clipping, .cut, [data-voice='fearful'] h1, [data-voice='fearful'] .kicker { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .entry > .thing, .row, .block { break-inside: avoid; }
+  h2, h3, h4, .entry > .kicker { break-after: avoid; }
+}

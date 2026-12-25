@@ -25,11 +25,14 @@ export interface ShelfActs { address: () => string; open: (id: string) => void; 
 /** Every village on this browser. `here` is the one on the page. */
 export function layShelf(shelf: Shelf, here: string | null, acts: ShelfActs): Node[] {
   const row = (e: Entry): HTMLElement => {
+    // Only the bare recipe of a damaged one is known, and sometimes not even that.
+    const broken = e.started === 0;
     const li = el('li', e.id === here ? { 'aria-current': 'true' } : {},
-      el('p', {}, el('b', {}, e.village), `, village ${e.seed}. ${state(e)}${e.started > 0 ? `, begun ${day(e.started)}` : ''}${e.engine === ENGINE_VERSION || e.engine === '' ? '' : ', printed by another edition'}.${e.id === here ? ' It is the one on this page.' : ''}`));
+      el('p', {}, el('b', {}, e.village), broken ? '. The saved copy is damaged' : `, village ${e.seed}. ${state(e)}${e.started > 0 ? `, begun ${day(e.started)}` : ''}${e.engine === ENGINE_VERSION || e.engine === '' ? '' : ', printed by another edition'}.${e.id === here ? ' It is the one on this page.' : ''}`));
     const ask = (): void => {
       const box = el('div', { class: 'buttons asking' }, el('span', {}, `Throw out ${e.village} for good?`), button({ text: 'Throw it out', run: () => { shelf.remove(e.id); acts.thrown(e.id); acts.redraw(); } }), button({ text: 'Keep it', plain: true, run: acts.redraw }));
       li.replaceChildren(li.firstElementChild!, box);
+      box.addEventListener('keydown', (k) => { if (k.key === 'Escape') acts.redraw(); });
       box.querySelectorAll('button')[1]!.focus();
     };
     const name = (b: HTMLElement, what: string): HTMLElement => { b.setAttribute('aria-label', `${what} ${e.village}`); return b; };
@@ -47,5 +50,5 @@ export function layShelf(shelf: Shelf, here: string | null, acts: ShelfActs): No
   const list = shelf.list();
   return [el('h2', { id: 'shelf-title', tabindex: '-1' }, 'Your villages'),
     el('p', { class: 'intro' }, shelf.blocked ? 'This browser does not let the game keep anything. The address of the page holds the whole game, so keep that.' : list.length === 0 ? 'There is nothing here yet.' : 'They are kept in this browser, and nowhere else.'),
-    list.length > 0 && el('ul', {}, ...list.map(row)), el('div', { class: 'buttons' }, button({ text: 'Begin another village', run: acts.begin }))].filter((x): x is HTMLElement => !!x);
+    list.length > 0 && el('ul', { role: 'list' }, ...list.map(row)), el('div', { class: 'buttons' }, button({ text: 'Begin another village', run: acts.begin }))].filter((x): x is HTMLElement => !!x);
 }

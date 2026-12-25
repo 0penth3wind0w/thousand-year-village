@@ -91,21 +91,28 @@ export const setDown = (k: PlaceKind | undefined): NoiseName => (k === 'cove' ||
 const KEEP = 'village:sound';
 export class Sound {
   readonly possible = typeof AudioContext !== 'undefined';
+  /** It has been asked for. Whether anything can be heard is up to the browser as well: see `sounding`. */
   on = false;
+  /** Called when it starts or stops being heard. */
+  changed: () => void = () => {};
   private c: AudioContext | null = null;
   private out!: GainNode;
   private air!: ReturnType<typeof weather>;
   private mood: Mood = 'plain';
   private stroke = 0;
+  /** The mood that can be heard. */
+  private heard: Mood | null = null;
 
   constructor() {
     if (!this.possible) return;
     // Opening another village loads the page again. That is still the same visit. A browser wants to be touched first.
     try { this.on = sessionStorage.getItem(KEEP) === 'on'; } catch { /* then it is off */ }
-    const wake = (): void => { if (this.on && !document.hidden && this.c?.state !== 'running') this.start(); };
+    // The button itself is left out: it says what it wants with its click.
+    const wake = (e: Event): void => { if (this.on && !this.sounding && !(e.target instanceof Element && e.target.closest('#sound'))) this.start(); };
     for (const what of ['pointerup', 'keydown']) addEventListener(what, wake);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) void this.c?.suspend(); else if (this.c) wake(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) void this.c?.suspend(); else if (this.on && this.c) this.start(); });
   }
+  get sounding(): boolean { return this.on && this.c?.state === 'running'; }
   turnOn(on: boolean): void {
     this.on = on;
     try { if (on) sessionStorage.setItem(KEEP, 'on'); else sessionStorage.removeItem(KEEP); } catch { /* it is forgotten with the page */ }
@@ -115,7 +122,8 @@ export class Sound {
   /** The voice of the paper on the page. */
   follow(mood: Mood): void {
     this.mood = mood;
-    if (!this.c) return;
+    if (!this.c || this.heard === mood) return;
+    this.heard = mood;
     const air = AIR[mood];
     this.fade(this.air.sea, air.sea, 1.2); this.fade(this.air.wash, air.wash, 1.2); this.fade(this.air.wind, air.wind, 1.2);
     clearInterval(this.stroke);
@@ -126,10 +134,14 @@ export class Sound {
   }
   private start(): void {
     if (!this.c) {
-      this.c = new AudioContext();
-      this.out = level(this.c, 0);
-      this.out.connect(this.c.destination);
-      this.air = weather(this.c, this.out);
+      try {
+        const c = new AudioContext();
+        this.out = level(c, 0);
+        this.out.connect(c.destination);
+        this.air = weather(c, this.out);
+        c.addEventListener('statechange', () => this.changed());
+        this.c = c;
+      } catch { this.on = false; return; } // Then there is no sound here, and nothing is lost.
       this.follow(this.mood);
     }
     void this.c.resume().catch(() => { /* the next touch tries again */ });
