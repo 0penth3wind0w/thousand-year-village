@@ -2,7 +2,7 @@
 import { CRAFTS } from './crafts.ts';
 import {
   ADULT, addGrudge, adults, age, because, clamp, condition, customOf, emit, grown, has, home, homes, isAdult,
-  isHere, living, membersOf, nearKin, person, placesOf, rnd, roll, trait, wants,
+  isHere, living, membersOf, nearKin, openItems, person, placesOf, rnd, roll, trait, wants,
 } from './core.ts';
 import { claimName, newName } from './names.ts';
 import { pick, weighted } from './rng.ts';
@@ -197,10 +197,10 @@ export function settleHousehold(w: WorldState, h: Household, old: Person, ev: Tr
 
 function quarrelOverInheritance(w: WorldState, h: Household, old: Person, heir: Person, ev: TrueEvent): void {
   const rivals = old.children.map((c) => person(w, c)).filter((c) => isHere(c) && isAdult(w, c) && c.id !== heir.id);
-  const effects = h.items.slice(0, 1).map((i) => ({ kind: 'item' as const, household: h.id, item: i.id }));
+  const effects = openItems(w, h).slice(0, 1).map((i) => ({ kind: 'item' as const, household: h.id, item: i.id }));
   const inh = emit(w, {
     type: 'inheritance', weight: 0.6, causes: because(ev.id), who: [[old, 'dead'], [heir, 'heir']], effects,
-    data: { plots: Math.round(h.plots), ...(h.items[0] ? { item: h.items[0].name } : {}) },
+    data: { plots: Math.round(h.plots), ...(openItems(w, h)[0] ? { item: openItems(w, h)[0]!.name } : {}) },
   });
   const angry = weighted(w.rng, rivals, (c) => (has(c, 'greedy') ? 2 : 0) + (has(c, 'proud') ? 1.5 : 0) + (has(c, 'wrathful') ? 1 : 0)
     + (c.want.kind === 'land' ? 2 : 0) + (home(w, c).hunger > 0.2 ? 1 : 0));
@@ -208,7 +208,7 @@ function quarrelOverInheritance(w: WorldState, h: Household, old: Person, heir: 
   const q = emit(w, {
     type: 'inheritance-quarrel', weight: 3, who: [[angry, 'claimant'], [heir, 'heir'], [old, 'dead']],
     causes: [...because(inh.id), ...trait(angry, 'greedy', 'proud', 'wrathful'), ...wants(angry, 'land')],
-    data: { plots: Math.round(h.plots), ...(h.items[0] ? { item: h.items[0].name } : {}) },
+    data: { plots: Math.round(h.plots), ...(openItems(w, h)[0] ? { item: openItems(w, h)[0]!.name } : {}) },
   });
   addGrudge(w, angry, heir, 4.5, q);
   addGrudge(w, heir, angry, 2.5, q);

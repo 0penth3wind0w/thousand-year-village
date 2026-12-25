@@ -67,8 +67,9 @@ export function tidy(text: string): string {
     // The dead are usually several, and the lines are written for that.
     .replace(/\b(one (?:person|death)(?: fewer)?) (were|are|have)\b/gi, (_, one: string, verb: string) => `${one} ${verb === 'were' ? 'was' : verb === 'are' ? 'is' : 'has'}`)
     .replace(/\b(there|now) (were|are) (one (?:person|death))\b/gi, (_, a: string, verb: string, one: string) => `${a} ${verb === 'were' ? 'was' : 'is'} ${one}`)
-    // Not after a closing quote: "How?" said Wod.
-    .replace(/(^["']?|[.!?]\s+["']?)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
+    .replace(/\bafter that that\b/g, 'later that')
+    // After a closing quote only when it ended in a full stop: "How?" said Wod.
+    .replace(/(^["']?|[.!?]\s+["']?|\.["']\s+)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
     .replace(/(^|[\s(\u2014])"/g, '$1\u201c').replace(/"/g, '\u201d')
     .replace(/(^|[\s(\u201c])'/g, '$1\u2018').replace(/'/g, '\u2019');
 }
@@ -87,7 +88,7 @@ export class Desk {
    * unused beats used, and among equals the seed decides. Each seed starts with its own third of
    * every slot, so that readers who go on to the next village meet mostly new lines.
    */
-  pick(keys: string | readonly string[], vars: Vars, salt: string | number): Fragment | null {
+  pick(keys: string | readonly string[], vars: Vars, salt: string | number, once = false): Fragment | null {
     const all = { ...this.common, ...vars };
     for (const key of typeof keys === 'string' ? [keys] : keys) {
       let best: Fragment | null = null, bestScore = Infinity;
@@ -98,6 +99,7 @@ export class Desk {
           const text = texts[i]!, id = `${slot}#${i}`;
           if (holes(text).some((h) => !all[h])) continue;
           const [last, times] = this.archive.used[id] ?? [0, 0];
+          if (once && times > 0) continue;
           const chance = hash(this.v.w.seed, this.issue, salt, id) / 4294967296;
           // Fragments that name a cause or a person say more than ones that fit anything.
           const said = Math.min(3, new Set(holes(text)).size) * 0.06 + (slot.includes('@') ? 0.35 : 0);
@@ -125,8 +127,9 @@ export class Draft {
   private readonly desk: Desk; private readonly salt: string | number;
   constructor(desk: Desk, salt: string | number) { this.desk = desk; this.salt = salt; }
 
-  say(keys: string | readonly string[], vars: Vars = {}): string | null {
-    const f = this.desk.pick(keys, vars, `${this.salt}/${this.fragments.length}`);
+  /** With `once`, only a line this village has never read: better nothing than the same joke again. */
+  say(keys: string | readonly string[], vars: Vars = {}, once = false): string | null {
+    const f = this.desk.pick(keys, vars, `${this.salt}/${this.fragments.length}`, once);
     if (!f) return null;
     this.fragments.push(f.id);
     this.said += f.text;

@@ -211,7 +211,7 @@ export const ACTS: Bank = {
   'new.wed.head': [`{a} and {b} marry against all advice`, `{a} weds {b}; two families stay home`, `A wedding with eleven empty chairs`, `Married, and nobody can stop them now`],
   'new.wed.lead': [
     `{a} and {b} were married {when}. Both families had forbidden it, which saved the couple the trouble of inviting them.`,
-    `{when} {a} and {b} walked to the shore before breakfast, said the words, and were married before anyone had found their shoes.`,
+    `{when} {a} and {b} walked to the shore before breakfast, said the words, and were married before anyone had found their boots.`,
     `Everyone was against it, and {when} it happened. {a} and {b} are married, and the two families are united in not speaking about it.`,
   ],
   'new.wed.more': [
@@ -219,7 +219,9 @@ export const ACTS: Bank = {
     `The {bfam} side has let it be known that a door is shut. The door in question does not close properly, and everyone knows that too.`,
     `They live at the far end of the village, where they are visited after dark by relatives who are not speaking to them.`,
   ],
-  'new.betrayed.head': [`{a} had a lover, and now has an audience`, `{b} was the last to know about {a}`, `The matter of {a}, now everybody's matter`],
+  'new.betrayed.head': [`{a} had a lover, and now has an audience`, `{b} was the last to know about {a}`, `The matter of {a}, now everybody's matter`,
+    `Who was walking out with {a}? Everyone knows, except that {b} did not`,
+    `Two hearths, one {a}`],
   'new.betrayed.lead': [
     `{a} had been keeping two hearths warm. {when} it came out, as it does in a village where everyone knows everyone's boots.`,
     `{when} it came out that {a} had a lover. {b} was told by a neighbor who was sorry to have to say it and had run the whole way.`,
@@ -347,7 +349,7 @@ export const ACTS: Bank = {
     `Older people touch it on the way past. Younger ones sit on it.`,
   ],
   'new.arrived.head': [`Somebody new, and it is {a}`, `{a} was not expected`, `Room has been found for {a}`, `The sea gives {a} to {place}`, `{a} came out of the sea at {place}`, `A stranger at {place}, and the stranger stayed`, `{a}: washed up, dried off, still here`],
-  'new.arrived.lead': [`There was a stranger asleep under the nets at {place} {when}. It was {a}, and it was a day before {a} woke up, and by then there had been three meetings.`, `Out of the weather {when} came {a}, on what was left of a boat, at {place}. {a} said thank you before anyone had done anything, and after that something had to be done.`, `{a} came ashore at {place} {when}, holding a door. There was no house with it. The door is in use.`, `They took {a} for a seal at first. That was at {place}, {when}. It was the sneezing that settled it.`, `{when} {a} walked up the beach at {place} with one shoe on and asked if anyone had seen the other. That was how we met.`, 
+  'new.arrived.lead': [`There was a stranger asleep under the nets at {place} {when}. It was {a}, and it was a day before {a} woke up, and by then there had been three meetings.`, `Out of the weather {when} came {a}, on what was left of a boat, at {place}. {a} said thank you before anyone had done anything, and after that something had to be done.`, `{a} came ashore at {place} {when}, holding a door. There was no house with it. The door is in use.`, `They took {a} for a seal at first. That was at {place}, {when}. It was the sneezing that settled it.`, `{when} {a} walked up the beach at {place} with one boot on and asked if anyone had seen the other. That was how we met.`, 
     `{when} there was somebody on the beach at {place} who had not been there the day before. It was {a}, very wet, asking what sort of place this was. People looked at each other.`,
     `{a} came in on a hatch cover at {place} {when}. The dogs found {ahim} first, and were for keeping {ahim}.`,
    
@@ -461,7 +463,7 @@ export const ACTS: Bank = {
     `{when} {a} broke {custom}. People who saw it went indoors and waited for something to happen, and have been waiting since, with growing impatience.`,
   ],
   'new.broke-taboo.more': [`The old people said that it would come to no good. They have been saying since that these things take time.`, `A dog howled that night. It howls most nights, but this time people wrote it down.`, `{a} slept very well. People have found this hard to forgive.`, `Doors were shut that had not been shut for years. One of them no longer fits.`, `A hen died within the month. It was an old hen, but it has been noted.`, `Asked why, {a} said {ahe} had wanted to see. Asked what {ahe} saw, {a} said, "You lot, staring."`],
-  'new.blamed.head': [`{blow}: it was {a}`, `The village finds its reason, and it is {a}`, `{a} answers for {blow}`],
+  'new.blamed.head': [`{blow}: it was {a}`, `The village finds its reason, and it is {a}`, `{a} answers for {blow}`, `Ask who did it and they say {a}`, `Everybody is agreed about {a}`],
   'new.blamed.lead': [
     `It had to be somebody. {when} the village went through the names, and stopped at {a}, and nobody asked for the list to be read to the end. That was for {blow}.`,
     `{when} it was {a} they came for, over {blow}. {a} asked what {ahe} was supposed to have done, and was told that {ahe} knew.`,
@@ -485,7 +487,7 @@ export const ACTS: Bank = {
     `{dhe} had been told not to worry.`,
   ],
   'dead.trait-greedy': [
-    `{dhe} still had the store key on a string.`,
+    `{dhe} still had the store latch on a string.`,
     `{dhe} owed nobody, and was owed by eleven.`,
   ],
   'dead.trait-generous': [

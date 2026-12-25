@@ -1,21 +1,25 @@
 /** Checks every issue of one seed. Split over two test files so that they run side by side. */
 import { expect } from 'vitest';
+import { readingOf } from '../src/engine/objects.ts';
 import type { Id, TrueEvent, WorldState } from '../src/engine/types.ts';
 import { issueText } from '../src/news/text.ts';
+import { seedChoice } from '../src/news/offer.ts';
+import { leave } from '../src/news/play.ts';
 import { ISSUES, nextIssue, openPress } from '../src/news/press.ts';
 import type { Archive, Issue } from '../src/news/types.ts';
 
 interface Snapshot { issue: Issue; world: WorldState }
 /** Every issue with the world as it stood when it was printed. */
-function follow(seed: number, look: (s: Snapshot, a: Archive) => void): Issue[] {
+function follow(seed: number, objects: boolean, look: (s: Snapshot, a: Archive) => void): { issues: Issue[]; over: number | null } {
   const press = openPress(seed), out: Issue[] = [];
   while (press.issues.length < ISSUES) {
     const issue = nextIssue(press);
-    if (!issue) continue;
+    if (!issue) break;
     out.push(issue);
     look({ issue, world: press.world }, press.archive);
+    if (objects && issue.number < ISSUES) leave(press.world, issue.number, seedChoice(press.world, issue.number));
   }
-  return out;
+  return { issues: out, over: press.world.over };
 }
 const pieces = (i: Issue): { lines: string[]; sources: Issue['stories'][number]['sources']; name: string }[] => [
   ...i.stories.map((s) => ({ lines: [s.kicker, s.headline, s.deck ?? '', ...s.paragraphs], sources: s.sources, name: `${i.number} ${s.id}` })),
@@ -26,8 +30,8 @@ const fullNames = (w: WorldState, id: Id): string => {
   return `${p.name} ${w.families[p.family]!.name}`;
 };
 
-export function checkSeed(seed: number): void {
-  const issues = follow(seed, ({ issue, world: w }) => {
+export function checkSeed(seed: number, objects = false): void {
+  const { issues, over } = follow(seed, objects, ({ issue, world: w }) => {
     expect(issue.stories.length).toBeGreaterThanOrEqual(3);
     expect(issue.stories.length).toBeLessThanOrEqual(5);
     expect(new Set(issue.stories.map((s) => s.id)).size).toBe(issue.stories.length);
@@ -39,7 +43,7 @@ export function checkSeed(seed: number): void {
         expect(line, p.name).not.toMatch(/[{}\u0001\u0002]|undefined|null|NaN|\[object/);
         // Slips that only show once the holes are filled.
         expect(line, p.name).not.toMatch(/\b(in|the|of|a|by|that|to|was|and) \1\b|\bone (person|death) (were|are|have)\b|\bthere (were|are) one\b|\b(no|first|a|this|every) the [A-Z]/);
-        expect(line, p.name).not.toMatch(/ {2}|\.\.(?!\.)| [,.]|,,/);
+        expect(line, p.name).not.toMatch(/ {2}|\.\.(?!\.)| [,.]|,,|\.\u201d? [a-z]/);
       }
       expect(p.lines.slice(1).join(''), p.name).not.toBe('');
       checkSources(w, issue, p.sources, p.name);
@@ -47,8 +51,13 @@ export function checkSeed(seed: number): void {
     // Nothing may tell the reader which version is true.
     expect(text).not.toMatch(/\b(in truth|in fact|the truth is|actually|really happened|false story|is untrue|the real (story|killer|thief|father)|myth|legend has it)\b/i);
     noSecrets(w, issue);
+    noModernNames(issue);
+    noFinders(w, issue);
+    noLateDates(issue);
+    expect(issue.stories.filter((s) => s.id.startsWith('thing-')).length).toBeLessThanOrEqual(2);
   });
-  expect(issues).toHaveLength(ISSUES);
+  // A village can die out. Its paper then stops, and the issue before was the last.
+  expect(issues).toHaveLength(over === null ? ISSUES : Math.floor(over / 100));
 }
 
 function checkSources(w: WorldState, issue: Issue, sources: Issue['stories'][number]['sources'], name: string): void {
@@ -66,6 +75,50 @@ function checkSources(w: WorldState, issue: Issue, sources: Issue['stories'][num
     else expect(s.year, name).toBeLessThanOrEqual(issue.year);
   }
   if (issue.stories.some((s) => `${issue.number} ${s.id}` === name)) expect(sources.some((s) => s.kind !== 'year'), name).toBe(true);
+}
+
+const NUMBERS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+/** Counting on from the last year named, "five years after that" may not lead beyond the day the paper came out. */
+export function noLateDates(issue: Issue): void {
+  for (const s of issue.stories) for (const p of s.paragraphs) {
+    let year = 0;
+    for (const m of p.matchAll(/ of year (\d+)|\b(\w+) years (?:after that|later)\b/g)) {
+      if (m[1]) year = Number(m[1]); else if (year > 0) year += Math.max(0, NUMBERS.indexOf(m[2]!.toLowerCase()));
+      expect(year, `${s.headline}: ${p}`).toBeLessThanOrEqual(issue.year);
+    }
+  }
+}
+
+/** What we would call each object. None of these words may be printed, in any story. */
+export const MODERN: Record<string, RegExp> = {
+  umbrella: /umbrella|parasol/i, mirror: /mirror|looking[- ]glass/i, clock: /clock|\balarm/i, shoe: /\bshoes?\b|sneaker/i, globe: /globe/i, duck: /\bducks?\b|bath toy/i, glasses: /\bglasses\b|spectacles|\blens/i,
+  whistle: /\bwhistles?\b|referee/i, lens: /magnif|\blens/i, musicbox: /music(al)?[- ]box/i, bear: /\bteddy|\b(a|the|toy) bears?\b/i, cards: /\bcards?\b/i, ball: /bowling/i, gnome: /gnome/i, teeth: /denture|false teeth/i,
+  colander: /colander|sieve|strainer/i, key: /\bkeys?\b/i, cone: /\bcones?\b|traffic/i, compass: /compass/i, cube: /\bcubes?\b|puzzle|rubik/i, photo: /photo/i, sign: /stop sign|traffic|octagon/i, suitcase: /suitcase|luggage/i,
+  phone: /phone|\bscreen|battery/i, tape: /\btape\b|\bruler/i, cushion: /whoopee|cushion|rubber/i, flower: /plastic|artificial/i, plunger: /plunger|toilet/i,
+};
+export function noModernNames(issue: Issue): void {
+  const text = issueText(issue).replace(/\s+/g, ' ');
+  for (const [id, word] of Object.entries(MODERN)) expect(text, `${issue.year}: names the ${id}`).not.toMatch(word);
+}
+
+/** If the village gives the finding to somebody else, nobody may read who it was. The same goes for a thief who was not caught. */
+export function noFinders(w: WorldState, issue: Issue): void {
+  // A new section starts a new sentence, also when the last one ended on a headline without a full stop.
+  const text = issueText(issue).replace(/\s+/g, ' ').split(/(?<=[.!?]\u201d?)\s|\s(?=-- )/);
+  const held = [...new Set(w.alive.flatMap((id) => w.people[id]!.memory.map((m) => m.version)))].map((id) => w.versions[id]!).filter((v) => v.claim.lore);
+  for (const t of w.things) {
+    const told = held.filter((v) => v.claim.lore!.thing === t.id), about = told.map((v) => v.claim);
+    if (about.length === 0) continue;
+    const names = [...new Set(about.map((c) => readingOf(t.kind, c.lore!.reading).name))];
+    const people = new Set(about.flatMap((c) => [c.who?.person, c.lore!.turn?.who?.person]));
+    const never = (id: Id, what: RegExp): void => {
+      if (people.has(id)) return;
+      for (const line of text) if (line.includes(fullNames(w, id)) && names.some((n) => line.includes(n))) expect(line, `${issue.year}: gives somebody away`).not.toMatch(what);
+    };
+    // Whoever found it again later is no secret. Whoever the story began with may be.
+    for (const root of new Set(told.map((v) => v.roots[0]!))) never(w.events[root]!.who[0]!.person, /\b(finds?|found|came across|brought (it )?home|picked)\b/);
+    if (t.hidden !== null) never(w.events[t.hidden]!.who.find((x) => x.role === 'thief')!.person, /./);
+  }
 }
 
 /** Things the engine knows and the village does not. */

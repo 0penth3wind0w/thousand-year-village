@@ -7,7 +7,7 @@ import { chainOf, legends, legendText, traceable, verdict } from '../src/report/
 import { whyText } from '../src/report/tell.ts';
 import { full } from '../src/report/words.ts';
 
-const worlds = [1, 2, 3].map((s) => runThrough(createWorld(s), 700));
+const worlds = [1, 2, 3, 6].map((s) => runThrough(createWorld(s), 700));
 
 describe('legend traceability', () => {
   it('traces every stored belief back to a true event', () => {

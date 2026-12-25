@@ -11,6 +11,7 @@ export const KIND_OF: Record<MoralKind, CustomKind> = {
   'shun-place': 'taboo', 'shun-food': 'taboo', 'shun-family': 'taboo', 'share-food': 'law', 'punish-theft': 'law', 'punish-blood': 'law',
   'forgive-debts': 'law', 'bar-from-rule': 'law', 'welcome-strangers': 'law', honor: 'holiday', remember: 'holiday', 'keep-peace': 'holiday',
   offering: 'holiday', 'empty-seat': 'holiday', 'keep-fire': 'law', 'close-doors': 'law', wash: 'law', unname: 'taboo', 'shun-act': 'taboo',
+  'must-act': 'law', 'thing-feast': 'holiday',
 };
 const SHARE_NEEDED = .32;
 const YEARS_NEEDED = 15;
@@ -77,7 +78,9 @@ function allowed(w: WorldState, m: Moral): boolean {
   if (now.length >= MOST_CUSTOMS || now.some((c) => moralKey(c.moral) === moralKey(m))) return false;
   // A dropped rule needs a generation before it can return.
   if (w.customs.some((c) => c.ended !== null && w.year - c.ended < 40 && moralKey(c.moral) === moralKey(m))) return false;
-  const same = now.filter((c) => c.moral.kind === m.kind).length;
+  // Rules about strange objects are counted apart, so that they neither crowd out the others nor take over.
+  if (m.thing !== undefined) return now.filter((c) => c.moral.thing !== undefined).length < 3 && !now.some((c) => c.moral.thing === m.thing && c.moral.kind === m.kind);
+  const same = now.filter((c) => c.moral.kind === m.kind && c.moral.thing === undefined).length;
   if (m.kind === 'shun-place') {
     const sea = (id: Id | undefined): boolean => id !== undefined && ['cove', 'reef'].includes(w.places[id]!.kind);
     return same < 3 && (!sea(m.place) || !now.some((c) => c.moral.kind === 'shun-place' && sea(c.moral.place)));
@@ -243,9 +246,9 @@ function faith(w: WorldState, grown: Person[]): void {
   const old = active(w).filter((c) => w.year - c.begun >= 25);
   const core = old.find((c) => {
     const claim = version(w, c.story).claim;
-    return (claim.because !== null || claim.marvel !== null || c.moral.kind === 'honor') && grown.filter((p) => p.memory.some((m) => m.thread === c.thread)).length >= grown.length * 0.42;
+    return (claim.because !== null || claim.marvel !== null || c.moral.kind === 'honor' || (claim.lore !== undefined && (claim.lore.brought !== null || c.moral.kind === 'must-act'))) && grown.filter((p) => p.memory.some((m) => m.thread === c.thread)).length >= grown.length * 0.42;
   });
-  if (!core || w.customs.some((c) => c.kind === 'religion' && c.ended !== null && w.year - c.ended < 60) || active(w).length < 2 || !roll(w, 0.05)) return;
+  if (!core || w.customs.some((c) => c.kind === 'religion' && c.ended !== null && w.year - c.ended < 60) || active(w).length < 2 || !roll(w, version(w, core.story).claim.lore ? 0.022 : 0.05)) return;
   const prophet = weighted(w.rng, grown.filter((p) => p.memory.some((m) => m.thread === core.thread)), (p) => (has(p, 'pious') ? 8 : has(p, 'boastful') ? 1.5 : 0.4) * (age(w, p) > 25 ? 1 : 0.2));
   if (!prophet) return;
   const id = w.customs.length;
@@ -260,7 +263,7 @@ function faith(w: WorldState, grown: Person[]): void {
   prophet.standing += 4;
 }
 
-const teaching = (v: Version): string => `${v.claim.act}|${v.claim.marvel ?? ''}|${v.claim.because?.deed ?? ''}|${v.claim.who?.person ?? v.claim.who?.family ?? ''}|${v.claim.because?.who.person ?? v.claim.because?.who.family ?? ''}`;
+const teaching = (v: Version): string => `${v.claim.act}|${v.claim.lore?.reading ?? ''}|${v.claim.marvel ?? ''}|${v.claim.because?.deed ?? ''}|${v.claim.who?.person ?? v.claim.who?.family ?? ''}|${v.claim.because?.who.person ?? v.claim.because?.who.family ?? ''}`;
 
 function tend(w: WorldState, f: Custom, grown: Person[]): void {
   const holders = grown.filter((p) => p.memory.some((m) => m.thread === f.thread));

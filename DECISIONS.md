@@ -3,6 +3,83 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## Stage 4: the object the player leaves
+
+**In the engine**
+- **An object is a story like any other.** Its finding is a true event with a first account, and it
+  is retold, bent and forgotten by the same code. The claim only gained a field, `lore`: what it is
+  taken for, the last thing that happened to it, what it is credited with, and which other object it
+  belongs with. Each can change by one retelling at a time.
+- **28 objects with four readings each**, one or more of use, awe, dread and delight. The mood
+  decides what is done with it: used things wear out, revered things are given to all, feared things
+  are thrown in the sea after a plague. Which reading wins depends on the finder's traits and on
+  what the village has just been through.
+- **Readings have names** ("the Yellow Witness"), because a story needs something to call it, and the
+  same object under two names is how the player notices a quarrel about it.
+- **Nearly every object is found**, usually within ten years on a shore and within a generation on a
+  cliff. At first many were not, and a choice nobody finds is no choice. Being forgotten is the
+  interesting way to vanish: a fifth of them are, and the paper still prints a trace.
+- **An object can lie unexplained on a shelf and be looked at anew.** Someone finds a new meaning
+  when the old one has been silent for ten years. This gives second lives without a rule for them.
+- **News is added to a story, not counted as a distortion** (`sequel`), or every theft would have
+  used up the limited number of changes a story may have.
+- **Objects break slowly.** With faster breakage most stories ended before anyone built a feast on
+  them.
+- **Unfortunate generated names are respelled** (`kindly` in `names.ts`), one vowel at a time and
+  without a random number. A hero of one test game could not be printed.
+
+**In the newspaper**
+- **At most two stories about objects in an issue**, and one in the lead. The rest of the village
+  goes on. Others get a line in the small print.
+- **What was left last time gets extra weight.** A little more than half of all fresh objects get a
+  story in the next issue, and nearly all others at least a line. Always giving a story would make it
+  a vending machine.
+- **A forgotten object is printed as what it looks like**, never by its old name except when quoting
+  an old issue: "a fat yellow bird, for half a sack of barley". The player knows. Nobody else does.
+- **A new find never links back to an old story of the same object**, since that would come close to
+  pointing out a contradiction.
+- **A thief who was not caught is not hinted at**, in the text or in the sources of a story.
+
+**On the page**
+- **Three objects and four places**, picked by the seed. Nine offers of three use 27 of the 28 objects,
+  so none is offered twice in a game, and refusing one is final. The picking does not touch the
+  engine's generator, so looking at an offer changes nothing.
+- **The place matters and says so** in one line each: a shore gives it up soon, a cliff may take a
+  generation, the sea may move it.
+- **The player sees the real name and one dry line.** It is the only place the real name is printed.
+- **The next issue is printed when a choice is made**, not ahead of time.
+- **Going back and choosing differently is allowed.** The issues up to that one stay word for word as
+  they were, because the state after each printed issue is kept. Everything later is printed anew.
+  Forbidding it would be stricter, but the address can be edited by hand anyway. The browser's Back
+  button restores the old game exactly. When games are saved and last ten real days, this button
+  should go.
+- **The address holds the choices**: `left=duck.4,-,clock.7` is object and place number, `-` for
+  nothing. Choices that are missing before the century asked for count as nothing, so a short or old
+  address still opens. An object that was not on offer is accepted, which keeps links alive if the
+  offers ever change.
+- **The address holds the engine version**, and the page says so above the paper when it was another one. It
+  opens the village anyway. Showing the old game would need the old builds, which belongs to saved games.
+- **Village 33006 is shown first.** Its first offer has a rubber duck, and its first issue is lively.
+
+## Repairs before Stage 5
+
+- **The engine was not touched**, apart from a size for each object that only the wording uses. Every link made
+  with 0.11.0 still opens the same game, though some sentences in it are new.
+- **The press keeps copies of the beliefs it has printed**, with all they grew from (about 175 per game, 80 KB).
+  Letting the world keep every version would have made saves much larger, and would have changed the engine.
+- **Lines that need something true have a hole for it.** `{shelf}` has no value for a stop sign, `{it}` none for
+  a thing at the bottom of the sea, `{home}` none for a thing left standing, `{wife}` none for a man without one.
+  A line with an empty hole is skipped, so no second set of rules is needed.
+- **An object whose story has died can be a story once**: a riddle. It prints what the thing looks like and who
+  has it, never who found it. That is what makes a player think "that is mine".
+- **An object that came and went between two issues leaves an echo**: a rhyme, a stitch in a blanket. It shows how
+  the thing looked, because the player has no other way to know it.
+- **"What you have left on the island so far"** stands folded under every choice. After five issues nobody
+  remembers which century the umbrella was. It holds real names, so it is on the page and not in the paper.
+- **A rule names the thing** ("stroke the Cold Pet before bed"), by the name it had when the rule was made, or the
+  name used in the story around it. Two names for one thing are only good where two houses quarrel over it.
+- **The second split of a faith scores lower and has its own lines**, because it is not the news it was.
+
 ## Third round, before Stage 4
 
 - **The engine was changed after all** (0.10.0), because no wording could hide that half a village

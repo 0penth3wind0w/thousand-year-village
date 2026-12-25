@@ -1,6 +1,7 @@
 /** Turning true events into plain sentences. Pure: never uses the generator. */
 import { CRAFTS } from '../engine/crafts.ts';
 import { customName, describeCustomEvent, storyClause } from './tell.ts';
+import { briefThing, describeThing, trueName } from './things.ts';
 import type { Cause, Id, Person, Trait, TrueEvent, WorldState } from '../engine/types.ts';
 
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
@@ -25,7 +26,8 @@ export const num = (n: number): string => SMALL[n] ?? String(n);
 export const people = (n: number): string => (n === 1 ? 'one person' : `${num(n)} people`);
 export const span = (n: number): string => (n < 1 ? 'less than a year' : n === 1 ? 'one year' : `${num(n)} years`);
 export const craftName = (id: string): string => CRAFTS.find((c) => c.id === id)?.name ?? id;
-export const article = (s: string): string => (/^[aeiou]/i.test(s) ? `an ${s}` : `a ${s}`);
+/** Names of strange objects are written with a capital, and there is only one of each. */
+export const article = (s: string): string => (/^[A-Z]/.test(s) ? `the ${s}` : /^[aeiou]/i.test(s) ? `an ${s}` : `a ${s}`);
 
 /** Same event, same wording, but different events vary. */
 const vary = (e: TrueEvent, ...options: string[]): string => options[((e.id * 7919 + e.year * 31) >>> 3) % options.length]!;
@@ -145,7 +147,8 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'castaway': return `${list(e.who.map((x) => full(w, x.person)))} washed ashore at ${at} and stayed.`;
     case 'return': return `${n('returner')}, child of the ${d['exile'] === 2 ? 'driven-out' : d['exile'] ? 'banished' : 'long-departed'} ${n('parent')}, came back to ${w.village}.`;
     case 'departure': return `${n('leaver')} sailed away from ${at} and was never seen again.`;
-    case 'input': return `A strange object was found: ${d['object']}.`;
+    case 'input': return d['thing'] === undefined ? `Something was left on the island: ${d['object']}.` : `Somebody left ${trueName(w, Number(d['thing']))} at ${at}.`;
+    case 'find': case 'thing-woke': case 'thing-quarrel': case 'thing-given': case 'thing-copied': case 'thing-end': return describeThing(w, e);
     default: return describeCustomEvent(w, e);
   }
 }
@@ -280,6 +283,8 @@ export function brief(w: WorldState, e: TrueEvent): string {
     case 'gift': return `${n('giver')} feeding ${n('receiver')}'s household ${y}`;
     case 'rescue': return `${n('hero')} saving ${n('saved')} ${y}`;
     case 'house-split': return `the founding of the ${e.data['name']} family ${y}`;
+    case 'input': return `what was left at ${place(w, e.place)} ${y}`;
+    case 'find': case 'thing-woke': case 'thing-quarrel': case 'thing-given': case 'thing-copied': case 'thing-end': return briefThing(w, e);
     case 'feud-end': return `the end of the ${e.data['a']}-${e.data['b']} feud ${y}`;
     default: return `what happened ${y}`;
   }
@@ -305,7 +310,7 @@ export function causeText(w: WorldState, c: Cause, year: number): string {
       return CONDITIONS[c.is] ?? c.is;
     case 'belief': return `the story that ${storyClause(w, w.versions[c.version]!.claim)}`;
     case 'custom': return customName(w, w.customs[c.custom]!, year);
-    case 'input': return 'an object left on the shore';
+    case 'input': return 'nobody on the island knows';
   }
 }
 /** Causes worth printing. Weather by itself explains nothing. */

@@ -18,9 +18,15 @@ export function makeTongue(rng: RngState): WorldState['tongue'] {
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Random syllables sometimes land on a word nobody should be called. One vowel is changed, and no random number is used. */
+const UNKIND = /^(Fu[ck]|Nig|Neg[re]|Kike|Kok$|Rap(e|i[ns])|Penis|Pub[ei]|Porn|Dik(e|es)?$|Tit(i|ia|e|es)?$|Shit|Nazis?$|Satan|Pak[ie]|Wog|Jew|Yid|Sod$|Sodom|Pis(is)?$|Pus$|Ana[ls]|Anus|Vagi|Kunt|Kut$|Homo|Jap$|Semen|Fag|Bum$|Retar|Hores?$|Jesus|Trana?$|Dago)/;
+export const kindly = (name: string): string => (UNKIND.test(name) ? name.replace(/[AEIOUaeiou]/, (v) => ({ A: 'O', o: 'a', O: 'A' })[v] ?? 'o') : name);
+
 type Named = Pick<WorldState, 'rng' | 'tongue' | 'names'>;
 
-function rawName(w: Named, style: 'f' | 'm' | 'family' | 'place'): string {
+const rawName = (w: Named, style: 'f' | 'm' | 'family' | 'place'): string => kindly(spell(w, style));
+
+function spell(w: Named, style: 'f' | 'm' | 'family' | 'place'): string {
   const { onsets, vowels, codas } = w.tongue;
   const on = (): string => pick(w.rng, onsets);
   const vo = (): string => pick(w.rng, vowels);

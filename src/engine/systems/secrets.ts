@@ -1,5 +1,7 @@
 /** Secrets come out by confession, by gossip, or on a deathbed. */
-import { addGrudge, adults, because, condition, emit, grudgeAgainst, has, home, isHere, nearKin, person, roll, trait, wants } from '../core.ts';
+import {
+  addGrudge, adults, because, condition, emit, grudgeAgainst, has, home, isHere, nearKin, openItems, person, roll, trait, wants,
+} from '../core.ts';
 import { weighted } from '../rng.ts';
 import type { Cause, Person, TrueEvent, WorldState } from '../types.ts';
 import { judge } from './conflict.ts';
@@ -35,7 +37,8 @@ export function witnesses(w: WorldState): void {
 
 function blackmail(w: WorldState, p: Person, culprit: Person): void {
   const from = home(w, culprit), to = home(w, p);
-  const item = from.items.shift();
+  const item = openItems(w, from)[0], t = item?.thing === undefined ? null : w.things[item.thing]!;
+  if (item) from.items = from.items.filter((i) => i !== item);
   const plots = !item && from.plots >= 3 ? 2 : 0, food = item || plots > 0 ? 0 : from.food * 0.4;
   if (!item && plots === 0 && food < 0.3) return;
   if (item) to.items.push(item);
@@ -44,9 +47,10 @@ function blackmail(w: WorldState, p: Person, culprit: Person): void {
   const greed: Cause[] = [...trait(p, 'greedy', 'sly'), ...wants(p, 'wealth'), ...wants(p, 'land')];
   const ev = emit(w, {
     type: 'blackmail', weight: 4.4, who: [[p, 'blackmailer'], [culprit, 'squeezed'], ...(culprit.secret.person !== undefined ? [[culprit.secret.person, 'other'] as [number, string]] : [])],
-    causes: [...because(src), ...(greed.length > 0 ? greed : [condition('hunger', p)])], data: { over: culprit.secret.kind, what: item ? item.name : plots > 0 ? 'land' : 'food' },
+    causes: [...because(src), ...(t ? because(t.last ?? t.left) : []), ...(greed.length > 0 ? greed : [condition('hunger', p)])], data: { over: culprit.secret.kind, what: item ? item.name : plots > 0 ? 'land' : 'food', ...(t ? { thing: t.id } : {}) },
     effects: [item ? { kind: 'item', household: to.id, item: item.id } : plots > 0 ? { kind: 'land', household: to.id, plots } : { kind: 'food', household: to.id, amount: Math.round(food) }],
   });
+  if (t) t.last = ev.id;
   p.secret.paid = true;
   addGrudge(w, culprit, p, 7.5, ev);
 }

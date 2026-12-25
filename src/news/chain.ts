@@ -14,7 +14,7 @@ const canSay = (v: Village, e: TrueEvent): boolean => {
 export interface Chain { before: TrueEvent[]; after: TrueEvent[]; /** An earlier cause existed, but nobody remembers it as it was. */ lost: boolean; root: TrueEvent }
 
 /** Consequences worth telling; the rest is housekeeping. */
-const MATTERS = new Set(['murder', 'arson', 'beating', 'exile', 'execution', 'pardon', 'fine', 'feud', 'feud-end', 'war', 'reconciled', 'rescue', 'seizure', 'theft', 'moved-stones', 'secret-out', 'famine', 'plague', 'elder-fall', 'elder-contest', 'inheritance-quarrel', 'elopement', 'scapegoat', 'defended', 'slander', 'schism', 'feast-blood', 'quarrel', 'monument', 'discovery', 'departure', 'house-split', 'return', 'taboo-broken']);
+const MATTERS = new Set(['murder', 'arson', 'beating', 'exile', 'execution', 'pardon', 'fine', 'feud', 'feud-end', 'war', 'reconciled', 'rescue', 'seizure', 'theft', 'moved-stones', 'secret-out', 'famine', 'plague', 'elder-fall', 'elder-contest', 'inheritance-quarrel', 'elopement', 'scapegoat', 'defended', 'slander', 'schism', 'feast-blood', 'quarrel', 'monument', 'discovery', 'departure', 'house-split', 'return', 'taboo-broken', 'thing-quarrel', 'thing-end']);
 
 export function chainOf(v: Village, root: TrueEvent, taken: ReadonlySet<Id>, limits: { before: number; after: number }): Chain {
   const w = v.w;
@@ -101,6 +101,18 @@ export function sayAfter(v: Village, d: Draft, c: Chain): string | null {
 
 /** A grown villager to quote: not in the story, not quoted yet in this issue. */
 export type Speakers = (want: (p: Person) => boolean, salt: string) => Person | null;
-export const speakerVars = (v: Village, p: Person): Vars => ({ q: mark(p.id), qage: String(v.year - p.born), qfam: familyName(v, p.family) });
+/** Who speaks. The words for kin have a value only if there is somebody to mention, so nobody of 17 has a mother-in-law. */
+export function speakerVars(v: Village, p: Person): Vars {
+  const age = (x: Person): number => v.year - x.born;
+  const spouse = p.spouse === null ? null : v.w.people[p.spouse]!;
+  const kids = p.children.map((id) => v.w.people[id]!).filter((c) => c.died === null && age(c) > 3);
+  const grand = kids.some((c) => c.children.some((id) => { const g = v.w.people[id]!; return g.sex === 'f' && g.died === null && age(g) > 5; }));
+  return {
+    q: mark(p.id), qage: String(age(p)), qfam: familyName(v, p.family),
+    wife: spouse?.sex === 'f' ? 'wife' : undefined, husband: spouse?.sex === 'm' ? 'husband' : undefined, inlaw: spouse ? 'mother-in-law' : undefined,
+    children: kids.length > 1 ? 'children' : undefined, son: kids.some((c) => c.sex === 'm') ? 'son' : undefined, granddaughter: grand ? 'granddaughter' : undefined,
+    thirty: age(p) > 48 ? 'thirty' : undefined,
+  };
+}
 
 export const beliefClause = (v: Village, version: Id): string => storyClause(v.w, v.w.versions[version]!.claim);

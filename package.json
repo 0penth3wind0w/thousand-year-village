@@ -15,6 +15,7 @@
     "life": "node src/cli/life.ts",
     "paper": "node src/cli/paper.ts",
     "variety": "node src/cli/variety.ts",
+    "objects": "node src/cli/objects.ts",
     "batch": "node src/cli/batch.ts",
     "browser": "node --disable-warning=ExperimentalWarning src/cli/browser.ts",
     "test": "vitest run",

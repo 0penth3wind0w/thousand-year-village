@@ -1,25 +1,26 @@
-/** Prints the papers of many seeds and reports how much they repeat themselves. */
+/** Prints the papers of many seeds and reports how much they repeat themselves. `--objects 1` leaves objects too. */
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker } from 'node:worker_threads';
 import { BANK } from '../news/bank/index.ts';
 import { printAll } from '../news/press.ts';
+import { playGame } from '../news/play.ts';
 import { overlap, variety, type Variety } from '../news/variety.ts';
 import { args } from './args.ts';
 
 if (isMainThread) {
-  const options = args({ runs: 100, from: 1, slots: 25 });
-  report(await runAll(options.from, options.runs), options.from, options.slots);
+  const options = args({ runs: 100, from: 1, slots: 25, objects: 0 });
+  report(await runAll(options.from, options.runs, options.objects), options.from, options.slots);
 } else {
-  parentPort!.on('message', (seed: number) => parentPort!.postMessage(variety(seed, printAll(seed))));
+  parentPort!.on('message', ({ seed, objects }: { seed: number; objects: number }) => parentPort!.postMessage(variety(seed, objects ? playGame(seed).press.issues : printAll(seed))));
 }
 
-function runAll(from: number, runs: number): Promise<Variety[]> {
+function runAll(from: number, runs: number, objects: number): Promise<Variety[]> {
   return new Promise((resolve, reject) => {
     const done: Variety[] = [];
     let next = from;
     for (let i = 0; i < Math.min(runs, availableParallelism()); i++) {
       const worker = new Worker(new URL(import.meta.url));
-      const give = (): void => { if (next < from + runs) worker.postMessage(next++); else void worker.terminate(); };
+      const give = (): void => { if (next < from + runs) worker.postMessage({ seed: next++, objects }); else void worker.terminate(); };
       worker.on('error', reject);
       worker.on('message', (m: Variety) => {
         done.push(m);

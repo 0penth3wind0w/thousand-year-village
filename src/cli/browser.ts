@@ -1,6 +1,7 @@
 /**
  * Checks that a browser produces exactly the same histories as Node.
- * Serves the engine source, types stripped, to a test page that replays the same seeds.
+ * Serves the source, types stripped, to a test page that replays the same seeds: the histories
+ * without objects, and whole games with objects chosen by the seed, with all their newspapers.
  * Uses Playwright's Chromium if it is installed; `--open 1` waits for any browser instead.
  */
 import { createHash } from 'node:crypto';
@@ -11,6 +12,7 @@ import { join, normalize } from 'node:path';
 import { createWorld, runThrough, save } from '../engine/index.ts';
 import { chronicle } from '../report/chronicle.ts';
 import { legends, legendText } from '../report/legend.ts';
+import { playGame } from '../news/play.ts';
 import { args } from './args.ts';
 
 const { from, runs, open } = args({ from: 1, runs: 6, open: 0 });
@@ -22,6 +24,7 @@ const PAGE = `<!doctype html><meta charset="utf-8"><title>Engine check</title><p
 import { createWorld, load, runThrough, save } from '/engine/index.ts';
 import { chronicle } from '/report/chronicle.ts';
 import { legends, legendText } from '/report/legend.ts';
+import { playGame } from '/news/play.ts';
 const post = (path, body) => fetch(path, { method: 'POST', body });
 const report = (w) => chronicle(w) + legends(w).map((l) => legendText(w, l)).join('');
 try {
@@ -32,6 +35,8 @@ try {
     await post('/result?kind=report&seed=' + s, report(w));
     // A game saved in Node at year 500 must continue the same way here.
     await post('/result?kind=resumed&seed=' + s, save(runThrough(load(await (await fetch('/half?seed=' + s)).text()), 1000)));
+    const g = playGame(s);
+    await post('/result?kind=game&seed=' + s, save(g.press.world) + JSON.stringify([g.choices, g.press.issues]));
   }
   document.getElementById('out').textContent = await (await post('/done?agent=' + encodeURIComponent(navigator.userAgent), '')).text();
 } catch (e) { document.getElementById('out').textContent = String(e); await post('/done?error=' + encodeURIComponent(String(e.stack ?? e)), ''); }
@@ -45,6 +50,8 @@ for (const s of seeds) {
   size.set(s, text.length);
   want.set(`whole ${s}`, digest(text));
   want.set(`resumed ${s}`, digest(text));
+  const g = playGame(s);
+  want.set(`game ${s}`, digest(save(g.press.world) + JSON.stringify([g.choices, g.press.issues])));
   want.set(`report ${s}`, digest(chronicle(w) + legends(w).map((l) => legendText(w, l)).join('')));
 }
 
@@ -57,7 +64,7 @@ function summary(q: URLSearchParams): string {
   const error = q.get('error');
   if (error || bad.length > 0) process.exitCode = 1;
   return [
-    error ? `The page failed: ${error}` : bad.length > 0 ? `DIFFERENT from Node: ${bad.join(', ')}` : `Identical to Node: ${want.size} of ${want.size} checks over ${seeds.length} seeds (whole run, run resumed from a Node save, all reports).`,
+    error ? `The page failed: ${error}` : bad.length > 0 ? `DIFFERENT from Node: ${bad.join(', ')}` : `Identical to Node: ${want.size} of ${want.size} checks over ${seeds.length} seeds (whole run, run resumed from a Node save, all reports, a game with objects and its ten issues).`,
     ...(q.get('agent') ? [`Browser: ${q.get('agent')}`] : []),
     ...(times.length > 0 ? [`1000 years in the browser: ${Math.min(...times)}-${Math.max(...times)} ms. Finished save: up to ${(Math.max(...size.values()) / 1e6).toFixed(1)} million characters.`] : []),
   ].join('\n');
@@ -78,7 +85,7 @@ const server = createServer((req, res) => {
   } else if (url.pathname === '/') send('text/html', PAGE);
   else if (url.pathname === '/seeds') send('application/json', JSON.stringify(seeds));
   else if (url.pathname === '/half') send('application/json', half.get(Number(q.get('seed'))) ?? '');
-  else if (/^\/(engine|report)\/[\w/-]+\.ts$/.test(url.pathname)) {
+  else if (/^\/(engine|report|news)\/[\w/-]+\.ts$/.test(url.pathname)) {
     try { send('text/javascript', stripTypeScriptTypes(readFileSync(join(root, normalize(url.pathname)), 'utf8'))); } catch { send('text/plain', 'not found', 404); }
   } else send('text/plain', 'not found', 404);
 });

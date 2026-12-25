@@ -1,16 +1,17 @@
 /** Printing: one issue from the world as it stands, and all ten for a seed. */
 import { createWorld, runThrough } from '../engine/index.ts';
-import type { Id, Person, PlayerInput, WorldState } from '../engine/types.ts';
+import type { Id, Person, PlayerInput, WorldState, Version } from '../engine/types.ts';
 import { angles, faithName, writeStory, type Angle, type Context } from './angles.ts';
 import { writeItems } from './items.ts';
 import { survey } from './known.ts';
+import { MOST } from './things.ts';
 import type { Archive, Issue, Story } from './types.ts';
 import { chooseEditor, paperFor, temper } from './voice.ts';
 import { Desk, hash } from './write.ts';
 
 export const ISSUES = 10;
 export const YEARS_PER_ISSUE = 100;
-export const newArchive = (): Archive => ({ used: {}, printed: [], papers: [], open: [], buried: [], founding: null });
+export const newArchive = (): Archive => ({ used: {}, printed: [], versions: {}, papers: [], open: [], buried: [], founding: null });
 
 /**
  * Print the issue for the century that has just ended. The world must stand at the end of
@@ -36,7 +37,8 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     if (p) quoted.add(p.id);
     return p;
   };
-  const taken = new Set<Id>(), threads = new Set<Id>(), marvels = new Set<string>(), kinds: Record<string, number> = {}, topics: Record<string, number> = {};
+  let objects = 0;
+  const about = new Set<Id>(), taken = new Set<Id>(), threads = new Set<Id>(), marvels = new Set<string>(), kinds: Record<string, number> = {}, topics: Record<string, number> = {};
   const lastKinds = new Set(archive.printed.filter((p) => p.issue === issue - 1).map((p) => p.kind));
   const lastLead = archive.printed.filter((p) => p.lead).at(-1);
   // What has led before, and what has run often, makes way for the rest.
@@ -49,6 +51,8 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     - (stories.length === 0 && a.kind === 'politics' ? 1.5 : 0)
     // Something this village has never read about gets a hearing.
     + (stories.length > 0 && !ran[a.kind] ? 0.7 : 0)
+    // What was left on the island since the last number is what the reader opened this one for.
+    + (stories.length > 0 && a.waited ? 2.4 : 0)
     // The last number should close on something readers have followed.
     + (issue === ISSUES && archive.printed.some((p) => p.id === a.id) ? 1.2 : 0) + (a.families.some((f) => families.has(f)) ? 0.35 : 0));
 
@@ -56,7 +60,7 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     let best = 0;
     pool.forEach((a, i) => { if (worth(a) > worth(pool[best]!)) best = i; });
     const a = pool.splice(best, 1)[0]!;
-    if (a.roots.some((r) => taken.has(r)) || (a.thread !== null && threads.has(a.thread)) || (a.marvel && marvels.has(a.marvel))) continue;
+    if (a.roots.some((r) => taken.has(r)) || (a.thread !== null && threads.has(a.thread)) || (a.marvel && marvels.has(a.marvel)) || (a.thing !== undefined && (objects === MOST || about.has(a.thing)))) continue;
     // Three stories always; a fourth and fifth only if they earn their place.
     if (stories.length >= 3 && worth(a) < (stories.length === 3 ? 5.6 : 6.2)) break;
     for (const r of a.roots) taken.add(r);
@@ -66,16 +70,26 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     if (!story) continue;
     if (a.thread !== null) threads.add(a.thread);
     if (a.marvel) marvels.add(a.marvel);
+    if (a.thing !== undefined) { objects++; about.add(a.thing); }
     kinds[a.kind] = (kinds[a.kind] ?? 0) + 1;
     topics[a.topic] = (topics[a.topic] ?? 0) + 1;
     for (const f of a.families) families.add(f);
     stories.push(story);
-    archive.printed.push({ id: a.id, kind: a.kind, issue, year, headline: story.headline, version: a.version, families: a.families, lead: stories.length === 1 });
+    archive.printed.push({ id: a.id, kind: a.kind, issue, year, headline: story.headline, version: a.version, roots: a.roots, families: a.families, lead: stories.length === 1, ...(a.thing === undefined ? {} : { thing: a.thing }), ...(a.lore ? { lore: a.lore } : {}) });
   }
   archive.open = [];
   const items = writeItems(v, desk, stories, paper, speakers);
   archive.papers.push(paper);
+  for (const x of [...stories, ...items]) for (const s of x.sources) if (s.kind === 'belief') remember(w, archive, s.version);
   return { number: issue, year, village: w.village, island: w.island, paper, stories, items };
+}
+
+/** Keep a version, and all it grew from. Copies, since the world goes on changing its own. */
+function remember(w: WorldState, archive: Archive, id: Id): void {
+  if (archive.versions[id]) return;
+  const v = w.versions[id]!;
+  archive.versions[id] = JSON.parse(JSON.stringify(v)) as Version;
+  for (const p of v.parents) remember(w, archive, p);
 }
 
 /** A game in progress: ask for the next issue and the world moves on a century. */

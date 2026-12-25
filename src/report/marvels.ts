@@ -1,5 +1,6 @@
 /** How each marvel is told. The engine decides which story grows into which. */
 import type { Claim, WorldState } from '../engine/types.ts';
+import { thingName } from './things.ts';
 import { craftName, num, people, place } from './words.ts';
 
 const SIGN: Record<string, string> = { comet: 'the star with a tail', eclipse: 'the dark noon', glow: 'the shining sea', 'red-moon': 'the red moon', 'old-bones': 'the old bones', 'red-sea': 'the red sea', fire: 'the great fire' };
@@ -69,9 +70,25 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'talking-fish': return `${a} let a fish go, and it paid with the secret of ${craftName(c.thing ?? '')}`;
     case 'two-shadows': return `${a} broke faith with ${b}, and had two shadows ever after`;
     case 'field-walked': return `${a} took a field from ${b}, and in the night it walked home`;
+    case 'fell-from-moon': return `${it(w, c)} fell off the moon at ${at}, and ${a} was standing under it`;
+    case 'walks': return `${a} brought ${it(w, c)} home, and it gets up at night and goes to look at the sea`;
+    case 'grows': return `${it(w, c)} has been growing a hair's width a year since ${a} found it`;
+    case 'three-times': return `${a} threw ${it(w, c)} into the sea three times, and each time it was home first`;
+    case 'chose': return `${it(w, c)} waited at ${at} until ${a} came, and would not be picked up by anyone else`;
+    case 'warm': return `${it(w, c)} that ${a} found is warm on the night before somebody dies`;
+    case 'keeps-young': return `${a} slept beside ${it(w, c)} and did not grow a day older for thirty years`;
+    case 'older-than-island': return `${it(w, c)} was at ${at} before the island was, and the island grew around it`;
+    case 'weeps': return `${it(w, c)} that ${a} found sheds one tear a year, and it is salt`;
+    case 'knows-names': return `${it(w, c)} that ${a} found knows the name of every child before it is born`;
+    case 'hums': return `${it(w, c)} that ${a} found is heard at night from houses where it has never been`;
+    case 'twin': return `there are two of ${it(w, c)}, and ${a} only ever admitted to finding one`;
+    case 'heavier': return `${it(w, c)} that ${a} found is heavier when somebody in the room is lying`;
+    case 'dreamed-first': return `${a} dreamed of ${it(w, c)} for nine nights, and on the tenth went to ${at} and picked it up`;
+    case 'no-shadow': return `${it(w, c)} that ${a} found has never cast a shadow`;
     default: return 'something happened that nobody could explain';
   }
 }
+const it = (w: WorldState, c: Claim): string => thingName(w, c.lore!.thing, c.lore!.reading);
 const FEAT_AT: Record<string, string> = { swim: 'every reef', row: 'the edge of the world', climb: 'the highest cliff', winter: 'the longest night', stone: 'the weight of a hill' };
 
 /** Religions take their name from the marvel at their heart. */
@@ -84,4 +101,7 @@ export const MARVEL_FAITH: Record<string, string> = {
   'sea-heart': 'the Heart of the Sea', 'first-man': 'the First Man', 'fire-bird': 'the Fire Bird', giant: 'the Giant', 'dead-crew': 'the Empty Oar', 'helped-by-sea': 'the Bargain', 'never-tired': 'the Sleepless',
   'grew-in-rows': 'the First Row', 'sack-of-wind': 'the Untied Sack', 'lamp-below': 'the Lamp Below', 'empty-coat': 'the Empty Coat', mice: 'the Grey Procession', footprints: 'the Footprints',
   'fire-below': 'the Fire Below', 'whale-back': 'the Kind Whale', 'talking-fish': 'the Talking Fish', 'two-shadows': 'the Second Shadow', 'field-walked': 'the Walking Field',
+  // Faiths about an object take its own name. These are only a fallback.
+  'fell-from-moon': 'the Fallen Thing', walks: 'the Night Walker', grows: 'the Growing Thing', 'three-times': 'the Three Returns', chose: 'the Choice', warm: 'the Warm Night', 'keeps-young': 'the Thirty Years', 'older-than-island': 'the First Thing',
+  weeps: 'the Salt Tear', 'knows-names': 'the Known Names', hums: 'the Humming', twin: 'the Other One', heavier: 'the Weighing', 'dreamed-first': 'the Tenth Night', 'no-shadow': 'the Missing Shadow',
 };

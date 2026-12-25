@@ -116,7 +116,9 @@ export const EVENTS: Bank = {
     `By the end of that week the {famA}s and the {famB}s were using different paths to the well.`,
     `From then on it was {famA} against {famB}, down to the children and one of the dogs.`,
     `After that it was open feud between the {famA} and {famB} families.`,
-  ],
+    `The {famA}s took their stools home from the meeting house that week, and the {famB}s said that there was more room now.`,
+    `Somebody had to choose which side of the lane to walk on, and then everybody did. One side was {famA} and the other was {famB}.`,
+    `There was a {famA} side to it by nightfall, and a {famB} side, and nothing in between but a cat.`],
   'ev.feud-end-marriage': [
     `{spouses} had been meeting behind the boat shed for a year. {when} they were married in front of it, and there was not much left to fight about.`,
     `{when} {spouses} were married. The {famA}s brought the bread and the {famB}s brought the butter, and it was some time before anyone put them together.`,
@@ -151,7 +153,7 @@ export const EVENTS: Bank = {
     `{peacemaker} and {foe} shook hands {when}. It took them two tries to find the hands.`,
    `{peacemaker} went to {foe}'s door {when} and made peace, standing on the step.`],
   'ev.rescue': [`{when} {hero} pulled {saved} out alive.`, `{saved} was got out by {hero} {when}.`],
-  'ev.seizure': [`{lender} took {what} from {debtor} {when}, over an old debt.`, `{when}, {debtor} could not pay {lender}, and {lender} took {what}.`],
+  'ev.seizure': [`{lender} took {what} from {debtor} {when}, over an old debt.`, `{when}, {debtor} could not pay {lender}, and {lender} took {what}.`, `{when} {lender} came for what {debtor} owed, and went away with {what}, and wiped both feet on the way out.`, `{debtor} had been about to pay {lender} for some years. {when} {lender} stopped waiting and took {what}.`, `{when} {what} changed houses. {debtor} owed, and {lender} had counted.`],
   'ev.theft': [
     `{when} {victim} counted the store, and counted it again, and then went and looked in {thief}'s.`,
     `{thief} had been helping {victim} look for the thief. {when} it came out that {thief} was the thief.`,
@@ -178,7 +180,8 @@ export const EVENTS: Bank = {
   'ev.secret-hoard': [
     `{when} a sack was found behind {keeper}'s wall, full, from the year when nobody had anything.`,
     `{when} somebody lifted the wrong board in {keeper}'s house, and there was all the food that there had not been.`,
-   `{when} it came out that {keeper} had hidden food in the hungry time.`],
+   `{when} it came out that {keeper} had hidden food in the hungry time.`,
+    `{when} {keeper}'s goat got into the wrong corner of the shed, and there was the food, under a sheet, with the goat on it.`],
   'ev.secret-coward': [
     `{when} it was learned that {keeper} could have pulled {other} out of the water, and had not, and had let people say how hard {keeper} had tried.`,
     `{keeper} had always said that {other} was gone too quickly to help. {when} it came out that it had not been quick.`,
@@ -263,7 +266,7 @@ export const EVENTS: Bank = {
     `{when} {teller} did the voices, all of them {famA}s. {offended} did not clap.`,
    `{when} {teller} told it once too often, with {offended} in the room, and it is a story in which the {famA} family does not come out well.`, `The {famA}s would like it told less. {when} {offended} told {teller} so, with a chair.`, `{when} {teller} told the old story about the {famA} family with {offended} in the room.`],
   'ev.custom': [`Out of it came {custom}, {when}.`],
-  'ev.schism': [`Believers split over it {when}, {sidea} to one side and {sideb} to the other.`],
+  'ev.schism': [`Believers split over it {when}, {sidea} to one side and {sideb} to the other.`, `{when} {sidea} and {sideb} each took half of the believers, and there was an odd one, who went home.`, `{sidea} said it was one way and {sideb} said it was another, and {when} there were two sets of benches.`],
   'ev.taboo-broken': [
     `{when} {breaker} was caught breaking {custom}.`,
     `{when} {breaker} went against {custom}, and was seen, and was looked at.`,
@@ -273,7 +276,7 @@ export const EVENTS: Bank = {
     `{when} there was a stone put up for it, by {raiser}.`,
     `{raiser} had a stone cut {when}, so that nobody could say it had not been.`,
    `{raiser} raised a stone for it {when}.`],
-  'ev.feast-blood': [`{when}, at {custom}, {killer} killed {victim}.`],
+  'ev.feast-blood': [`{when}, at {custom}, {killer} killed {victim}.`, `It was {custom}, {when}, and {killer} killed {victim} with the plates still on the table.`, `{when} {killer} killed {victim} at {custom}, of all days. The pie was not finished.`],
   'ev.family-end': [`With {last}, {when}, there were no more of the {famA} family.`],
   'ev.belief': [`Behind it lay an old story: that {story}.`, `The {famone} side still held it as true that {story}.`],
 
@@ -518,7 +521,7 @@ export const EVENTS: Bank = {
   'public.turned-away.lead': [
     `{when} a broken boat came in with {people} in it. The village stood along the shore and would not let them land. {gatekeeper} did most of the talking.`,
   ],
-  'public.turned-away.more': [`They asked for water. They were told about {custom}. It was explained to them twice, with gestures, and then they pushed off.`, `A shoe was found on the beach the next day, small. It has been put on a post, in case.`],
+  'public.turned-away.more': [`They asked for water. They were told about {custom}. It was explained to them twice, with gestures, and then they pushed off.`, `A boot was found on the beach the next day, small. It has been put on a post, in case.`],
   'public.fish-gone.head': [`Nothing left in the water at {place}`, `{place} is fished out`],
   'public.fish-gone.lead': [`The nets came up empty at {place} {when}, and have come up empty since. Everybody had said it could not last, and everybody had gone out again the next day.`],
   'public.fish-gone.more': [`A single flounder was landed in the autumn. People came to see it.`],

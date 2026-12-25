@@ -12,7 +12,7 @@ export function createWorld(seed: number, inputs: readonly PlayerInput[] = []): 
   const rng = seedRng(seed);
   const w: WorldState = {
     engine: ENGINE_VERSION, seed, rng, year: 1, season: 0, over: null,
-    inputs: inputs.map((i) => ({ ...i })).sort((a, b) => a.year - b.year), nextInput: 0,
+    inputs: inputs.map((i) => ({ ...i })).sort((a, b) => a.year - b.year), nextInput: 0, things: [],
     island: '', village: '', tongue: makeTongue(rng), names: {}, places: [], people: [], alive: [], families: [],
     households: {}, nextHousehold: 0, nextItem: 0,
     climate: bell(rng) * 0.3, climateEvent: null, climateMark: 0, elder: null, feuds: [], crafts: {}, lostCrafts: {}, diseases: [],

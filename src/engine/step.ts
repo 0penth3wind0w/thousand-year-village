@@ -10,6 +10,7 @@ import { customs, hungerAndTaboo } from './memory/customs.ts';
 import { firstAccounts, remember, tellStories } from './memory/spread.ts';
 import { feuds, reconcile } from './systems/conflict.ts';
 import { gossip, witnesses } from './systems/secrets.ts';
+import { leaveThing, things } from './systems/things.ts';
 import { wonders } from './systems/wonders.ts';
 import { ENGINE_VERSION } from './core.ts';
 import type { Season, WorldState } from './types.ts';
@@ -28,6 +29,7 @@ export function stepSeason(w: WorldState): void {
   if (w.season === 1) newcomer = arrivals(w);
   storms(w);
   wonders(w);
+  things(w);
   work(w, harvest(w));
   share(w);
   eat(w);
@@ -47,10 +49,10 @@ export function stepSeason(w: WorldState): void {
   } else w.season = (w.season + 1) as Season;
 }
 
-/** Player inputs are logged as true events. Villagers do not react to them yet. */
+/** Player inputs are logged as true events. An object the engine knows then waits to be found. */
 function applyInputs(w: WorldState): void {
   for (let i = w.inputs[w.nextInput]; i && i.year <= w.year; i = w.inputs[w.nextInput]) {
-    emit(w, { type: 'input', weight: 5, place: i.place ?? null, causes: [{ kind: 'input', index: w.nextInput }], data: { object: i.object } });
+    leaveThing(w, i, emit(w, { type: 'input', weight: 5, place: i.place ?? null, causes: [{ kind: 'input', index: w.nextInput }], data: { object: i.object } }));
     w.nextInput++;
   }
 }

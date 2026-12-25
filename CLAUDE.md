@@ -7,13 +7,15 @@ may become relics, laws, religions or causes of war. After 10 days the true
 history is shown beside the villagers' version.
 
 ## Current stage
-**Stages 1 (text simulation), 2 (memory and distortion) and 3 (the newspaper) are done.**
-Engine 0.10.0. A static page shows ten issues, one per century, with Previous and Next.
+**Stages 1 (text simulation), 2 (memory and distortion), 3 (the newspaper) and 4 (the object the
+player leaves) are done.** Engine 0.11.0. A static page prints an issue, offers three objects and
+four places, and prints the next issue from what was chosen. Ten issues, nine choices.
 
-**Next is Stage 4: the object the player leaves each century.** It is described in ROADMAP.md.
-Do not start it, or build the real-day timer, map, art, sound, saved games or finale, until the
-owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for known problems and
-DECISIONS.md for why things are as they are.
+**Next is Stage 5: the finale, the true history beside the villagers' version.** It is described in
+ROADMAP.md. It reads what the paper printed from the archive (`printed`, `versions`), not from the
+world. Do not start it, or build the real-day timer, map, art, sound or saved games, until the
+owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
+known problems and DECISIONS.md for why things are as they are.
 
 ## Rules
 - TypeScript strict, Node 22.18+ (runs `.ts` directly), Vitest. No runtime dependencies.
@@ -36,6 +38,12 @@ DECISIONS.md for why things are as they are.
   false, and never points out that two issues disagree. That is for the finale.
 - Everything the paper prints goes through `survey` and `standing` in `src/news/known.ts`
   and cites a belief, event, custom or person.
+- An object is a true, ordinary thing. What it is taken for, and any power, exists only in a claim's
+  `lore`. What villagers do with it follows from its properties in `objects.ts` and from who found it.
+- The village never hears what an object is. No line outside `src/news/bank/objects/hints.ts` (which
+  only the player sees) may use its modern name. `tests/check-paper.ts` holds the forbidden words.
+- What was left in a century is chosen only after its issue is printed, so nothing beyond the next
+  open choice may be printed ahead. An issue once printed never changes.
 - Fragments are hand-written whole sentences with specific details and dry humor. No generic
   fantasy prose and no em dashes. Never state a fact the world does not hold (a number of
   dead, who was there); small harmless details are fine.
@@ -45,12 +53,15 @@ DECISIONS.md for why things are as they are.
 - `src/engine/step.ts`: the season and year loop. `create.ts`: island and founders.
   `save.ts`: full save, short recipe save (use this for the game), load, add an input.
 - `src/engine/systems/`: land, sea, health, family, secrets, conflict, politics,
-  making (crafts, monuments, arrivals), wonders (rare natural events, feats), season.
+  making (crafts, monuments, arrivals), wonders (rare natural events, feats), season,
+  things (the life of an object: found, read, kept, given, stolen, quarrelled over, broken, thrown out).
+- `src/engine/objects.ts`: the 28 objects as data. Properties, and four readings each. `size` is only for the wording.
 - `src/engine/memory/`: `claims.ts` (event to first account), `retell.ts` (the seven
   distortions), `marvels.ts` (which story can become which marvel), `spread.ts` (telling,
   hearing, forgetting), `customs.ts` (holidays, taboos, laws, religions, scapegoats).
 - `src/report/`: all wording. `words.ts` (true events), `tell.ts` (beliefs),
   `marvels.ts` (wording of marvels), `lives.ts` (following one person),
+  `things.ts` (true events of an object), `fates.ts` (what became of it),
   `chronicle.ts`, `legend.ts` (ranking, verdicts), `metrics.ts` (batch numbers).
 - `src/news/`: the newspaper. `press.ts` (start here: prints one issue, or all ten, or moves on a few years),
   `known.ts` (what the village knows), `angles.ts` (finds, ranks and writes stories),
@@ -58,14 +69,26 @@ DECISIONS.md for why things are as they are.
   (small print), `vars.ts` (values for the holes), `write.ts` (picks unused fragments, fills
   holes), `facts.ts` (kin, orphans and head counts for killings and disasters), `text.ts` (plain
   text), `variety.ts` (repetition measures).
+- `src/news/types.ts`: the archive. `printed` (headline, belief, true events, object) and `versions` (a copy of every
+  belief that was printed, with all it grew from). The world drops old versions, so the finale needs these.
+- `src/news/things.ts`: every story and note about an object, riddles (`riddle.*`) and echoes included. `offer.ts`: which three objects and four
+  places are offered, and the choices as text for the address. `play.ts`: a whole game without a page.
+- `src/news/bank/objects/`: `first.ts` and `second.ts` (14 objects each), `common.ts` (lines any object
+  can use), `hints.ts` (what the player reads when choosing).
 - `src/news/bank/`: every fragment, as data. A slot is a name and a list of lines. A line is
-  skipped when a hole in it has no value. `facts.ts` there also holds `quote.later.*`, for people
+  skipped when a hole in it has no value. Use that for lines that need something true: `{shelf} {arm} {bundle}
+  {stone}` (not tall things), `{flour} {coat} {cupboard} {nest} {basket} {bucket}` (small things), `{it}` (still
+  there), `{home}` (was taken home), `{wife} {husband} {inlaw} {children} {son} {granddaughter}` (the speaker has one). `facts.ts` there also holds `quote.later.*`, for people
   who were not present.
-- `src/web/`: the page. `main.ts` (address, buttons), `paper.ts` (HTML), `style.css` (one look
-  per voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
+- `src/web/`: the page. `main.ts` (address, buttons), `game.ts` (choices and issues; keeps the state
+  after each issue so that a choice can be changed), `choice.ts` (the form), `paper.ts` (HTML),
+  `style.css` (one look per voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/cli/`: thin wrappers.
 - `docs/`: plans.
 - `.github/workflows/check.yml`: type check, tests and build on every pull request.
+
+To add an object: one entry in `objects.ts`, one in `bank/objects/`, one hint, and its forbidden words in
+`tests/check-paper.ts`. The tests say what is missing. Then run `npm run objects`.
 
 To add an event type: `types.ts`, `emit` it in a system with its people and causes,
 word it in `words.ts` or `tell.ts`, and give it an account in `claims.ts` if people
@@ -78,17 +101,21 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 - `npm run legend -- --seed 42`: best legend (`--rank 2` for the next one)
 - `npm run life -- --seed 42`: the most eventful life (`--rank 2` for the next one)
 - `npm run paper -- --seed 42`: all ten issues as text (`--issue 3`, `--notes 1` for sources)
-- `npm run variety -- --runs 100`: repeated fragments and story variety, about a minute
+  With objects: `--left duck.4,-,clock.7` (object.place, `-` for nothing), `--objects 1` (the seed
+  chooses), `--offers 1` (also prints what was offered)
+- `npm run objects -- --runs 100`: what becomes of the objects, about a minute
+- `npm run variety -- --runs 100`: repeated fragments and story variety, about a minute (`--objects 1`)
 - `npm run dev`: the page while working. `npm run build`: type check and `dist/index.html`.
-  Address: `?seed=42&century=3`
+  Address: `?seed=33006&left=duck.4,-,compass.8&century=4` (the page adds `&engine=`, and warns if it was another)
 - `npm run browser`: checks that a browser gives the same histories as Node. Uses
   Playwright if installed. `--open 1` prints a link to open in any browser on this computer.
 - `npm run batch -- --runs 100`: survival and quality report, about 30 seconds
-  (`--from 1001` for other seeds)
+  (`--from 1001` for other seeds, `--objects 1` with objects)
 - `npm run check`: type check and tests
 
 ## Working habits
-- After changing balance, run the batch on seeds 1-100 and on seeds never used for tuning.
+- After changing balance, run the batch on seeds 1-100 and on seeds never used for tuning, with and
+  without objects, and `npm run objects`.
 - Read real chronicles and legends. Fix the simulation before the wording.
 - Passing tests is not enough: the stories have to be worth reading.
 - After changing the paper, read all ten issues of a few seeds that were never read before, run

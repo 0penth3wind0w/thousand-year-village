@@ -2,7 +2,9 @@
 import { addGrudge, adults, age, emit, has, homes, isAdult, isHere, knows, living, membersOf, person, roll, trait } from '../core.ts';
 import { pick, weighted } from '../rng.ts';
 import type { Change, Claim, Id, Memory, Person, TrueEvent, Version, WorldState } from '../types.ts';
-import { accountOf, accused, appeal, inStory, PUBLIC, rootYear } from './claims.ts';
+import { objectKind } from '../objects.ts';
+import { keepStory, read } from '../systems/things.ts';
+import { accountOf, accused, appeal, inStory, PUBLIC, rootYear, turnOf } from './claims.ts';
 import { distort, turnabout } from './retell.ts';
 
 const CAPACITY = 7;
@@ -15,7 +17,7 @@ function addVersion(w: WorldState, teller: Person, claim: Claim, roots: Id[], pa
   const first = parents[0] !== undefined ? version(w, parents[0]) : null;
   const v: Version = {
     id, parents, roots, thread: first ? first.thread : id, claim, teller: teller.id, year: w.year, change,
-    depth: first ? first.depth + 1 : 0, peak: 0, peakYear: w.year, peakShare: 0, lastHeld: w.year,
+    depth: first ? first.depth + (change?.op === 'sequel' ? 0 : 1) : 0, peak: 0, peakYear: w.year, peakShare: 0, lastHeld: w.year,
   };
   w.versions[id] = v;
   return v;
@@ -37,6 +39,15 @@ export function learn(w: WorldState, p: Person, v: Version, strength: number, wi
     return;
   }
   const m: Memory = witness ? { version: v.id, thread: v.thread, strength, year: w.year, witness } : { version: v.id, thread: v.thread, strength, year: w.year };
+  // Two strange objects are as many as one head keeps apart.
+  if (v.claim.lore) {
+    const others = p.memory.filter((x) => version(w, x.version).claim.lore);
+    if (others.length >= 2) {
+      const weakest = others.reduce((a, b) => (b.strength * appeal(w, version(w, b.version)) < a.strength * appeal(w, version(w, a.version)) ? b : a));
+      if (weakest.strength * appeal(w, version(w, weakest.version)) > strength * appeal(w, v)) return;
+      p.memory = p.memory.filter((x) => x !== weakest);
+    }
+  }
   p.memory.push(m);
   if (p.memory.length > CAPACITY + (knows(w, 'songs') ? 2 : 0)) {
     let least = 0;
@@ -54,6 +65,7 @@ export function firstAccounts(w: WorldState): void {
   for (const id of fresh) {
     const e = w.events[id]!;
     if (e.type === 'famine' && w.famine?.event === id) { w.untold.push(id); continue; }
+    if (turnOf(e)) sequel(w, e);
     if (e.weight < 2.4) continue;
     const claim = accountOf(w, e);
     if (!claim) continue;
@@ -63,6 +75,7 @@ export function firstAccounts(w: WorldState): void {
     const v = addVersion(w, seen[0]!, claim, [id], [], null);
     for (const p of seen) learn(w, p, v, 0.45 + Math.min(0.55, e.weight * 0.07), true);
     if (e.type === 'false-accusation') accuse(w, e, v);
+    if (claim.lore) { w.things[claim.lore.thing]!.thread = v.thread; disagree(w, v, seen); }
   }
 }
 
@@ -88,6 +101,48 @@ function accuse(w: WorldState, e: TrueEvent, v: Version): void {
     { op: 'blame', why: [{ kind: 'grudge', against: on.person, event: older ? older.event : e.id }] });
   for (const p of adults(w)) if (p.memory.some((m) => m.version === v.id) && p.id !== on.person) learn(w, p, false1, 0.6);
 }
+
+/** Two people look at the same object and see two different things. Both of them were there. */
+function disagree(w: WorldState, v: Version, seen: Person[]): void {
+  const lore = v.claim.lore!, o = objectKind(w.things[lore.thing]!.kind)!;
+  const finder = person(w, v.claim.who!.person!);
+  const other = weighted(w.rng, seen, (p) => (p.family === finder.family ? 0 : has(p, 'boastful') || has(p, 'proud') || has(p, 'stern') ? 3 : 1));
+  if (!other || !roll(w, 0.6)) return;
+  const r = read(w, o, other), t = other.traits.find((x) => r.fits.includes(x));
+  if (r.key === lore.reading || !t) return;
+  const rival = addVersion(w, other, { ...v.claim, lore: { ...lore, reading: r.key } }, v.roots, [v.id], { op: 'turnabout', why: [{ kind: 'trait', trait: t }] });
+  for (const p of seen) if (p.id !== finder.id && (p.family === other.family || roll(w, 0.35))) learn(w, p, rival, 0.7, true);
+}
+
+/** Something more happens to an object, and everyone who was told about it before now tells that too. */
+function sequel(w: WorldState, e: TrueEvent): void {
+  const t = w.things[Number(e.data['thing'])]!, turn = turnOf(e)!;
+  if (t.thread === null) return;
+  const after = new Map<Id, Version>();
+  const seen = t.state === 'common' || e.type === 'find' ? adults(w) : witnesses(w, e);
+  const fresh: Person[] = [];
+  for (const p of seen) {
+    const m = p.memory.find((x) => x.thread === t.thread);
+    if (!m) { fresh.push(p); continue; }
+    const old = version(w, m.version);
+    let v = after.get(old.id);
+    if (!v) {
+      v = addVersion(w, p, { ...old.claim, lore: { ...old.claim.lore!, turn } }, [...old.roots, e.id], [old.id], { op: 'sequel', why: [{ kind: 'happened', event: e.id }] });
+      after.set(old.id, v);
+    }
+    learn(w, p, v, 0.8, m.witness ?? false);
+  }
+  const top = [...after.values()][0];
+  if (top) for (const p of fresh) if (roll(w, 0.5)) learn(w, p, top, 0.6);
+}
+
+/** What the largest number of these people hold about a thread, if any of them do. */
+const common = (w: WorldState, people: Person[], thread: Id): Version | null => {
+  const n = new Map<Id, number>();
+  for (const p of people) for (const m of p.memory) if (m.thread === thread) n.set(m.version, (n.get(m.version) ?? 0) + 1);
+  const top = [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+  return top ? version(w, top[0]) : null;
+};
 
 /** Winter evenings: each hearth hears a story, and sometimes a neighbour's. */
 export function tellStories(w: WorldState): void {
@@ -159,6 +214,12 @@ function hear(w: WorldState, p: Person, teller: Person, v: Version): void {
 
 /** Memories fade; family lore teaches the young; peaks are counted. */
 export function remember(w: WorldState): void {
+  if (w.things.length > 0) keepStory(w, (p, thread) => {
+    const m = p.memory.find((x) => x.thread === thread);
+    if (m) { m.strength = Math.min(1, m.strength + 0.1); return; }
+    const v = common(w, membersOf(w, w.households[p.household]!), thread) ?? common(w, adults(w), thread);
+    if (v) learn(w, p, v, 0.55);
+  });
   const count = new Map<Id, number>();
   let grownups = 0;
   for (const p of living(w)) {

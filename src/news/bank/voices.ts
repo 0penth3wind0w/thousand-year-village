@@ -54,7 +54,7 @@ export const VOICES: Bank = {
     `The village has gone back to its work, and to looking up whenever a door shuts.`,
     `The {bfam} side of the lane keeps its shutters closed on that date. The {afam} side keeps them closed the day before.`,
     `Nobody has asked for it to be forgotten. Nobody has offered.`,
-    `There are children in both houses now who are the same age, and have been told not to be friends, and know each other's whistle.`,
+    `There are children in both houses now who are the same age, and have been told not to be friends, and know each other's knock.`,
   ],
   'close.fire': [
     `The rain came two days later, and was thanked, sourly.`,
@@ -194,7 +194,7 @@ export const VOICES: Bank = {
 
   'close.any@pious': [
     `It was read out twice, the second time for those at the back, who had heard it.`,
-    `There is a lesson in it. The lesson is on the third evening, and people are asked to bring a cushion.`,
+    `There is a lesson in it. The lesson is on the third evening, and people are asked to bring a blanket.`,
     `Some have asked for proof. They have been given a candle.`,
     `It was foretold, says the person who foretells things, and who was asked why nobody was told.`,
     `Hands were held. One or two were held longer than needed.`,
