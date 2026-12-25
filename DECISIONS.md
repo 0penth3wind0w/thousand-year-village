@@ -34,10 +34,17 @@ language, at the same time.
 - **A village belongs to the language it was founded in.** An issue once printed never changes, so it cannot change its language. The shelf shows the language, and opening such a village leads to its page.
 - **Save format 2 has `lang`.** Format 1 is read as English and is written as format 2 when it is next saved. An edition from before that opens such a save says that it is from a later one, as it did before.
   A language this edition does not know is treated the same way.
+- **A village opened from another page counts as the one played last**, but never as the last of that other language. Two lives of one island can begin alike, and then the page that gets the reader takes the
+  one they pressed. Throwing out a village of another language takes its visits along.
+- **A page that sends the reader on to another language stops there**, so that it cannot found a village while the browser is leaving. A `lang` nobody knows is said to be unreadable, like any other broken address.
 - **Links carry `&lang=` only when the language is not English**, so every English link stays as it was. A link with `lang` leads to that page from any other.
 - **An unfinished language saves nothing**, says so on the page, tells search engines to stay away, and nothing links to it. What it prints would be full of gaps, and a printed issue can never be repaired.
 - **The five fonts are only in the English and the French page.** They have every French letter. Chinese and Japanese fonts are many megabytes, so those pages name the fonts of the reader's device, serif
   for the paper, and have no italics and no first letter over three lines.
+
+**Forbidden words**
+- **A list of forbidden words is tried against every place, sickness, heirloom, food and craft of its language.** Those are printed whatever a translator writes. It found bowling pins in a French keel, and the shoe in
+  a Japanese marsh.
 
 **Interviews**
 - **The request is written in the language of the village**, not in English with an order to answer in French. The villager answers in the language they are spoken to in, and the card says the same facts in each.

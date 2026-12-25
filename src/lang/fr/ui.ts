@@ -29,12 +29,12 @@ export const ui: Ui = unfinished<Ui>('fr', 'ui', {
   },
   paper: {
     formerly: (name: string) => `Anciennement ${name}`, number: (n: number) => `Numéro ${n}`, year: (n: number) => `An ${n}`, beside: 'Aussi dans ce numéro',
-    editor: (name: string, village: string, island: string) => `Imprimé par ${name} pour le village de ${village}, sur l’île de ${island}.`,
+    editor: (name: string, village: string, island: string) => `Imprimé par ${name} pour le village ${after('de', village)}, sur l’île ${after('de', island)}.`,
     address: (seed: number) => `Ceci est le village ${seed}. L’adresse de cette page contient toute la partie, si vous voulez la transmettre.`,
     nobody: 'Aucun journal n’a paru. Il ne restait personne pour le lire.', never: 'Ce village n’a jamais imprimé de journal.', wait: 'Le journal est sous presse.',
   },
   corrections: {
-    motto: 'N’a pas été imprimé sur l’île', years: (last: number) => `Ans 1 à ${last}`, copy: 'Exemplaire unique', where: 'Où cela s’est passé', map: (island: string) => `Carte de ${island}. Ce qui y est marqué est énuméré ensuite.`,
+    motto: 'N’a pas été imprimé sur l’île', years: (last: number) => `Ans 1 à ${last}`, copy: 'Exemplaire unique', where: 'Où cela s’est passé', map: (island: string) => `Carte ${after('de', island)}. Ce qui y est marqué est énuméré ensuite.`,
     row: (from: number, to: number) => (from === to ? `An ${from}` : `${from} à ${to}`), mark: 'Numéro ', afterMark: '. ',
   },
   map: {
@@ -45,9 +45,9 @@ export const ui: Ui = unfinished<Ui>('fr', 'ui', {
   choice: {
     title: 'Avant les cent prochaines années', intro: 'Vous pouvez laisser une chose sur l’île. Personne ne vous verra, et personne là-bas ne saura ce que c’est.',
     what: `Que laissez-vous${THIN}?`, where: `Où${THIN}?`, object: (kind: string) => capital(an(kind)), place: (lies: string, sort: string) => `${lies}. ${sort}`,
-    map: (island: string) => `Carte de ${island}. Les quatre lieux sont aussi dans la liste.`, leave: (year: number) => `Laisser, et lire l’an ${year}`, nothing: 'Ne rien laisser', missing: 'Choisissez d’abord l’une des trois, ou ne laissez rien.',
+    map: (island: string) => `Carte ${after('de', island)}. Les quatre lieux sont aussi dans la liste.`, leave: (year: number) => `Laisser, et lire l’an ${year}`, nothing: 'Ne rien laisser', missing: 'Choisissez d’abord l’une des trois, ou ne laissez rien.',
     shore: 'le rivage',
-    soFar: 'Ce que vous avez laissé sur l’île jusqu’ici', soFarLine: (year: number, kind: string, place: string) => `An ${year}${NB}: ${left(kind, place)}`, soFarMap: (island: string) => `Carte de ${island}. Les numéros sont ce que vous avez laissé, dans l’ordre.`,
+    soFar: 'Ce que vous avez laissé sur l’île jusqu’ici', soFarLine: (year: number, kind: string, place: string) => `An ${year}${NB}: ${left(kind, place)}`, soFarMap: (island: string) => `Carte ${after('de', island)}. Les numéros sont ce que vous avez laissé, dans l’ordre.`,
     left: 'Ce que vous avez laissé ici', youLeft: (kind: string | null, place: string) => (kind === null ? 'Après ce numéro, vous n’avez rien laissé.' : `Après ce numéro, vous avez laissé ${left(kind, place)}.`), again: 'Choisir de nouveau à partir d’ici',
     printAnew: (several: boolean) => (several ? 'Tous les journaux suivants seront réimprimés. Les anciens sont gardés, et vous pourrez y revenir d’ici.' : 'Le prochain journal sera réimprimé. L’ancien est gardé, et vous pourrez y revenir d’ici.'),
     alsoLeft: (kind: string | null, place: string, year: number) => `${kind === null ? 'Vous êtes aussi parti d’ici sans rien laisser' : `Vous avez aussi laissé ici ${left(kind, place)}`}, et lu jusqu’à l’an ${year}.`, goBack: 'Y revenir', goBackTo: (kind: string | null, place: string) => (kind === null ? 'Revenir à la fois où vous n’avez rien laissé' : `Revenir à la fois où vous avez laissé ${left(kind, place)}`),
@@ -58,7 +58,7 @@ export const ui: Ui = unfinished<Ui>('fr', 'ui', {
   visit: {
     title: 'Rendre visite à quelqu’un', tag: 'Expérimental', asking: 'On demande qui est à la maison.', see: 'Voir qui est à la maison', intro: (year: number) => `Vous pouvez aller voir une personne en l’an ${year}. Cela ne change rien sur l’île, ni dans les journaux.`,
     nobody: 'Il ne reste personne en âge de recevoir.', who: `Chez qui allez-vous${THIN}?`, option: (name: string, note: string) => `${name}, ${note}`, known: 'Ceux qu’on ne peut pas manquer', rest: 'Tous les autres', one: 'Une personne par siècle. Une fois que vous avez frappé, c’est elle.', knock: 'Frapper',
-    ask: (first: string) => `Demander quelque chose à ${first}`, youAsked: `Vous avez demandé${NB}: `, said: (first: string) => `Réponse de ${first}${NB}: `, answered: (first: string, text: string) => `Réponse de ${first}${NB}: ${text}`, thinking: (first: string) => `${first} réfléchit.`, stop: 'Arrêter',
+    ask: (first: string) => `Demander quelque chose à ${first}`, youAsked: `Vous avez demandé${NB}: `, said: (first: string) => `Réponse ${after('de', first)}${NB}: `, answered: (first: string, text: string) => `Réponse ${after('de', first)}${NB}: ${text}`, thinking: (first: string) => `${first} réfléchit.`, stop: 'Arrêter',
     after: { whole: '', cut: 'Il y avait une suite, mais une réponse ne dure pas plus longtemps que cela.', stopped: 'Vous avez arrêté la réponse ici.', lost: 'Le reste de la réponse s’est perdu en route.' } as Record<End, string>,
     fifth: (first: string) => `C’était la cinquième question. ${first} a des choses à faire.`,
     offline: 'Vous êtes hors ligne, et il n’y a donc personne pour répondre. Ce qui est écrit plus haut n’a besoin d’aucune connexion, et le reste du jeu non plus.',

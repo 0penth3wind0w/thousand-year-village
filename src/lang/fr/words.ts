@@ -26,6 +26,8 @@ export function num(n: number, f = false): string {
 /** "une personne", "neuf personnes". */
 export const several = (n: number, one: string, many: string, f = false): string => `${num(n, f)} ${n < 2 ? one : many}`;
 export const list = (xs: readonly string[]): string => (xs.length < 2 ? xs[0] ?? '' : `${xs.slice(0, -1).join(', ')} et ${xs.at(-1)}`);
+/** A name without its article: the article may have melted into the word before it. */
+export const bare = (x: string): string => x.replace(/^(le |la |les |l’)/, '');
 export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 const NB = '\u00a0', THIN = '\u202f';
@@ -33,17 +35,17 @@ const NB = '\u00a0', THIN = '\u202f';
 export const spaced = (text: string): string => text.replace(/'/g, '’').replace(/«[ \u00a0]?/g, `«${NB}`).replace(/[ \u00a0]?»/g, `${NB}»`).replace(/ ([;!?])/g, `${THIN}$1`).replace(/ :/g, `${NB}:`).replace(/(\d) ans\b/g, `$1${NB}ans`);
 /** The same for everything a language says at one place. */
 export const spacedAll = <T>(x: T): T => (typeof x === 'string' ? spaced(x) : Array.isArray(x) ? x.map(spacedAll) : typeof x === 'object' && x !== null ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, spacedAll(v)])) : x) as T;
-/** The last touch: spaces, and capitals after full stops. */
+/** The last touch: spaces, and capitals after full stops. Not after « Quoi ? », which goes on: demanda Wod. Nor after three dots. */
 export function finish(text: string): string {
   return spaced(text.replace(/\u200b/g, '').replace(/[ \t\n]+/g, ' ').trim())
-    .replace(/(^|[.!?…] |[.!?…]\u00a0» )(«\u00a0)?(\p{Ll})/gu, (_, a: string, b: string | undefined, c: string) => a + (b ?? '') + c.toUpperCase());
+    .replace(/(^|[.!?] |\.\u00a0» )(«\u00a0)?(\p{Ll})/gu, (_, a: string, b: string | undefined, c: string) => a + (b ?? '') + c.toUpperCase());
 }
 
 /**
  * The forms a hole can take, besides the bare word: `{de x}`, `{à x}` and `{que x}` with whatever melts together, `{il x}`,
  * `{elle x}` (when it stands alone: chez elle, chez lui) and `{x:né|née}` for words that agree. `f` says whether x is feminine.
  */
-export function form(name: string, word: (key: string) => string | null | undefined, f: (key: string) => boolean | undefined): string | null | undefined {
+export function form(name: string, word: (key: string) => string | null | undefined, f: (key: string) => boolean | undefined, melt: (word: 'de' | 'à' | 'que', x: string) => string): string | null | undefined {
   const two = /^([^:]+):([^|]*)\|(.*)$/.exec(name);
   if (two) { const x = f(two[1]!); return x === undefined ? undefined : two[x ? 3 : 2] || '\u200b'; }
   const m = /^(de|à|que|il|elle) (.+)$/.exec(name);
@@ -51,5 +53,5 @@ export function form(name: string, word: (key: string) => string | null | undefi
   const how = m[1]!, key = m[2]!;
   if (how === 'il' || how === 'elle') { const x = f(key); return x === undefined ? undefined : x ? 'elle' : how === 'il' ? 'il' : 'lui'; }
   const x = word(key);
-  return x ? after(how as 'de', x) : x;
+  return x ? melt(how as 'de', x) : x;
 }

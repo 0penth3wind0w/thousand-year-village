@@ -13,6 +13,11 @@ export function before(w: WorldState, word: 'de' | 'à' | 'que', id: number): st
   const name = names.given(w.people[id]!.name);
   return after(word, name).replace(name, mark(id));
 }
+/** The same before any words. They may begin with somebody: "on dit qu’Ororia ...". */
+export function melt(w: WorldState, word: 'de' | 'à' | 'que', text: string): string {
+  const m = /^\u0001(\d+)\u0002/.exec(text);
+  return m ? before(w, word, Number(m[1])) + text.slice(m[0].length) : after(word, text);
+}
 export const who = (w: WorldState, f: Figure | null, unknown = 'on ne sait qui'): string => (f?.person !== undefined ? mark(f.person) : f?.family !== undefined ? `la famille ${w.families[f.family]!.name}` : unknown);
 /** Is it a woman, or a family? */
 export const isF = (w: WorldState, f: Figure | null): boolean => (f?.person !== undefined ? w.people[f.person]!.sex === 'f' : f?.family !== undefined);
@@ -37,7 +42,7 @@ function clause(w: WorldState, c: Claim): string {
   if (c.marvel) return MARVELS[c.marvel]?.(w, c) ?? gap('fr', `marvel.${c.marvel}`);
   switch (c.act) {
     case 'killed': return `${a} a tué ${b}${at}`;
-    case 'arrived': return c.to ? `${a} est revenu${isF(w, c.who) ? 'e' : ''} par la mer, enfant de ${b} qu’on croyait perdu${isF(w, c.to) ? 'e' : ''}` : `${a} est sorti${isF(w, c.who) ? 'e' : ''} de la mer${at}`;
+    case 'arrived': return c.to ? `${a} est revenu${isF(w, c.who) ? 'e' : ''} par la mer, enfant ${melt(w, 'de', b)} qu’on croyait perdu${isF(w, c.to) ? 'e' : ''}` : `${a} est sorti${isF(w, c.who) ? 'e' : ''} de la mer${at}`;
     case 'plague': { const x = c.thing ? sicknessNoun(c.thing) : null; return `${x ? withArticle(x) : 'une maladie'} a emporté ${people(n)}${c.to ? `, et c’est ${b} qui l’avait ${x && !x.f ? 'apporté' : 'apportée'}` : ''}`; }
     case 'storm': return `une tempête a éclaté${c.place === null ? '' : ` sur ${placeOf(w, c.place)}`} et emporté ${people(n)}`;
     case 'starved': return `une famine a emporté ${people(n)}`;
@@ -98,7 +103,7 @@ export function customName(w: WorldState, c: Custom, year: number): string {
   const m = c.was.find((x) => year <= x.until)?.moral ?? c.moral;
   if (c.kind === 'religion') return `la foi ${after('de', faith(w, c))}`;
   switch (m.kind) {
-    case 'honor': return `la fête ${m.figure?.person === undefined ? `de ${who(w, m.figure!)}` : before(w, 'de', m.figure.person)}`;
+    case 'honor': return `la fête ${melt(w, 'de', who(w, m.figure!))}`;
     case 'thing-feast': return feast(m);
     default: return gap('fr', `custom.${m.kind}`);
   }

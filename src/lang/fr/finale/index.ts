@@ -4,9 +4,10 @@ import { asked } from '../../acts.ts';
 import { mark, type Fact, type FactOf, type Facts } from '../../facts.ts';
 import type { Corrections, Kicker, Label, Part } from '../../language.ts';
 import { gap, unfinished } from '../../missing.ts';
-import { nameOf, names } from '../names.ts';
+import { isFeminine, nameOf, names, placeNoun } from '../names.ts';
+import { quoted } from '../news/holes.ts';
 import { OBJECTS, READINGS } from '../objects.ts';
-import { act, before, BLOW, customName, feast, people, placeOf, rule as asks } from '../report/tell.ts';
+import { act, BLOW, customName, feast, melt, people, placeOf, rule as asks } from '../report/tell.ts';
 import { after, capital, form, list, num, several, spaced } from '../words.ts';
 import { END_LINES } from './bank/ends.ts';
 import { LEGEND_LINES, MARVELS, RULES } from './bank/legends.ts';
@@ -33,7 +34,7 @@ function plain(name: string, x: Exclude<Fact, true>, p: Pen): string | undefined
     case 'place': return placeOf(p.w, x.id);
     case 'number': return num(x.n, true);
     case 'age': case 'year': return String(x.n);
-    case 'years': return several(x.n, 'an', 'ans');
+    case 'years': return x.n < 1 ? 'moins d’un an' : several(x.n, 'an', 'ans');
     case 'people': return people(x.n);
     case 'times': return times(x.n);
     case 'reading': return nameOf(x.kind, x.reading);
@@ -49,19 +50,29 @@ function plain(name: string, x: Exclude<Fact, true>, p: Pen): string | undefined
   }
 }
 function hole(name: string, f: Facts, p: Pen): string | null | undefined {
-  const m = /^(de|à|que) (.+)$/.exec(name), who = m && f[m[2]!];
-  if (who && typeof who === 'object' && who.is === 'person') return before(p.w, m[1] as 'de', who.id);
   return form(name, (key) => {
     const x = f[key], r = f['rule'] as FactOf<'rule'> | undefined;
     if (x && x !== true) return plain(key, x, p);
     return key === 'act' ? act(r?.moral.act) : undefined;
-  }, (key) => { const x = f[key]; return !x || typeof x !== 'object' ? undefined : x.is === 'person' ? p.person(x.id).sex === 'f' : x.is === 'object' ? a(x.kind).startsWith('une ') : undefined; });
+  }, (key) => feminine(f[key], p), (word, x) => melt(p.w, word, x));
+}
+/** Is this a feminine word, or a woman? Nothing if there is no telling. */
+function feminine(x: Fact | null | undefined, p: Pen): boolean | undefined {
+  if (!x || typeof x !== 'object') return undefined;
+  switch (x.is) {
+    case 'person': return p.person(x.id).sex === 'f';
+    case 'persons': return x.ids.every((id) => p.person(id).sex === 'f');
+    case 'family': return true;
+    case 'object': return a(x.kind).startsWith('une ');
+    case 'reading': return isFeminine(x.kind, x.reading);
+    case 'place': return placeNoun(p.w.places[x.id]!.name).f === true;
+    default: return undefined;
+  }
 }
 
 const parts: Record<Part, string> = {
   things: 'Ce que vous avez laissé', 'things-rest': 'Et aussi', 'things-little': 'Ce dont on n’a pas fait grand cas', legends: 'Ce qu’ils croyaient', began: 'Comment tout a commencé', rules: 'Les règles', secrets: 'Jamais découvert', heads: 'Les gros titres',
 };
-const quoted = (headline: string): string => headline.replace(/«\s?/g, '“').replace(/\s?»/g, '”');
 const NEVER = 'Jamais dans le journal';
 function called(x: Extract<Kicker, { is: 'left' }>['names']): string {
   switch (x) {

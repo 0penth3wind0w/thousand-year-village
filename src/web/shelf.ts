@@ -49,6 +49,8 @@ export function layShelf(shelf: Shelf, here: string | null, L: Language, acts: S
   };
   const row = (e: Entry): HTMLElement => {
     const which = apart(e), village = villageOf(e, L), at = e.id === here, tongue = LANGUAGES.find((x) => x.code === e.lang)!;
+    // The same island in two languages, and the same left on it: then only the language tells the buttons apart.
+    const twin = shelf.list().some((x) => x.seed === e.seed && x.lang !== e.lang);
     const li = el('li', e.id === here ? { 'aria-current': 'true' } : {},
       el('p', {}, el('b', {}, village), e.started === 0 ? words.broken(at) : words.line({
         seed: e.seed, year: e.printed * YEARS_PER_ISSUE, of: ISSUES * YEARS_PER_ISSUE, done: e.done, begun: e.started, other: e.engine !== ENGINE_VERSION, which, here: at,
@@ -60,7 +62,7 @@ export function layShelf(shelf: Shelf, here: string | null, L: Language, acts: S
       box.addEventListener('keydown', (k) => { if (k.key === 'Escape') acts.redraw(); });
       box.querySelectorAll('button')[1]!.focus();
     };
-    const name = (what: 'open' | 'copy' | 'throwOut', b: HTMLElement): HTMLElement => { b.setAttribute('aria-label', words.named(what, village, which)); return b; };
+    const name = (what: 'open' | 'copy' | 'throwOut', b: HTMLElement): HTMLElement => { b.setAttribute('aria-label', words.named(what, village, which || (twin ? tongue.name : ''))); return b; };
     // The address holds the whole game, for another browser or for somebody else.
     const copy = (): void => {
       const text = acts.address(), field = el('input', { type: 'text', readonly: '', value: text, 'aria-label': words.addressOf(village) }) as HTMLInputElement, slip = el('p', { role: 'status', class: 'copied' });

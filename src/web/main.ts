@@ -39,7 +39,9 @@ function address(): Address {
   };
   const seed = whole('seed', 0, 4294967295), choices = readChoices(q.get('left') ?? '', ISSUES - 1), century = q.get('century') === 'end' ? FINALE : whole('century', 1, ISSUES);
   // `left` means nothing without a seed. All of it has to come back out as it went in.
-  const broken = (seed === null && (q.has('seed') || q.has('left'))) || (century === null && q.has('century')) || writeChoices(choices) !== (q.get('left') ?? '');
+  const broken = (seed === null && (q.has('seed') || q.has('left'))) || (century === null && q.has('century')) || writeChoices(choices) !== (q.get('left') ?? '')
+    // A language that came later than this edition.
+    || (q.has('lang') && !languageOf(q.get('lang')));
   while (seed !== null && century !== null && century <= ISSUES && choices.length < century - 1) choices.push(null);
   return { seed, century, choices, engine: q.get('engine'), broken };
 }
@@ -58,7 +60,11 @@ const names = new Set<string | null>();
 const pageOf = (to: About, search = ''): string => wayTo(L.about, to, location.protocol === 'file:') + search;
 /** An address made for another language is a matter for its page. The words of a village are not to be had here. */
 const abroad = languageOf(new URLSearchParams(location.search).get('lang'));
-if (abroad && abroad.code !== L.about.code) location.replace(pageOf(abroad, location.search));
+if (abroad && abroad.code !== L.about.code) {
+  location.replace(pageOf(abroad, location.search));
+  // The browser goes on with this page until the other one is there. It must not found or change anything meanwhile.
+  await new Promise(() => {});
+}
 
 /** Browsers may refuse even to say that there is a storage. */
 function storage(): Store | null {
@@ -158,6 +164,8 @@ function open(id: string): void {
  * which is this one, has the rest. With nothing to say which, that page opens its own latest.
  */
 function goTo(e: Entry): void {
+  // Two lives of one island can begin alike. The one that was opened last is the one its page takes.
+  shelf.turnTo(e.id, e.shown, now());
   location.assign(pageOf(languageOf(e.lang)!, e.engine === '' ? '' : `?seed=${e.seed}${e.choices ? `&left=${e.choices}` : ''}&century=${e.shown === FINALE ? 'end' : e.shown}&engine=${e.engine}${e.lang === 'en' ? '' : `&lang=${e.lang}`}`));
 }
 /** Found a village. Nothing on the shelf is touched. */
@@ -219,7 +227,7 @@ function drawShelf(quiet = false): void {
   if (quiet && box.querySelector('.asking')) return;
   const at = document.activeElement, on = at instanceof HTMLElement && box.contains(at) ? named(at) : null;
   box.replaceChildren(...layShelf(shelf, kept ? game.book.id : null, L, { address: () => location.origin === 'null' ? location.href : new URL(link(shown), location.href).href, open, begin: another, redraw: () => { drawShelf(); $('shelf-title').focus(); }, thrown: (id, e) => {
-    if (e && !shelf.list().some((x) => x.seed === e.seed && x.engine === e.engine && x.lang === e.lang) && e.lang === L.about.code) interviews.forget(e.seed, e.engine);
+    if (e && !shelf.list().some((x) => x.seed === e.seed && x.engine === e.engine && x.lang === e.lang)) interviews.forget(e.seed, e.engine, e.lang);
     // The one on the page is still there to be read.
     if (id === game.book.id) letGo(N.thrownOut(game.village));
     else if (document.getElementById('note-full')) put(true);
@@ -380,11 +388,14 @@ else put();
 drawShelf();
 tongues();
 print();
-addEventListener('storage', (e) => {
-  if (e.key !== SHELF_KEY && e.key !== null) return;
+/** Another tab, or the page of another language, may have changed the shelf. */
+function sharedShelf(): void {
   const had = kept && shelf.entry(game.book.id) !== null;
   shelf.sync();
   if (had && !shelf.entry(game.book.id)) letGo(N.thrownElsewhere(game.village));
   offerAgain();
   drawShelf(true);
-});
+}
+addEventListener('storage', (e) => { if (e.key === SHELF_KEY || e.key === null) sharedShelf(); });
+// The Back button can bring this page back as it was left, and it has heard of nothing since.
+addEventListener('pageshow', (e) => { if (e.persisted) sharedShelf(); });

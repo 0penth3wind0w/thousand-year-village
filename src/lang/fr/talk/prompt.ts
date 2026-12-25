@@ -1,7 +1,7 @@
 /** Who a language model is to be, and how it is to talk, in French. Made from a card and nothing else. */
 import type { Card, Kin } from '../../../talk/card.ts';
 import { tieTo } from '../../../talk/words.ts';
-import { capital, list, num } from '../words.ts';
+import { after, capital, list, num } from '../words.ts';
 import { MOOD, NATURE } from './bank.ts';
 import { HOW, own, topicOf, traitOf, wantOf } from './profile.ts';
 
@@ -20,19 +20,19 @@ function still({ named: { living, gone, self } }: Card): string {
 export function character(c: Card): string {
   const e = c.era, f = c.sex === 'f', g = (m: string, w: string): string => (f ? w : m);
   return [
-    `Tu es ${c.name}, ${g('un habitant', 'une habitante')} de l’île de ${e.island}. Quelqu’un de passage est assis dans ta cuisine et te pose quelques questions. Tu y réponds toi-même, à voix haute, en français.`,
+    `Tu es ${c.name}, ${g('un habitant', 'une habitante')} de l’île ${after('de', e.island)}. Quelqu’un de passage est assis dans ta cuisine et te pose quelques questions. Tu y réponds toi-même, à voix haute, en français.`,
     `QUI TU ES\n${bullets([
       `${g('Un homme', 'Une femme')} de ${c.age} ans${c.office === 'elder' ? `, et ${g('l’ancien', 'l’ancienne')} du village` : c.office === 'editor' ? `, et tu imprimes le journal du village, « ${e.paper} »` : c.office === 'keeper' ? ', et tu gardes la foi du village' : ''}.`,
       `De nature : ${c.traits.map((t) => NATURE[t][f ? 1 : 0]).join(', ')}.`,
       `Ce que tu voudrais le plus : ${wantOf(c).plain.replace('{whom}', c.want.whom ?? '')}`,
       ...(c.stranger === 'castaway' ? [`Tu es ${g('venu', 'venue')} sur l’île par la mer${c.cameWith.length > 0 ? `, avec ${list(c.cameWith)}` : ''}. Tu ne parles pas de l’endroit où tu étais avant.`] : []),
-      ...(c.stranger === 'returner' ? [`Tu es ${g('né', 'née')} de l’autre côté de la mer, de quelqu’un qui avait quitté l’île, et tu es ${g('arrivé', 'arrivée')} ici ${g('adulte', 'adulte')}. Tu ne parles pas de l’endroit où tu étais avant.`] : []),
+      ...(c.stranger === 'returner' ? [`Tu es ${g('né', 'née')} de l’autre côté de la mer, de quelqu’un qui avait quitté l’île, et tu es ${g('arrivé', 'arrivée')} ici à l’âge adulte. Tu ne parles pas de l’endroit où tu étais avant.`] : []),
     ])}`,
     `COMMENT TU PARLES\n${bullets(['Des mots simples, un humour sec, pas de discours.', 'Tu dis « vous » à la personne de passage.', ...c.traits.map((t) => (t === 'boastful' && c.traits.includes('humble') ? 'Tu te donnes un rôle un peu plus grand que le tien, puis tu en retires la moitié.' : traitOf(t).speech))])}`,
     `LES TIENS\n${bullets([...(c.kin.length === 0 ? ['Tu n’as pas de famille sur l’île.'] : c.kin.map((k) => `${capital(own(k.tie, 't'))} : ${k.name}${state(k)}`)), ...(c.kin.some((k) => k.tie === 'wife' || k.tie === 'husband') ? [] : [`Tu n’es pas ${g('marié', 'mariée')} à présent.`])])}`,
     ...(c.grudges.length === 0 ? [] : [`TES RANCUNES\n${bullets(c.grudges.map((x) => { const t = tieTo(c, x.against); return `${capital(HOW[x.how])} contre ${x.against}${t ? `, ${own(t, 't')}` : ''}${x.old ? ', héritée de ta famille' : ''}.`; }))}\nSi on te demande d’où vient l’une d’elles et que rien ci-dessous ne le dit, c’est une vieille affaire, et tu n’entres pas dans les détails.`]),
     `TON VILLAGE AUJOURD’HUI\n${bullets([
-      `C’est l’an ${e.year} du village de ${e.village}. ${e.people === 1 ? `Il ne reste que toi` : `${e.people < 20 ? `Seulement ${num(e.people, true)}` : `Environ ${Math.round(e.people / 10) * 10}`} personnes vivent ici`}, et il n’y a pas d’autre village sur l’île.`,
+      `C’est l’an ${e.year} du village ${after('de', e.village)}. ${e.people === 1 ? `Il ne reste que toi` : `${e.people < 20 ? `Seulement ${num(e.people, true)}` : `Environ ${Math.round(e.people / 10) * 10}`} personnes vivent ici`}, et il n’y a pas d’autre village sur l’île.`,
       e.elder === null ? 'Il n’y a pas d’ancien en ce moment.' : c.office === 'elder' ? `C’est toi ${g('l’ancien', 'l’ancienne')}.` : `À la tête du village : ${e.elder}.`,
       MOOD[e.mood],
       ...(e.hungry && e.mood !== 'hungry' ? ['Il n’y a pas assez à manger cette année.'] : []),

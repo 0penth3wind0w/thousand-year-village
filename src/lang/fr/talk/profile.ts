@@ -2,7 +2,7 @@
 import type { Card, Kin, Tie } from '../../../talk/card.ts';
 import { tieTo, turn, wanted, type Avoided, type Profile, type Want } from '../../../talk/words.ts';
 import { gap } from '../../missing.ts';
-import { list, num } from '../words.ts';
+import { after, list, num } from '../words.ts';
 import { TOPIC, TRAIT, WANT } from './bank.ts';
 
 export const TIE: Record<Tie, readonly [one: string, many: string]> = {
@@ -20,7 +20,8 @@ export const wantOf = (c: Card): { profile: string; plain: string } => wanted(c,
 export const topicOf = (c: Card): Avoided => { const all = TOPIC[c.avoids.topic]; return all ? turn(all, c.avoids.way) : { profile: gap('fr', `talk.topic.${c.avoids.topic}`), plain: gap('fr', `talk.topic.${c.avoids.topic}`) }; };
 
 const fill = (c: Card, text: string): string => text.replace(/\{([^{}]+)\}/g, (_, k: string) => {
-  const f = c.sex === 'f', [m, w] = k.split('|');
+  const f = c.sex === 'f', [m, w] = k.split('|'), before = /^(de|à|que) n$/.exec(k);
+  if (before) return after(before[1] as 'de', c.first);
   return w !== undefined ? (f ? w : m!) : ({ n: c.first, whom: c.want.whom ?? '', il: f ? 'elle' : 'il', Il: f ? 'Elle' : 'Il', elle: f ? 'elle' : 'lui' } as Record<string, string>)[k] ?? '';
 });
 
@@ -29,7 +30,7 @@ function family(c: Card): string {
   if (c.stranger === 'castaway') said.push(c.cameWith.length > 0 ? `{n} est {venu|venue} par la mer avec ${list(c.cameWith)}, et personne d’autre ici ne {le|la} connaissait avant.` : '{n} est {venu|venue} par la mer, et personne ici ne {le|la} connaissait avant.');
   if (c.stranger === 'returner') said.push('{n} est {né|née} de l’autre côté de la mer, de quelqu’un qui avait quitté l’île, et est {arrivé|arrivée} ici déjà {grand|grande}.');
   if (spouse) said.push(`{Il} est {marié|mariée} à ${spouse.name}.`);
-  const some = (ties: readonly Tie[]): string => list(ties.flatMap((t) => { const n = who(t); return n.length === 0 ? [] : [n.length === 1 ? `${num(1, SHE.includes(t))} ${TIE[t][0]}, ${n[0]!}` : `${num(n.length)} ${TIE[t][1]}, ${list(n)}`]; }));
+  const some = (ties: readonly Tie[]): string => ties.flatMap((t) => { const n = who(t); return n.length === 0 ? [] : [n.length === 1 ? `${num(1, SHE.includes(t))} ${TIE[t][0]}, ${n[0]!}` : `${num(n.length)} ${TIE[t][1]}, ${list(n)}`]; }).join(', et ');
   const children = some(['daughter', 'son']), others = some(['sister', 'brother']);
   if (children) said.push(`{Il} a ${children}.`);
   if (children && !spouse) said.push('{Il} n’est pas {marié|mariée} à présent.');
@@ -50,17 +51,17 @@ export function profileOf(c: Card): Profile {
   const told = c.beliefs.slice(0, 5), mine = told.findIndex((b) => b.own), say = (x: string): string => fill(c, x);
   return {
     name: c.name,
-    line: `${c.age}\u00a0ans${c.office === 'elder' ? say(`, {l’ancien|l’ancienne} de ${c.era.village}`) : c.office === 'editor' ? ', qui imprime le journal' : c.office === 'keeper' ? ', qui garde la foi' : ''}, en l’an ${c.era.year}`,
+    line: `${c.age}\u00a0ans${c.office === 'elder' ? say(`, {l’ancien|l’ancienne} ${after('de', c.era.village)}`) : c.office === 'editor' ? ', qui imprime le journal' : c.office === 'keeper' ? ', qui garde la foi' : ''}, en l’an ${c.era.year}`,
     paragraphs: [
       c.traits.map((t, i) => { const line = turn(traitOf(t).profile, c.avoids.way); return i === 1 ? line.replace(/^\{n\}/, '{Il}') : line; }).join(' '),
       family(c), [wantOf(c).profile, quarrels(c)].filter(Boolean).join(' '), topicOf(c).profile,
     ].map(say),
-    stories: told.length === 0 ? null : { heading: say('Ce que {n} vous racontera, si vous {le|la} laissez faire'), lines: told.map((b, i) => [b.text, i === mine ? say('{Il} le raconte comme s’il s’agissait de quelqu’un d’autre.') : '', b.faint ? say('{Il} n’est plus {sûr|sûre} de tout.') : ''].filter(Boolean).join(' ')) },
+    stories: told.length === 0 ? null : { heading: say('Ce {que n} vous racontera, si vous {le|la} laissez faire'), lines: told.map((b, i) => [b.text, i === mine ? say('{Il} le raconte comme s’il s’agissait de quelqu’un d’autre.') : '', b.faint ? say('{Il} n’est plus {sûr|sûre} de tout.') : ''].filter(Boolean).join(' ')) },
   };
 }
 /** Things worth asking, for somebody who sits there with nothing to say. */
 export const openers = (c: Card): string[] => [
   'Quelle est la chose la plus étrange qui soit jamais arrivée ici ?',
-  c.grudges[0] ? `Que pensez-vous de ${c.grudges[0].against} ?` : 'Avec qui vaut-il mieux être poli, ici ?',
+  c.grudges[0] ? `Que pensez-vous ${after('de', c.grudges[0].against)} ?` : 'Avec qui vaut-il mieux être poli, ici ?',
   c.era.rules[0] ? 'Quelle règle supprimeriez-vous, si on vous laissait faire ?' : 'Que voudriez-vous plus que tout ?',
 ];

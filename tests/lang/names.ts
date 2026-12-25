@@ -27,11 +27,16 @@ export function checkNames(n: Names, fits: RegExp): void {
   expect(odd.slice(0, 20), `${odd.length}`).toEqual([]);
   expect(seen.size).toBeGreaterThan(200_000);
 }
+/** Every place, sickness, heirloom and food the engine can name, as this language says it. */
+export function things(n: Names): string[] {
+  const first = table('PLACE_FIRST'), last = table('PLACE_LAST'), places = [...new Set(Object.keys(first).flatMap((k) => all(first[k]!, [' '], last[k]!)))];
+  return [...places.map((x) => n.place(x)), ...all(['the '], list('SICK_FIRST'), [' '], list('SICK_LAST')).map((x) => n.sickness(x)), ...list('ITEMS').map((x) => n.item(x)), ...FOODS.map((x) => n.food(x))];
+}
+const FOODS = ['eels', 'mussels', 'gull eggs', 'seal meat', 'crabs', 'herring'];
 /** All that is translated: places, sicknesses, heirlooms, food. None is missing, and none is there twice. */
 export function checkThings(n: Names): void {
   const first = table('PLACE_FIRST'), last = table('PLACE_LAST'), places = [...new Set(Object.keys(first).flatMap((k) => all(first[k]!, [' '], last[k]!)))];
-  const sick = all(['the '], list('SICK_FIRST'), [' '], list('SICK_LAST')), items = list('ITEMS'), foods = ['eels', 'mussels', 'gull eggs', 'seal meat', 'crabs', 'herring'];
-  const shown = [...places.map((x) => n.place(x)), ...sick.map((x) => n.sickness(x)), ...items.map((x) => n.item(x)), ...foods.map((x) => n.food(x))];
+  const sick = all(['the '], list('SICK_FIRST'), [' '], list('SICK_LAST')), items = list('ITEMS'), shown = things(n);
   expect(places.length).toBeGreaterThan(150); expect(sick.length).toBe(98); expect(items.length).toBe(18);
   expect(shown.filter((x) => /[\u27e6]|undefined/.test(x))).toEqual([]);
   expect(shown.filter((x, i) => shown.indexOf(x) !== i)).toEqual([]);

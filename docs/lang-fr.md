@@ -39,7 +39,8 @@ Do not translate. Read the English line, close it, and write what a dry village 
 Articles melt and words agree, so a French hole has forms. They are made in `words.ts` (`form`):
 - `{place}`: with its article, "la source Claire". `{de place}`, `{à place}`, `{que a}`: "de la source Claire", "au débarcadère", "qu'Ororia". Never write "de {place}".
 - `{il a}`: il or elle. `{elle a}`: lui or elle, where it stands alone (chez elle).
-- `{a:né|née}`: agrees with the person in `a`. Use it for every participle with être, and for adjectives.
+- `{a:né|née}`: agrees with the person in `a`, or with a family, a place, an heirloom, a sickness or the name of an object. Use it for every participle with être, and for adjectives. It knows no plural.
+- The name of an object that begins with l' and is feminine needs `f: true` in `objects.ts`.
 - An object that is not named is "il", and its short description decides nothing. If a line needs "elle", use `{name}` instead.
 - Numbers in words stand before a noun with `{people}`, `{years}`, `{children}`, which bring the noun along.
 
@@ -59,6 +60,7 @@ Articles melt and words agree, so a French hole has forms. They are made in `wor
 - Passé composé for what happened, imparfait for how things were. Passé simple only in the finale, and seldom.
 - "vous" to the reader and to visitors, "tu" to the language model.
 - Quotes: « … », the speaker inside: « …, dit Zern Reirnun, 46 ans. … ». Write lines with plain spaces and straight or curly apostrophes: `spaced` puts in the right ones.
+- `finish` puts a capital after a full stop, « … . » included, but not after « Quoi ? » (« Quoi ? » demanda Wod) and not after three dots. Begin the next sentence with a capital of your own there, not with a hole.
 - No em dash, no "or, ", no "force est de constater". No English word order: avoid strings of participles.
 - Do not write "personne ne sait vraiment", "en réalité", "en fait": the paper never hints at the truth.
 - "carte" can be a map. Everything else that names a modern object is in `tests/lang/fr/rules.ts`. Add to it.

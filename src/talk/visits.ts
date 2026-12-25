@@ -74,8 +74,8 @@ export class Visits {
     if (lost.length > 0) this.put(key, { ...v, talk: [...v.talk, ...lost] });
   }
   /** With the last village of this number, its visits go as well. */
-  forget(seed: number, engine: string): void {
-    const mine = all(seed, engine, this.L.about.code);
+  forget(seed: number, engine: string, lang: Code): void {
+    const mine = all(seed, engine, lang);
     for (const k of [...this.here.keys()]) if (k.startsWith(mine)) this.here.delete(k);
     for (const k of [...this.own.keys()]) if (k.startsWith(mine)) this.own.delete(k);
     try { for (const k of Array.from({ length: this.store?.length ?? 0 }, (_, i) => this.store!.key(i))) if (k?.startsWith(mine)) this.store!.removeItem(k); } catch { /* they stay */ }

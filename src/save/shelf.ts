@@ -152,7 +152,7 @@ export class Shelf {
     const e = this.entry(id);
     if (!e) return;
     e.shown = shown; e.played = now;
-    this.last = id;
+    if (e.lang === this.lang) this.last = id;
     this.index();
   }
   remove(id: string): void {

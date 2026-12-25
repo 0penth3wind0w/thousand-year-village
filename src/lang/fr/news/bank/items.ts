@@ -16,7 +16,7 @@ export const ITEMS: Bank = {
   'obit.trait-restless': [`N’a jamais pu rester {d:assis|assise} jusqu’au bout d’un sermon, d’une soupe ou d’un coucher de soleil.`],
   'obit.trait-pious': [`Ne pouvait pas entendre le tonnerre sans avoir l’air content pour quelqu’un.`],
   'obit.trait-greedy': [`Avait deux exemplaires de presque tout, et regrettait le reste.`],
-  'obit.deed-good': [`C’est écrit sur la planche : {il d} a {deed}. Il n’y avait plus de place pour autre chose.`],
+  'obit.deed-good': [`C’est écrit sur la planche : {il d} {deed}. Il n’y avait plus de place pour autre chose.`],
   'obit.elder': [`A tenu la chaise d’ancien, sans grand merci. Voici le merci.`],
   'obit.kin': [`Laisse {children}, qui n’ont pas réussi à retirer la bague, et n’essaient plus.`],
   'obit.kin-one': [`Laisse un seul enfant, qui n’a rien dit sur la tombe, et n’a pas dit pourquoi.`],

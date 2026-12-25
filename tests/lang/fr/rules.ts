@@ -8,7 +8,7 @@ export const rules: Rules = {
     // To whistle by the sea is an old habit, and the verb is allowed. The thing is not.
     whistle: w('sifflets?|arbitres?'), lens: w('loupes?|lentilles?', 'grossissant'), musicbox: /bo[iî]te à musique/i, bear: w('ours|oursons?|peluches?|nounours'),
     // A "carte" can also be a map, so only what is clearly for playing.
-    cards: /cartes? à jouer|jeu de cartes|as de (pique|cœur|trèfle|carreau)/i, ball: /bowling|quille/i, gnome: w('nains?|gnomes?'), teeth: /dentier|fausses dents/i, colander: /passoire|tamis|égouttoir/i, key: w('clés?|clefs?'),
+    cards: /cartes? à jouer|jeu de cartes|as de (pique|cœur|trèfle|carreau)/i, ball: /bowling|\bquilles\b/i, gnome: w('nains?|gnomes?'), teeth: /dentier|fausses dents/i, colander: /passoire|tamis|égouttoir/i, key: w('clés?|clefs?'),
     cone: w('cônes?', 'circulation|chantier'), compass: w('boussoles?|compas'), cube: w('cubes?|puzzles?', 'casse-tête|rubik'), photo: /photo/i, sign: w('stop|octogones?', 'panneau'), suitcase: /valise|bagage/i,
     phone: w('écrans?|piles? électriques?|batteries?', 'téléphon'), tape: /mètre ruban|ruban à mesurer|centimètre/i, cushion: /coussin|péteur|caoutchouc/i, flower: /plastique|artificiel/i, plunger: /ventouse|débouch|toilettes/i,
   },

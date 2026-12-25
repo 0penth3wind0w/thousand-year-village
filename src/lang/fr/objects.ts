@@ -13,6 +13,8 @@ export const OBJECTS: Readonly<Record<string, readonly [the: string, a: string]>
 export interface Reading {
   /** What the village calls it, with its article. The finale looks for exactly these words in what was printed. */
   name: string;
+  /** It is feminine, and its article does not show it: l’Oreille. After "la" there is no need for this. */
+  f?: true;
   /** What it is taken for: it follows "c’est". */
   gloss: string;
   /** What nobody may do, what everybody must do: after "il ne faut pas" and "il faut". */

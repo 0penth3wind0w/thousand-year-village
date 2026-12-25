@@ -7,7 +7,7 @@ import { TOPIC, TRAIT, WANT } from './bank.ts';
 
 /** The card does not say who is older, so a sister is neither 姉 nor 妹. */
 export const TIE: Record<Tie, string> = { mother: '母', father: '父', wife: '妻', husband: '夫', daughter: '娘', son: '息子', sister: '女きょうだい', brother: '男きょうだい', grandmother: '祖母', grandfather: '祖父' };
-export const HOW = { deep: '深い恨み', firm: 'はっきりした恨み', small: '小さな恨み' };
+export const HOW = { deep: '深い恨み', firm: '本物の恨み', small: '小さな恨み' };
 
 /** What a language that is still being written lacks. */
 const lines = (name: string): { profile: readonly string[]; plain: string; speech: string } => ({ profile: [gap('ja', name)], plain: gap('ja', name), speech: gap('ja', name) });

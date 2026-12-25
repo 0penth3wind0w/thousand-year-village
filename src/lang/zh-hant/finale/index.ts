@@ -5,6 +5,7 @@ import { mark, type Fact, type FactOf, type Facts } from '../../facts.ts';
 import type { Corrections, Kicker, Label, Part } from '../../language.ts';
 import { gap, unfinished } from '../../missing.ts';
 import { names } from '../names.ts';
+import { quoted } from '../news/holes.ts';
 import { OBJECTS, READINGS } from '../objects.ts';
 import { act, BLOW, customName, feast, house, placeOf, rule as asks } from '../report/tell.ts';
 import { count, list, people } from '../words.ts';
@@ -57,8 +58,6 @@ function hole(name: string, f: Facts, p: Pen): string | null | undefined {
 const parts: Record<Part, string> = {
   things: '你留下的東西', 'things-rest': '還有', 'things-little': '沒人當一回事的東西', legends: '他們相信的事', began: '最初的事', rules: '規矩', secrets: '始終沒人發現的事', heads: '頭條',
 };
-/** An old headline stands in 『』, and may have 「」 of its own. */
-const quoted = (headline: string): string => headline.replace(/『/g, '「').replace(/』/g, '」');
 const NEVER = '從未見報';
 function called(x: Extract<Kicker, { is: 'left' }>['names']): string {
   switch (x) {
@@ -99,6 +98,7 @@ export const finale: Corrections = unfinished<Corrections>('zh-hant', 'finale', 
   page: { title: '更正', happened: (y) => `${y}年，實際發生的事`, told: (y) => `${y}年，大家口中的事`, years: (from, to) => (from === to ? `${from}年` : `${from}年到${to}年`) },
   write: (line, value) => line.replace(/\{([^{}]+)\}/g, (_, h: string) => value(h)),
   custom: (p, c) => `${customName(p.w, c, 9999999)}。`,
-  counts: (headline, n) => headline.includes(`${count(n)}個`),
+  // Thirteen ends in three, and says something else.
+  counts: (headline, n) => new RegExp(`(?<![〇一二兩三四五六七八九十百千])${count(n)}個`).test(headline),
   ofPaper: (above, lines) => /『|報紙|本報/.test([above.replace(/報上叫它.*/, ''), ...lines].join('').replace(NEVER, '')),
 });

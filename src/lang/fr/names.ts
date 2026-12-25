@@ -5,7 +5,7 @@
 import type { Byname, Names, NAMING } from '../language.ts';
 import { gap } from '../missing.ts';
 import { READINGS } from './objects.ts';
-import { capital } from './words.ts';
+import { bare, capital, spaced } from './words.ts';
 
 /** Masculine or feminine, one or several, and whether the article before it loses its vowel. */
 export interface Noun { word: string; f?: true; many?: true; elide?: true }
@@ -61,13 +61,15 @@ export function roman(n: number): string {
   return out;
 }
 
+/** Does a name for an object want né or née? */
+export const isFeminine = (kind: string, reading: string): boolean => { const r = READINGS[kind]?.[reading]; return r !== undefined && (r.f === true || r.name.startsWith('la ')); };
 /** With its article. */
-export const nameOf = (kind: string, reading: string): string => READINGS[kind]?.[reading]?.name ?? gap('fr', `reading.${kind}.${reading}`);
+export const nameOf = (kind: string, reading: string): string => spaced(READINGS[kind]?.[reading]?.name ?? gap('fr', `reading.${kind}.${reading}`));
 
 const same = (name: string): string => name;
 export const names: Names = {
   full: (given, family, ord, by, sex) => `${given} ${family}${ord > 1 ? ` ${roman(ord)}` : ''}${by ? ` ${byname(by, sex === 'f')}` : ''}`,
   given: same, family: same, village: same, island: same,
   place: (name) => capital(placeNoun(name).word), sickness: (name) => withArticle(sicknessNoun(name)), item: (name) => withArticle(itemNoun(name)), food: (name) => FOOD[name] ?? gap('fr', `food.${name}`),
-  reading: (kind, reading) => nameOf(kind, reading).replace(/^(le |la |les |l’)/, ''),
+  reading: (kind, reading) => bare(nameOf(kind, reading)),
 };

@@ -1,17 +1,21 @@
 /** The sample every language has: the issue of the year 200 in village 910071, one villager, and the cube in the finale. */
 import { expect } from 'vitest';
+import { CRAFTS } from '../../src/engine/crafts.ts';
 import { OBJECTS } from '../../src/engine/objects.ts';
 import type { WorldState } from '../../src/engine/types.ts';
 import { allLines, finaleOf, type Entry, type Finale } from '../../src/finale/index.ts';
 import type { Language } from '../../src/lang/language.ts';
 import { lacks } from '../../src/lang/lacks.ts';
 import { GAP } from '../../src/lang/missing.ts';
+import type { Village } from '../../src/news/known.ts';
+import { openPress } from '../../src/news/press.ts';
 import { playGame } from '../../src/news/play.ts';
 import { issueText } from '../../src/news/text.ts';
 import type { Issue, Source } from '../../src/news/types.ts';
 import { cardOf } from '../../src/talk/card.ts';
 import { messagesFor } from '../../src/talk/prompt.ts';
 import { language as en } from '../../src/lang/en/index.ts';
+import { things } from './names.ts';
 import { BROKEN, type Rules } from './rules.ts';
 
 const SEED = 910071, CUBE = { object: 'cube', place: 7 };
@@ -92,8 +96,17 @@ export function checkNamesInPrint(L: Language, r: Rules): void {
     for (const word of Object.values(r.modern)) expect(name).not.toMatch(word);
   }
 }
+/** The words that come with the holes must be free to print, or the list of forbidden words forbids too much. */
+function checkFixed(L: Language, r: Rules): void {
+  const press = openPress(910071), v = { w: press.world, L, year: 0 } as unknown as Village;
+  for (const word of [...things(L.names), ...CRAFTS.map((c) => L.news.hole('x', { x: { is: 'craft', id: c.id } }, v)!)]) {
+    for (const [id, x] of Object.entries(r.modern)) expect(word, `the list for the ${id} forbids it`).not.toMatch(x);
+    expect(word).not.toMatch(r.truth);
+  }
+}
 /** Every line that the village could print, before any hole is filled. */
 export function checkBank(L: Language, r: Rules): void {
+  checkFixed(L, r);
   expect(Object.keys(r.modern).sort()).toEqual(OBJECTS.map((o) => o.id).sort());
   for (const [slot, lines] of Object.entries(L.news.bank)) for (const line of lines) {
     for (const [id, word] of Object.entries(r.modern)) expect(line, `${slot} names the ${id}`).not.toMatch(word);

@@ -155,7 +155,7 @@ describe('visits on the device', () => {
     for (const k of [a, b, c]) v.put(k, some());
     expect(new Set([a, b, c]).size).toBe(3);
     expect(new Visits(box).get(a)).toEqual(some());
-    v.forget(5, '0.11.0');
+    v.forget(5, '0.11.0', 'en');
     expect(v.get(a)).toBeNull(); expect(new Visits(box).get(b)).toBeNull(); expect(new Visits(box).get(c)).toEqual(some());
     expect(box.map.get('village:game:5-x')).toBe('a save');
   });
@@ -179,7 +179,7 @@ describe('visits on the device', () => {
     box.map.clear(); one.drop('k'); expect(one.add('k', v.who, said('g'))).toBe(true); expect(box.map.has('k')).toBe(false); expect(one.get('k')!.talk).toHaveLength(QUESTIONS + 2);
     one.put('k', { ...v, talk: [] }); expect(box.map.has('k')).toBe(true);
     // Not after the village was thrown out.
-    box.map.clear(); one.forget(1, 'x'); const three = new Visits(box); three.mend('k'); expect(box.map.has('k')).toBe(false);
+    box.map.clear(); one.forget(1, 'x', 'en'); const three = new Visits(box); three.mend('k'); expect(box.map.has('k')).toBe(false);
   });
   it('are never lost to another tab', () => {
     const box = new Box(), one = new Visits(box), two = new Visits(box), v = some(), said = (q: string): Visit['talk'][number] => ({ q, a: 'Aye.', end: 'whole' });

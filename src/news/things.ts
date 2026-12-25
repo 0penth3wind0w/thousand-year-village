@@ -247,7 +247,7 @@ export function thingNotes(v: Village, d: Draft, desk: Desk, stories: Story[]): 
       // Left since the last number, found, talked of and forgotten. Its looks are what the player will know it by.
       opts.push({ s: s + 0.9, line: () => { const end = v.w.events[t.last ?? t.found!]!; d.cite({ kind: 'event', event: end.type === 'thing-end' ? end.id : t.found! }); return d.say('thing.echo', { foundat, short: shortOf(v, t) }, true); } });
     } else if (last && !v.w.customs.some((c) => c.ended === null && c.moral.thing === t.id)) {
-      opts.push({ s: s + 0.6, line: () => { d.cite({ kind: 'year', year: last.year }); return d.say('thing.oldpage', { name: last.lore!.name, oldyear: year(last.year) }, true); } });
+      opts.push({ s: s + 0.6, line: () => { d.cite({ kind: 'year', year: last.year }); return d.say('thing.oldpage', { name: { is: 'reading', kind: t.kind, reading: last.lore!.reading }, oldyear: year(last.year) }, true); } });
     } else opts.push({ s, line: () => { const end = v.w.events[t.last ?? t.found!]!; d.cite({ kind: 'event', event: end.type === 'thing-end' ? end.id : t.found! }); return (hash(v.w.seed, v.year, id, 'hint') % 3 > 0 ? d.say(`thing.trace.${trace(v, t)}`, { foundat }, true) : null) ?? d.say('thing.saying', { foundat }, true); } });
   }
   const out: Line[] = [];

@@ -18,7 +18,7 @@ export const TRAIT: Partial<Record<Trait, { profile: readonly string[]; speech: 
   restless: { profile: ['{n} a encore changé le banc de mur. Il était mieux là-bas le mois dernier, et il y sera mieux le mois prochain.'], speech: 'Tu regardes souvent la mer, et tes phrases ne s’attendent pas toujours les unes les autres.' },
 };
 export const WANT: Partial<Record<WantKind, Want>> = {
-  leave: { profile: ['Ce que {n} voudrait, c’est un bateau, un bon vent, et personne pour demander quand on rentre.'], plain: 'voir un jour ce qu’il y a de l’autre côté de l’eau.' },
+  leave: { profile: ['Ce {que n} voudrait, c’est un bateau, un bon vent, et personne pour demander quand on rentre.'], plain: 'voir un jour ce qu’il y a de l’autre côté de l’eau.' },
 };
 export const TOPIC: Partial<Record<Topic, readonly Avoided[]>> = {
   nights: [{ profile: '{n} a commencé une phrase par « le problème, avec moi », et l’a terminée sur les oignons.', plain: 'Ce que tu te reproches' }],

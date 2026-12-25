@@ -67,3 +67,4 @@ All of them are written in である／だ and the plain past. です・ます i
 ## Decisions
 - 女きょうだい and 男きょうだい for sister and brother: the card does not say who is older.
 - No first letter over three lines: stories begin with a year or a long name.
+- "Lost Boot" is 片わらじ, one straw sandal. 靴 is what a village would call the shoe the player leaves, so no place may have it in its name.

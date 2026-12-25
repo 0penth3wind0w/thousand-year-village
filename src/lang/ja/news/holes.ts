@@ -29,6 +29,9 @@ export const CRAFT: Record<string, string> = {
   ditches: '水路', acorns: 'どんぐりのパン', goats: '山羊飼い', bark: '熱さましの樹皮', midwife: '産婆の技', boiling: '湯冷まし', bones: '骨接ぎ', knots: '結び縄の帳簿', songs: '覚え歌',
 };
 
+/** An old headline stands in 『』, and may have 「」 of its own. */
+export const quoted = (headline: string): string => headline.replace(/『/g, '「').replace(/』/g, '」');
+
 function plain(x: Exclude<Fact, true>, v: Village): string | undefined {
   if (typeof x === 'string') return x;
   switch (x.is) {
@@ -65,8 +68,7 @@ function plain(x: Exclude<Fact, true>, v: Village): string | undefined {
     case 'deed': return x.person < 0 ? tell(v.w, x.claim).replace(/。$/, '') : deed(v.w, x.claim, x.person);
     case 'rule': return rule(v.w, x.moral);
     case 'custom': return customName(v.w, v.w.customs[x.id]!, x.year ?? 9999999);
-    // A headline is quoted in 『』, so that it can have 「」 of its own.
-    case 'headline': return x.text.replace(/『/g, '「').replace(/』/g, '」');
+    case 'headline': return quoted(x.text);
     default: return gap('ja', `fact.${x.is}`);
   }
 }
@@ -88,5 +90,5 @@ export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
   mentions: (text, x) => text.includes(x),
   echoes: alike,
   uses: (text, x) => text.includes(x),
-  cites: (text, headline) => text.includes(`『${headline}』`),
+  cites: (text, headline) => text.includes(`『${quoted(headline)}』`),
 };

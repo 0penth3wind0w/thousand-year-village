@@ -4,15 +4,15 @@ import type { Village } from '../../../news/known.ts';
 import { mark, type Fact, type FactOf, type Facts } from '../../facts.ts';
 import type { News } from '../../language.ts';
 import { gap } from '../../missing.ts';
-import { itemNoun, nameOf, names, sicknessNoun, withArticle } from '../names.ts';
+import { isFeminine, itemNoun, nameOf, names, placeNoun, sicknessNoun, withArticle } from '../names.ts';
 import { READINGS } from '../objects.ts';
-import { act, before, BLOW, customName, deed, faith, goods, people, placeOf, rule, story, tell } from '../report/tell.ts';
-import { after, capital, finish, form, num, several } from '../words.ts';
+import { act, BLOW, customName, deed, faith, goods, melt, people, placeOf, rule, story, tell } from '../report/tell.ts';
+import { after, bare, capital, finish, form, num, several, spaced } from '../words.ts';
 
 const SEASON = ['printemps', 'été', 'automne', 'hiver'], IN = ['au printemps', 'à l’été', 'à l’automne', 'à l’hiver'], THIS = ['ce printemps', 'cet été', 'cet automne', 'cet hiver'];
 type Moments = FactOf<'when'> | FactOf<'when-from'> | FactOf<'when-plain'>;
-/** "au printemps de l’an 63", or "au printemps dernier" when it is that recent. */
-const when = ({ at, now }: Pick<Moments, 'at' | 'now'>): string => (at.year === now ? THIS[at.season]! : at.year === now - 1 ? `${IN[at.season]} dernier` : `${IN[at.season]} de l’an ${at.year}`);
+/** "au printemps de l’an 63", or "l’hiver dernier" when it is that recent. */
+const when = ({ at, now }: Pick<Moments, 'at' | 'now'>): string => (at.year === now ? THIS[at.season]! : at.year === now - 1 ? `${at.season === 0 ? 'le ' : 'l’'}${SEASON[at.season]} dernier` : `${IN[at.season]} de l’an ${at.year}`);
 function whenFrom(f: FactOf<'when-from'>): string {
   const { from, at } = f, gone = at.year - from.year, years = Math.abs(gone);
   if (gone === 0) return at.season === from.season ? (f.again ? 'avant la fin de la saison' : `${THIS[at.season]}-là`) : at.season < from.season ? 'plus tôt cette année-là' : f.again ? `${IN[at.season]} venu` : `${THIS[at.season]}-là`;
@@ -33,6 +33,9 @@ export const CRAFT: Record<string, string> = {
   nets: 'les filets noués', traps: 'les pièges à poissons en pierre', keel: 'les bateaux à quille', stars: 'la route par les étoiles', salting: 'le poisson salé', jars: 'les jarres bouchées', manure: 'le fumier d’algues', plough: 'la charrue', resting: 'la jachère', terraces: 'les terrasses',
   ditches: 'les rigoles', acorns: 'le pain de glands', goats: 'l’élevage des chèvres', bark: 'l’écorce contre la fièvre', midwife: 'l’art des sages-femmes', boiling: 'l’eau bouillie', bones: 'les os remis en place', knots: 'les cordes à compter', songs: 'les chants qui se souviennent',
 };
+
+/** An old headline gets « » from the line, so what it quotes itself stands in “ ”. */
+export const quoted = (headline: string): string => headline.replace(/«\s?/g, '“').replace(/\s?»/g, '”');
 
 function plain(x: Exclude<Fact, true>, v: Village): string | undefined {
   if (typeof x === 'string') return x;
@@ -72,7 +75,7 @@ function plain(x: Exclude<Fact, true>, v: Village): string | undefined {
     case 'deed': return x.person < 0 ? tell(v.w, x.claim).replace(/\.$/, '') : deed(v.w, x.claim, x.person);
     case 'rule': return rule(v.w, x.moral);
     case 'custom': return customName(v.w, v.w.customs[x.id]!, x.year ?? 9999999);
-    case 'headline': return x.text.replace(/«\s?|\s?»/g, (q) => (q.startsWith('«') ? '“' : '”'));
+    case 'headline': return quoted(x.text);
     default: return gap('fr', `fact.${x.is}`);
   }
 }
@@ -84,12 +87,13 @@ function feminine(key: string, f: Facts, v: Village): boolean | undefined {
   if (x.is === 'person') return woman(x.id);
   if (x.is === 'pair') return x.ids.every(woman);
   if (x.is === 'family') return true;
-  if (x.is === 'reading') return nameOf(x.kind, x.reading).startsWith('la ');
+  if (x.is === 'reading') return isFeminine(x.kind, x.reading);
+  if (x.is === 'place') return placeNoun(v.w.places[x.id]!.name).f === true;
+  if (x.is === 'item') return itemNoun(x.name).f === true;
+  if (x.is === 'sickness') return sicknessNoun(x.name).f === true;
   return undefined;
 }
 function hole(name: string, f: Facts, v: Village): string | null | undefined {
-  const m = /^(de|à|que) (.+)$/.exec(name), x = m && f[m[2]!];
-  if (x && typeof x === 'object' && x.is === 'person') return before(v.w, m[1] as 'de', x.id);
   return form(name, (key) => {
     const fact = f[key];
     if (fact && fact !== true) return plain(fact, v);
@@ -97,7 +101,7 @@ function hole(name: string, f: Facts, v: Village): string | null | undefined {
     if (fact === true) return undefined;
     const r = f['rule'] as FactOf<'rule'> | undefined;
     return key === 'act' ? act(r?.moral.act) : undefined;
-  }, (key) => feminine(key, f, v));
+  }, (key) => feminine(key, f, v), (word, x) => melt(v.w, word, x));
 }
 
 const words = (t: string): Set<string> => new Set(t.toLowerCase().split(/[^\p{L}]+/u).filter((x) => x.length > 3));
@@ -108,9 +112,9 @@ export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
   faith: (v, c) => faith(v.w, c),
   join: (sentences) => sentences.join(' '),
   title: capital,
-  keepsTitle: (title, faithName) => !/ (de la|du|des|de l’) /.test(title) || (faithName !== undefined && [faithName, after('de', faithName)].some((x) => title.includes(x))),
-  mentions: (text, x) => text.toLowerCase().includes(x.toLowerCase()),
+  keepsTitle: (title, faithName) => !/ (de la |du |des |de l’)/.test(title) || (faithName !== undefined && [faithName, after('de', faithName)].some((x) => title.includes(x))),
+  mentions: (text, x) => text.toLowerCase().includes(bare(x).toLowerCase()),
   echoes(a, b) { const x = words(a), y = words(b); return [...y].filter((q) => x.has(q)).length >= 0.6 * Math.min(x.size, y.size); },
-  uses: (text, x) => text.includes(finish(x)) || text.includes(x),
-  cites: (text, headline) => text.includes(`«\u00a0${headline}\u00a0»`),
+  uses: (text, x) => text.includes(finish(x)) || text.includes(spaced(bare(x))),
+  cites: (text, headline) => text.includes(`«\u00a0${quoted(headline)}\u00a0»`),
 };

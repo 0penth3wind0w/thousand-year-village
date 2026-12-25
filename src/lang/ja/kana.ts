@@ -29,5 +29,6 @@ export function kana(name: string): string {
     i += unit.length;
     out += (i === s.length && ENDS[unit]) || row[v ? at : 5]!;
   }
-  return out.replace(UNKIND, (x) => TWICE[x.charAt(0)]! + x.slice(1));
+  // Two long marks in a row, from a name in -rr. No other name has an ア behind one.
+  return out.replace('ーー', 'ーア').replace(UNKIND, (x) => TWICE[x.charAt(0)]! + x.slice(1));
 }

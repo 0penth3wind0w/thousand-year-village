@@ -11,7 +11,7 @@ const FIRST: Record<string, string> = {
   Hollow: 'うつろ', Crow: 'カラス', Alder: 'ハンノキ', Dim: '薄闇', Birch: '白樺', Owl: '梟', Crooked: '曲がり木', Fern: '羊歯', Tangle: 'もつれ',
   Clear: '澄み', Mossy: '苔', Whispering: 'ささやき', Iron: '鉄', Twin: '双子', Hidden: '隠れ', Deer: '鹿',
   Bare: '裸', Beacon: 'のろし', Goat: '山羊', Round: '丸', Lookout: '物見', Sleeping: '眠り', Raven: '大鴉',
-  Reed: '葦', Black: '黒', Midge: 'ブヨ', 'Lost Boot': '片長靴', Bittern: 'ヨシゴイ', Sour: '酸い',
+  Reed: '葦', Black: '黒', Midge: 'ブヨ', 'Lost Boot': '片わらじ', Bittern: 'ヨシゴイ', Sour: '酸い',
   Storm: '嵐', White: '白', Gannet: 'カツオドリ', Leaning: '傾き', Split: '裂け', Echo: 'こだま', Standing: '立',
 };
 const LAST: Record<string, string> = { Cove: '浦', Bay: '湾', Landing: '船着き場', Reef: '岩', Shoals: '瀬', Field: '畑', Acre: '耕地', Furrows: '畝', Wood: '森', Copse: '林', Spring: '泉', Well: '井戸', Hill: '丘', Marsh: '沼', Fen: '湿地', Cliff: '崖', Head: '岬', Stone: '石' };

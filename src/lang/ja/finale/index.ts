@@ -5,6 +5,7 @@ import { mark, type Fact, type FactOf, type Facts } from '../../facts.ts';
 import type { Corrections, Kicker, Label, Part } from '../../language.ts';
 import { gap, unfinished } from '../../missing.ts';
 import { names, numeral } from '../names.ts';
+import { quoted } from '../news/holes.ts';
 import { OBJECTS, READINGS } from '../objects.ts';
 import { act, BLOW, customName, feast, house, placeOf, rule as asks } from '../report/tell.ts';
 import { list, people } from '../words.ts';
@@ -56,8 +57,6 @@ function hole(name: string, f: Facts, p: Pen): string | null | undefined {
 const parts: Record<Part, string> = {
   things: '置いてきたもの', 'things-rest': 'そのほか', 'things-little': 'あまり気に留められなかったもの', legends: '信じられていたこと', began: '始まり', rules: '決まりごと', secrets: '最後まで知られなかったこと', heads: '見出し',
 };
-/** An old headline stands in 『』, and may have 「」 of its own. */
-const quoted = (headline: string): string => headline.replace(/『/g, '「').replace(/』/g, '」');
 const NEVER = '紙面には一度も出ない';
 function called(x: Extract<Kicker, { is: 'left' }>['names']): string {
   switch (x) {
@@ -98,6 +97,7 @@ export const finale: Corrections = unfinished<Corrections>('ja', 'finale', {
   page: { title: '訂正', happened: (y) => `${y}年、実際にあったこと`, told: (y) => `${y}年に語られていたこと`, years: (from, to) => (from === to ? `${from}年` : `${from}年から${to}年`) },
   write: (line, value) => line.replace(/\{([^{}]+)\}/g, (_, h: string) => value(h)),
   custom: (p, c) => `${customName(p.w, c, 9999999)}。`,
-  counts: (headline, n) => headline.includes(`${numeral(n)}人`),
+  // Thirteen ends in three, and says something else.
+  counts: (headline, n) => new RegExp(`(?<![〇一二兩三四五六七八九十百千])${numeral(n)}人`).test(headline),
   ofPaper: (above, lines) => /『|新聞|本紙/.test([above.replace(/紙面での名は.*/, ''), ...lines].join('').replace(NEVER, '')),
 });

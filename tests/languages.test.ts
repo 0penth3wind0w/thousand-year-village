@@ -10,7 +10,7 @@ import { playGame, playWorld, type Choose } from '../src/news/play.ts';
 import { Game } from '../src/save/game.ts';
 import { checksum, pack, Shelf, unpack, type Store } from '../src/save/shelf.ts';
 import { tidyAnswer, tidyQuestion } from '../src/talk/hear.ts';
-import { visitKey } from '../src/talk/visits.ts';
+import { Visits, visitKey } from '../src/talk/visits.ts';
 
 const ALL = LANGUAGES.map((x) => EVERY[x.code]), OTHERS = ALL.filter((L) => L.about.code !== 'en');
 const root = new URL('../src/', import.meta.url), files = readdirSync(root, { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.ts'));
@@ -107,6 +107,22 @@ describe('a saved village', () => {
     // The names are kept as the engine has them, so that any page can write them its own way.
     expect(fr.saved().village).toBe(en.saved().village);
     expect(() => new Game(fr.saved(), () => ++time, EVERY.en)).toThrow(/another language/);
+  });
+  it('is the one that was opened last, when another page looks for it', () => {
+    // Two lives of one island that began alike, and a village in English that this must not disturb.
+    const box = new Box(), page = new Shelf(box, 'en'), en = begin(73004, EVERY.en), one = begin(73005, EVERY.fr).saved(), two = { ...begin(73005, EVERY.fr).saved(), id: 'two' };
+    new Shelf(box, 'fr').write(one, 1, ++time); new Shelf(box, 'fr').write(two, 1, ++time); page.write(en.saved(), 1, ++time);
+    for (const id of [one.id, two.id, one.id]) {
+      page.turnTo(id, 1, ++time);
+      expect(new Shelf(box, 'fr').find(73005, one.engine, '')!.id).toBe(id);
+      expect(page.last).toBe(en.book.id);
+    }
+  });
+  it('takes its visits along when it is thrown out from the page of another language', () => {
+    const box = new Box(), page = new Visits(box, EVERY.en), key = (l: 'en' | 'fr'): string => visitKey(5, '0.11.0', '', 1, l);
+    box.setItem(key('en'), '{}'); box.setItem(key('fr'), '{}');
+    page.forget(5, '0.11.0', 'fr');
+    expect([box.getItem(key('en')), box.getItem(key('fr'))]).toEqual(['{}', null]);
   });
   it('from before there were languages is English, and stays word for word what it was', () => {
     const saved = begin(73002, EVERY.en).saved(), body = JSON.parse(pack(saved).split('\n').slice(1).join('\n')) as Record<string, unknown>;

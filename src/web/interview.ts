@@ -7,6 +7,7 @@ import { DEFAULT_MODEL, hostOf, isLocal, loadSettings, moveTo, OPENROUTER, readB
 import { ask } from '../connect/ask.ts';
 import { FORGOTTEN, KEY, Keyring, readKey } from '../connect/keys.ts';
 import { canSignIn, comeBack, DAYS, exchange, LIMIT, setOut, type Return } from '../connect/signin.ts';
+import type { Code } from '../lang/about.ts';
 import type { Language } from '../lang/language.ts';
 import { FINALE, type Game } from '../save/game.ts';
 import { road } from '../save/pages.ts';
@@ -123,8 +124,10 @@ export class Interviews {
   }
   private arrive(room: Room | null): void { room?.box.querySelector<HTMLElement>('h2')?.scrollIntoView({ block: 'start' }); }
   /** With the last village of this number, its visits go as well. */
-  forget(seed: number, engine: string): void {
-    this.visits.forget(seed, engine);
+  forget(seed: number, engine: string, lang: Code): void {
+    this.visits.forget(seed, engine, lang);
+    // The villages of another language are not on this page.
+    if (lang !== this.L.about.code) return;
     for (const [k, r] of [...this.rooms]) if (r.game.seed === seed && r.game.book.engine === engine) {
       r.asking?.stop.abort();
       this.rooms.delete(k);
