@@ -1,7 +1,7 @@
 /** Lines any object can use, as in English. No line here may say what an object really is. */
 import type { Bank } from '../../../../../news/types.ts';
 
-export const COMMON: Bank = {
+export const THINGS: Bank = {
   'thing.how.washing': [`{when}，{a}在{place}捶一件襯衣，伸手去拿石頭，拿到的卻不是石頭。{?stone}`],
   'thing.then.kept': [`{a}把它帶回家，在火邊給它留了個位子。那個位子本來是家裡某個人的。`],
   'ev.find-returned': [`{when}，{finder}到{keeper}家作客，一抬頭，就看見了{name}。{keeper}說那東西一直都在那裡。後來就不在了，因為原主來把它領了回去。`],

@@ -6,3 +6,5 @@ export const MARVELS: Readonly<Record<string, readonly [correction: string, put:
 export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {};
 /** What everybody did, in the past: after 從322年起. */
 export const RULES: Readonly<Record<string, string>> = { 'thing-feast': '每年都有一個節，叫「{name}」' };
+/** What a deed became by a retelling. */
+export const TURNED: Readonly<Record<string, string>> = {};

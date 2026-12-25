@@ -10,35 +10,80 @@ The sample (village 910071, `--left cube.7`, issue 2, `--who 25`) sets the tone.
 Do not translate. Read the English line, close it, and write what a dry village editor in Taiwan would have written. The fact in the line has to stay
 (who, what, which hole), the joke may be another one. If a line needs three 的 or a 被, write it again.
 
+A joke works in Chinese when it is short, comes last, and is said with a straight face. Cut the explanation. Where English leans on a word with two
+meanings, find another joke about the same thing, and one that claims nothing the English does not.
+
 ## Glossary
 | English | Chinese |
 | --- | --- |
 | the village, the island, the lane | 村子、島、巷子 |
 | elder | 頭人 ; the office: 頭人的椅子 |
 | the paper, issue, century | 報紙 (of itself: 本報)、期、世紀 |
+| neighbor, stranger, guest | 鄰居、陌生人、客人 |
+| the founders, ancestor | 最早那批人、祖先 |
 | feud | 結仇、不再跟對方說話 |
-| feast | 節 ; of somebody: 雷韋‧澤伊爾能節 |
-| faith of the whale | 鯨魚信仰 |
-| famine, storm, sickness | 飢荒、風暴、疫病 |
+| feast | 節 ; of somebody: 瑞魏‧哲爾南節 |
+| rule, law, taboo | 規矩 (all three, in the paper) ; 禁忌 only where something is dreaded |
+| faith of the whale, believers, keeper of the faith | 鯨魚信仰、信的人、守信仰的人 |
+| famine, storm, sickness, failed harvest, landslide, boat lost | 飢荒、風暴、疫病、歉收、山崩、船難 |
 | year 195, winter of year 195 | 195年、195年冬天 |
-| knot records | 結繩記事 |
+| knot records, stone fish-traps, ditches, terraces | 結繩記事、石滬、水圳、梯田 |
+| standing stone, boundary stone | 立石、界石 |
+| married | 成親 ; the wedding: 喜事、婚禮 ; in-laws: 親家 |
+| mother-in-law | 婆婆 or 岳母 only if the line knows which, otherwise 親家 |
+| grandmother, grandfather | 祖母、祖父 in reports; 阿嬤、阿公 in quotes |
+| meeting, storehouse, hearth, boat shed | 村裡開會、糧倉、爐火（火邊）、船屋 |
+| well, spring, bench, fence, gate, shed | 井、泉水、長凳、籬笆、柵門、棚子 |
+| hen, goat, gull, dog, ox, goose | 母雞、山羊、海鷗、狗、牛、鵝 |
+| turnip, barley, beans, onion, grain, flour | 蕪菁、大麥、豆子、洋蔥、穀子、麵粉 |
+| stew, soup, porridge, bread, pie, cheese, beer | 燉菜、湯、粥、麵包、餡餅、乳酪、麥酒 |
+| herring, mussels, eel, crab, seaweed | 鯡魚、淡菜、鰻魚、螃蟹、海藻 |
+| pot, bucket, basket, barrel, ladle, spoon | 鍋子、水桶、籃子、桶子、杓子、湯匙 |
+| net, oar, sail, plough, hoe, spade | 漁網、槳、帆、犁、鋤頭、鏟子 |
+| coat, hat, shawl, boots, mitten | 外套、帽子、披肩、靴子、手套 |
+| grave, funeral, mourning | 墳、喪禮、服喪 |
 | Corrections (last page) | 更正 |
 | visitor | 客人 |
 | leave (an object) | 留下 |
 
+What a village calls an object, its gloss, ban, duty and feast are in `src/lang/zh-hant/objects.ts`. Use exactly these ideas: if the reading is 黑夜翅膀, the text about it speaks of a wing. Do not use
+the name of any reading in a line where it is not meant (亂掉的東西, 紅臉, 小天氣), because the paper looks for these words.
+
 ## Names
-- People, families, the village and the island are written by sound with `hanzi.ts`, one character for one syllable. Every name comes out different, which a test
+- People, families, the village and the island are written by sound with `hanzi.ts`: one syllable is one character, also for ai, ei and ou, so most names have two or three. Every name comes out different, which a test
   tries on all of them. Never change the table for a nicer sound without running `npx vitest run tests/lang/zh-hant`.
-- Given name first, then ‧ (U+2027, and no other dot), then the family: 澤爾恩‧雷伊爾努恩. "the Second" is 二世 at the end. A byname stands in front: 快腳歐羅里阿‧雷伊爾努恩.
+- Women's names end in 娜, 菈, 麗, 亞 and the like, since the engine lets only them end in a vowel. Families often begin with a real surname (翟, 薛, 魏, 羅).
+- Given name first, then ‧ (U+2027, and no other dot), then the family: 澤爾恩‧芮爾農. "the Second" is 二世 at the end. A byname stands in front: 快腳歐羅麗亞‧芮爾農.
+- After the first time a story uses the given name alone: 歐羅麗亞.
 - A family is ～家. Places, sicknesses, heirlooms and food are translated in `names.ts`.
 - What a village calls an object is short and has no quotation marks in the paper: 歪田圖. It is always the same words, because the finale looks for them.
 
-## Holes
-- A hole is the bare word. The only form is `{他 a}`: 他 or 她, whichever `a` is. An animal is 牠, a thing 它, a god or the whale of the faith 祂.
-- `{people}` is 九個人, `{years}` 五年, `{children}` 兩個孩子, `{deaths}` 三條人命. They bring the measure word along. `{n}` and other bare numbers say 二,
-  so a line that puts a measure word behind one is wrong for two: take the hole that brings it along, or add a kind of fact in `holes.ts`.
-- Years and ages of one person are in figures, everything counted is in characters.
-- `{when}` needs no 在 before it: 「{when}，」.
+## Holes in the paper (`news/bank`)
+A line is skipped when one of its holes has no value. That is how it is kept from saying something that is not so. So a hole may only be dropped if the line no longer rests on it.
+- **Line n of a slot is line n of the English slot**, with the same facts. Order inside the line is free.
+- A hole is the bare word. English pronoun holes (`{ahe}`, `{bhis}`, `{qhimself}`) become `{他 a}`, `{他 b}`, `{他 q}`: 他 or 她. **Leave them out wherever Chinese does without**, which is nearly always. An animal is 牠, a thing 它, a god or the whale of the faith 祂.
+  `{他 a}` has no value when `a` is a whole family, and then the line is skipped. `{a}` and `{b}` can be 芮爾農家: a line without 他 has to be right for a house as well as for one person, so no 這個人.
+- `{famA}`, `{afam}`, `{linkfam}`, `{figfam}` and their like are bare: write `{famA}家`. `{a}`, `{b}`, `{fig}` bring the 家 along if they are a family.
+- **Words that are really conditions** print nothing in Chinese. English `{shelf} {arm} {bundle} {stone} {flour} {coat} {cupboard} {nest} {basket} {bucket} {it} {home} {handy} {less} {two} {face} {loss} {inlaw} {carried} {stranger} {visit}` and every other hole whose value in English is only the word itself:
+  write your own words, and put `{?shelf}` at the end of the line if it still speaks of a shelf (or of anything that is only right for a small thing). `{?it}` is needed whenever the line speaks of the thing as still being there.
+- `{ahere}`, `{killerhere}` and so on are the same person as `{a}`, `{killer}`, but only while alive and on the island. Keep them wherever the line says something about today.
+- `{before}`, `{born}`, `{never}` (the speaker was not born yet) and `{wife} {husband} {children} {son}` (the speaker has one): look at the English line. If it only stands for its own word, write `{?wife}` and your own words.
+- `{people}` is 九個人, `{others}` 另外八個人, `{years}` 五年 or, in `events.ts`, only the number: 五. `{children}` 兩個孩子, `{deaths}` 三條人命. They bring the measure word along. `{n}`, `{k}` and other bare numbers are 兩 for two, so **a measure word or 年 has to follow them**.
+- Ages (`{qage}`, `{dage}`, `{bage}`) and years (`{year}`, `{oldyear}`) are figures: `{qage}歲的{q}`. `{year}` is only 195: write 年.
+- `{when}` is a time with everything it needs: 195年冬天, 去年春天, 四年後, 隔年冬天, 同一個冬天, 那一季還沒過完. Best at the head of a clause with a comma: `{when}，`. Never 在 before it, never 的 after it.
+- `{longago}` is 大約兩百年前 or 久到沒有人數得清以前, also best with a comma after it. `{longspan}` is 兩百年.
+- `{place}`, `{sea}`, `{land}`, `{ground}` are names: 清泉, 海鷗渡頭. Say 在{place}, 到{place}. Do not add another 泉 or 灣.
+- `{over}` is 為了一筆債 or 挨了一頓打以後: it opens a clause and has a comma after it.
+- `{craft}` is something one does: 結網, 養山羊, 把水煮開. 會{craft}, {craft}的本事, 教人{craft}. Never 一個{craft}. `{tool}` is the thing: 網子, 犁. `{first}` follows the name: {a}{first} is 某某織出一張圍得住整群魚的網.
+- `{origin}` is a clause of its own, 船在礁石上撞散了: put it between commas. `{slur}` follows the elder's name: 偷藏糧食. `{omen}` is a noun: 拖著尾巴的星星. `{sign}` is a sentence without its full stop. `{deed}` is what somebody did, and follows their name.
+- `{story}` is a clause: 雷韋殺了羅波勒特. `{act}` follows 不可以, 人人都要 or 全村: 打了噴嚏不說對不起. `{rule}` is a whole sentence without its full stop. `{custom}` is a name: 空位之夜, 開門的規矩, 不可以在海邊吹口哨的規矩.
+- `{crime}` is 殺人, 偷竊: 以{crime}的罪名. `{how}` is a noun: 霜害, 乾旱. `{blow}` too: 疫病, 風暴. `{pest}` is 老鼠 or 發霉. `{use}` follows 拿它來: 裝蛋, 擋門.
+- `{name}` is the village's name for a thing, `{gloss}` what it is: 那是{gloss}. `{short}` is a description that follows 那是 as well.
+
+## Holes in the finale (`finale/bank`)
+As above, and: `{y}` and other years are figures without 年. `{gap}`, `{span}`, `{over}` are 三十年 (with 年). `{true}` is 一把摺疊傘, `{the}` and `{it}` 那把摺疊傘, `{list}` several of them. `{errand}` is 打水, 洗衣服: 去, 在 or 的時候 stand in the line.
+`{passing}` is 沿著潮線走: 來{passing}的人. `{died}` is 死在風暴裡, 餓死, 死於灰咳. `{cast}` is 把它埋了. `{trait}` is 膽小, 好奇. `{sort}` is 信仰, 節日 or 規矩. `{turned}`, `{put}`: see `legends.ts`. A noun for a true event (`{cause}`, `{after}`, `{why}`) is 41年某人偷東西的事 or 103年的飢荒.
+Kinds of line, the same in every language: `true` lines may only say what the English one says, because they are checked against the engine.
 
 ## The eight voices
 | voice | how it sounds |
@@ -53,16 +98,27 @@ Do not translate. Read the English line, close it, and write what a dry village 
 | hungry | 省墨水的人寫的。常省主詞，什麼都用食物來量。 |
 
 ## Style
-- Words of Taiwan: 影片 not 視頻, 品質 not 質量, 馬鈴薯 not 土豆, 禮拜 or 星期, 早安. Characters by the standard of Taiwan: 裡, 著, 為, 麼, 臺灣 in the request to a model.
-- Full-width marks everywhere, no spaces, no Latin letters in the paper. 「」 for speech, 『』 for an old headline, 《》 for the name of a paper in the page's own texts.
+- Words of Taiwan: 影片 not 視頻, 品質 not 質量, 馬鈴薯 not 土豆, 禮拜, 早上, 晚飯. Characters by the standard of Taiwan: 裡, 著, 為, 麼, 群, 床, 線, 溼, 占, 啟, 臺灣 in the request to a model.
+- A little spoken Taiwan is welcome in quotes (欸、啦、咧 at most once in a while, 阿嬤, 講不聽, 沒差, 歹勢 only once in the whole game). Never so much that it needs a glossary.
+- Full-width marks everywhere, no spaces, no Latin letters in the paper. 「」 for speech, 『』 for an old headline and for a quotation inside a quotation, 《》 for the name of a paper in the page's own texts. No —— and no ……, except an ellipsis in the fearful voice now and then.
+- Speech: `「…。」{qage}歲的{q}說。` or `{qage}歲的{q}說：「…。」` Vary it. A full stop stands inside the 」 and the sentence goes on after it.
+- Headlines have no full stop, are short (best under 16 characters without the names), and may use ： or ，.
 - 你 for the reader, never 您.
-- An age stands in front: 46歲的澤爾恩‧雷伊爾努恩.
-- 被 only for real harm. No ～地 after every verb, no ～性, no ～化, no 進行.
-- Do not write 其實, 事實上, 真相, 傳說: the paper never hints at the truth.
-- Modern names of the objects are in `tests/lang/zh-hant/rules.ts`. Add to it. 方格 is allowed, 方塊 is not.
+- An age stands in front: 46歲的澤爾恩‧芮爾農.
+- 被 only for real harm. No ～地 after every verb, no ～性, no ～化, no 進行, no 對於, no 關於 at the start of a sentence more than rarely, no 一個 or 一種 where nothing is counted, no 們 except 我們, 你們, 他們, 她們.
+- No long clause before a noun: 那個在風暴裡丟了船的人 is the limit. Break the sentence.
+- Measure words: 一隻母雞, 一頭鯨魚, 一條魚, 一艘船 (large) and 一條船 (a boat of the village), 一口鍋子, 一塊田, 一場飢荒, 一件外套, 一頂帽子, 一位客人, 一戶人家, 一門親事, 一座島.
+- Do not write 其實, 事實上, 真相, 傳說, 據說是真的, 虛構: the paper never hints at the truth and never doubts a story. (據說 and 聽說 are fine.)
+- Nothing modern in the village: no 分鐘 or 小時 (一會兒, 喝一碗湯的工夫, 半天), no 公尺, no 百分之, no 警察, no 醫生 (懂藥草的人), no 學校, no 錢 in coins (蛋, 魚 and 糧食 pay for things).
+- Modern names of the objects are in `tests/lang/zh-hant/rules.ts`. Add to it. 鏡, 傘, 鞋 (靴子 is fine), 鴨, 熊, 濾, 篩, 鑰匙, 哨子, 放大, 矮人, 拼圖, 方塊 (方格 is fine), 塑膠, 橡膠 are among them, also in other stories.
 - No face is built in. `page.css` names the reader's own fonts. There are no italics.
 
 ## Decisions
 - 祖母 and 祖父 for all grandparents: the card does not say on which side.
 - 姊妹 and 兄弟 for one sister or brother: the card does not say who is older.
 - No first letter over three lines: stories begin with a year or a long name.
+- **One syllable, one character, also for ai, ei and ou.** The first rule wrote every letter that is a sound: 雷伊爾努恩, 索娜瑟‧澤伊爾能. An issue with six such people could not be followed. Now they are 芮爾農 and 索納賽‧哲爾南. For that the table has nine
+  characters for a consonant instead of six. The r before a last n is silent except in a name of one syllable (哈澤恩, but 澤爾恩).
+- **No character that is also a word at the edge of a name.** 札喬可說 could be read as "but says", 澤伊爾能節 as "can". 可, 能, 肯, 曾, 和, 孫, 湯 and 春 are gone from the table. So are combinations that mean something else in Taiwan: 阿拉, 阿達, 歐巴, 達賴.
+- **A name of one syllable gets two characters** (林恩, not 林), since the given name stands alone from the second time on.
+- **石滬 and 水圳** for the stone fish-traps and the watering ditches: both are words that people in Taiwan have for exactly these.
