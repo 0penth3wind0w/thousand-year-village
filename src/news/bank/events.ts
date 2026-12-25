@@ -9,7 +9,7 @@ export const EVENTS: Bank = {
     `{when} {victim} met {killer} at {place}, and only {killer} came to supper.`,
     `{killer} had promised to kill {victim}, and people had said that it was only talk. {when} it stopped being talk.`,
     `{when} {victim} was carried home from {place}. {killer} did not pretend to be surprised.`,
-    `Then {victim} was dead, {when}, and {killer} had done it.`,
+    `{victim} was dead, {when}, and {killer} had done it.`,
     `{when} {killer} put an end to {victim}, and to a good deal else.`,
    
     `{when}, {victim} was killed, and it was {killer} who did it.`,
@@ -29,7 +29,7 @@ export const EVENTS: Bank = {
     `{when} {aggressor} waited for {target} behind the boat shed, and it took two people to get {aggressor} off.`,
     `{aggressor} knocked {target} down {when}, and was not sorry, and said so while people were still helping {target} up.`,
     `{when} {target} came home with two teeth in one hand. {aggressor} had the skinned knuckles to match.`,
-    `{aggressor} and {target} fought in the lane {when}. {target} says it was a fight. Nobody else calls it one.`,
+    `{aggressor} and {target} fought in the lane {when}. {targethere} says it was a fight. Nobody else calls it one.`,
     `{when}, {aggressor} took a boat paddle to {target}. It was {target}'s paddle.`,
    
     `{when} {aggressor} hit {target} until somebody's aunt came out.`,
@@ -106,7 +106,7 @@ export const EVENTS: Bank = {
     `{when} it stopped being two people and became two families, {famA} and {famB}, with all their uncles.`,
     `{when} the two houses, {famA} and {famB}, stopped lending each other things, and then stopped nodding, and then it had a name.`,
     `{when} it became a feud, {famA} on one side and {famB} on the other, and cousins had to choose.`,
-    `By year {year} the {famA}s and the {famB}s were no longer speaking except to shout.`,
+    `{when} the {famA}s and the {famB}s stopped speaking except to shout.`,
     `{when} it was open feud between the {famA} and {famB} families.`,
     `{when} the {famA}s and the {famB}s each decided that the other had started it.`,
     `{when} a line was drawn between the {famA}s and the {famB}s, and for some weeks it was an actual line, in chalk.`,
@@ -120,15 +120,15 @@ export const EVENTS: Bank = {
     `Somebody had to choose which side of the lane to walk on, and then everybody did. One side was {famA} and the other was {famB}.`,
     `There was a {famA} side to it by nightfall, and a {famB} side, and nothing in between but a cat.`],
   'ev.feud-end-marriage': [
-    `{spouses} had been meeting behind the boat shed for a year. {when} they were married in front of it, and there was not much left to fight about.`,
-    `{when} {spouses} were married. The {famA}s brought the bread and the {famB}s brought the butter, and it was some time before anyone put them together.`,
+    `{spouses} had been married across the feud for long enough. {when} they put one table in the lane and sat down at the middle of it, and both houses came to see who would sit where.`,
+    `It ended {when} because of {spouses}, who were married, one from each side, and had run out of people to have to supper.`,
    
-    `{when} the two families got a wedding out of it, {spouses}, and the feud was over by the second toast.`,
-    `Love ended it, or at any rate lunch did: {spouses} were married {when}, and both houses had to come.`,
-    `{spouses} were married {when}, with a {famA} aunt and a {famB} uncle holding the same end of the bench.`,
-    `What stopped it, {when}, was {spouses}, who wished to be married and would not wait for anyone to be sorry.`,
-    `{when} there was a wedding across the lane, {spouses}, and there was nobody left to be angry on a full stomach.`,
-    `It was finished by a wedding, {spouses}, {when}. The two families sat on two sides, and by dark could not remember which.`,
+    `{when} the {famA}s and the {famB}s gave it up, for the sake of {spouses}, who had been carrying messages between them and had begun to charge.`,
+    `What stopped it, {when}, was a marriage they already had: {spouses}. Somebody pointed out that both houses would be at the same christenings for ever.`,
+    `{when} {spouses} said that they would visit both families or neither. It was the word "neither" that did it.`,
+    `Love ended it, or at any rate lunch did. {spouses}, husband and wife, asked both houses for the same noon {when}, and did not say so.`,
+    `{when} {spouses} hung a line of washing across the lane, with shirts from both houses on it. Nobody could cross to hit anyone without ducking, and it is hard to hit anyone after ducking.`,
+    `It was finished {when}, for the sake of {spouses}, who were married to each other and tired of eating at two tables.`,
     `It ended {when} with a wedding between the two houses, {spouses}. Everyone cried, some of them from relief.`],
   'ev.feud-end-peacemaker': [
     `{when} {peacemaker} asked each house to say one good thing about the other. It took until dark, and both of them were about a dog.`,
@@ -261,7 +261,7 @@ export const EVENTS: Bank = {
     `{hero} put out an arm {when}, and {saved} was behind it, and the crowd that had come over {blow} found that it had things to do at home.`,
    `{when} a crowd came for {saved} over {blow}, and {hero} turned it back.`],
   'ev.slander': [
-    `{when} {teller} was asked for a story, and picked the one about the {famA}s. {offended} is a {famA}, and was sitting by the fire.`,
+    `{when} {teller} was asked for a story, and picked the one about the {famA}s. {offended} was a {famA}, and was sitting by the fire.`,
     `{when} {offended} walked in on the good part. {teller} was telling the one about the {famA}s.`,
     `{when} {teller} did the voices, all of them {famA}s. {offended} did not clap.`,
    `{when} {teller} told it once too often, with {offended} in the room, and it is a story in which the {famA} family does not come out well.`, `The {famA}s would like it told less. {when} {offended} told {teller} so, with a chair.`, `{when} {teller} told the old story about the {famA} family with {offended} in the room.`],
@@ -352,27 +352,27 @@ export const EVENTS: Bank = {
   // For good news: a craft, a stone, a feat.
   'chain.before-work': [
     `It had to come from somewhere.`,
-    `Nobody invents a roof on a dry day.`,
-    `The village had been given a reason.`,
-    `There is a bad year at the bottom of most good ideas.`,
-    `Something had been pinching.`,
-   `There was a reason for it.`, `It was need that did it, mostly.`, `People do not do such things for nothing.`, `It came out of a bad time, as useful things often do.`, `You have to think of what had gone before.`],
+    `{nobody} invents a roof on a dry day.`,
+    `The village had been given a {push}, and it was not a gentle one.`,
+    `There is a bad year at the bottom of most good {ideas}.`,
+    `Something had been {pinching}.`,
+   `There was a reason for it.`, `It was {need} that did it, mostly.`, `It did not start on that day.`, `Something had come first.`, `There is a page before this one.`, `People do not do such things for nothing.`, `It came out of a bad time, as {useful} things often do.`, `You have to think of what had gone before.`],
   'chain.before': [
-    `It goes back further than either of them would have liked.`,
+    `It goes back further than either of {them} would have liked.`,
     `Somebody always knows the start of a thing, and here it is.`,
-    `The first part was so small that people missed it.`,
-    `There was a splinter in it already.`,
-    `It had been put away without being mended.`,
+    `The first part was so {small} that people missed it.`,
+    `There was a {splinter} in it already.`,
+    `It had been put away without being {mended}.`,
     `You could have seen it coming from the hill.`,
     `This was not the first page of it.`,
-    `Long before that, there was this.`,
+    `Before that, there was this.`,
    
-    `It had a beginning, and the beginning was small.`,
+    `It had a beginning, and the beginning was {small}.`,
     `Ask three people and they will start at three places. This is the likeliest.`,
     `There was a history.`,
     `Nobody woke up that morning and thought of it fresh.`,
     `It had roots.`,
-    `It did not come from nowhere.`, `The trouble is older than that.`, `Those who had been paying attention were not surprised.`, `To understand it you have to go back a little.`, `There was history between them.`, `It had been building.`, `Neighbors date it from earlier.`],
+    `It did not come from nowhere.`, `The trouble is older than that.`, `Those who had been paying attention were not surprised.`, `To understand it you have to go back a little.`, `There was history between {them}.`, `It had been building.`, `Neighbors date it from earlier.`],
   'chain.before-nature': [
     `It had been one thing after another.`,
     `The year was already leaning.`,
@@ -404,6 +404,8 @@ export const EVENTS: Bank = {
     `It was a long time settling.`,
     `After that it went from house to house.`,
     `It did not stop there.`, `That was not the end of it.`, `What followed was quick.`, `Then came the rest.`, `Things did not settle.`, `There was more to come, as there generally is.`, `It might have ended there. It was given the chance.`],
+  // When the first thing to come of it was a good one.
+  'chain.after-good': [`Some good came of it, later, and by the back door.`, `It did lead to something, and nobody had been expecting anything of the kind.`, `What it left behind was better than it was.`, `{loss} was not all loss.`],
   'chain.after-one': [
     `There is a second half to this, and it is shorter.`,
     `Something was still owing, and it was collected.`,
@@ -495,7 +497,7 @@ export const EVENTS: Bank = {
   // public record
   'public.elder-contest.head': [`{elder} is elder. {rival} would like it noted`, `{elder} takes the chair; {rival} takes offense`, `A new elder, over loud objections`],
   'public.elder-contest.lead': [`{elder} became elder {when}, over the objections of {rival}, who objected first from a chair and then from on top of it.`, `{when} the village chose {elder} as elder. {rival} had also chosen, and had chosen {rival}.`],
-  'public.elder-contest.more': [`{rival} still speaks at meetings as if the matter were open.`, `They have to pass each other on the lane twice a day. They have each found a different thing to look at.`],
+  'public.elder-contest.more': [`{rivalhere} still speaks at meetings as if the matter were open.`, `They have to pass each other on the lane twice a day. They have each found a different thing to look at.`],
   'public.lost-craft.head': [`{last} is dead, and nobody else knew {craft}`, `The end of {craft}`, `We used to have {craft}`],
   'public.lost-craft.lead': [
     `{last} was the last who knew {craft}. {when} {last} died, and at the burying somebody asked who would do it now, and people looked at one another all the way round.`,

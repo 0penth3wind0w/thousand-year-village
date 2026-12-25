@@ -13,7 +13,7 @@ export const FIRST: Record<string, ObjectWords> = {
       `It was a stick wearing a black skirt. Pulled one way it was a stick. Pushed the other way it took up the whole doorway.`,
       `At first it was only a black stick with a bent handle. Then somebody touched the catch, and there was a sound like a sail, and it was as wide as a table.`,
     ],
-    woke: [`It opened by itself {when}, indoors, and put out a lamp.`, `{when} the wind got under it and it left with {p}'s hat, and came back without.`, `It has opened when nobody asked it to. {p} was nearest, and no longer sits there.`],
+    woke: [`It opened by itself {when}, indoors, and put out a lamp.`, `{when} the wind got under it and it left with {p}'s hat, and came back without.`, `It has opened when nobody asked it to. {p} was nearest, and did not sit there again.`],
     quotes: [
       `"I held it up in the rain and stayed dry," said {q}, {qage}. "I didn't care for it. You don't know what you owe."`,
       `"It has bones," said {q}, {qage}. "I counted them. Then I counted mine."`,
@@ -70,7 +70,7 @@ export const FIRST: Record<string, ObjectWords> = {
       `It had a face with no eyes and twelve marks around the edge, like a mouth that goes all the way around. Something inside it was walking and not getting anywhere.`,
       `{a} thought it was a pot with the lid stuck. Then it screamed. It screamed until it was tired, and after that it only muttered.`,
     ],
-    woke: [`It went off {when} during a burial. {p} says the dead person smiled.`, `{when} it shouted for as long as it takes to drop a full bucket. {p} can confirm the bucket.`, `It shouted {when}, well before dawn, and the whole lane was out of bed and ready for something. Nothing came. {p} has not forgiven it.`],
+    woke: [`It went off {when} during a burial. {p} said the dead person smiled.`, `{when} it shouted for as long as it takes to drop a full bucket. {p} could confirm the bucket.`, `It shouted {when}, well before dawn, and the whole lane was out of bed and ready for something. Nothing came. {p} did not forgive it.`],
     quotes: [
       `"It's always in a hurry and it never leaves," said {q}, {qage}. "I had a husband like that."`,
       `"I slept in the same room as it once," said {q}, {qage}. "I wouldn't say slept."`,
@@ -96,7 +96,7 @@ export const FIRST: Record<string, ObjectWords> = {
     short: [`a small boat with a tongue in it and string through its sides`, `something laced and hollow, closed at one end, that smells of a stranger`],
     look: [
       `It was hollow, rounded at one end, and laced up the front as if to keep something in. It had a tongue. The bottom was covered in small careful patterns where nobody would ever see them.`,
-      `It was made for a foot, {a} says, but there was only one, and it was the left, and {place} was empty in every direction.`,
+      `It was made for a foot, {a} said, but there was only one, and it was the left, and {place} was empty in every direction.`,
       `It was softer than wood and harder than a hat. There were eyes all down both sides of it with a string through them, which struck everyone as unkind.`,
     ],
     quotes: [
@@ -127,7 +127,7 @@ export const FIRST: Record<string, ObjectWords> = {
       `{a} took it for a lump of ice and waited for it to melt. By evening it had not, and somebody had noticed the roof, and the tiny tree, and that the snow never got any deeper.`,
       `Inside it was winter. Outside it was not. {a} shook it to see whether anyone would come out of the little house, and nobody did, though it looked as if a lamp was lit.`,
     ],
-    woke: [`{when} it snowed inside with nobody touching it. {p} had been stamping about, but says this is not the same.`, `It snowed in there {when}, all by itself. {p} went outside to check, and it was a fine day.`],
+    woke: [`{when} it snowed inside with nobody touching it. {p} had been stamping about, but said that this was not the same.`, `It snowed in there {when}, all by itself. {p} went outside to check, and it was a fine day.`],
     quotes: [
       `"I knocked," said {q}, {qage}. "You would, wouldn't you? With a light on."`,
       `"Their roof is in better order than ours," said {q}, {qage}.`,
@@ -152,11 +152,11 @@ export const FIRST: Record<string, ObjectWords> = {
   duck: {
     short: [`a fat yellow bird with no feathers and a hole underneath`, `a smooth yellow bird, hollow, with an orange mouth`],
     look: [
-      `It was yellow, fat and smooth, with painted eyes and no feathers at all. {a} squeezed it and it said one word. {a} apologized, and has never explained why.`,
+      `It was yellow, fat and smooth, with painted eyes and no feathers at all. {a} squeezed it and it said one word. {a} apologized, and never explained why.`,
       `It was a bird, or somebody's idea of one: bright yellow, hollow, with its beak shut and its eyes wide open. It looked as if it was having a nice time, and had been for years.`,
       `It had an orange mouth, no feet, and an expression of great calm. Pushed under the water, it came up again. {a} pushed it under eleven more times.`,
     ],
-    woke: [`It spoke {when}, when {p} sat on it. It said what it always says.`, `{when} it was heard from under a blanket. {p} says nobody was near it but {p}.`, `It squeaked {when} in the middle of a promise of marriage. {p} takes it as a yes.`],
+    woke: [`It spoke {when}, when {p} sat on it. It said what it always says.`, `{when} it was heard from under a blanket. {p} said nobody was near it but {p}.`, `It squeaked {when} in the middle of a promise of marriage. {p} took it as a yes.`],
     quotes: [
       `"I held it under for as long as I could," said {q}, {qage}. "It wasn't even angry."`,
       `"It knows," said {q}, {qage}. "Look at its face. It has always known."`,
@@ -213,7 +213,7 @@ export const FIRST: Record<string, ObjectWords> = {
       `{a} thought it was a shell until it was blown. The sound went straight through the wood, out over the water and, by all accounts, through a good many heads.`,
       `It was a little metal belly with a pea in it. There was a mouth at one end. {a} did what anyone would do with a mouth, and three goats fell off a rock.`,
     ],
-    woke: [`It was blown {when}, and the whole village stopped where it stood. {p} was on a ladder at the time.`, `{when} somebody blew it after dark. {p} says it was the wind. The wind has not owned up.`, `It sounded {when}, and four boats came home that had not been called. {p} had only been cleaning it.`],
+    woke: [`It was blown {when}, and the whole village stopped where it stood. {p} was on a ladder at the time.`, `{when} somebody blew it after dark. {p} said it was the wind. The wind did not own up.`, `It sounded {when}, and four boats came home that had not been called. {p} had only been cleaning it.`],
     quotes: [
       `"I stopped," said {q}, {qage}. "I hadn't done anything. I stopped anyway, and I felt guilty until Thursday."`,
       `"There's a pea in it," said {q}, {qage}. "It can't get out. That's why it shouts."`,
@@ -240,7 +240,7 @@ export const FIRST: Record<string, ObjectWords> = {
     look: [
       `It was a clear round stone, thicker in the middle, held in a ring with a handle to it. {a} looked at an ant through it, and then for some time looked at nothing.`,
       `{a}'s thumb was enormous in it. Everything was. A crumb was a boulder. {a} put it down in the sun to think, and the sleeve it was lying on caught fire.`,
-      `It looked like a drop of water that had been told to stay. {a} could see every hair on a bee through it, and says that the bee could see {a}.`,
+      `It looked like a drop of water that had been told to stay. {a} could see every hair on a bee through it, and said that the bee could see {a}.`,
     ],
     woke: [`{when} it lay in the sun by mistake, and burned a hole through a letter, a table and {p}'s good mood.`, `It set fire to something {when}, on a cloudless day, with nobody near it. {p} put it out with soup.`],
     quotes: [
@@ -296,7 +296,7 @@ export const FIRST: Record<string, ObjectWords> = {
   bear: {
     short: [`a small fat person made of cloth, with round ears and button eyes`, `a soft brown somebody with no fingers and a worn nose`],
     look: [
-      `It was soft, brown and about the size of a baby, with round ears and two buttons for eyes. It was sitting up. {a} says it is the sitting up that did it.`,
+      `It was soft, brown and about the size of a baby, with round ears and two buttons for eyes. It was sitting up. {a} said that it was the sitting up that did it.`,
       `It had arms but no hands, and legs but no feet, and an expression of such patience that {a} said good morning before thinking. One ear had been loved nearly off.`,
       `Somebody had made it out of cloth, stuffed it, and held it so hard for so long that it had gone thin in the middle. {a} turned it over, looking for the reason, and then picked it up properly, with a hand under its head.`,
     ],

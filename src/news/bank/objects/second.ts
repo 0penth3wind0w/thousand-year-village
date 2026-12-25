@@ -9,9 +9,9 @@ export const SECOND: Record<string, ObjectWords> = {
       `It was smiling. It lay there by itself, with no one around it, smiling, and it had more teeth in it than the whole of {a}'s household.`,
       `It was in two halves, top and bottom, and when {a} put them together they sat as if they had never been parted. Then they slipped, and it clacked, and {a} was back in the village before anybody had seen {ahim} run.`,
     ],
-    woke: [`It clacked shut {when}, and {p}'s sleeve was in it.`, `{when} it fell off the shelf and was heard to say something. {p} says it was "Ham."`],
+    woke: [`It clacked shut {when}, and {p}'s sleeve was in it.`, `{when} it fell off the shelf and was heard to say something. {p} said it was "Ham."`],
     quotes: [
-      `"I tried it in," said {q}, {qage}. "I ate an apple, for the first time in nine years. Then I thought about it."`,
+      `"I tried it in," said {q}, {qage}. "I ate an apple, for the first time in {nine} years. Then I thought about it."`,
       `"It has better teeth than my {husband}," said {q}, {qage}. "And it's quieter at meals."`,
       `"I had to tell it a joke before I could leave," said {q}, {qage}. "It seemed to be waiting for one."`,
       `"You start by smiling back," said {q}, {qage}, "and then you can't find the place to stop."`,
@@ -64,7 +64,7 @@ export const SECOND: Record<string, ObjectWords> = {
     look: [
       `It was as long as a finger. It had a ring at one end, as if to be hung up, and at the other end three little teeth, all of different heights. Somebody had made it very exactly, and it did nothing.`,
       `{a} tried to eat with it, comb with it, dig with it and blow through it. It was good at none of them. It had the look of something that would be very good indeed at one thing.`,
-      `It was a stick of metal that ended in teeth. {a} turned it over and over. Turning it felt right, {a} says, and {ahe} could not have told you why.`,
+      `It was a stick of metal that ended in teeth. {a} turned it over and over. Turning it felt right, {a} said, and {ahe} could not have told you why.`,
     ],
     quotes: [
       `"It nearly fits everything," said {q}, {qage}.`,
@@ -148,7 +148,7 @@ export const SECOND: Record<string, ObjectWords> = {
     short: [`a small block of many colored squares whose sides turn`, `a painted block that turns in the middle and never comes out right`],
     look: [
       `It was a block that fitted in the hand, covered in little colored squares, nine to a side. {a} gave it a twist, to see whether it was broken, and part of it moved. That was the last anyone heard from {a} until dark.`,
-      `When {a} picked it up, each side of it was one color. That is what {a} says. By the time the rest of us saw it, it was as you see it now.`,
+      `When {a} picked it up, each side of it was one color. That is what {a} said. By the time the rest of us saw it, it was as you see it now.`,
       `It turned. It turned this way, and that way, and clicked, and every time one side came right the others went wrong. {a} set it down and walked off, and came back, and picked it up again.`,
     ],
     woke: [`{when} a child put it back in order, all six sides, in the time it takes to eat an egg. {p} saw it. The child was told to put it back as it was.`, `One side of it came right {when}. {p} held it up at the window for an hour, for people to see, and was then unwise enough to try for two.`],
@@ -174,7 +174,7 @@ export const SECOND: Record<string, ObjectWords> = {
     },
   },
   photo: {
-    short: [`a flat gray window with eleven stiff people in it, dressed for something`, `a small framed crowd that never moves`],
+    short: [`a flat gray window full of stiff people in their good clothes`, `a small framed crowd that never moves`],
     look: [
       `It was flat as a slate, with a frame around it, and in it there were people. There were eleven of them, all gray, in two rows, looking straight at {a}. {a} waited for them to say what they wanted.`,
       `There was a woman in the middle of it in more white cloth than one house here could weave in a year. A man was holding her arm as if one of them might fall. Nine others stood around them and did not breathe.`,
@@ -204,7 +204,7 @@ export const SECOND: Record<string, ObjectWords> = {
   sign: {
     short: [`a flat red face with eight sides on a pole, with four white marks across it`, `a big red plate on a stick, with eight corners`],
     look: [
-      `It was red, flat and as wide as a cartwheel, with eight straight sides and four white marks in a row, and it stood on a pole. {a} came around the corner and stopped. {a} was still standing there when they went to look for {ahim}.`,
+      `It was red, flat and as wide as a cartwheel, with eight straight sides and four white marks in a row, and it stood on a pole. {a} stopped. {a} was still standing there when they went to look for {ahim}.`,
       `It was the reddest thing anyone had seen that was not bleeding. It rang when it was hit. It stood taller than a man and it looked down at {a}, and {a} waited to be told that {ahe} could go.`,
       `It had eight sides, which is more than anything needs, and a pole, and a sort of writing. {a} looked left, and then right, and then, for some reason, left again.`,
     ],
@@ -265,7 +265,7 @@ export const SECOND: Record<string, ObjectWords> = {
       `It was as black as a wet slate and as smooth. For a moment there was light in it, blue, with small neat signs in rows. {a} stroked it, and the signs moved over to make room. By nightfall it was only black.`,
       `It was flat and cold, and {a}'s own face was in it, from below, which is nobody's best side. It buzzed once, like a bee under a cup. {a} said, "Yes?"`,
     ],
-    woke: [`It lit up {when}, and shook, and cried out to be answered. {p} said "Hello," because it seemed to be expected. It went dark.`, `{when} it was bright for as long as a breath. {p} says there were words in it, and that they were in a hurry.`],
+    woke: [`It lit up {when}, and shook, and cried out to be answered. {p} said "Hello," because it seemed to be expected. It went dark.`, `{when} it was bright for as long as a breath. {p} said there were words in it, and that they were in a hurry.`],
     quotes: [
       `"I picked it up to look at it for a moment," said {q}, {qage}. "That was before lunch."`,
       `"There's a crack in the corner," said {q}, {qage}. "It was there when we got it. Everyone always says so."`,
@@ -323,7 +323,7 @@ export const SECOND: Record<string, ObjectWords> = {
       `It was full of air, and it had a mouth, a wide loose one. {a} leaned on it. It gave an opinion. {a} looked around the whole of {place} for somebody to blame.`,
       `{a} blew into it and it grew. {a} pressed it and it spoke, at length, going down at the end. There was a silence. A dog got up and left.`,
     ],
-    woke: [`It spoke {when}, at a burial, during the quiet part. {p} was closest. {p} has asked us to say that it was the bag.`, `{when} it was heard under the elder's chair, in the middle of a judgment. {p} was let off.`, `It gave its opinion {when} at a wedding. {p} got up at once, which was a mistake, because then everyone knew who had been sitting there.`],
+    woke: [`It spoke {when}, at a burial, during the quiet part. {p} was closest. {p} asked everyone to agree that it was the bag.`, `{when} it was heard under the elder's chair, in the middle of a judgment. {p} was let off.`, `It gave its opinion {when} at a wedding. {p} got up at once, which was a mistake, because then everyone knew who had been sitting there.`],
     quotes: [
       `"It said what we were all thinking," said {q}, {qage}.`,
       `"I've been blamed for it, and I've blamed it," said {q}, {qage}. "On the whole I'm ahead."`,
@@ -350,7 +350,7 @@ export const SECOND: Record<string, ObjectWords> = {
     look: [
       `It was a red flower, open, on a green stem. {a} put it in water and it did well. {a} forgot the water, and it did just as well. It was in flower at midwinter, and by then people had started to come and look.`,
       `It was pretty from the door, and odd from the table. It had no smell. Its leaves had tiny hairs, all the same length. {a} saw a bee go to it, stop, and go around the back.`,
-      `It was lying at {place} in the frost, as red as if it were June. {a} brought it {home}. The petals did not bruise. {a} bit one, to be sure, and it was not that sort of flower.`,
+      `It was lying at {place}. It was as red as if it were June, in the frost. {a} brought it {home}. The petals did not bruise. {a} bit one, to be sure, and it was not that sort of flower.`,
     ],
     quotes: [
       `"I dust it," said {q}, {qage}. "I've never had to say that about a flower before."`,
@@ -378,9 +378,9 @@ export const SECOND: Record<string, ObjectWords> = {
     look: [
       `It was a good straight stick with a red cup on the end, and the cup was soft. {a} leaned on it to rest. When {a} walked on, it did not. It had taken hold of what was under it, and it was a long time before it would discuss it.`,
       `It was a staff, plainly. It was the right height and the right weight, and it had a red bell on the bottom that did not ring. {a} carried it {home} through the village, and people stood aside without being asked.`,
-      `{a} pushed the soft end against a door, for no reason that {ahe} can give, and pulled. There was a noise like a very large kiss. The door came too.`,
+      `{a} pushed the soft end against a door, for no reason that {ahe} could give, and pulled. There was a noise like a very large kiss. The door came too.`,
     ],
-    woke: [`{when} it took hold of a table during supper, and {p} pulled, and there was soup on the ceiling.`, `It stuck to {p} {when}, and had to be talked off with warm water. There is a round red mark. {p} is thinking of keeping it.`],
+    woke: [`{when} it took hold of a table during supper, and {p} pulled, and there was soup on the ceiling.`, `It stuck to {p} {when}, and had to be talked off with warm water. It left a round red mark. {p} thought of keeping it.`],
     quotes: [
       `"It makes a noise when it lets go," said {q}, {qage}. "I don't know which of us is more relieved."`,
       `"You stand differently, holding it," said {q}, {qage}. "I told my own brother to kneel."`,

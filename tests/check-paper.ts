@@ -54,6 +54,9 @@ export function checkSeed(seed: number, objects = false): void {
     noModernNames(issue);
     noFinders(w, issue);
     noLateDates(issue);
+    noGhosts(w, issue);
+    // A duty names its thing only where there is one to name.
+    expect(text).not.toMatch(/\buntil the [A-Z][^.]* hurts\b|\btheir\b[^.]{0,60}: it is the rule now/);
     expect(issue.stories.filter((s) => s.id.startsWith('thing-')).length).toBeLessThanOrEqual(2);
   });
   // A village can die out. Its paper then stops, and the issue before was the last.
@@ -89,12 +92,33 @@ export function noLateDates(issue: Issue): void {
   }
 }
 
-/** What we would call each object. None of these words may be printed, in any story. */
+/** The dead, and those who rowed away, say nothing today and no longer do anything. */
+export function noGhosts(w: WorldState, issue: Issue): void {
+  for (const s of issue.stories) {
+    const text = s.paragraphs.join('\n').replace(/\u201c[^\u201d]*\u201d/g, '\u201c\u201d');
+    const named = w.people.filter((p) => text.includes(fullNames(w, p.id)));
+    for (const p of named) {
+      if (p.died === null && p.left === null) continue;
+      if (named.some((x) => x.id !== p.id && x.name === p.name)) continue;
+      expect(text, `${issue.year} ${s.headline}: ${p.name} is ${p.died === null ? 'gone' : `dead since ${p.died}`}`)
+        .not.toMatch(new RegExp(`\\b${p.name}(?: ${w.families[p.family]!.name})?(?: the [A-Z]\\w+)?(?:, who)? (?:says?|now walks|is firm|has stopped|has been asked|has asked|has noticed|does not like)\\b`));
+    }
+  }
+  // Nobody is both named and unknown.
+  const open = issue.items.filter((i) => i.kind === 'unsettled').flatMap((i) => i.lines).join(' ');
+  for (const s of issue.stories) for (const x of s.sources) {
+    if (x.kind !== 'belief') continue;
+    const c = w.versions[x.version]?.claim;
+    if (c?.act === 'killed' && c.who && c.to?.person !== undefined) expect(open, `${issue.year}: the killer is known`).not.toMatch(new RegExp(`(?:killer|killed|owned up)[^.]*${fullNames(w, c.to.person)}|${fullNames(w, c.to.person)}[^.]*killer`));
+  }
+}
+
+/** What we would call each object. A Mirrora is a person, and to whistle by the sea is an old habit. None of these words may be printed, in any story. */
 export const MODERN: Record<string, RegExp> = {
-  umbrella: /umbrella|parasol/i, mirror: /mirror|looking[- ]glass/i, clock: /clock|\balarm/i, shoe: /\bshoes?\b|sneaker/i, globe: /globe/i, duck: /\bducks?\b|bath toy/i, glasses: /\bglasses\b|spectacles|\blens/i,
-  whistle: /\bwhistles?\b|referee/i, lens: /magnif|\blens/i, musicbox: /music(al)?[- ]box/i, bear: /\bteddy|\b(a|the|toy) bears?\b/i, cards: /\bcards?\b/i, ball: /bowling/i, gnome: /gnome/i, teeth: /denture|false teeth/i,
+  umbrella: /umbrella|parasol/i, mirror: /\bmirrors?\b|looking[- ]glass/i, clock: /clock|\balarm/i, shoe: /\bshoes?\b|sneaker/i, globe: /globe/i, duck: /\bducks?\b|bath toy/i, glasses: /\bglasses\b|spectacles|\blens/i,
+  whistle: /\bwhistles?\b(?! by the sea)|referee/i, lens: /magnif|\blens/i, musicbox: /music(al)?[- ]box/i, bear: /\bteddy|\b(a|the|toy) bears?\b/i, cards: /\bcards?\b/i, ball: /bowling/i, gnome: /gnome/i, teeth: /denture|false teeth/i,
   colander: /colander|sieve|strainer/i, key: /\bkeys?\b/i, cone: /\bcones?\b|traffic/i, compass: /compass/i, cube: /\bcubes?\b|puzzle|rubik/i, photo: /photo/i, sign: /stop sign|traffic|octagon/i, suitcase: /suitcase|luggage/i,
-  phone: /phone|\bscreen|battery/i, tape: /\btape\b|\bruler/i, cushion: /whoopee|cushion|rubber/i, flower: /plastic|artificial/i, plunger: /plunger|toilet/i,
+  phone: /phone|\bscreen|battery/i, tape: /\btape\b|\brulers?\b/i, cushion: /whoopee|cushion|rubber/i, flower: /plastic|artificial/i, plunger: /plunger|toilet/i,
 };
 export function noModernNames(issue: Issue): void {
   const text = issueText(issue).replace(/\s+/g, ' ');
@@ -105,12 +129,14 @@ export function noModernNames(issue: Issue): void {
 export function noFinders(w: WorldState, issue: Issue): void {
   // A new section starts a new sentence, also when the last one ended on a headline without a full stop.
   const text = issueText(issue).replace(/\s+/g, ' ').split(/(?<=[.!?]\u201d?)\s|\s(?=-- )/);
-  const held = [...new Set(w.alive.flatMap((id) => w.people[id]!.memory.map((m) => m.version)))].map((id) => w.versions[id]!).filter((v) => v.claim.lore);
+  const all = [...new Set([...w.alive.flatMap((id) => w.people[id]!.memory.map((m) => m.version)), ...w.customs.map((c) => c.story)])].flatMap((id) => w.versions[id] ?? []);
+  const held = all.filter((v) => v.claim.lore);
   for (const t of w.things) {
     const told = held.filter((v) => v.claim.lore!.thing === t.id), about = told.map((v) => v.claim);
     if (about.length === 0) continue;
     const names = [...new Set(about.map((c) => readingOf(t.kind, c.lore!.reading).name))];
-    const people = new Set(about.flatMap((c) => [c.who?.person, c.lore!.turn?.who?.person]));
+    // A story about something else may name who brought the thing home, and be believed.
+    const people = new Set([...about.flatMap((c) => [c.who?.person, c.lore!.turn?.who?.person]), ...all.flatMap(({ claim: c }) => (c.because?.thing === t.id ? [c.because.who.person] : []))]);
     const never = (id: Id, what: RegExp): void => {
       if (people.has(id)) return;
       for (const line of text) if (line.includes(fullNames(w, id)) && names.some((n) => line.includes(n))) expect(line, `${issue.year}: gives somebody away`).not.toMatch(what);

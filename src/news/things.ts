@@ -31,7 +31,10 @@ function where(v: Village, t: Thing): { key: string; vars: Vars; person: Id | nu
   return t.place === null ? { key: 'thing.now.elder', vars: {}, person: v.w.elder } : { key: 'thing.now.stands', vars: { spot: v.w.places[t.place]!.name }, person: null };
 }
 /** Broken, buried, sunk or lost: people may talk of it, but nobody can go and look at it. */
+/** Marvels whose headlines are about last night. */
+const NOW = new Set(['warm', 'walks', 'weeps', 'grows', 'hums']);
 const absent = (v: Village, t: Thing): boolean => t.hidden === null && where(v, t) === null;
+const living = (v: Village, id: Id): string | undefined => (v.w.people[id]!.died === null && v.w.people[id]!.left === null ? mark(id) : undefined);
 const about = (v: Village, thing: Id): TrueEvent[] => v.w.events.filter((e) => e.data['thing'] === thing && e.year >= v.from && e.type !== 'custom');
 const moodOf = (v: Village, thing: Id, reading: string): Mood => readingOf(v.w.things[thing]!.kind, reading).mood;
 const shortOf = (v: Village, t: Thing): string => { const s = BANK[`thing.${t.kind}.short`]!; return s[hash(v.w.seed, v.year, t.id) % s.length]!; };
@@ -114,6 +117,7 @@ export function loreVars(v: Village, t: Thing, c: Claim, root: TrueEvent): Vars 
     ...sizeVars(v, t.id), it: t.hidden !== null || absent(v, t) ? undefined : 'it',
     // Blamed for a sickness that was over before it was found. The village has not noticed, and is not told.
     blow: l.brought ? `${blowName(l.brought.act)}${l.brought.year >= v.from && l.brought.year > root.year ? ` of year ${l.brought.year}` : ''}` : undefined, mate: l.mate ? readingVars(v, l.mate.thing, l.mate.reading)['name'] : undefined,
+    they: l.mate && [t, w.things[l.mate.thing]!].every((x) => x.hidden === null && !absent(v, x)) ? 'they' : undefined,
   };
 }
 
@@ -130,7 +134,8 @@ function writeThing(v: Village, d: Draft, ctx: Context, t: Thing, b: Belief, cus
   const newMarvel = c.marvel !== null && before?.lore?.marvel !== c.marvel, newCustom = custom !== undefined && custom.begun >= v.from && !fresh;
   const opts: [string, Vars][] = [];
   if (newCustom) opts.push([`rule.${custom.moral.kind}.head`, mv]);
-  if (newMarvel) opts.push([`marvel.${c.marvel}.head`, vars]);
+  // Nobody can feel how warm it is once it is at the bottom of the sea.
+  if (newMarvel && !(away && NOW.has(c.marvel!))) opts.push([`marvel.${c.marvel}.head`, vars]);
   if (turned && !fresh) opts.push([turned, vars]);
   opts.push([`${own}.${fresh ? 'fresh' : 'old'}`, vars]);
   if (turned && fresh) opts.push([turned, vars]);
@@ -166,7 +171,9 @@ function writeThing(v: Village, d: Draft, ctx: Context, t: Thing, b: Belief, cus
     const p = e.who[0]?.person;
     let s = e.type === 'thing-woke' ? d.say(`${slot}.woke`, { when: whenOf(v, e), p: mark(p!) }, true) : null;
     if (s) d.cite({ kind: 'event', event: e.id }); else s = sayEvent(v, d, e, run[i - 1], i > 0);
-    if (s && e.type === 'thing-quarrel') s += ` ${d.say(e.data['won'] ? 'ev.thing-won' : 'ev.thing-lost', { claimant: mark(p!), keeper: mark(e.who[1]!.person) }) ?? ''}`;
+    if (s && e.type === 'thing-quarrel') s += ` ${d.say(e.data['won'] ? 'ev.thing-won' : 'ev.thing-lost', {
+      claimant: mark(p!), keeper: mark(e.who[1]!.person), claimanthere: living(v, p!), keeperstill: where(v, t)?.person === e.who[1]!.person && t.hidden === null ? mark(e.who[1]!.person) : undefined,
+    }) ?? ''}`;
     if (s && e.data['thing'] !== undefined) told++;
     return s;
   });
@@ -241,7 +248,7 @@ export function thingNotes(v: Village, d: Draft, desk: Desk, stories: Story[]): 
     } else if (waited > 0) {
       // Left since the last number, found, talked of and forgotten. Its looks are what the player will know it by.
       opts.push({ s: s + 0.9, line: () => { const end = v.w.events[t.last ?? t.found!]!; d.cite({ kind: 'event', event: end.type === 'thing-end' ? end.id : t.found! }); return d.say('thing.echo', { foundat, short: shortOf(v, t) }, true); } });
-    } else if (last) {
+    } else if (last && !v.w.customs.some((c) => c.ended === null && c.moral.thing === t.id)) {
       opts.push({ s: s + 0.6, line: () => { d.cite({ kind: 'year', year: last.year }); return d.say('thing.oldpage', { name: last.lore!.name, oldyear: String(last.year) }, true); } });
     } else opts.push({ s, line: () => { const end = v.w.events[t.last ?? t.found!]!; d.cite({ kind: 'event', event: end.type === 'thing-end' ? end.id : t.found! }); return (hash(v.w.seed, v.year, id, 'hint') % 3 > 0 ? d.say(`thing.trace.${trace(v, t)}`, { foundat }, true) : null) ?? d.say('thing.saying', { foundat }, true); } });
   }

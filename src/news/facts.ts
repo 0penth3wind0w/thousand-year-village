@@ -74,7 +74,7 @@ export function sayToll(v: Village, d: Draft, c: Claim, root: TrueEvent, most: n
   const orphans = [...new Set(dead.flatMap((p) => childrenOf(v, p)))].filter((x) => livedIn(x, last + 1) && last - x.born <= 11 && parentsOf(x).every((id) => gone.has(id) || !livedIn(w.people[id]!, last)));
   if (orphans.length > 1) opts.push(() => d.say('toll.orphans', { k: num(orphans.length) }));
   else if (orphans[0]) { const x = orphans[0]; opts.push(() => { d.cite({ kind: 'person', person: x.id }); return d.say('toll.orphan', { x: mark(x.id), xhe: x.sex === 'f' ? 'she' : 'he', xhim: x.sex === 'f' ? 'her' : 'him' }); }); }
-  const end = w.events.find((e) => e.type === 'family-end' && e.year >= y && e.year <= last && gone.has(e.who[0]!.person));
+  const end = w.events.find((e) => e.type === 'family-end' && e.year >= y && e.year <= last && e.year - Number(e.data['years']) < y && gone.has(e.who[0]!.person));
   if (end) opts.unshift(() => { d.cite({ kind: 'event', event: end.id }); return d.say('toll.family-end', { famone: String(end.data['name']), since: String(end.year - Number(end.data['years'])) }); });
   const order = opts.map((f, i) => ({ f, s: hash(w.seed, root.id, i) })).sort((p, q) => p.s - q.s).map((x) => x.f);
   const here = v.year - y >= 50 ? v.adults.filter((p) => p.born <= y - 5 && p.origin !== 'castaway' && p.left === null).sort((p, q) => p.born - q.born || p.id - q.id) : [];

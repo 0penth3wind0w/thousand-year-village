@@ -49,7 +49,8 @@ export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Pape
   item('obituary', (d) => theDead(v, desk, stories).map((p) => obituary(v, d, p)));
   item('notice', (d) => {
     const all = activeCustoms(v).filter((c) => c.kind !== 'religion').sort((a, b) => hash(w.seed, v.year, a.id) - hash(w.seed, v.year, b.id)).slice(0, 3);
-    return all.map((c: Custom) => { d.cite({ kind: 'custom', custom: c.id }); return d.say(`rule.${c.moral.kind}.notice`, { ...customVars(v, c), ...moralVars(v, c.moral) }); });
+    return all.map((c: Custom) => { d.cite({ kind: 'custom', custom: c.id }); const gone = c.moral.kind === 'must-act' && c.moral.thing !== undefined && ['gone', 'buried', 'sunk'].includes(w.things[c.moral.thing]!.state);
+      return d.say(gone ? 'rule.must-act.notice-gone' : `rule.${c.moral.kind}.notice`, { ...customVars(v, c), ...moralVars(v, c.moral) }); });
   });
   item('weather', (d) => {
     const near = w.events.filter((e) => ['storm', 'harvest-failure'].includes(e.type) && v.year - e.year <= 2).at(-1);
@@ -148,8 +149,8 @@ function obituary(v: Village, d: Draft, p: Person): string {
   const wasElder = v.w.events.some((x) => ['elder', 'elder-contest'].includes(x.type) && x.who[0]!.person === p.id);
   const trait = p.traits[hash(v.w.seed, p.id, 'obit') % 3]!;
   return [
-    d.say('obit.open', { d: mark(p.id), dage: String(p.died! - p.born) }),
-    d.say(`obit.how-${e.data['how']}`, sex), d.say(`obit.trait-${trait}`, sex),
+    d.say('obit.open', { d: mark(p.id), dage: String(p.died! - p.born), let: e.data['how'] === 'executed' ? undefined : 'let' }),
+    d.say(e.causes.some((c) => c.kind === 'event' && v.w.events[c.event]!.type === 'feat') ? 'obit.how-feat' : `obit.how-${e.data['how']}`, sex), d.say(`obit.trait-${trait}`, sex),
     deed ? d.say(BAD.has(deed.version.claim.act) ? 'obit.deed-bad' : 'obit.deed-good', { ...sex, deed: storyOf(v, deed.version.claim).replace(plainName(v, p.id), sex.dhe) }) : wasElder && hash(p.id, 'elder') % 3 > 0 ? d.say('obit.elder', sex) : null,
     hash(p.id, 'kin') % 3 > 0 ? (kids > 0 ? d.say(kids === 1 ? 'obit.kin-one' : 'obit.kin', { ...sex, children: `${num(kids)} children` }) : d.say('obit.nokin', sex)) : null,
   ].filter(Boolean).join(' ');
@@ -166,7 +167,9 @@ function unsettled(v: Village, d: Draft, desk: Desk, speakers: Speakers): Line[]
     if (r && c.who?.person !== undefined && r.version.claim.who?.person !== undefined && r.version.claim.who.person !== c.who.person && r.n >= v.adults.length * 0.08) {
       add(2.6, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.rival', { a: figure(v, c.who), ra: figure(v, r.version.claim.who) }), `thread-${b.thread}`);
     }
-    if (c.act === 'killed' && !c.who && v.year - b.root.year < 40) add(3.2, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.killer', { b: figure(v, c.to) }), `thread-${b.thread}`);
+    // Some tell it with a name in it. Then it is not a question.
+    if (c.act === 'killed' && !c.who && v.year - b.root.year < 40 && ![...v.beliefs.values()].some((o) => o.version.claim.act === 'killed' && o.version.claim.who && o.version.claim.to?.person === c.to?.person)
+      && !w.events.some((e) => e.type === 'secret-out' && e.data['secret'] === 'murder' && standing(v, e) === 'known' && e.who.some((x) => x.role === 'other' && x.person === c.to?.person))) add(3.2, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.killer', { b: figure(v, c.to) }), `thread-${b.thread}`);
     if (c.act === 'left' && b.share > 0.04) add(c.marvel === 'sleeper' ? 2.8 : 1.8, { kind: 'belief', version: b.version.id }, () => d.say(c.marvel === 'sleeper' ? 'unsettled.sleeper' : 'unsettled.left', claimVars(v, c, b.root)), `thread-${b.thread}`);
   }
   for (const c of activeCustoms(v)) if (c.kind === 'religion' && c.keeper !== null) add(2.4, { kind: 'custom', custom: c.id }, () => d.say('unsettled.faith', { custom: customCalled(v, c, c.begun), keeper: mark(c.keeper!), keeperage: String(v.year - w.people[c.keeper!]!.born) }), `faith-${c.id}`);
@@ -175,7 +178,7 @@ function unsettled(v: Village, d: Draft, desk: Desk, speakers: Speakers): Line[]
   if (w.elder !== null && v.year - w.people[w.elder]!.born > 66) add(1.9, { kind: 'person', person: w.elder }, () => d.say('unsettled.elder', { elder: mark(w.elder!), elderage: String(v.year - w.people[w.elder!]!.born) }));
   for (const [id, c] of Object.entries(w.crafts)) {
     const alive = c.knowers.filter((k) => w.alive.includes(k));
-    if (alive.length === 1 && v.year - w.people[alive[0]!]!.born > 45) { add(2, { kind: 'person', person: alive[0]! }, () => d.say('unsettled.craft', { p: mark(alive[0]!), page: String(v.year - w.people[alive[0]!]!.born), craft: craftName(id) })); break; }
+    if (alive.length === 1 && alive[0] !== w.elder && v.year - w.people[alive[0]!]!.born > 45) { add(2, { kind: 'person', person: alive[0]! }, () => d.say('unsettled.craft', { p: mark(alive[0]!), page: String(v.year - w.people[alive[0]!]!.born), craft: craftName(id) })); break; }
   }
   // An open quarrel between two living people, if the reason for it is no secret.
   const sore = speakers((p) => p.grudges.some((g) => g.weight > 5 && w.alive.includes(g.against) && standing(v, w.events[g.event]!) === 'known'), 'sore');

@@ -130,7 +130,7 @@ export function describe(w: WorldState, e: TrueEvent): string {
     case 'murder': return `${n('killer')} killed ${n('victim')} at ${at}${d['hidden'] ? '. Nobody knew who had done it' : ''}.`;
     case 'feud': return `The ${d['a']} and ${d['b']} families were now openly at feud.`;
     case 'feud-end': {
-      const how = { gone: 'ended because one side was gone', marriage: `ended with the marriage of ${list(roles(e, 'spouse').map((x) => full(w, x)))}`, peacemaker: `was talked to an end by ${n('peacemaker')}`, weariness: 'faded because everyone was tired of it' }[String(d['how'])];
+      const how = { gone: 'ended because one side was gone', marriage: `ended for the sake of the marriage of ${list(roles(e, 'spouse').map((x) => full(w, x)))}`, peacemaker: `was talked to an end by ${n('peacemaker')}`, weariness: 'faded because everyone was tired of it' }[String(d['how'])];
       return `The ${d['a']}-${d['b']} feud ${how}, after ${span(Number(d['years']))} and ${dead === 0 ? 'no deaths' : dead === 1 ? 'one death' : `${num(dead)} deaths`}.`;
     }
     case 'war': return `The ${d['a']} and ${d['b']} families fought openly at ${at}. ${dead === 0 ? 'Somehow nobody died' : `${capital(people(dead))} died`}.`;

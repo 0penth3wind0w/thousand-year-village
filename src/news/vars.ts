@@ -27,6 +27,10 @@ export function craftWords(id: string | undefined): Vars {
     ...(['hunger', 'field'].includes(c.need) ? { less: 'less' } : {}), ...(EATEN.includes(c.id) || c.id === 'jars' ? { two: 'two' } : {}), ...(EATEN.includes(c.id) ? { face: 'face' } : {}),
   };
 }
+/** The words are for lines that speak of today: "{ahere} says". Nobody says anything once dead or gone. */
+const alive = (v: Village, id: Id): boolean => v.w.people[id]!.died === null && v.w.people[id]!.left === null;
+const here = (v: Village, f: Figure | null | undefined): string | undefined =>
+  f && (f.person !== undefined ? alive(v, f.person) : f.family !== undefined && v.adults.some((p) => p.family === f.family)) ? figure(v, f)! : undefined;
 export const people = (n: number): string => (n === 1 ? 'one person' : `${num(n)} people`);
 
 const SEASON = ['spring', 'summer', 'autumn', 'winter'];
@@ -49,13 +53,14 @@ export const when = (v: Village, e: { year: number; season: number }): string =>
 export function whenFrom(v: Village, from: TrueEvent, e: TrueEvent, again = false): string {
   const gap = e.year - from.year, years = Math.abs(gap);
   if (again && gap === 0) return e.season === from.season ? 'before that season was out' : `by ${SEASON[e.season]}`;
-  if (again && gap > 1 && years <= 20) return `${num(years)} years after that`;
+  if (again && gap > 1 && years <= 20 && e.id % 2 === 0) return `${num(years)} years after that`;
   if (gap === 0) return e.season === from.season ? `that same ${SEASON[e.season]}` : gap === 0 && e.season < from.season ? 'earlier that year' : `that ${SEASON[e.season]}`;
   if (years === 1) return gap > 0 ? `the next ${SEASON[e.season]}` : 'the year before';
   if (years <= 20) return `${num(years)} years ${gap > 0 ? 'later' : 'earlier'}`;
   return when(v, e);
 }
 export function longAgo(years: number): string {
+  if (years < 100) return 'before most of us were born';
   if (years < 140) return 'more than a hundred years ago';
   if (years < 190) return 'a hundred and fifty years ago or more';
   if (years < 280) return 'some two hundred years ago';
@@ -64,6 +69,7 @@ export function longAgo(years: number): string {
   return 'longer ago than anyone can count';
 }
 export function longSpan(years: number): string {
+  if (years < 100) return 'most of a hundred years';
   if (years < 140) return 'more than a hundred years';
   if (years < 190) return 'a hundred and fifty years';
   if (years < 280) return 'two hundred years';
@@ -113,7 +119,7 @@ export function claimVars(v: Village, c: Claim, root: TrueEvent): Vars {
   const n = c.count, w = v.w, thing = c.thing ?? '';
   const isNew = root.year >= v.from;
   return {
-    a: figure(v, c.who), b: figure(v, c.to), afam: famOf(v, c.who), bfam: famOf(v, c.to) === famOf(v, c.who) ? undefined : famOf(v, c.to),
+    a: figure(v, c.who), b: figure(v, c.to), ahere: here(v, c.who), bhere: here(v, c.to), afam: famOf(v, c.who), bfam: famOf(v, c.to) === famOf(v, c.who) ? undefined : famOf(v, c.to),
     ...pronouns(v, c.who, 'a'), ...pronouns(v, c.to, 'b'), ...place(v, c.place),
     ...(n === null ? {} : { n: num(n), people: people(n), others: n - 1 === 1 ? 'one other' : `${num(Math.max(1, n - 1))} others` }),
     when: isNew ? when(v, root) : undefined, year: isNew ? String(root.year) : undefined,
@@ -136,7 +142,15 @@ export function storyOf(v: Village, c: Claim): string {
 }
 
 export function moralVars(v: Village, m: Moral, name?: string): Vars {
-  return { ...place(v, m.place ?? null), food: m.food, act: m.kind === 'thing-feast' ? m.act : actOf(v, m, name), doit: m.act, fullact: actOf(v, m, name), ...(m.thing === undefined ? {} : { name: name ?? ruleName(v, m) }), fig: figure(v, m.figure), figfam: famOf(v, m.figure), ...pronouns(v, m.figure, 'fig') };
+  const t = m.thing === undefined ? undefined : v.w.things[m.thing]!, act = m.kind === 'thing-feast' ? m.act : actOf(v, m, name);
+  return {
+    ...place(v, m.place ?? null), food: m.food, act,
+    // "Take off their own hat to it: it is the rule now" leaves a reader asking whose.
+    plainact: /\bthe(y|ir)\b/.test(act ?? '') ? undefined : act,
+    // It can only be carried round while there is something to carry.
+    carried: t && t.hidden === null && t.place === null && ['held', 'common'].includes(t.state) ? 'carried' : undefined,
+    doit: m.act, fullact: actOf(v, m, name), ...(m.thing === undefined ? {} : { name: name ?? ruleName(v, m) }), fig: figure(v, m.figure), figfam: famOf(v, m.figure), ...pronouns(v, m.figure, 'fig'),
+  };
 }
 /** An object's usual name at the moment. */
 export const thingCalled = (v: Village, thing: Id): string => {
@@ -150,7 +164,7 @@ export const thingCalled = (v: Village, thing: Id): string => {
  */
 function actOf(v: Village, m: Moral, name = ruleName(v, m)): string | undefined {
   // Here "it" is the hole, the blowing, or the village itself.
-  if (m.thing === undefined || /\banything\b|\bhole without\b|\bpeople it\b/.test(m.act ?? '')) return m.act;
+  if (m.thing === undefined || /\banything\b|\bhole without\b|\bpeople it\b|\buntil it hurts\b|\bwhere it stands\b/.test(m.act ?? '')) return m.act;
   return m.act?.replace(/\b(it|them|him)\b/, `the ${name}`);
 }
 function ruleName(v: Village, m: Moral): string | undefined {
@@ -210,6 +224,7 @@ export function eventVars(v: Village, e: TrueEvent, from?: TrueEvent, again = fa
     if (e.type === 'secret-out' && r === 'father') continue;
     const role = r === 'side-a' ? 'sidea' : r === 'side-b' ? 'sideb' : r.replace(/\W/g, '');
     out[role] = mark(ids[0]!);
+    out[`${role}here`] = here(v, { person: ids[0]! });
     Object.assign(out, pronouns(v, { person: ids[0]! }, role));
     if (r === 'spouse' && ids[1] !== undefined) out['spouses'] = `${mark(ids[0]!)} and ${mark(ids[1])}`;
   }

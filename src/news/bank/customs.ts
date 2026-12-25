@@ -160,7 +160,7 @@ export const CUSTOMS: Bank = {
    `A certain name was heard on the lane last week. The person who called it says they were calling a dog. There is no such dog.`],
   'rule.shun-act.head': [
     `From now on, nobody may {act}`,
-    `{act}? Not here, and not any more`,
+    `{plainact}? Not here, and not any more`,
     `It is against the law to {act}`,
    `No one may {act}`, `It is forbidden to {act}. Here is why`],
   'rule.shun-act.keep': [`No one may {act}. Visitors are told before they are offered a seat.`, `To {act} is not done here. Asked what would happen, people tell you to go ahead, and move back.`, `Children are taught not to {act} before they are taught to swim.`, `So no one may {act}. It costs nothing to obey, which may be why it has lasted.`, `No one may {act}, and no one does, except by accident, and then they go very white and tell nobody, and by evening it is known.`, `Ask why no one may {act}, and you will be told that no one does. It is felt to be an answer.`, `No one may {act}. It has come up at two weddings, and both of them went on regardless.`, `Nobody here will {act}, not even by themselves, not even to see.`],
@@ -179,12 +179,12 @@ export const CUSTOMS: Bank = {
     `The rule was {champion}'s idea, and passed {when} because the fire was going out. It is known as {custom}.`,
    
     `It was made a rule {when}, on a wet evening, by people who wanted to go home. {champion} had brought it up. It is called {custom}.`,
-    `{champion} asked for {custom} {when}, and got it, and has since been heard to say it was meant to be simpler.`,
+    `{champion} asked for {custom} {when}, and got it, and was heard to say afterwards that it was meant to be simpler.`,
     
     `{when} {champion} stood up at the meeting and said it ought to be a rule, and by the end of the evening it was. {custom} dates from that night.`,
     `It had been a habit for years. {when} {champion} asked why it was only a habit, and nobody had an answer ready. So now there is {custom}.`,
     `{custom} was agreed {when}, after {champion} had asked for it at every meeting for longer than people could stand.`,
-    `The village made it a rule {when}, at the urging of {champion}, who has kept it ever since with great attention to whether others do.`,
+    `The village made it a rule {when}, at the urging of {champion}, who kept it from then on with great attention to whether others did.`,
   ],
   'rule.begins-feast': [
     `{champion} wanted a day for it, and somebody else wanted a reason to open the barrel. They met {when}, and it became {custom}.`,
@@ -251,15 +251,15 @@ export const CUSTOMS: Bank = {
   'faith.schism.head': [
     `The word that split a bench`,
     `Same faith, two doors`,
-    `Two camps, one faith, and a broken bench`, `Believers divide: {sidea} on one side, {sideb} on the other`, `{sidea} and {sideb} cannot both be right, they agree`],
+    `Two camps, one faith, and a broken bench`, `Believers divide: {sidea} on one side, {sideb} on the other`, `{sideahere} and {sidebhere} cannot both be right, they agree`],
   // When these pages have already told of one split in the same faith
-  'faith.schism-again.head': [`The benches have been moved again`, `{custom} divides once more, and has run out of doors`, `{sidea} says left, {sideb} says right, and the roof belongs to nobody`, `This time it is {sidea} and {sideb}`, `Another split, about as wide as the last`],
+  'faith.schism-again.head': [`The benches have been moved again`, `{custom} divides once more, and has run out of doors`, `{sideahere} says left, {sidebhere} says right, and the roof belongs to nobody`, `This time it is {sidea} and {sideb}`, `Another split, about as wide as the last`],
   'faith.schism-again': [
     `{custom} has divided before, and people thought they had got it out of the way. {when} {sidea} and {sideb} found a word that nobody had fought over yet.`,
     `The last quarrel was hardly swept up. {when} {sidea} began the story and {sideb} finished it, differently, over the top of {sidea}. {custom} has two sets of benches again, and one of them is borrowed.`,
-    `{sidea} leads one side now, and {sideb} the other. {custom} has been here before, and the old chalk line was still on the floor. It only had to be gone over.`],
-  'faith.schism': [`Two people now lead {custom}, which is one more than the benches allow. {sidea} speaks first and {sideb} speaks louder. {when} they stopped pretending that this was an arrangement.`, 
-    `{custom} has split. {sidea} tells the story one way and {sideb} tells it another, and the difference is about as wide as a finger. People have stopped lending each other ladders over it.`,
+    `{sideahere} leads one side now, and {sidebhere} the other. {custom} has been here before, and the old chalk line was still on the floor. It only had to be gone over.`],
+  'faith.schism': [`Two people now lead {custom}, which is one more than the benches allow. {sideahere} speaks first and {sidebhere} speaks louder. {when} they stopped pretending that this was an arrangement.`, 
+    `{custom} has split. {sidea} told the story one way and {sideb} told it another, and the difference is about as wide as a finger. People have stopped lending each other ladders over it.`,
     `{when} {sidea} and {sideb} fell out over how the story goes, in the middle of telling it. Those behind {sidea} now sit to the left, and those behind {sideb} to the right. The bench was nobody's fault.`,
   ],
   'faith.schism.more': [`Children have been moved from one side to the other in the middle of a song.`, `It was put to a vote. Each side held its own, and each side won.`, `Married couples have been seen parting at the door and meeting again at the gate, not speaking until the hill.`, 
@@ -272,5 +272,5 @@ export const CUSTOMS: Bank = {
     `It was {custom}, and everyone was there. {killer} got up as if to pass a dish, and killed {victim}. For a moment people thought it was part of it.`,
     `{killer} killed {victim} {when}, during {custom}, before the whole village and after the pie. The speech had been about forgiveness.`,
   ],
-  'feast-blood.more': [`Nobody knew whether to finish. In the end somebody covered the food, and that was the finish.`, `The children had been told to watch closely, as it was their first.`, `The feast has been held each year since. That bench is brought out with the others, and it fills last.`, `The food was not thrown away. People have admitted this to each other in private.`],
+  'feast-blood.more': [`Nobody knew whether to finish. In the end somebody covered the food, and that was the finish.`, `The children had been told to watch closely, as it was their first.`, `The feast has been held {each} year since. That bench is brought out with the others, and it fills last.`, `The food was not thrown away. People have admitted this to each other in private.`],
 };
