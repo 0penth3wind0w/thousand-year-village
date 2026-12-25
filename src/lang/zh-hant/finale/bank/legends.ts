@@ -197,10 +197,10 @@ export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
     `兩件事剛好挨得很近。{y}年，{t}看出它跟{blow}有關係。沒有關係。`,
     `{y}年，{t}想起它跟{blow}差不多是同時來的。從此這兩件事就不分開講了。`,
   ],
-  'step.merge.mate': [`{y}年，{t}把它跟{mate}湊在一起。兩樣都沒有人知道是什麼，就當它們是親戚。`],
+  'step.merge.mate': [`{y}年，{t}把它跟「{mate}」湊在一起。兩樣都沒有人知道是什麼，就當它們是親戚。`],
   'step.merge.thing': [
-    `{y}年，{t}需要一個理由，剛好有{name}在，它也從來沒有解釋過自己。`,
-    `{t}記得，{name}差不多就是那時候冒出來的。{y}年，兩件事成了一個故事。`,
+    `{y}年，{t}需要一個理由，剛好有「{name}」在，它也從來沒有解釋過自己。`,
+    `{t}記得，「{name}」差不多就是那時候冒出來的。{y}年，兩件事成了一個故事。`,
   ],
   'step.merge.crime': [
     `災禍要是有人活該，就好受一點。{y}年，{t}把{who}牽了進來。{who}做的完全是另一回事。{?disaster}`,
@@ -389,7 +389,7 @@ export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
 
 /** What everybody did, in the past: after 有四十年的時間， and 從322年起，. Holes: place, food, fam, x, act, name, harvest. */
 export const RULES: Readonly<Record<string, string>> = {
-  'shun-place': '沒有人踏進{place}',
+  'shun-place': '沒有人到{place}去',
   'shun-water': '沒有人把船划到{place}',
   'shun-food': '照理誰都不可以吃{food}',
   'shun-family': '照理誰都不可以跟{fam}家結親',

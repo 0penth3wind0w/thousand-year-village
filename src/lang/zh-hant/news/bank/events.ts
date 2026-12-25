@@ -93,7 +93,7 @@ export const EVENTS: Bank = {
   ],
   'ev.exile': [
     `{when}，{elder}叫{guilty}走，{guilty}就走了。船早就先繞過來等著。`,
-    `{when}，{elder}把{guilty}做的事念了一遍，罪名是{crime}。念的時候，有人在旁邊拉著船。`,
+    `{when}，{elder}把{guilty}做的事唸了一遍，罪名是{crime}。唸的時候，有人在旁邊拉著船。`,
     `{when}，{elder}以{crime}的罪名，讓{guilty}搭傍晚的潮水離開了島。`,
     `{when}，{elder}以{crime}的罪名送了{guilty}一條船，沒有問{他 guilty}喜不喜歡。`,
     `{when}，{elder}給了{guilty}一條麵包，手往海上一指。罪名是{crime}。`,
@@ -116,7 +116,7 @@ export const EVENTS: Bank = {
   ],
   'ev.fine': [
     `{when}，{elder}叫{guilty}賠，說了個數目，屋裡響起一陣聲音。`,
-    `{when}，{guilty}賠了。{elder}一樣一樣點收，點得很慢，還念出聲來。`,
+    `{when}，{guilty}賠了。{elder}一樣一樣點收，點得很慢，還唸出聲來。`,
     `{when}，{elder}叫{guilty}拿糧食來賠，大家都覺得太便宜了。`,
     `{when}，{elder}定了要罰多少，{guilty}一籃一籃賠清。`,
   ],
@@ -561,7 +561,7 @@ export const EVENTS: Bank = {
     `這樁麻煩，年紀還要更大。`,
     `平常有在留意的人，一點也不意外。`,
     `要弄懂這件事，得往回走幾步。`,
-    `這兩個人之間，是有舊帳的。{?them}`,
+    `兩邊之間，是有舊帳的。{?them}`,
     `這口氣，已經悶了一陣子。`,
     `照鄰居的算法，要從更早算起。`,
   ],

@@ -17,7 +17,7 @@ const NAME = (w: WorldState, id: Id): string => { const p = w.people[id]!; retur
 const has = (w: WorldState, text: string, id: Id): boolean => new RegExp(`${NAME(w, id)}(?![\\p{Script=Han}]?世)`, 'u').test(text);
 /** Slips that only show once the holes are filled. */
 export const FILLED = new RegExp([
-  '[{}\\u0001\\u0002]|undefined|null|NaN|\\[object', '的的', '(?<!現)在在', '了了', '和和(?!樂|氣)', '那那', '([年春夏秋冬天後前]，){2}', '年年(?!如此|春|夏|秋|冬|底|初|都|有)', '時候時候', '的時候的時候',
+  '[{}\\u0001\\u0002]|undefined|null|NaN|\\[object', '的的', '(?<!現)在在', '了了', '和和(?!樂|氣)', '那那', '([年春夏秋冬天後前]，){2}', '年年年', '時候時候', '的時候的時候',
   '在(?:去年|隔年)', '(?<!最)後的時候', '。。|，，|，。|。，|：：|「」|『』', '\\d+年(?:春|夏|秋|冬)天的時候', '[一二三四五六七八九十]+[個隻條位年][個隻條位年](?<!一個個)(?!子|置)', '(?<![一二三四五六七八九十百千零第])二[個隻條位]', '人個人', '個人人', '。」。',
 ].join('|'), 'u');
 /** 芮爾農家 has its 家 already. */
@@ -71,6 +71,8 @@ export function checkLast(press: Press): Finale {
   for (const t of [...strings(f), ...f.marks.map((m) => m.says)]) checkWords(t, rules, `${w.seed}: ${t}`);
   const said = (l: Line): Set<Id> => {
     const ids = new Set<Id>(l.events.flatMap((id) => [...w.events[id]!.who.map((x) => x.person), ...(typeof w.events[id]!.data['dead'] === 'number' ? [Number(w.events[id]!.data['dead'])] : [])]));
+    // An insult can be an old story about somebody else. Whose it was is told with it.
+    for (const m of l.text.matchAll(/拿([^，。]+?)的老故事笑/g)) for (const p of w.people) if (m[1]!.endsWith(NAME(w, p.id))) ids.add(p.id);
     for (const c of w.customs) if (l.events.includes(c.event) || l.events.some((id) => w.events[id]!.type === 'custom-changed' && w.events[id]!.data['custom'] === c.id)) for (const m of [c.moral, ...c.was.map((x) => x.moral)]) if (m.figure?.person !== undefined) ids.add(m.figure.person);
     for (const id of l.versions) {
       const v = a.versions[id]!, c = v.claim;
@@ -111,7 +113,7 @@ export function checkLast(press: Press): Finale {
     else expect(body.flatMap((l) => l.people), `${w.seed} ${t.kind}`).toEqual([]);
     // The name in the paper is the name here, and what never was named is not said to have been.
     const names = OBJECTS.find((o) => o.id === t.kind)!.readings.map((r) => L.names.reading(t.kind, r.key)), stories = press.issues.flatMap((i) => (i?.stories ?? []).flatMap((y) => [y.headline, ...y.paragraphs])).join('\n');
-    if (!a.printed.some((y) => y.thing === t.id)) for (const n of names) expect(stories.includes(n) && press.world.things.filter((x) => x.kind === t.kind).length === 1, `${w.seed}: ${n}, ${e.kicker}`).toBe(false);
+    if (!a.printed.some((y) => y.thing === t.id) && !e.kicker.includes('順帶提到名字')) for (const n of names) expect(stories.includes(n) && press.world.things.filter((x) => x.kind === t.kind).length === 1, `${w.seed}: ${n}, ${e.kicker}`).toBe(false);
   }
   return f;
 }

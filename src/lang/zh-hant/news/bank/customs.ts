@@ -174,7 +174,7 @@ export const CUSTOMS: Bank = {
     `{when}，開會該談的都談完了，{champion}等的就是這一刻。從此就有了{custom}。`,
     `也不是有人反對。{when}，{champion}看著一屋子的人問了三遍，問到第三遍，就有了{custom}。`,
     `{champion}一個人做了一年。{when}，乾脆請鄰居一起做，比解釋來得省事。這就是{custom}。`,
-    `{when}，大家表決要不要有{custom}，數票的是{champion}。通過了。`,
+    `{when}投了票，數票的是{champion}。{custom}就這樣過關了。`,
     `{when}，{champion}帶了一長串提議來開會。最短的一條就是{custom}。`,
     `主意是{champion}出的，{when}就通過了，因為爐火快滅了。大家叫它{custom}。`,
 
@@ -192,7 +192,7 @@ export const CUSTOMS: Bank = {
     `{when}，{champion}挨家挨戶去問能帶什麼菜，問到最後才不好意思地說是要做什麼。於是就有了{custom}。`,
 
     `{when}，{champion}說：「那就每年都辦吧。」一直到表決，都沒有人想出反對的理由。這就是{custom}。`,
-    `{when}，天很冷，{champion}在巷子裡擺了一張桌子，一個人坐下來。天黑以前來了四十個人，隔年就有了{custom}。`,
+    `{when}，天很冷，{champion}在巷子裡擺了一張桌子，一個人坐下來。天黑以前來了四十個人，從此年年都過{custom}。`,
     `這一天本來是各家過各家的。{when}，{champion}問，怎麼不一起過，長凳就歸{他 champion}負責了。{custom}從此開始。`,
   ],
   'rule.changed-law': [

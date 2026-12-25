@@ -53,7 +53,7 @@ export const VOICES: Bank = {
 
     `兩家中間那條小路長滿了草。有人帶著鐮刀去看過，看一看，又回家了。`,
     `村子又回去做事了。只是一有門關上，大家就抬頭。`,
-    `每年到了那一天，{bfam}家那邊不開窗板。{afam}家那邊前一天就關了。`,
+    `每年到了那一天，{bfam}家那邊整天關著窗板。{afam}家那邊前一天就關了。`,
     `沒有人要求大家忘掉這件事，也沒有人說自己願意。`,
     `兩家現在都有孩子，年紀一樣大。大人交代過不可以做朋友，兩個孩子都認得對方怎麼敲門。`,
   ],
@@ -315,7 +315,7 @@ export const VOICES: Bank = {
     `{oldyear}年，本報請各位留意這件事。留意的人，現在有得看了。`,
   ],
   'link.families': [
-    `{oldyear}年，{linkfam}家上過最上面那一條：『{oldhead}』。他們家有人把那一頁摺好，收在靴子裡。`,
+    `{oldyear}年，{linkfam}家排在最上面：『{oldhead}』。他們家有人把那一頁摺好，收在靴子裡。`,
     `請看{oldyear}年的{linkfam}家：『{oldhead}』。他們已經拜託本報不要再提了。`,
     `{linkfam}家的人，村裡誰也忘不了。{oldyear}年就有過『{oldhead}』。`,
     `{linkfam}家在{oldyear}年就上過本報：『{oldhead}』。村裡還有別家，只是比較安靜。`,
@@ -325,7 +325,7 @@ export const VOICES: Bank = {
     `每隔一百年左右，這一頁總會輪到{linkfam}家。上一次是{oldyear}年：『{oldhead}』。`,
 
     `{linkfam}家上一次登上這一頁，是{oldyear}年的『{oldhead}』。那一頁他們還留著。`,
-    `{linkfam}家以前來過這裡：『{oldhead}』，{oldyear}年。`,
+    `{linkfam}家以前也上過這一頁：『{oldhead}』，{oldyear}年。`,
 
     `{linkfam}這個姓，這一頁不陌生。{oldyear}年，它就排在『{oldhead}』底下。`,
     `老讀者應該記得{linkfam}家，就在{oldyear}年那一期的『{oldhead}』。`,
@@ -347,7 +347,7 @@ export const VOICES: Bank = {
     `敲錯了門，聽到的就是{ra}。`,
 
     `有幾家火邊不是這樣講的。那裡說是{ra}，而且不接受討論。`,
-    `{rage}歲的{r}講的時候，這一段歸{ra}。誰停下腳步，{他 r}就講給誰聽。`,
+    `{rage}歲的{r}來講的話，主角是{ra}。誰停下腳步，{他 r}就講給誰聽。`,
     `不是每一家都說{a}。有幾家說{ra}。就本報所知，已經有兩頓晚飯因此提早結束。`,
   ],
   'rival.swap': [
@@ -382,8 +382,8 @@ export const VOICES: Bank = {
     `有人說是{rpeople}個。數字要看是哪一家，多少也看是什麼時候問的。`,
   ],
   'rival.act': [
-    `不是家家都這麼講。{rage}歲的{r}說，是{rstory}，而且說了很久。`,
-    `還有一些人說，{rstory}。他們人數比較少，而且很得意。`,
+    `不是家家都這麼講。{rage}歲的{r}說了很久，大意是{rstory}。`,
+    `還有一些人說，{rstory}。這麼說的人不多，而且個個都很得意。`,
     `往前走兩家，你會聽到{rstory}。走三家，人家會叫你別聽前面那家的。`,
     `{rage}歲的{r}學到的是另一套：{rstory}。`,
 

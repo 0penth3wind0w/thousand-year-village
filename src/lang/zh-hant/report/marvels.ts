@@ -23,7 +23,7 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'seals': return n <= 1 ? `${a}在${at}披上海豹皮，游走了` : `${a}和${others}在${at}披上海豹皮，游走了`;
     case 'sea-wedding': return n <= 1 ? `${a}在${at}走下水去，跟海成了親` : `${a}在${at}走下水去，跟海成了親，${others}去當賓客`;
     case 'pale-guest': return `一個臉色蒼白的客人挨家挨戶敲門，${they}開了門，讓${sick}進了屋`;
-    case 'whispering-well': return `泉水裡有什麼東西低聲念名字，念到的${they}都死於${sick}`;
+    case 'whispering-well': return `泉水裡有什麼東西低聲唸名字，唸到的${they}都死於${sick}`;
     case 'counted': return `有一夜，外面有個聲音在數房子，數過的房子裡，${they}死於${sick}`;
     case 'moths': return `灰蛾從地裡飛出來，停在${they}身上，那些人都死於${sick}`;
     case 'dream': return `全村作了同一個夢，到了早上，${sick}已經帶走${they}`;
@@ -47,7 +47,7 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'stone-grew': return `${a}死的那一夜，${at}從地裡長了出來`;
     case 'stone-turns': return `${at}就是${a}，每年轉一次身，面向大海`;
     case 'giants': return `那時候${a}和${b}都是巨人，在${at}打了一架，打死了${they}`;
-    case 'spell': return `一個陌生人唱歌迷住了${a}，害得${a}把${c.to ? b : '家和親事'}都忘了`;
+    case 'spell': return `${a}聽一個陌生人唱歌，聽得著了迷，把${c.to ? b : '家和親事'}都忘了`;
     case 'crow': return `${a}趕走了${b}，${b}變成一隻烏鴉飛走了`;
     case 'would-not-die': return c.act === 'martyred' ? `${b}三次要處死${a}，${a}三次都原諒了` : `${a}把${b}處死了三次，才算數`;
     case 'sleeper': return `${a}睡在海底，等村子需要的時候就會回來`;

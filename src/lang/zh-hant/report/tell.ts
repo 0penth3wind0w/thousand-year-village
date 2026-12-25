@@ -165,7 +165,7 @@ const bySea = (w: WorldState, m: Moral, kinds: readonly string[]): boolean => ki
 export function rule(w: WorldState, m: Moral, of: { kind: string; reading: string } | null = null): string {
   const f = (): string => who(w, m.figure!), place = (): string => placeOf(w, m.place!);
   switch (m.kind) {
-    case 'shun-place': return bySea(w, m, ['cove', 'reef']) ? `誰都不可以把船划到${place()}` : `誰都不可以踏進${place()}`;
+    case 'shun-place': return bySea(w, m, ['cove', 'reef']) ? `誰都不可以把船划到${place()}` : `誰都不可以到${place()}去`;
     case 'shun-food': return `誰都不可以吃${names.food(m.food!)}`;
     case 'shun-family': return `誰都不可以跟${f()}結親`;
     case 'bar-from-rule': return `${f()}的人永遠不可以當頭人`;

@@ -289,7 +289,7 @@ export const THING_LINES: Readonly<Record<string, readonly string[]>> = {
   // What follows happened when it was gone.
   'end.after': [
     `事情還沒有完。其餘的，{over}以後才開始。`,
-    `下一件事發生的時候，它已經不在{over}了。`,
+    `它不在了{over}以後，才輪到下一件事。`,
     `大家跟它還沒有完，不過先過了{over}。`,
   ],
   'end.outlived': [
