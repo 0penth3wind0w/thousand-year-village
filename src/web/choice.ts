@@ -1,18 +1,23 @@
 /** What the player leaves behind: the form under each issue, and the note that replaces it afterward. */
+import { OBJECTS } from '../art/objects.ts';
 import { objectKind, type ObjectKind } from '../engine/objects.ts';
 import { hint as about, spot, type Choice } from '../news/offer.ts';
 import { YEARS_PER_ISSUE } from '../news/press.ts';
 import type { Game } from '../save/game.ts';
+import { cutOf } from './cut.ts';
 import { leftMarks, mapOf } from './map.ts';
 import { el } from './paper.ts';
 
 const upper = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const named = (o: ObjectKind | undefined): string => (o?.name ?? 'something').replace("'", '\u2019');
 
-function option(group: string, value: string, name: string, hint: string, checked = false): HTMLElement {
+function option(group: string, value: string, name: string, hint: string, checked = false, picture: Node | null = null): HTMLElement {
   const input = el('input', { type: 'radio', name: group, value, ...(checked ? { checked: '' } : {}) });
-  return el('label', { class: 'option' }, input, el('span', { class: 'what' }, name), el('span', { class: 'hint' }, hint));
+  return el('label', { class: picture ? 'option pictured' : 'option' }, input, el('span', { class: 'what' }, name), el('span', { class: 'hint' }, hint), picture);
 }
+
+/** What it truly looks like. Only for the player. */
+export const likeness = (kind: string): SVGSVGElement | null => { const c = OBJECTS[kind]; return c ? cutOf(c, 120, 120, 'cut thing') : null; };
 
 /** The form. `choose` is called once, with the object and place, or with null for nothing. */
 function form(game: Game, n: number, choose: (c: Choice) => void): HTMLElement {
@@ -22,7 +27,7 @@ function form(game: Game, n: number, choose: (c: Choice) => void): HTMLElement {
   const missing = el('p', { class: 'missing', role: 'alert' });
   const f = el('form', { class: 'choice', novalidate: '' },
     el('div', { class: 'groups' },
-      el('fieldset', { class: 'things' }, el('legend', {}, 'What will you leave?'), ...objects.map((o) => option('object', o.id, upper(named(o)), about(o)))),
+      el('fieldset', { class: 'things' }, el('legend', {}, 'What will you leave?'), ...objects.map((o) => option('object', o.id, upper(named(o)), about(o), false, likeness(o.id)))),
       svg,
       el('fieldset', { class: 'places' }, el('legend', {}, 'Where?'), ...places.map((p, i) => option('place', String(p.id), p.name, `${lies[p.id]}. ${spot(p)}`, i === 0)))),
     missing,
@@ -89,7 +94,7 @@ export function choicePanel(game: Game, n: number, choose: (c: Choice) => void, 
     b.addEventListener('click', () => take(cs));
     return el('li', {}, el('p', {}, `You have also left ${what(game, cs[n - 1]!)} here, and read as far as year ${Math.min((cs.length + 1) * YEARS_PER_ISSUE, 1000)}.`), b);
   });
-  const again = el('button', { type: 'button', class: 'plain' }, 'Choose again from here'), box = section('What you left here',
+  const again = el('button', { type: 'button', class: 'plain' }, 'Choose again from here'), mine = game.choices[n - 1] ?? null, box = section('What you left here', mine && likeness(mine.object),
     el('p', { class: 'intro' }, `After reading this number you left ${what(game, game.choices[n - 1]!)}.`),
     el('div', { class: 'buttons' }, again), others.length > 0 && el('ul', { class: 'others' }, ...others), soFar(game, n));
   again.addEventListener('click', () => {

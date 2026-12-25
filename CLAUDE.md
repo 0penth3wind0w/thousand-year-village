@@ -8,20 +8,18 @@ history is shown beside the villagers' version.
 
 ## Current stage
 **Stages 1 (text simulation), 2 (memory and distortion), 3 (the newspaper), 4 (the object the player
-leaves) and 5a (saving, the map and the finale) are done.** Engine 0.11.0. A static page prints ten issues, takes nine
-choices on a map of the island, saves itself in the browser, and ends with "Corrections": the true history beside the
-villagers' version.
+leaves), 5a (saving, the map and the finale) and 5b (publishing, art and sound) are done.** Engine 0.11.0. A static page
+prints ten issues, takes nine choices on a map of the island, saves itself in the browser, and ends with "Corrections":
+the true history beside the villagers' version. Every push to main that passes the checks goes online with GitHub Pages.
 
-**Stage 5b is under way, in two parts.** Part 1, publishing, is ready: every push to main that passes the checks goes online
-with GitHub Pages. Part 2, art and sound, is described in ROADMAP.md. Do not start it until the owner has tried the game on a
-phone and says so. Do not build the real-day timer until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
+**Next is the real-day timer.** It is described in ROADMAP.md. Do not build it until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
 known problems and DECISIONS.md for why things are as they are.
 
 ## Rules
 - TypeScript strict, Node 22.18+ (runs `.ts` directly), Vitest. No runtime dependencies.
 - The finished game runs entirely in the browser on static hosting: no backend,
   API keys or AI calls at runtime.
-- `src/engine`, `src/report`, `src/news`, `src/island`, `src/finale` and `src/save` are pure: no DOM, files, network or clock.
+- `src/engine`, `src/report`, `src/news`, `src/island`, `src/finale`, `src/art` and `src/save` are pure: no DOM, files, network or clock.
   (`src/save` is handed its storage and the time.)
 - One seeded generator, stored in the state (`src/engine/rng.ts`). Never `Math.random`.
 - In the engine use only `+ - * /`, `Math.floor/round/min/max/abs/sqrt/imul`.
@@ -43,6 +41,10 @@ known problems and DECISIONS.md for why things are as they are.
   `lore`. What villagers do with it follows from its properties in `objects.ts` and from who found it.
 - The village never hears what an object is. No line outside `src/news/bank/objects/hints.ts` (which
   only the player sees) may use its modern name. `tests/check-paper.ts` holds the forbidden words.
+- Pictures keep the same secret as words. What an object looks like (`src/art/objects.ts`) is shown only where the player
+  chooses and in the finale. A block in the paper follows the sort of story and never depends on which object it is about.
+- A picture is ornament: whatever it shows is also said in words, and it is hidden from screen readers.
+- Sound is off until the reader asks, and off again on the next visit. Nothing may be known only by hearing it.
 - What was left in a century is chosen only after its issue is printed, so nothing beyond the next
   open choice may be printed ahead. An issue once printed never changes.
 - The finale is the one place that tells the truth. Every line has a kind: `true` (cites true events, and names only
@@ -50,7 +52,7 @@ known problems and DECISIONS.md for why things are as they are.
   name and no year). `tests/check-finale.ts` holds it to that. Nothing of it may show before the last issue is printed.
 - The finale reads beliefs from `archive.versions`, never from `w.versions`, which drops old ones.
 - The island's shape comes from the seed with its own small generator, outside the engine. Before the finale the map
-  shows place names and what the player left, and nothing else.
+  shows place names and what the player left, and nothing else but ornament (trees, waves, north).
 - A save keeps every printed issue word for word. A saved issue is never printed again from the recipe. Opening a link
   never changes a save. A save that cannot be used is explained, never thrown away without asking.
 - The page makes no request to anywhere. The build writes a rule into it (`rules` in `vite.config.ts`) with which the browser
@@ -95,6 +97,8 @@ known problems and DECISIONS.md for why things are as they are.
   {stone}` (not tall things), `{flour} {coat} {cupboard} {nest} {basket} {bucket}` (small things), `{it}` (still
   there), `{home}` (was taken home), `{wife} {husband} {inlaw} {children} {son} {granddaughter}` (the speaker has one). `facts.ts` there also holds `quote.later.*`, for people
   who were not present.
+- `src/art/`: the woodcuts as data. `cut.ts` (the eight tools: ink, cut away, lines), `objects.ts` (the 28 objects, 120 by 120),
+  `blocks.ts` (the blocks of the village press, 200 by 120, and which story gets which).
 - `src/island/`: `shape.ts` (coast and positions from the seed, words for where a place lies), `draw.ts` (the map as
   plain shapes, used by the choice and the finale).
 - `src/finale/`: the finale. `index.ts` (start here: `finaleOf`, which sections there are), `pen.ts` (picks a line, puts in
@@ -107,13 +111,14 @@ known problems and DECISIONS.md for why things are as they are.
 - `src/save/`: `game.ts` (choices and issues; keeps the state after each issue so that a choice can be changed),
   `pages.ts` (what is kept of each issue), `shelf.ts` (all villages in localStorage, damaged, old and full ones included).
 - `src/web/`: the page. `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
-  `paper.ts` (HTML), `finale.ts` (HTML of the finale), `shelf.ts` ("Your villages" and notices), `style.css` (one look per
+  `cut.ts` (a woodcut as SVG), `sound.ts` (everything that can be heard, made from noise and sine waves), `paper.ts` (HTML), `finale.ts` (HTML of the finale), `shelf.ts` ("Your villages" and notices), `style.css` (one look per
   voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/cli/`: thin wrappers.
 - `docs/`: plans.
 - `.github/workflows/check.yml`: type check, tests and build on every pull request. On main it then publishes `dist`.
 
-To add an object: one entry in `objects.ts`, one in `bank/objects/`, one hint, one in `src/finale/bank/objects.ts`, and its
+To add an object: one entry in `objects.ts`, one in `bank/objects/`, one hint, one in `src/finale/bank/objects.ts`, a woodcut in
+`src/art/objects.ts`, and its
 forbidden words in `tests/check-paper.ts`. The tests say what is missing. Then run `npm run objects`.
 
 To add an event type: `types.ts`, `emit` it in a system with its people and causes,

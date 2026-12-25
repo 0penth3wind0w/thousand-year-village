@@ -11,10 +11,11 @@ import { choicePanel, closing } from './choice.ts';
 import { layFinale } from './finale.ts';
 import { blankSheet, layPaper, waitingSheet } from './paper.ts';
 import { layShelf, note, unnote } from './shelf.ts';
+import { setDown, Sound, type Mood } from './sound.ts';
 
 const DEFAULT_SEED = 33006;
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
-const sheet = $('paper'), previous = $<HTMLButtonElement>('previous'), next = $<HTMLButtonElement>('next'), where = $('where');
+const sheet = $('paper'), previous = $<HTMLButtonElement>('previous'), next = $<HTMLButtonElement>('next'), where = $('where'), sound = new Sound();
 
 // ---------- the address ----------
 
@@ -182,12 +183,14 @@ function within(n: number): number {
 function show(n: number, moved: boolean): void {
   shown = n = within(n);
   const last = n === FINALE, year = Math.min(n, game.end) * YEARS_PER_ISSUE, page = last ? null : game.page(n), issue = page?.issue ?? null, finale = last ? game.finale : null;
-  document.body.dataset['voice'] = last ? 'truth' : issue?.paper.voice ?? 'plain';
+  const mood: Mood = last ? 'truth' : issue?.paper.voice ?? 'plain';
+  document.body.dataset['voice'] = mood;
+  sound.follow(mood);
   const toEnd = (): void => turnTo(FINALE);
   sheet.replaceChildren(...(finale ? layFinale(finale, game) : issue ? layPaper(issue, game.seed, choicePanel(game, n, (c) => choose(n, c), toEnd, (cs) => choose(n, cs[n - 1]!, cs))) : page ? blankSheet(year, closing(game, toEnd)) : waitingSheet(year)));
   sheet.setAttribute('aria-busy', String(!page && !finale));
   document.title = finale ? `Corrections: ${game.book.village}` : issue ? `${issue.paper.name}, year ${year}` : `Year ${year}`;
-  where.textContent = last ? 'The last page' : `Century ${n} of ${ISSUES}`;
+  where.textContent = last ? 'The last page' : `Century ${n}\u00a0of\u00a0${ISSUES}`;
   previous.disabled = n === 1;
   next.disabled = last || !page || (n >= game.end && !game.finale) || (game.frozen && n >= game.printed && !game.finale);
   label(previous, 'Previous', n === 1 ? '' : last ? `: year ${year}` : `: year ${year - YEARS_PER_ISSUE}`);
@@ -201,6 +204,7 @@ function show(n: number, moved: boolean): void {
 function turnTo(n: number): void {
   mark(n, true);
   show(n, true);
+  sound.play('turn');
   if (kept) shelf.turnTo(game.book.id, shown, now());
 }
 function turn(by: number): void {
@@ -217,6 +221,7 @@ function turn(by: number): void {
 /** `whole` is a road that was taken before, with everything that was left on it. */
 function choose(n: number, c: Choice, whole = [...game.choices.slice(0, n - 1), c]): void {
   game.play(whole);
+  sound.play(c ? setDown(game.book.places.find((p) => p.id === c.place)?.kind) : 'turn');
   unnote('stuck');
   if (!kept && !shelf.blocked) { kept = true; unnote('visit'); }
   mark(n + 1, true);
@@ -225,6 +230,10 @@ function choose(n: number, c: Choice, whole = [...game.choices.slice(0, n - 1), 
   print();
 }
 
+const ear = $<HTMLButtonElement>('sound'), heard = (): void => ear.setAttribute('aria-pressed', String(sound.on));
+ear.hidden = !sound.possible;
+heard();
+ear.addEventListener('click', () => { sound.turnOn(!sound.on); heard(); });
 previous.addEventListener('click', () => turn(-1));
 next.addEventListener('click', () => turn(1));
 addEventListener('keydown', (e) => {
@@ -262,7 +271,7 @@ function work(): void {
     return;
   }
   if (printed) {
-    if (waited) { show(shown, document.activeElement === $('name')); mark(shown, false); }
+    if (waited) { show(shown, document.activeElement === $('name')); mark(shown, false); sound.play('press'); }
     else if (shown < FINALE && shown >= game.end) show(shown, false);
     put(true);
   } else if (waited) $('so-far').textContent = `Year ${game.reached}`;

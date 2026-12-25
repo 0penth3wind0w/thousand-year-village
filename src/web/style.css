@@ -1,4 +1,4 @@
-/* Ink on cheap grey paper. The village has no pictures, so rules and type do all the work,
+/* Ink on cheap grey paper. Rules and type do most of the work, with one woodcut above the lead,
    and the sheet itself changes with the paper's temper. */
 :root {
   --paper: #e3e5df;
@@ -105,6 +105,12 @@ legend { font-family: var(--head); font-weight: 700; font-size: 1.35rem; line-he
 .option:has(input:checked) input { border-color: var(--paper); background: radial-gradient(circle, var(--paper) 48%, var(--ink) 52%); }
 .option:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 .option input:focus-visible { outline: none; }
+.pictured { grid-template-columns: 1.6rem minmax(0, 1fr) 5rem; padding-block: 0.4rem; }
+.pictured .what { align-self: end; }
+.pictured .hint { align-self: start; }
+.pictured .thing { grid-area: 1 / 3 / 3 / 4; }
+.option:has(input:checked) .thing { --block: var(--paper); --gone: var(--ink); }
+.leave > .thing { width: 8rem; margin: 0.75rem auto 0.25rem; }
 .missing { text-align: center; font-weight: 700; min-height: 1.5em; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1.25rem; padding-top: 0.5rem; }
 .leave button { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -118,12 +124,31 @@ legend { font-family: var(--head); font-weight: 700; font-size: 1.35rem; line-he
 .older { max-width: 48rem; margin: 0 auto; padding: 1rem 1.25rem .75rem; text-align: center; font-style: italic; }
 .left-list { columns: 2 17rem; column-gap: var(--gap); max-width: 44rem; margin: 0 auto; }
 
-/* The island, in pen lines */
+/* Woodcuts: ink, and what is cut away. Turned around where they stand on ink, see `src/art/cut.ts` */
+.cut, .map { --block: var(--ink); --gone: var(--paper); }
+.cut { display: block; width: 100%; height: auto; }
+.k { fill: var(--block); }
+.o { fill: var(--gone); }
+.p { fill: var(--gone); stroke: var(--block); stroke-width: 3; stroke-linejoin: round; }
+.l, .b, .h, .w, .v { fill: none; stroke: var(--block); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3.4; }
+.b { stroke-width: 7; }
+.h { stroke-width: 1.5; }
+.w, .v { stroke: var(--gone); stroke-width: 2.6; }
+.v { stroke-width: 1.5; }
+.block { border: 2px solid var(--ink); padding: 3px; margin: 0; }
+.lead .block { float: right; width: 17rem; margin: 0.35rem 0 1rem 1.75rem; }
+.lead .text { clear: both; }
+/* The headline keeps to its own side of the block. */
+.block ~ h2, .block ~ .deck { display: flow-root; }
+
+/* The island */
 .map { display: block; width: 100%; height: auto; max-width: 34rem; margin: 0 auto; }
-.map path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.map .coast { stroke-width: 4; }
-.map .swell { stroke-width: 1.4; opacity: 0.55; }
-.map .far { opacity: 0.28; }
+.map .h, .map .v { stroke-width: 2; }
+.map .coast { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; }
+.map .swell { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.map .s0 { stroke-width: 0.9; stroke-dasharray: 26 14; }
+.map .s1 { stroke-width: 1.1; stroke-dasharray: 60 9; }
+.map .letter { font-weight: 700; font-size: 26px; }
 .map text { font-family: var(--text); fill: var(--ink); text-anchor: middle; }
 .map .name { font-size: 28px; paint-order: stroke; stroke: var(--paper); stroke-width: 7px; stroke-linejoin: round; }
 .map .home .name { font-weight: 700; }
@@ -136,7 +161,7 @@ legend { font-family: var(--head); font-weight: 700; font-size: 1.35rem; line-he
 .map .chosen .press { fill: var(--ink); }
 .map .chosen .ring { fill: none; stroke: var(--paper); }
 .map .chosen .dot { fill: var(--paper); }
-.map .chosen path { stroke: var(--paper); }
+.map .chosen { --block: var(--paper); --gone: var(--ink); }
 .map .chosen .name { fill: var(--paper); stroke: none; }
 .map .mark circle { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
 .map .mark .number { fill: var(--paper); font-weight: 700; font-size: 24px; font-variant-numeric: lining-nums; }
@@ -167,6 +192,10 @@ section.where { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0
 .entry > h3 { font-size: clamp(1.5rem, 3.4vw, 2rem); line-height: 1.1; padding: 0; text-wrap: balance; }
 .entry > h3 .disc { margin-right: 0.6rem; vertical-align: 0.15em; }
 .entry > .kicker { margin-top: 0.35rem; }
+/* Beside the text, and never beside the rows of clippings. */
+.entry > .thing { float: right; width: 10.5rem; margin: 0 0 1rem 1.5rem; }
+.entry > .rows, .entry > .steps, .entry > .pair { clear: right; }
+.brief > .thing { width: 6rem; margin: 0 0 0.25rem 1rem; }
 .entry:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
 .rows, .steps { list-style: none; padding: 0; }
 .row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0 1rem; margin: 0; padding: 0.45rem 0; }
@@ -218,6 +247,14 @@ section.where { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0
   max-width: 76rem; margin: 0 auto; padding: 0.55rem clamp(1rem, 3vw, 2.75rem); background: var(--ink); color: var(--paper);
 }
 .turn p { font-size: 0.95rem; text-align: center; }
+.middle { display: flex; align-items: center; gap: 0.35rem; }
+#sound { min-width: 2.75rem; padding: 0; background: none; color: inherit; border-color: transparent; display: grid; place-items: center; }
+#sound[hidden] { display: none; }
+#sound:hover { background: none; color: inherit; }
+@media (hover: hover) { #sound:hover { border-color: var(--paper); } }
+#sound svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#sound svg path:first-child { fill: currentColor; }
+#sound[aria-pressed='true'] .mute, #sound[aria-pressed='false'] .loud { display: none; }
 button {
   font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 2px solid var(--paper); border-radius: 0;
   min-height: 2.75rem; padding: 0.3rem 1.1rem; cursor: pointer; justify-self: start;
@@ -306,6 +343,12 @@ h1:focus-visible { outline: none; }
   .row .truth { padding-left: 0; }
   .shelf li .buttons { flex: 1 1 100%; justify-content: flex-start; }
   .leave .buttons button { flex: 1 1 100%; }
+  /* The headline first: on a small screen the block would push it out of sight. */
+  .lead { display: flex; flex-direction: column; }
+  .lead .block { float: none; width: auto; margin: 0.2rem 0 1.1rem; order: 1; }
+  .lead .text { order: 2; }
+  .entry > .thing { width: 6.5rem; margin: 0 0 0.25rem 1rem; }
+  .brief > .thing { width: 5rem; }
   .map .name { font-size: 35px; }
   .folio { flex-wrap: wrap; justify-content: center; text-align: center; }
   .folio span { flex: 0 0 auto; }
@@ -313,6 +356,11 @@ h1:focus-visible { outline: none; }
   [data-voice='mourning'] .sheet { border-width: 0.6rem; }
   .turn { padding: 0.45rem 0.75rem; gap: 0.5rem; }
   .turn p { font-size: 0.85rem; }
+  .turn button { padding-inline: 0.8rem; }
+  .middle { gap: 0; }
+  #sound { padding: 0; min-width: 2.6rem; }
+  .lead .kicker { align-self: flex-start; }
+  [data-voice='pious'] .lead .kicker { align-self: center; }
   .to { display: none; }
 }
 @media print { .turn, .leave, .older, .shelf { display: none; } body, .sheet { background: none; } }

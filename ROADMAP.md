@@ -1,7 +1,21 @@
 # Roadmap
 
 Done: Stage 1 (simulation), Stage 2 (memory and distortion), Stage 3 (the newspaper), Stage 4 (the object the
-player leaves), Stage 5a (saving, the map and the finale) and the publishing part of Stage 5b. Next: art and sound.
+player leaves), Stage 5a (saving, the map and the finale) and Stage 5b (publishing, art and sound). Next: the real-day timer.
+
+## Stage 5b: publishing, art and sound
+
+No history and no wording changed (engine 0.11.0). Reasons are in DECISIONS.md, publishing is described under "What comes next".
+
+- **Woodcuts.** All 28 objects, seen where one is chosen and in Corrections. 26 kinds of block for the village press, one beside
+  each lead story, none in a hungry year. The map is cut in the same way, with trees, waves and north.
+- **Sound.** Sea and wind that follow the voice of the paper, a far bell for a pious or a mourning one, a page turning, the press,
+  and something put down in the grass or in the water. Off until the button in the bar at the bottom is pressed.
+
+Checked: 167 tests. All eight voices at 390, 820 and 1280 pixels. Whole games in Chromium as a phone and in WebKitGTK. A village
+begun in the build before Stage 5b opens with the same save and every word of its papers. The sound button: off at first, on when
+asked, still on after a new page in the same tab, off in a new visit. **Not checked:** a real phone, a screen reader, and how the
+sound sounds: its loudness and shape were measured, and nobody has listened to it.
 
 ## Stage 5a: saving, the map and the finale
 
@@ -235,16 +249,14 @@ Technical:
 - Nothing clamps the number of people, so a rare seed could pass 200. The highest seen is 193.
 - An address says which engine it was made with, and the page warns when that was another one. It cannot
   show the old game: that needs the old builds. Addresses without `engine` are from 0.11.0 or before.
-- The page file is 1.2 MB (526 KB compressed), a little over a quarter of it fonts.
+- The page file is 1.3 MB (about 550 KB compressed), a quarter of it fonts.
+- A cloth is above about a quarter of all leads. There are three of them, which take turns.
+- On an iPhone the switch on the side that silences it may silence the game as well.
 - The state after each issue is kept in memory so that a choice can be changed: up to 6 MB each.
 
 ## What comes next
 
-### Stage 5b: art, sound and publishing
-- **Art.** The map is drawn in simple lines by `src/island/draw.ts`, which returns plain shapes. Real art can take the
-  positions from `islandOf` and leave the rest alone. Objects have no pictures yet. Every voice has its own look, and
-  the finale a sixth one.
-- **Sound.** There is none. It must be off until the player asks for it, and the game must lose nothing without it.
+### Publishing
 - **Publishing: ready.** `.github/workflows/check.yml` puts `dist` online with GitHub Pages after every push to main that passes
   the checks, at https://0penth3wind0w.github.io/thousand-year-village/. In the repository's settings the source under Pages
   has to be "GitHub Actions". Checked before the first publication: whole games to the last page in Chromium as a phone and in

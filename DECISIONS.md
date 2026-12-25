@@ -3,6 +3,20 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## Stage 5b, part 2: art and sound
+- **Woodcuts, in one ink.** The page is type and rules on cheap paper, and a small press would have had blocks. They are data
+  in the page, so nothing is loaded, and they turn themselves around where they stand on ink.
+- **The village press has few blocks and uses them again.** The picture follows the sort of story. Where the sort alone would often
+  be wrong (a comet over a story about a whale), the slot the story was written from decides.
+- **A story about an object shows a cloth with something under it.** A drawing of what the villagers see would tell the player nothing
+  new, and a drawing of what they believe would be a second paper to write. The cloth keeps the secret and is the better joke.
+- **A hungry paper has no picture**, and a village that died out still gets an empty sheet.
+- **Old papers get pictures too.** They are chosen from what was saved, and no word changes. Small items may change columns.
+- **On a phone the block stands below the headline**, or the news would begin under the edge of the screen.
+- **All sound is made in the page** from noise and sine waves. A file would have to be loaded or folded in.
+- **It is off on every visit, not only on the first.** Whoever comes back tomorrow may be on a train. Within one visit it stays as it is.
+- **Sound follows only what the page shows**, so nobody who plays in silence misses anything.
+
 ## Stage 5b, part 1: publishing
 - **GitHub Pages, and the repository is public.** Both were chosen by the owner. Cloudflare Pages was the first plan, but its
   documentation now sends new projects to Cloudflare Workers. GitHub Pages needs no second account, and is free only for

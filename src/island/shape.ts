@@ -14,7 +14,7 @@ export interface Spot { place: Id; x: number; y: number }
 export interface Island { coast: Point[]; spots: Spot[]; village: { x: number; y: number }; /** Words for where a place lies, by place. */ lies: Record<Id, string> }
 
 /** A small generator of its own (mulberry32), started from the seed. */
-function dice(seed: number): () => number {
+export function dice(seed: number): () => number {
   let a = Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
