@@ -27,7 +27,7 @@ const SPOT: Record<PlaceKind, string> = {
   cove: 'The tide line. Somebody walks it most mornings.', reef: 'Rocks, nets and mussels. The sea may move it.', field: 'It will be dug up sooner or later.', spring: 'Everybody comes here. It will not lie long.',
   wood: 'Firewood and stray goats. It could take years.', hill: 'Few people pass. It could take years.', marsh: 'It could lie there for a generation.', cliff: 'Only birds, and people after eggs. It could take a generation.', stone: 'Among the graves.',
 };
-export const spot = (p: Place): string => SPOT[p.kind];
+export const spot = (p: Pick<Place, 'kind'>): string => SPOT[p.kind];
 
 /** An object is left on the first day after an issue. */
 export const inputFor = (issue: number, c: Choice): PlayerInput | null =>

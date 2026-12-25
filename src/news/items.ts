@@ -26,8 +26,11 @@ export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Pape
 
   // What the paper last said about it, for when it is forgotten.
   const founding = [...v.beliefs.values()].find((b) => b.root.type === 'founding');
-  if (founding) desk.archive.founding = { year: v.year, story: storyOf(v, founding.version.claim), quoted: false };
-  if (!founding || !printed.has(`thread-${founding.thread}`)) item('founding', (d) => {
+  const keep = (): void => { if (founding) desk.archive.founding = { year: v.year, story: storyOf(v, founding.version.claim), quoted: false }; };
+  // A faith can still have the story when no hearth has.
+  const told = printed.has(`thread-${founding?.thread}`) || !founding && stories.some((s) => s.sources.some((x) => x.kind === 'belief' && w.versions[x.version]!.roots.includes(0)));
+  if (told) keep();
+  else item('founding', (d) => {
     if (!founding) {
       // Once nobody can tell it, the paper still has its own old pages.
       const old = desk.archive.founding;
@@ -38,7 +41,9 @@ export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Pape
     }
     d.cite({ kind: 'belief', version: founding.version.id });
     const c = founding.version.claim;
-    return [d.say(c.marvel ? `founding.${c.marvel}` : 'founding.tell', claimVars(v, c, founding.root))];
+    const line = d.say(c.marvel ? `founding.${c.marvel}` : 'founding.tell', claimVars(v, c, founding.root));
+    if (line) keep();
+    return [line];
   });
 
   item('obituary', (d) => theDead(v, desk, stories).map((p) => obituary(v, d, p)));

@@ -1,0 +1,82 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { OBJECTS } from '../src/engine/objects.ts';
+import { LINES } from '../src/finale/pen.ts';
+import { TRUTHS } from '../src/finale/bank/objects.ts';
+import { MARVELS } from '../src/finale/bank/legends.ts';
+import { finaleOf, finished } from '../src/finale/index.ts';
+import { nextIssue, openPress } from '../src/news/press.ts';
+import { faults } from '../src/finale/retold.ts';
+import { Pen } from '../src/finale/pen.ts';
+import { checkFinale, finaleFor } from './check-finale.ts';
+
+const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : [join(dir, f.name)]));
+
+describe('the finale', () => {
+  it('is known to nobody who writes the paper, the engine or the reports', () => {
+    for (const dir of ['src/news', 'src/engine', 'src/report', 'src/island']) for (const f of files(dir)) expect(readFileSync(f, 'utf8'), f).not.toMatch(/from '[^']*finale/);
+  });
+  it('is not there before the last issue has been printed', () => {
+    const p = openPress(48001);
+    nextIssue(p);
+    expect(finished(p)).toBe(false);
+    expect(() => finaleOf(p)).toThrow('not been printed');
+  });
+  it('knows what every object was and what is to be said of every reading', () => {
+    for (const o of OBJECTS) {
+      expect(TRUTHS[o.id], o.id).toBeDefined();
+      expect(Object.keys(TRUTHS[o.id]!.near).sort(), o.id).toEqual(o.readings.map((r) => r.key).sort());
+      if (o.wakes) expect(TRUTHS[o.id]!.woke, o.id).toBeDefined();
+    }
+  });
+  it('is written without em dashes, straight dashes for them, or the word "legend"', () => {
+    const all = [...Object.values(LINES).flat(), ...Object.values(MARVELS).flat(), ...Object.values(TRUTHS).flatMap((t) => [t.head, ...t.what, ...Object.values(t.near), t.stays])];
+    for (const t of all) expect(t).not.toMatch(/\u2014|\u2013| - |\blegend/i);
+  });
+  it('does not read or change anything it should leave alone, and is the same twice', () => {
+    const { press, f } = finaleFor(48002), was = JSON.stringify(press);
+    expect(finaleOf(press)).toEqual(f);
+    expect(JSON.stringify(press)).toBe(was);
+    // The world has forgotten most beliefs. The finale works without any of them.
+    expect(finaleOf({ ...press, world: { ...press.world, versions: {} } })).toEqual(f);
+  });
+  it('would not get a lie past these tests', () => {
+    const { press, f } = finaleFor(48002), entry = f.sections[0]!.entries.find((e) => e.id.startsWith('thing-') && e.blocks[0]!.type === 'text')!, b = entry.blocks[0]!;
+    if (b.type !== 'text') throw new Error('No text');
+    const line = b.lines.find((l) => l.kind === 'true' && l.people.length > 0)!, text = line.text, people = line.people;
+    line.people = [...people, press.world.people.length - 1];
+    expect(() => checkFinale(press, f)).toThrow();
+    line.people = people; line.text = `${text} That was in year 1.`;
+    expect(() => checkFinale(press, f)).toThrow();
+    line.text = text;
+    checkFinale(press, f);
+  });
+  it('has a proper end for a village that died out', () => {
+    const { press, f } = finaleFor(43001), last = press.world.events.findLast((e) => e.type === 'death')!;
+    expect(f.over).toBe(616);
+    checkFinale(press, f);
+    expect(f.ending.paragraphs[0]![0]!.events).toContain(last.id);
+    expect(f.sections.some((s) => s.id === 'things')).toBe(true);
+    expect(JSON.stringify(f.sections)).not.toMatch(/still going|To this day/);
+  });
+  it('has something to say to a player who left nothing', () => {
+    const { press, f } = finaleFor(48003, () => null);
+    checkFinale(press, f);
+    expect(f.sections[0]!.id).toBe('legends');
+    expect(f.sections[0]!.entries.length).toBe(4);
+    expect(f.marks.every((m) => /^[A-Z]$/.test(m.label))).toBe(true);
+    expect(f.ending.paragraphs.length).toBeGreaterThan(1);
+  });
+  it('has something to say about a thing that was left too late to be found', () => {
+    const { press, f } = finaleFor(48004, (w, n) => (n === 9 ? { object: 'duck', place: w.places.find((p) => p.kind === 'marsh' || p.kind === 'cliff')!.id } : null));
+    checkFinale(press, f);
+    const e = f.sections.flatMap((s) => s.entries).find((x) => x.id === 'thing-0')!;
+    expect(e.title.text).toBe('It was a duck.');
+    expect(f.ending.paragraphs.flat().some((l) => l.kind === 'true')).toBe(true);
+  });
+  it('finds no fault with a first account of anything', () => {
+    const { press } = finaleFor(48002), p = new Pen(press.world, press.archive, press.issues);
+    for (const v of Object.values(press.archive.versions)) if (v.parents.length === 0 && !v.claim.lore) expect(faults(p, v), String(v.id)).toEqual([]);
+  });
+});

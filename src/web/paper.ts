@@ -60,14 +60,13 @@ export function layPaper(issue: Issue, seed: number, after: Node | null): Node[]
     ...(after ? [after] : []),
     el('footer', { class: 'colophon' },
       el('p', {}, `Edited by ${p.editorName} for the village of ${issue.village}, on the island of ${issue.island}.`),
-      el('p', {}, 'The address of this page holds the whole game. Copy it to keep it or to pass it on.'),
-      el('p', {}, `This is village ${seed}. `, el('a', { href: `?seed=${seed + 1}` }, 'Read the papers of another'))),
+      el('p', {}, `This is village ${seed}. The address of this page holds the whole game, for passing on.`)),
   ];
 }
 
-export function blankSheet(year: number): Node[] {
+export function blankSheet(year: number, after: Node | null): Node[] {
   return [el('header', { class: 'masthead' }, el('h1', { id: 'name', tabindex: '-1' }, `Year ${year}`)),
-    el('p', { class: 'wait' }, 'No paper was printed. There was nobody left to read it.')];
+    el('p', { class: 'wait' }, 'No paper was printed. There was nobody left to read it.'), ...(after ? [after] : [])];
 }
 /** Shown while the years before this issue are still being worked out. */
 export function waitingSheet(year: number): Node[] {

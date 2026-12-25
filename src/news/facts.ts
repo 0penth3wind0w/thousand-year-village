@@ -66,7 +66,7 @@ export function sayToll(v: Village, d: Draft, c: Claim, root: TrueEvent, most: n
   const last = Math.max(y, ...dead.map((p) => p.died!)), gone = new Set(dead.map((p) => p.id));
   const opts: Say[] = [];
   const before = w.census[y - 2], left = w.census[Math.min(last, w.census.length - 1)];
-  if (dead.length >= 5 && before !== undefined && left !== undefined && before - left >= dead.length * 0.6 && before - left <= dead.length + 1) opts.push(() => d.say('toll.census', { before: num(before), left: num(left) }));
+  if (dead.length >= 5 && before !== undefined && left !== undefined && before - left === dead.length) opts.push(() => d.say('toll.census', { before: num(before), left: num(left) }));
   const houses = new Map<Id, number>();
   for (const p of dead) houses.set(p.family, (houses.get(p.family) ?? 0) + 1);
   const [fam, k] = [...houses].sort((p, q) => q[1] - p[1] || p[0] - q[0])[0]!;

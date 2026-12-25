@@ -14,6 +14,19 @@ const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 
 /** Numbers in words, as a newspaper prints them. */
 export const num = (n: number): string => n < 20 ? ONES[n]! : n < 100 ? `${TENS[Math.floor(n / 10)]}${n % 10 ? `-${ONES[n % 10]}` : ''}`
   : `${n < 200 ? 'a' : ONES[Math.floor(n / 100)]} hundred${n % 100 ? ` and ${num(n % 100)}` : ''}`;
+/**
+ * What can be said about a craft: some are things to borrow and drop, some are eaten, and some are only known.
+ * These fill holes in lines that would be wrong about the others.
+ */
+const TOOL = ['nets', 'jars', 'plough', 'knots', 'keel'], KEPT = ['nets', 'jars', 'knots'], EATEN = ['acorns', 'salting'];
+export function craftWords(id: string | undefined): Vars {
+  const c = CRAFTS.find((x) => x.id === id), one = id === 'nets' || id === 'jars' || id === 'knots' || id === 'keel' ? 'one' : 'it';
+  if (!c) return {};
+  return {
+    ...(TOOL.includes(c.id) ? { tool: one } : {}), ...(KEPT.includes(c.id) ? { handy: one === 'one' ? 'it' : one } : {}),
+    ...(['hunger', 'field'].includes(c.need) ? { less: 'less' } : {}), ...(EATEN.includes(c.id) || c.id === 'jars' ? { two: 'two' } : {}), ...(EATEN.includes(c.id) ? { face: 'face' } : {}),
+  };
+}
 export const people = (n: number): string => (n === 1 ? 'one person' : `${num(n)} people`);
 
 const SEASON = ['spring', 'summer', 'autumn', 'winter'];
@@ -106,7 +119,7 @@ export function claimVars(v: Village, c: Claim, root: TrueEvent): Vars {
     when: isNew ? when(v, root) : undefined, year: isNew ? String(root.year) : undefined,
     longago: longAgo(v.year - root.year), longspan: longSpan(v.year - root.year),
     thing, goods: thing === 'food' ? 'food' : thing === 'land' ? 'a strip of land' : thing ? `the ${thing}` : undefined,
-    craft: craftName(thing), first: CRAFTS.find((x) => x.id === thing)?.first, sick: c.act === 'plague' ? thing : undefined,
+    ...(c.act === 'taught' ? craftWords(thing) : {}), craft: craftName(thing), first: CRAFTS.find((x) => x.id === thing)?.first, sick: c.act === 'plague' ? thing : undefined,
     how: HOW[thing], crime: CRIME[thing] ?? 'a crime', origin: ORIGIN[thing], blow: BLOW[thing], blowword: BLOW[thing]?.replace('the ', ''),
     ...(['sign', 'ashore', 'feat'].includes(c.act) ? { sign: tell(w, { ...c, because: null, moral: null, marvel: null, to: null }).replace(/\.$/, '') } : {}),
     ...(c.because ? { f: figure(v, c.because.who), ...pronouns(v, c.because.who, 'f'), fcraft: c.because.craft ? craftName(c.because.craft) : undefined, omen: signName(c.because.sign), ...(c.because.thing === undefined ? {} : { thingname: readingAs(w, c.because.thing, c.because.reading!).name }) } : {}),
@@ -215,7 +228,7 @@ export function eventVars(v: Village, e: TrueEvent, from?: TrueEvent, again = fa
     people: d['count'] !== undefined && e.type === 'turned-away' ? people(Number(d['count'])) : dead > 0 ? people(dead) : undefined,
     famA: e.type === 'family-end' ? String(d['name']) : e.type === 'slander' ? String(d['family']) : d['a'] === undefined || e.type === 'schism' ? undefined : String(d['a']),
     famB: e.type === 'house-split' ? String(d['name']) : d['b'] === undefined || e.type === 'schism' ? undefined : String(d['b']),
-    years: d['years'] === undefined ? undefined : num(Number(d['years'])), craft: d['craft'] === undefined ? undefined : craftName(String(d['craft'])),
+    years: d['years'] === undefined ? undefined : num(Number(d['years'])), ...craftWords(d['craft'] === undefined ? undefined : String(d['craft'])), craft: d['craft'] === undefined ? undefined : craftName(String(d['craft'])),
     blow: BLOW[String(d['for'])], pest: what === 'rats' ? 'rats' : 'mould', slur: SLUR[String(d['lie'])],
     custom: custom ? customCalled(v, custom, e.year) : undefined,
     last: lists['last'] ? mark(lists['last'][0]!) : lists['last-knower'] ? mark(lists['last-knower'][0]!) : undefined,

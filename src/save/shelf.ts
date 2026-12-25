@@ -1,0 +1,170 @@
+/**
+ * The shelf: every village on this browser, each in an entry of its own, and an index of them. Starting a village
+ * never touches another one. Everything here says what went wrong instead of throwing.
+ */
+import { readChoices, writeChoices } from '../news/offer.ts';
+import { ISSUES } from '../news/press.ts';
+import { begins, road, type Saved } from './pages.ts';
+
+/** The part of localStorage that is used. */
+export interface Store { readonly length: number; key(i: number): string | null; getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
+/** One line of the index: enough to list a village, and to make it again if its entry is damaged. */
+export interface Entry { id: string; seed: number; engine: string; choices: string; village: string; started: number; played: number; shown: number; printed: number; done: boolean }
+export type Written = 'saved' | 'copied' | 'full' | 'blocked';
+export type Found = { kind: 'saved'; saved: Saved } | { kind: 'damaged'; entry: Entry | null } | { kind: 'later' } | { kind: 'none' };
+
+const INDEX = 'village:shelf', GAME = 'village:game:';
+
+/** FNV-1a. Finds a file that was cut short or changed. It is not meant to stop anybody. */
+export function checksum(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+export function pack(s: Saved): string {
+  // The recipe comes first, so that it can be read out of an entry whose end is missing.
+  const { format, rev, id, seed, engine, choices, ...rest } = s;
+  const body = JSON.stringify({ format, rev, id, seed, engine, left: writeChoices(choices), ...rest });
+  return `${checksum(body)}\n${body}`;
+}
+const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+export function unpack(text: string): Found {
+  const cut = text.indexOf('\n'), body = text.slice(cut + 1);
+  if (cut !== 8 || checksum(body) !== text.slice(0, cut)) return { kind: 'damaged', entry: salvage(body) };
+  try {
+    const x: unknown = JSON.parse(body);
+    if (!isObject(x)) return { kind: 'damaged', entry: null };
+    if (typeof x['format'] === 'number' && x['format'] > 1) return { kind: 'later' };
+    const { left, ...rest } = x;
+    if (typeof left !== 'string' || typeof x['seed'] !== 'number' || typeof x['id'] !== 'string' || typeof x['engine'] !== 'string' || !isObject(x['pages']) || !Array.isArray(x['places'])) return { kind: 'damaged', entry: salvage(body) };
+    return { kind: 'saved', saved: { ...rest, choices: readChoices(left, ISSUES - 1) } as unknown as Saved };
+  } catch { return { kind: 'damaged', entry: salvage(body) }; }
+}
+/** The recipe out of a damaged entry, if that part can still be read. */
+function salvage(body: string): Entry | null {
+  const m = /"id":"([\w-]+)","seed":(\d+),"engine":"([\d.]+)","left":"([a-z\d.,-]*)"/.exec(body);
+  return m ? { id: m[1]!, seed: Number(m[2]), engine: m[3]!, choices: m[4]!, village: `Village ${m[2]}`, started: 0, played: 0, shown: 1, printed: 0, done: false } : null;
+}
+const isEntry = (x: unknown): x is Entry => isObject(x) && typeof x['id'] === 'string' && typeof x['seed'] === 'number' && typeof x['engine'] === 'string' && typeof x['choices'] === 'string' && typeof x['village'] === 'string'
+  && ['started', 'played', 'shown', 'printed'].every((k) => typeof x[k] === 'number');
+
+export class Shelf {
+  private readonly store: Store | null;
+  private entries: Entry[] = [];
+  /** The village played last. */
+  last: string | null = null;
+  /** The index was gone or damaged, and has been made again from the villages themselves. */
+  mended = false;
+
+  /** `null` when the browser gives no storage at all. */
+  constructor(store: Store | null) {
+    this.store = store;
+    if (!store) return;
+    let bad = false, keys: string[] = [];
+    try {
+      const text = store.getItem(INDEX);
+      keys = Array.from({ length: store.length }, (_, i) => store.key(i)).filter((k): k is string => k !== null && k.startsWith(GAME));
+      if (text !== null) {
+        try {
+          const x: unknown = JSON.parse(text);
+          if (isObject(x) && Array.isArray(x['entries'])) {
+            this.entries = x['entries'].filter(isEntry); bad = this.entries.length < x['entries'].length;
+            this.last = typeof x['last'] === 'string' ? x['last'] : null;
+          } else bad = true;
+        } catch { bad = true; }
+      }
+      // A village that is there and not in the index goes back into it.
+      for (const k of keys) {
+        const id = k.slice(GAME.length);
+        if (this.entries.some((e) => e.id === id)) continue;
+        bad = true;
+        const f = unpack(store.getItem(k) ?? '');
+        this.entries.push(f.kind === 'saved' ? entryOf(f.saved, 0, null) : { ...(f.kind === 'damaged' && f.entry ? f.entry : { seed: 0, engine: '', choices: '', village: 'A village that cannot be read', started: 0, played: 0, shown: 1, printed: 0, done: false }), id });
+      }
+    } catch { this.store = null; this.entries = []; return; }
+    if (this.last === null || !this.entries.some((e) => e.id === this.last)) this.last = this.list()[0]?.id ?? null;
+    this.mended = bad;
+    if (bad) this.index();
+  }
+  get blocked(): boolean { return this.store === null; }
+  /** The one played last comes first. */
+  list(): Entry[] { return [...this.entries].sort((a, b) => b.played - a.played || b.started - a.started || (a.id < b.id ? -1 : 1)); }
+  entry(id: string): Entry | null { return this.entries.find((e) => e.id === id) ?? null; }
+
+  read(id: string): Found {
+    try {
+      const text = this.store?.getItem(GAME + id) ?? null;
+      if (text === null) { const e = this.entry(id); return e ? { kind: 'damaged', entry: e } : { kind: 'none' }; }
+      const f = unpack(text);
+      return f.kind === 'damaged' ? { kind: 'damaged', entry: this.entry(id)?.engine ? this.entry(id) : f.entry } : f;
+    } catch { return { kind: 'none' }; }
+  }
+
+  /**
+   * Put a village on the shelf, or its newest state. If somebody has gone another way with it in another tab, this one
+   * becomes a copy under a name of its own (`saved.id` changes). On the same road it is still one village: whoever is
+   * further on is kept, and the papers of both. When there is no room, pages of abandoned roads go first; if
+   * that is not enough, what was there before stays as it was.
+   */
+  write(saved: Saved, shown: number, now: number): Written {
+    if (!this.store) return 'blocked';
+    let how: Written = 'saved';
+    try {
+      const there = this.store.getItem(GAME + saved.id), rev = there === null ? null : Number(/"rev":(\d+)/.exec(there.slice(0, 60))?.[1] ?? -1);
+      const other = rev !== null && rev !== saved.rev ? unpack(there!) : null;
+      const same = other?.kind === 'saved' && other.saved.seed === saved.seed && other.saved.engine === saved.engine ? other.saved : null;
+      if (same && begins(same.choices, saved.choices)) { Object.assign(saved.pages, same.pages); saved.rev = same.rev; }
+      // The other tab has been here already and gone further. There is nothing to add to that.
+      else if (same && begins(saved.choices, same.choices)) return 'saved';
+      else if (rev !== null && rev !== saved.rev) { saved.id = `${saved.seed}-${now.toString(36)}`; how = 'copied'; }
+    } catch { return 'blocked'; }
+    saved.rev++;
+    if (!this.put(GAME + saved.id, pack(saved))) {
+      const on = new Set(Array.from({ length: ISSUES }, (_, i) => road(saved.choices, i + 1))), off = Object.entries(saved.pages).filter(([k]) => !on.has(k));
+      for (const [k] of off) delete saved.pages[k];
+      if (off.length === 0 || !this.put(GAME + saved.id, pack(saved))) { for (const [k, page] of off) saved.pages[k] = page; saved.rev--; return 'full'; }
+    }
+    this.sync();
+    this.entries = [...this.entries.filter((e) => e.id !== saved.id), entryOf(saved, shown, now)];
+    this.last = saved.id;
+    return this.index() ? how : 'full';
+  }
+  /** Remember where the reader is, without writing the whole village again. */
+  turnTo(id: string, shown: number, now: number): void {
+    this.sync();
+    const e = this.entry(id);
+    if (!e) return;
+    e.shown = shown; e.played = now;
+    this.last = id;
+    this.index();
+  }
+  remove(id: string): void {
+    try { this.store?.removeItem(GAME + id); } catch { /* it stays, and so does its line */ return; }
+    this.sync();
+    this.entries = this.entries.filter((e) => e.id !== id);
+    if (this.last === id) this.last = this.list()[0]?.id ?? null;
+    this.index();
+  }
+  /** A village that has been lived along these choices, whoever asks for it. */
+  find(seed: number, engine: string, choices: string): Entry | null {
+    return this.list().find((e) => e.seed === seed && e.engine === engine && (`${e.choices},`.startsWith(choices === '' ? '' : `${choices},`))) ?? null;
+  }
+  private put(k: string, v: string): boolean { try { this.store!.setItem(k, v); return true; } catch { return false; } }
+  /** The list as it is now. Another tab may have gone on with a village, founded one or thrown one out. */
+  sync(): void {
+    try {
+      const x: unknown = JSON.parse(this.store?.getItem(INDEX) ?? 'null');
+      if (!isObject(x) || !Array.isArray(x['entries'])) return;
+      const there = x['entries'].filter(isEntry);
+      this.entries = [...there, ...this.entries.filter((e) => !there.some((y) => y.id === e.id) && this.store!.getItem(GAME + e.id) !== null)];
+      if (typeof x['last'] === 'string') this.last = x['last'];
+    } catch { /* what is known here has to do, and is written anew */ }
+  }
+  private index(): boolean { return this.put(INDEX, JSON.stringify({ last: this.last, entries: this.entries })); }
+}
+/** Where the list is kept, for whoever wants to hear of a change to it. */
+export const SHELF_KEY = INDEX;
+function entryOf(s: Saved, shown: number, now: number | null): Entry {
+  const on = Array.from({ length: Math.min(ISSUES, s.choices.length + 1) }, (_, i) => s.pages[road(s.choices, i + 1)]), printed = on.findIndex((p) => !p) < 0 ? on.length : on.findIndex((p) => !p);
+  return { id: s.id, seed: s.seed, engine: s.engine, choices: writeChoices(s.choices), village: s.village, started: s.started, played: now ?? on.at(printed - 1)?.at ?? s.started, shown: shown || Math.max(1, printed), printed, done: on.some((p) => p?.finale) };
+}

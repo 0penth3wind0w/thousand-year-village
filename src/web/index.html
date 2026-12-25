@@ -8,12 +8,14 @@
 <link rel="icon" href="data:,">
 </head>
 <body>
+<div id="notes" aria-live="polite"></div>
 <main id="paper" class="sheet" aria-busy="true"><p class="wait">The paper is being printed.</p></main>
 <nav class="turn" aria-label="Centuries">
   <button id="previous" type="button">Previous</button>
   <p id="where" aria-live="polite"></p>
   <button id="next" type="button">Next</button>
 </nav>
+<section id="shelf" class="shelf" aria-labelledby="shelf-title"></section>
 <noscript><p class="wait">This paper is written by the page itself, so it needs JavaScript.</p></noscript>
 <script type="module" src="./main.ts"></script>
 </body>

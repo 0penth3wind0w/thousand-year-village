@@ -207,7 +207,9 @@ function rivalOf(b: Belief): Rival | null {
 }
 function sayRival(v: Village, d: Draft, ctx: Context, r: Rival, vars: Vars): string | null {
   const o = r.version.claim, holder = ctx.speakers((p) => p.memory.some((m) => m.version === r.version.id), 'rival');
-  const text = d.say(`rival.${r.how}`, {
+  // A second number means nothing where no first one has just been given.
+  const how = r.how === 'count' && !d.fresh(vars['n']) ? 'count-bare' : r.how;
+  const text = d.say(`rival.${how}`, {
     ...vars, ra: figure(v, o.who), rf: figure(v, o.because?.who), rstory: storyOf(v, o), rmoral: o.moral ? moralWords(v, o.moral) : undefined,
     rpeople: o.count === null ? undefined : o.count === 1 ? 'one' : claimVars(v, o, v.w.events[r.version.roots[0]!]!)['n'],
     r: holder ? mark(holder.id) : undefined, rage: holder ? String(v.year - holder.born) : undefined, rfam: holder ? familyName(v, holder.family) : undefined,
@@ -389,7 +391,8 @@ function feudsOf(v: Village): FeudTale[] {
     const fights = w.events.filter((e) => e.year >= Math.max(s.year, v.from) && e.year <= upTo && e.id > s.id && ['murder', 'war', 'arson', 'beating', 'elopement', 'feast-blood'].includes(e.type) && both(e) && standing(v, e) === 'known' && !(e.type === 'murder' && e.data['hidden']));
     out.push({ a, b, start: s, end, fights, deaths: end ? Number(end.data['deaths']) : w.feuds.find((f) => f.event === s.id)?.deaths ?? 0 });
   }
-  return out;
+  // Peace, and then the same two at it again: that is one story, the latest.
+  return out.filter((f) => !out.some((g) => g.start.id > f.start.id && [g.a, g.b].includes(f.a) && [g.a, g.b].includes(f.b)));
 }
 
 function writeFeud(v: Village, d: Draft, ctx: Context, f: FeudTale, before: Archive['printed'][number] | undefined): { head: string; deck: string | null } | null {
@@ -399,6 +402,12 @@ function writeFeud(v: Village, d: Draft, ctx: Context, f: FeudTale, before: Arch
     feudyears: years > 0 ? num(years) : undefined, feudspan: years > 1 ? `${num(years)} years` : years === 1 ? 'one year' : 'less than a year',
     deaths: f.deaths === 0 ? undefined : f.deaths === 1 ? 'one death' : `${num(f.deaths)} deaths`,
   };
+  if (f.end) {
+    const end = f.end.year, both = v.w.people.filter((p) => p.family === f.a || p.family === f.b), alive = (p: Person): boolean => (p.died ?? 1e9) >= end && (p.left ?? 1e9) >= end;
+    vars['finish'] = `year ${end}`;
+    if (years >= 45 && v.year - end <= 15) vars['grandparents'] = 'grandparents';
+    if (!both.some((p) => p.born <= f.start.year - 8 && alive(p))) vars['nobody'] = 'nobody';
+  }
   d.cite({ kind: 'event', event: f.start.id });
   const heads = f.end ? 'feud.over.head' : 'feud.open.head';
   const head = d.say(heads, vars);
@@ -412,12 +421,16 @@ function writeFeud(v: Village, d: Draft, ctx: Context, f: FeudTale, before: Arch
   const said = fights.map((e, i) => { ctx.use(e); return sayEvent(v, d, e, fights[i - 1], i > 1); }).filter((x): x is string => x !== null);
   if (said.length > 0) d.add(d.say('chain.after'), ...said);
   else if (f.deaths > 1) d.add(d.say('feud.fights-lost'));
+  // They may have fought again since, without anybody calling it a feud.
+  const pair = (e: TrueEvent): boolean => [f.a, f.b].every((x) => e.who.some((y) => !['gossip', 'wronged'].includes(y.role) && v.w.people[y.person]!.family === x));
+  const again = f.end && v.w.events.find((e) => e.id > f.end!.id && ['murder', 'war', 'feast-blood'].includes(e.type) && pair(e) && standing(v, e) === 'known' && !(e.type === 'murder' && e.data['hidden']) && !ctx.taken.has(e.id));
   if (f.end) d.add(sayEvent(v, d, f.end));
+  if (f.end && again) { ctx.use(again); d.add(d.say('feud.again'), sayEvent(v, d, again)); }
   for (const fam of ctx.lead ? [f.a, f.b] : [hash(v.year, f.start.id) % 2 === 0 ? f.a : f.b]) {
-    const p = ctx.speakers((x) => x.family === fam, `feud${fam}`);
-    if (p) d.add(d.say('quote.feud', speakerVars(v, p)));
+    const p = ctx.speakers((x) => x.family === fam && (!f.end || x.born <= f.end.year - 8), `feud${fam}`);
+    if (p && !again) d.add(d.say(f.end ? 'quote.feud-over' : 'quote.feud', speakerVars(v, p)));
   }
-  d.add(link(d, ctx, before), f.end ? d.say('close.any') : close(d, v, 'feud', vars, `feud${f.start.id}`));
+  d.add(link(d, ctx, before), again ? null : f.end ? d.say('close.any') : close(d, v, 'feud', vars, `feud${f.start.id}`));
   return { head, deck };
 }
 
@@ -472,7 +485,10 @@ function writePublic(v: Village, d: Draft, ctx: Context, e: TrueEvent, topic: st
     d.add(sayAfter(v, d, chain));
   }
   const victim = e.who.find((x) => x.role === 'victim')?.person, killer = e.who.find((x) => x.role === 'killer')?.person;
-  d.add(quote(v, d, ctx, QUOTE_TOPIC[topic] ?? 'custom', vars, blood ? { victim, killer } : undefined, blood ? e.year : undefined));
+  // Nothing that is said of a new craft can be said of a lost one.
+  if (e.type === 'lost-craft') topic = 'lost';
+  const pupil = topic === 'lost' ? ctx.speakers((x) => x.born <= e.year - 14 && x.origin !== 'castaway', topic) : null;
+  d.add(topic === 'lost' ? pupil && d.say('quote.lost', speakerVars(v, pupil)) : quote(v, d, ctx, QUOTE_TOPIC[topic] ?? 'custom', vars, blood ? { victim, killer } : undefined, blood ? e.year : undefined));
   d.add(ctx.lead ? familyLink(d, v, ctx, e.who.map((x) => v.w.people[x.person]!.family), `event-${e.id}`) : null, close(d, v, topic, { ...vars, a: vars['finder'] }, `event${e.id}`));
   return { head, deck };
 }

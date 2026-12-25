@@ -41,7 +41,7 @@ export const VOICES: Bank = {
     `One of the families has asked for a different day at the washing stones. It has been given it, without a word.`,
     `Everybody has gone through what they were doing at the time. Everybody was doing very little.`,
     `The stone by the gate has been turned over, and the clean side is up.`,
-    `They have taken down the hook where it hung. The mark of the hook is still there.`,
+    `They have taken down the hook where a certain coat hung. The mark of the hook is still there.`,
     `People lower their voices there, though there is nobody left to hear.`,
    
     `The dog still goes to the wrong house.`,
@@ -148,11 +148,11 @@ export const VOICES: Bank = {
     `People have been seen being kind to one another, and then looking round to see if it was noticed.`,
     `Everyone is welcome. It is noticed who is not there.`, `It has not stopped a single storm. But people meet each other's eyes now when one comes.`, `There is talk of a roof for it.`],
   'close.craft': [
-    `It has a place by the door in every house now, and children trip on it.`,
-    `Someone is already working on a better one, in a shed, with the door shut.`,
+    `There is one by the door in every house now, and children trip on {handy}.`,
+    `Someone has taken {tool} into a shed to make it better, and has shut the door.`,
     `Nobody clapped. They just started doing it, which {a} says is better, and says a little often.`,
     `People talk of the days before it as if they had been brave.`,
-    `{a}'s hands were never still, people say. They say it now as if they had not used to say it as a complaint.`, `What was a wonder is now a chore, and is left to the young.`, `It is used every day, and nobody thinks of {a}, except when it breaks.`],
+    `{a}'s hands were never still, people say. They say it now as if they had not used to say it as a complaint.`, `What was a wonder is now a chore, and is left to the young.`, `It is used every day, and nobody thinks of {a}, except to say that it could be better.`],
   'close.feud': [
     `The children of both houses have a game about it. In the game somebody wins.`,
     `Both houses have begun saving their best cups for afterwards. Neither has said after what.`,
@@ -355,6 +355,13 @@ export const VOICES: Bank = {
    
     `At some hearths it is told the other way round: it was {ra} who did it, and {a} who was buried. Both houses tend the grave.`,
     `{r}, {rage}, says people have it backwards, and that it was {ra}. Asked which of the two is in the ground, {r} said both, by now.`,
+  ],
+  // When the story has not said how many there were
+  'rival.count-bare': [
+    `How many people there were is another matter. Here they say {n}. {r}, {rage}, says {rpeople}.`,
+    `As for how many people there were, most make it {n}, and some houses make it {rpeople}, and nobody has offered to fetch a list.`,
+    `How many people it was has not been settled. It is {n}, or it is {rpeople}, depending on which side of the lane you ask.`,
+    `Ask how many people there were, and you will be told {n}. Ask further along and it is {rpeople}.`,
   ],
   'rival.count': [
     `{r}, {rage}, holds up fingers for it, and gets to {rpeople}, and holds them up again to make sure.`,
