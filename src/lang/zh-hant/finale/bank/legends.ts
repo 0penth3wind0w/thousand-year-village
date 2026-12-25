@@ -1,10 +1,426 @@
-/** The village's legends and customs, set right. As in `src/lang/en/finale/bank/legends.ts`. */
+/** How stories changed, what never happened, and what people did because of it. As in `src/lang/en/finale/bank/legends.ts`. */
+
+/** For every marvel: what this page has to say about it, and what the teller put in, as a noun: 加進了…. */
 export const MARVELS: Readonly<Record<string, readonly [correction: string, put: string]>> = {
-  'no-shadow': ['它有影子，跟別的東西一樣。', '沒有影子'],
-  'dreamed-first': ['沒有人夢見過它，也沒有人夢得到。', '那個夢'],
+  'whale-mouth': ['沒有鯨魚。', '一頭鯨魚'],
+  'walked-water': ['沒有人在水面上走路。', '水上走路那一段'],
+  'followed-bird': ['沒有鳥。', '一隻白鳥'],
+  'grey-woman': ['海裡沒有女人。', '一個灰女人'],
+  'sea-debt': ['誰也沒有欠海什麼。', '一筆欠海的債'],
+  bell: ['沒有鐘。', '一口鐘'],
+  seals: ['沒有人是海豹。', '那些海豹皮'],
+  'sea-wedding': ['沒有人跟海成親。', '一場跟海的婚禮'],
+  'pale-guest': ['沒有人敲門。', '門口一個臉色蒼白的客人'],
+  'whispering-well': ['泉水什麼也沒說。', '泉水裡的聲音'],
+  counted: ['沒有人在數。', '一個數房子的聲音'],
+  moths: ['沒有蛾。', '那些灰蛾'],
+  dream: ['沒有人夢見過。', '全村同時作的一個夢'],
+  'sea-stood': ['海一直躺著，沒有起來。', '站起來往屋頂上看的海'],
+  'white-horses': ['沒有馬。', '幾匹白馬'],
+  'grain-walked': ['穀子不會走路。', '爬起來走路的穀子'],
+  'stones-in-pots': ['沒有麵包變成石頭。根本沒有麵包。', '變成石頭的麵包'],
+  'closed-earth': ['大地沒有嘴。', '大地的嘴'],
+  'black-birds': ['不是鳥。', '一群黑鳥'],
+  'thin-man': ['沒有人坐到誰的飯桌前。', '一個瘦子'],
+  'hill-turned': ['那座山沒有在睡覺。', '一座在睡夢裡翻身的山'],
+  'bare-ground': ['沒有人通知過那塊地。', '一塊什麼都長不出來的地'],
+  'still-walks': ['死人埋在哪裡，就待在哪裡。', '夜裡走動的死人'],
+  'blood-water': ['水一直是水的顏色。', '紅了一整年的水'],
+  luck: ['偷走的不是運氣。', '全村的運氣'],
+  'spoke-fire': ['光說一個字，是燒不起來的。', '一個會起火的字'],
+  'from-the-dead': ['沒有人死過。', '去死人那邊的一趟路'],
+  'endless-pot': ['那口鍋子有底。', '一口永遠不會空的鍋子'],
+  'sea-gift': ['海從來沒有教過誰什麼。', '海教的一課'],
+  'shadow-price': ['沒有影子換過主人。', '賣影子那一段'],
+  'stone-grew': ['那塊石頭是有人扛來的。', '一塊自己長出來的石頭'],
+  'stone-turns': ['當初朝哪邊立，石頭現在就朝哪邊。', '一塊會轉身的石頭'],
+  giants: ['他們都是普通大小。', '巨人'],
+  spell: ['沒有什麼歌。', '一首會迷人的歌'],
+  crow: ['沒有人變成烏鴉。', '一隻烏鴉'],
+  'would-not-die': ['一次就夠了。', '第二次死和第三次死'],
+  sleeper: ['海底下沒有人在睡覺。', '一個睡在海底的人'],
+  sealskin: ['沒有海豹皮。', '一張海豹皮'],
+  song: ['沒有人唱歌。', '唱了三天的歌'],
+  'turned-stone': ['沒有人變成石頭。', '一個變成石頭的人'],
+  'watching-eye': ['上面沒有什麼在往下看。', '天上的一隻眼睛'],
+  'sea-heart': ['海沒有心。有人問過了。', '海的心'],
+  'first-man': ['那不是第一個人。', '世上第一個人'],
+  'fire-bird': ['那不過是火。', '一隻火做的鳥'],
+  giant: ['那是一頭鯨魚。', '一個巨人'],
+  'dead-crew': ['沒有人在划。', '一船死人'],
+  'helped-by-sea': ['海沒有幫忙。', '跟海談的條件'],
+  'never-tired': ['人遲早都會累。', '不睡覺的一年'],
+  'grew-in-rows': ['沒有人是從地裡長出來的。', '一排一排長出來的人'],
+  'sack-of-wind': ['沒有什麼袋子。', '一袋風'],
+  'lamp-below': ['沒有燈。', '水底下的一盞燈'],
+  'empty-coat': ['沒有外套。', '一件沒有人穿的外套'],
+  mice: ['不是老鼠。', '老鼠'],
+  footprints: ['腳印是洗得掉的。', '洗不掉的腳印'],
+  'fire-below': ['火滅了。', '一把鑽進地裡的火'],
+  'whale-back': ['這件事跟鯨魚無關。', '一頭好心的鯨魚'],
+  'talking-fish': ['從來沒有魚說過話。', '一條會說話的魚'],
+  'two-shadows': ['影子一個，跟大家一樣。', '第二個影子'],
+  'field-walked': ['田一直在原來的地方。', '一塊自己走回家的田'],
+  // About an object.
+  'fell-from-moon': ['它不是從哪裡掉下來的。是你放下的。', '月亮'],
+  walks: ['沒有人拿著，它哪裡也沒有去過。', '夜裡出門散步的習慣'],
+  grows: ['它一直就是那麼大。', '暗地裡長大的毛病'],
+  'three-times': ['它從來沒有自己回過家。', '從海裡回家的三趟路'],
+  chose: ['它沒有特別在等誰。', '等人那一段'],
+  warm: ['屋裡多冷，它就多冷。', '發熱的那些夜晚'],
+  'keeps-young': ['它沒有讓誰一直年輕。', '不老的三十年'],
+  'older-than-island': ['島先來的，早了幾百萬年。', '它比島還老的說法'],
+  weeps: ['它沒有事情好哭，也沒有東西可以拿來哭。', '眼淚'],
+  'knows-names': ['它不知道任何人的名字。', '還沒出生的孩子的名字'],
+  hums: ['那些房子裡不管聽見了什麼，都不是它。', '夜裡傳出來的聲音'],
+  twin: ['就只有一個。你應該最清楚。', '第二個'],
+  heavier: ['在它面前說什麼都一樣，它不會變重。', '替謊話秤重的本事'],
+  'dreamed-first': ['沒有人夢見過它，也沒有人夢得到。', '連著九夜的夢'],
+  'no-shadow': ['它有影子，跟別的東西一樣。', '沒有影子這回事'],
 };
-export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {};
-/** What everybody did, in the past: after 從322年起. */
-export const RULES: Readonly<Record<string, string>> = { 'thing-feast': '每年都有一個節，叫「{name}」' };
-/** What a deed became by a retelling. */
-export const TURNED: Readonly<Record<string, string>> = {};
+
+export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
+  // ---------- titles ----------
+  'title.swap': [
+    `是{a}。`,
+    `這個故事是{a}的。`,
+    `名字錯了。是{a}。`,
+  ],
+  'title.reversed': [`反過來才對。`],
+  'title.nameless': [`名字是{a}。`],
+  'title.count': [`是{n}。`],
+  'title.blame': [`這件事誰也不怪。`],
+  'title.crime': [
+    `這兩件事一點關係也沒有。`,
+    `那不是誰的報應。`,
+  ],
+  'title.omen': [`那不是什麼兆頭。`],
+  'title.ended': [`它是自己過去的。`],
+  'title.sacrificed': [`那是殺人。`],
+  'title.martyred': [`不是因為說了實話。`],
+  'title.left': [`沒有誰出門見世面。那是趕出去的。`],
+  'title.guarded': [`沒有什麼最後的種子。`],
+  'title.took-for-poor': [`那是偷。`],
+  'title.took-nothing': [`沒有人分過什麼給窮人。`],
+  'title.abandoned': [`沒有人丟下誰等著淹死。`],
+  'title.hoarded': [`糧食是分出去了的。`],
+  'title.saved': [`沒有人拉誰上來。`],
+  'title.somebody': [`是別人。`],
+  'title.moral': [`這些都是真的。`],
+  'marvel.again': [
+    `這一段是編的。`,
+    `這是後來有人加上去的。`,
+    `從來沒有這回事。`,
+  ],
+
+  // ---------- who changed it, when and why ----------
+  'step.exaggerate.boastful': [
+    `{t}愛吹牛。{y}年，{n0}個人到了{他 t}嘴裡，成了{n1}個。`,
+    `{t}很會講。{y}年再講的時候，{n0}個人變成{n1}個，效果好多了。`,
+    `數字經過{t}，從來不會維持原來的大小。{y}年，{n0}個成了{n1}個。`,
+  ],
+  'step.exaggerate.fearful': [
+    `{t}膽子小。{y}年，{n0}個人成了{n1}個。`,
+    `{y}年，{t}想著這件事睡不著，到了早上，{n0}個人已經變成{n1}個。`,
+  ],
+  'step.exaggerate.age': [
+    `到了{y}年，當年數得清的人都不在了。{t}說是{n1}個，在那以前一直是{n0}個。{?could}`,
+    `{t}不太會算數。{y}年，進去的是{n0}個，出來的是{n1}個。`,
+    `{y}年，有人問{t}到底是幾個，{t}說{n1}個。前一天還是{n0}個。`,
+  ],
+  'step.swap.ancestor': [
+    `{y}年，{t}把故事給了{new}。那是{他 t}自己的祖先，近來不太有人提起。`,
+    `{t}{vain}，祖先裡又有{new}。{y}年，{old}就少了一個故事。`,
+    `{t}{vain}，{new}又是{他 t}家的人。{y}年，這個故事搬進{他 t}家，{old}搬了出去。`,
+    `{y}年，{t}講的時候換成了{new}。那是{他 t}的祖先，而祖先總不能太無趣。`,
+    `這個故事只有一個毛病：裡面沒有{t}的家人。{y}年，{old}走了，位子給了{new}。`,
+  ],
+  'step.swap.same-name': [
+    `{old}和{new}同名，這樣就夠了。{y}年，{t}把兩個人弄混了。`,
+    `以前有兩個人都叫{first}。{y}年，{t}講成了另一個，從此大家講的就是{new}。`,
+    `{y}年，{t}把兩個叫{first}的人弄混了。{old}退出故事，{new}補了進來，名字一樣，事情一件也沒做。`,
+  ],
+  'step.swap.fame': [
+    `{new}早就因為別的事出了名。{y}年，{t}順便也讓{他 new}進了這個故事。`,
+    `{y}年，{t}想不起名字，就說是{new}，反正通常都是{new}。`,
+    `大家快把{old}忘了。{y}年，{t}說是{new}。{new}誰都認識，也就沒有人發現換過。`,
+  ],
+  'step.swap.reversed': [
+    `{y}年，{tage}歲的{t}講反了。兩個人都對，只是站到了對方的位子上。`,
+    `{y}年，{t}{tage}歲，非常有把握。故事是對的，兩個人剛好對調。`,
+    `{y}年，{tage}歲的{t}把兩個人講反了，也沒有人糾正{他 t}。`,
+  ],
+  'step.swap.forbidden': [`那時候已經不准說出{old}的名字。{y}年，{t}講故事就跳過名字，原來有個犯人的地方，成了一個洞。`],
+  'step.moral.pious': [
+    `{t}很虔誠，{y}年從裡面聽出一個教訓：{moral}。`,
+    `{t}受不了只是故事的故事。從{y}年起，這個故事的最後一句就是：{moral}。`,
+  ],
+  'step.moral.stern': [`{t}很嚴厲。{y}年，{他 t}講完故事，把桌邊的人看了一圈，加上一句：{moral}。`],
+  'step.moral.generous': [
+    `{t}是一片好意。{y}年，{他 t}加上一句：{moral}。`,
+    `{y}年，{t}純粹出於好心，補了一句：{moral}。`,
+  ],
+  'step.moral.patient': [
+    `{t}想了很久，{y}年終於說出這是什麼意思：{moral}。`,
+    `{t}不急。{y}年，{他 t}放下湯匙，說到頭來就是這樣：{moral}。`,
+  ],
+  'step.moral.fearful': [
+    `{t}不希望再發生一次，{y}年就說了：{moral}。`,
+    `{t}放不下心。{y}年，為了保險起見，{他 t}決定：{moral}。`,
+  ],
+  'step.moral.age': [
+    `有個小孩問，這個故事是要說什麼。{y}年，{t}總得答點什麼，就說：{moral}。`,
+    `過了{years}，大家希望這件事不是白白發生的。{y}年，{t}說，它要說的就是：{moral}。`,
+  ],
+  'step.marvel.pious': [
+    `{y}年，事情過了{years}，{t}加進了{put}。{他 t}很虔誠，覺得原來有點單調。`,
+    `{t}很虔誠，{y}年加進了{put}。說得出不是這樣的人，都已經死了。{?could}`,
+    `{t}很虔誠，{y}年覺得故事裡少了一樣東西。少的是{put}。`,
+    `{t}常常祈禱，空下來就想這件事。{y}年，{他 t}想出了{put}。`,
+  ],
+  'step.marvel.fearful': [
+    `{t}幾乎什麼都怕，從{y}年起，又多怕了一樣：{put}。它從此就留在故事裡了。`,
+    `{t}幾乎什麼都怕。{y}年，事情過了{years}，{他 t}加進了{put}。`,
+    `{y}年，{t}在天黑以後講這個故事。講到最後，{put}已經在裡面了，沒有人肯一個人走回家。`,
+  ],
+  'step.marvel.boastful': [
+    `{t}喜歡有人聽{他 t}說話。{y}年，{他 t}加進了{put}，就有人聽了。`,
+    `{y}年，大家開始往門口看。{t}加進了{put}，他們又坐了回去。`,
+  ],
+  'step.marvel.age': [
+    `{y}年，事情過了{years}，{t}加進了{put}。已經沒有人說得出不是這樣。{?could}`,
+    `{y}年，{put}從{t}嘴裡進了故事。都過了{years}，沒有人查得出來。{?could}`,
+    `{y}年，{t}講到最後，覺得短了一點。下一次就多了{put}。`,
+    `{y}年，{t}講的時候，裡面有了{put}。沒有人聽出來，要不就是沒有人說。`,
+  ],
+  'step.merge.brought': [
+    `兩件事剛好挨得很近。{y}年，{t}看出它跟{blow}有關係。沒有關係。`,
+    `{y}年，{t}想起它跟{blow}差不多是同時來的。從此這兩件事就不分開講了。`,
+  ],
+  'step.merge.mate': [`{y}年，{t}把它跟{mate}湊在一起。兩樣都沒有人知道是什麼，就當它們是親戚。`],
+  'step.merge.thing': [
+    `{y}年，{t}需要一個理由，剛好有{name}在，它也從來沒有解釋過自己。`,
+    `{t}記得，{name}差不多就是那時候冒出來的。{y}年，兩件事成了一個故事。`,
+  ],
+  'step.merge.crime': [
+    `災禍要是有人活該，就好受一點。{y}年，{t}把{who}牽了進來。{who}做的完全是另一回事。{?disaster}`,
+    `總不會平白無故。{t}想了又想，{y}年，事情就成了{who}害的。`,
+    `{y}年，{t}把它跟另一個故事接在一起，那裡面{who}做了壞事，這下全都說得通了。`,
+  ],
+  'step.merge.right': [
+    `{y}年，{t}把{who}先前做的事也接了上來。這兩件事本來就是一起的。`,
+    `{y}年，{t}加上了{who}先前做的事，而且居然沒有加錯。`,
+  ],
+  'step.merge.kind': [
+    `{y}年，{t}給它換了個比較好的結局，裡面有{who}，{who}在別的事情上曾經做得很好。`,
+    `災禍說停就停，沒有人喜歡聽。{y}年，{t}就讓{who}來把它停下。{?disaster}`,
+    `災禍裡有個好人，比較容易記住。{y}年，{t}從另一個故事裡請來了{who}。{?disaster}`,
+  ],
+  'step.merge.omen': [
+    `大家喜歡事先有人警告過。{y}年，{t}想起{sign}，說那講的就是這件事。`,
+    `事後總找得到一個兆頭。{y}年，{t}選定了{sign}。`,
+  ],
+  'step.merge.count': [
+    `本來是兩場，隔了好些年。{y}年，{t}把兩場併成一場，死的人也加在一起：{n0}個成了{n1}個。`,
+    `{y}年，{t}為了省事，把兩場災禍當一場講，{n0}個人成了{n1}個。`,
+  ],
+  'step.merge.any': [`{y}年，{t}把它跟另一個故事講成了一個，那個故事說的是{other}。`],
+  'step.blame.first': [
+    `{y}年以前，這件事誰也不怪。後來{t}說是{new}。這裡面早有過節，為的是{sore}。{?nobody}`,
+    `{y}年，{t}找到了可以怪的人：{new}。本來就有過節，為的是{sore}。`,
+  ],
+  'step.blame.moved': [
+    `{y}年，{t}把罪算到{new}頭上。{他 t}跟{foe}有過節，為的是{sore}。`,
+    `{y}年，照{t}的說法，原來從頭到尾都是{new}。這要從{sore}說起。`,
+  ],
+  'step.turn.trait': [
+    `{t}這個人{trait}，{y}年又看了它一眼，說那是{gloss}。`,
+    `{t}這個人{trait}。{y}年在{他 t}看來，那分明是{gloss}。`,
+  ],
+  'step.turn.family': [
+    `當初找到它的，是{t}自己家的人。{y}年，大家重新想了想，它就成了{gloss}。`,
+    `{y}年，{t}說，{他 t}家的人不會為了小東西大驚小怪，那一定是{gloss}。`,
+    `找到它的是{t}自己家的人，配得上更好的。{y}年，它成了{gloss}。`,
+  ],
+  // The finder in the story, who was not the one that found it.
+  'step.turn.family-said': [
+    `那時候都說，它是{t}自己家的人找到的。{y}年，大家重新想了想，它就成了{gloss}。`,
+    `{y}年，{t}說，{他 t}家的人不會為了小東西大驚小怪，那一定是{gloss}。`,
+  ],
+  'step.turn.grudge-said': [`都說找到它的那一家，{t}看了就有氣。{y}年，它成了{gloss}。`],
+  'step.turn.was': [
+    `有一陣子，它是{was}。`,
+    `中間有一段時間，它是{was}。`,
+    `在那以前，它是{was}。`,
+  ],
+  'step.turn.grudge': [`當初找到它的那一家，{t}看了就有氣。{y}年，它成了{gloss}。`],
+  'step.turn.age': [
+    `到了{y}年，已經沒有人記得它為什麼是那樣東西。{t}說那是{gloss}，就這麼定了。`,
+    `{y}年，離它找到已經{years}，{t}說那是{gloss}。沒有人說得出不是。`,
+  ],
+  'step.swap.start': [
+    `一開始講的是{a}。`,
+    `最早講這個故事的人，講的是{a}。`,
+    `最先在裡面的是{a}，早就不在裡面了。`,
+  ],
+  'step.count.start': [
+    `一開始是{n}個。`,
+    `最早講的人說的是{n}個。`,
+    `起先是{n}個。`,
+  ],
+  'step.turned.kin': [
+    `{person}是{t}自己家的人。{y}年，{turn}。`,
+    `家裡出過{person}，日子不好過。{y}年，{t}想了辦法，{turn}。`,
+  ],
+  'step.turned.grudge': [`{t}跟{foe}早有過節，為的是{sore}。{y}年，{turn}。`],
+  'step.turned.age': [`都{years}了，聽起來也不像鄰居會做的事。{y}年，{t}再講一遍，{turn}。`],
+
+  // ---------- after the comparison ----------
+  'innocent.died': [
+    `{x}跟這件事沒有關係，還死在裡面。`,
+    `死的人裡面，就有{x}。`,
+  ],
+  behind: [
+    `起因是{cause}。`,
+    `事情是從{cause}開始的。`,
+  ],
+  innocent: [
+    `{x}跟這件事沒有關係。`,
+    `{x}不在場，什麼也沒做。{?there}`,
+    `這裡面沒有{x}的份，{他 x}要是聽見了，大概會嚇一跳。`,
+  ],
+  unborn: [
+    `{x}還要{gap}才出生。`,
+    `{x}是{gap}以後才出生的。`,
+  ],
+  dead: [`{x}那時候已經死了{gap}。`],
+  'became.custom': [
+    `就為了這個，{rule}，前後{span}。`,
+    `因為這件事，{rule}。這樣過了{span}。`,
+  ],
+  'became.now': [
+    `到現在還是這樣：{must}。`,
+    `直到今天，{must}。`,
+  ],
+  'became.faith': [
+    `{y}年，{p}拿它立了一個信仰，前後{span}。`,
+    `{y}年，{p}為它立了一個信仰，大家信了{span}。`,
+    `從{y}年起，它神聖了{span}。這是{p}一手辦成的。`,
+  ],
+  'became.faith-now': [
+    `{y}年，{p}拿它立了一個信仰，到現在還在。`,
+    `{y}年，{p}為它立了一個信仰，那裡的人到現在還守著。`,
+    `從{y}年起，它就是神聖的。這是{p}一手辦成的。`,
+  ],
+  'became.punished': [`{y}年，全村為了這件事翻臉對付{v}。`],
+  'became.story': [
+    `沒有人拿它立什麼規矩。晚上講一講，就這樣。`,
+    `沒有節，沒有規矩，也沒有趕走誰。就是個故事，大家愛聽。`,
+    `後來什麼事也沒有。不過是講講罷了。`,
+    `它始終只是個故事。對故事來說，這是最好的下場。`,
+  ],
+
+  // ---------- how it began ----------
+  'began.same': [
+    `一樣。`,
+    `沒有變。`,
+  ],
+  'began.lost': [
+    `沒有人說得上來。`,
+    `到這時候，已經沒有人知道了。`,
+  ],
+  'began.true': [
+    `一共{count}個人，帶頭的是{l}。{origin}，他們就在{place}上了岸。事情就是這樣。`,
+    `{origin}，{count}個人跟著{l}在{place}上了岸。島不是他們挑的，是島剛好擋在路上。`,
+    `{origin}，{l}帶著{count}個人在{place}上了岸。誰也想不出比留下來更好的主意。`,
+    `{count}個人，帶頭的是{l}。{origin}，他們在{place}上了岸，留下來是因為也沒有別的事可做。`,
+  ],
+  'began.close': [
+    `{count}個人，一個接一個從水裡爬上來。沒有人是這樣講的。`,
+    `島上沒有人知道，真正的數字是{count}。`,
+    `他們又累又溼，有幾個還病著。故事裡從來沒有這一段。`,
+    `全是普通人做的，一個下午，工具還不對。`,
+  ],
+
+  // ---------- rules ----------
+  // When the reason changed, and the rule with it
+  'rule.then': [
+    `後來故事變了。從{y}年起，有{span}的時間，{rule}。`,
+    `{y}年，它改成了另一條規矩。往後{span}，{rule}。`,
+  ],
+  'rule.then-now': [
+    `後來故事變了。從{y}年起，{must}。`,
+    `{y}年，它改成了另一條規矩。從那時候起，{must}。`,
+  ],
+  'rule.for': [
+    `有{span}的時間，{rule}。`,
+    `從{y}年到{y2}年，{rule}。`,
+    `{rule}，從{y}年到{y2}年。`,
+  ],
+  'rule.still': [
+    `從{y}年起，{must}。`,
+    `從{y}年到今天，{must}。`,
+  ],
+  'rule.faith': [`從{y}年起，它是一個信仰，有專人守著，前後{span}。`],
+  'rule.faith-still': [`從{y}年起，它就是一個信仰，有專人守著。`],
+  'rule.broken': [`破了規矩又給人看見的，有{times}。`],
+  'rule.champion': [
+    `一手促成的是{p}。`,
+    `背後是{p}。`,
+    `這是{p}的主意。`,
+    `{p}早就要求過，還不只一次。`,
+    `怎麼也不肯罷休的是{p}。`,
+  ],
+  'rule.after': [
+    `沒有誰因此更安全，也不必讓誰知道。`,
+    `就規矩來說，它沒做什麼壞事。`,
+    `這條規矩不壞，只是管的是另一回事。`,
+    `他們守得非常仔細。`,
+    `它有個很大的好處：有沒有守，一看就知道。`,
+    `總有人問為什麼，也總有人答得出來。`,
+  ],
+  'rule.exact': [
+    `沒有人弄錯。偶爾也有這種事。`,
+    `就這麼一次，他們給的理由是真的理由。`,
+    `報上說的理由就是這個，沒有說錯。`,
+  ],
+  'rule.wash': [`因為它，生病的人少了。這裡的規矩，管用的就這一條，也從來沒有人知道為什麼。`],
+};
+
+/** What everybody did, in the past: after 有四十年的時間， and 從322年起，. Holes: place, food, fam, x, act, name, harvest. */
+export const RULES: Readonly<Record<string, string>> = {
+  'shun-place': '沒有人踏進{place}',
+  'shun-water': '沒有人把船划到{place}',
+  'shun-food': '照理誰都不可以吃{food}',
+  'shun-family': '照理誰都不可以跟{fam}家結親',
+  'bar-from-rule': '{fam}家的人不可以當頭人',
+  'share-food': '誰家有糧食，誰家就得分出來',
+  'punish-theft': '偷東西的人一個也不能原諒',
+  'punish-blood': '流了血就得償還',
+  'forgive-debts': '舊債都一筆勾銷',
+  'welcome-strangers': '從海上來的人一律收留',
+  honor: '每年都為{x}過一個節',
+  remember: '每年都有一天留給死去的人',
+  'keep-peace': '每年都有一天，誰也不對誰動手',
+  offering: '{harvest}裡最好的都留在{place}，不是給誰的',
+  'keep-fire': '{place}的火整夜燒著',
+  'close-doors': '從海上來的人，一個都不准上岸',
+  wash: '碰麵包或病人以前，大家都先洗手',
+  unname: '誰都不准說出{x}的名字',
+  'shun-act': '誰都不可以{act}',
+  'empty-seat': '每年有一夜，每張飯桌都空出一個位子',
+  'must-act': '人人都要{act}',
+  'thing-feast': '每年都有一個節，叫「{name}」',
+};
+/** What a retelling did to a deed: after 305年，. */
+export const TURNED: Readonly<Record<string, string>> = {
+  sacrificed: '殺人就成了獻祭',
+  martyred: '犯人就成了為實話而死的人',
+  left: '趕出去就成了出遠門',
+  guarded: '藏糧食就成了守住最後的種子',
+  'took-for-poor': '偷東西就成了分給窮人',
+  saved: '丟下人淹死就成了救人',
+  abandoned: '救人就成了丟下人淹死',
+  hoarded: '分糧食就成了藏糧食',
+  ended: '本來挨罵的人，就成了讓事情過去的人',
+};

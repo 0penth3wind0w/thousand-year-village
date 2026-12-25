@@ -1,9 +1,7 @@
 /** The finale in Traditional Chinese: words for facts, headings, and how a line takes its values. */
 import type { Pen } from '../../../finale/pen.ts';
-import { asked } from '../../acts.ts';
 import { mark, type Fact, type FactOf, type Facts } from '../../facts.ts';
 import type { Corrections, Kicker, Label, Part } from '../../language.ts';
-import { unfinished } from '../../missing.ts';
 import { names } from '../names.ts';
 import { ORIGIN, quoted } from '../news/holes.ts';
 import { OBJECTS, READINGS } from '../objects.ts';
@@ -30,7 +28,7 @@ const the = (kind: string): string => OBJECTS[kind]![0], a = (kind: string): str
 function rule(r: FactOf<'rule'>, p: Pen): string {
   const m = r.moral, kind = m.place === undefined ? '' : p.w.places[m.place]!.kind, f = m.figure, fam = f?.family ?? (f?.person === undefined ? undefined : p.person(f.person).family);
   const values: Record<string, string | undefined> = {
-    place: m.place === undefined ? undefined : placeOf(p.w, m.place), food: m.food && names.food(m.food), act: act(m.act), name: asked(m.act) ? feast(m) : undefined, harvest: ['cove', 'reef', 'spring', 'marsh'].includes(kind) ? '第一批漁獲' : '收成',
+    place: m.place === undefined ? undefined : placeOf(p.w, m.place), food: m.food && names.food(m.food), act: act(m.act), name: m.kind === 'thing-feast' ? feast(m) : undefined, harvest: ['cove', 'reef', 'spring', 'marsh'].includes(kind) ? '第一批漁獲' : '收成',
     x: f && who(p.w, f), fam: fam === undefined ? undefined : names.family(p.w.families[fam]!.name),
   };
   return (RULES[m.kind === 'shun-place' && ['cove', 'reef'].includes(kind) ? 'shun-water' : m.kind] ?? RULES['remember']!).replace(/\{(\w+)\}/g, (_, h: string) => values[h] ?? '');
@@ -98,7 +96,7 @@ function called(x: Extract<Kicker, { is: 'left' }>['names']): string {
     case 'never-named': return '名字從未見報';
   }
   const all = x.map((n) => `「${n}」`);
-  return `報上叫它${all.length === 1 ? all[0]! : `${all.slice(0, -1).join('，後來叫')}，最後叫${all.at(-1)!}`}`;
+  return `報上叫它${all.length < 3 ? all.join('，後來叫') : `${all.slice(0, -1).join('，後來叫')}，最後叫${all.at(-1)!}`}`;
 }
 function kicker(k: Kicker, p: Pen): string {
   switch (k.is) {
@@ -123,7 +121,7 @@ function label(l: Label, p: Pen): string {
   }
 }
 
-export const finale: Corrections = unfinished<Corrections>('zh-hant', 'finale', {
+export const finale: Corrections = {
   lines: { ...THING_LINES, ...LEGEND_LINES, ...SECRET_LINES, ...END_LINES }, objects: TRUTHS, marvels: MARVELS, parts, hole, kicker, label, quoted,
   page: { title: '更正', happened: (y) => `${y}年，實際發生的事`, told: (y) => `${y}年，大家口中的事`, years: (from, to) => (from === to ? `${from}年` : `${from}年到${to}年`) },
   write: (line, value) => line.replace(/\{([^{}]+)\}/g, (_, h: string) => value(h)),
@@ -131,4 +129,4 @@ export const finale: Corrections = unfinished<Corrections>('zh-hant', 'finale', 
   // Thirteen ends in three, and says something else.
   counts: (headline, n) => new RegExp(`(?<![〇一二兩三四五六七八九十百千])${count(n)}個`).test(headline),
   ofPaper: (above, lines) => /『|報紙|本報/.test([above.replace(/報上叫它.*/, ''), ...lines].join('').replace(NEVER, '')),
-});
+};
