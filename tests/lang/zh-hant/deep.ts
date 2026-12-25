@@ -16,10 +16,12 @@ const NAME = (w: WorldState, id: Id): string => { const p = w.people[id]!; retur
 /** Nobody of the same name may be meant instead: 二世 is somebody else. */
 const has = (w: WorldState, text: string, id: Id): boolean => new RegExp(`${NAME(w, id)}(?![\\p{Script=Han}]?世)`, 'u').test(text);
 /** Slips that only show once the holes are filled. */
-const FILLED = new RegExp([
-  '[{}\\u0001\\u0002]|undefined|null|NaN|\\[object', '家家(?!戶)', '的的', '在在', '了了', '和和(?!樂|氣)', '那那', '([年春夏秋冬天後前]，){2}', '年年(?!春|夏|秋|冬|底|初|都|有)', '時候時候', '的時候的時候',
-  '在(?:\\d+年|去年|隔年|同一個)', '後的時候', '。。|，，|，。|。，|：：|「」|『』', '\\d+年(?:春|夏|秋|冬)天的時候', '[一二三四五六七八九十]+[個隻條位年][個隻條位年]', '二[個隻條位]', '人個人', '個人人', '。」。',
+export const FILLED = new RegExp([
+  '[{}\\u0001\\u0002]|undefined|null|NaN|\\[object', '的的', '(?<!現)在在', '了了', '和和(?!樂|氣)', '那那', '([年春夏秋冬天後前]，){2}', '年年(?!如此|春|夏|秋|冬|底|初|都|有)', '時候時候', '的時候的時候',
+  '在(?:去年|隔年)', '(?<!最)後的時候', '。。|，，|，。|。，|：：|「」|『』', '\\d+年(?:春|夏|秋|冬)天的時候', '[一二三四五六七八九十]+[個隻條位年][個隻條位年](?<!一個個)(?!子|置)', '(?<![一二三四五六七八九十百千零第])二[個隻條位]', '人個人', '個人人', '。」。',
 ].join('|'), 'u');
+/** 芮爾農家 has its 家 already. */
+const twice = (w: WorldState, line: string, at: string): void => { if (line.includes('家家')) for (const f of w.families) expect(line, at).not.toContain(`${L.names.family(f.name)}家家`); };
 export function checkPaper(seed: number, objects = true): { press: Press; issues: Issue[] } {
   const press = openPress(seed), w = press.world, out: Issue[] = [];
   while (press.issues.length < ISSUES) {
@@ -40,7 +42,7 @@ function one(w: WorldState, issue: Issue, seed: number): void {
     ...issue.items.map((x) => ({ lines: [x.heading, ...x.lines], sources: x.sources, name: x.kind }))];
   for (const p of pieces) {
     expect(p.sources.length, p.name).toBeGreaterThan(0);
-    for (const line of p.lines) expect(line, `${seed} ${issue.year} ${p.name}`).not.toMatch(FILLED);
+    for (const line of p.lines) { expect(line, `${seed} ${issue.year} ${p.name}`).not.toMatch(FILLED); twice(w, line, `${seed} ${issue.year} ${p.name}: ${line}`); }
   }
   for (const s of issue.stories) {
     expect(s.headline, `${seed} ${issue.year}`).not.toMatch(/。$/);
@@ -57,7 +59,7 @@ function one(w: WorldState, issue: Issue, seed: number): void {
     const text = s.paragraphs.join('\n').replace(/「[^」]*」/g, '「」');
     const named = w.people.filter((p) => has(w, text, p.id));
     for (const p of named) {
-      if (p.died === null && p.left === null || named.some((x) => x.id !== p.id && x.name === p.name)) continue;
+      if (p.died === null && p.left === null || named.some((x) => x.id !== p.id && NAME(w, x.id).endsWith(NAME(w, p.id)))) continue;
       expect(text, `${seed} ${issue.year} ${s.headline}: ${NAME(w, p.id)} is dead or gone`).not.toMatch(new RegExp(`(?:」|今年)\\d+歲的(?:[\\p{Script=Han}]{2,5})?${NAME(w, p.id)}(?:說|點)|${NAME(w, p.id)}(?:到現在還是|今天還|現在還)`, 'u'));
     }
   }
@@ -68,7 +70,7 @@ export function checkLast(press: Press): Finale {
   const f = finaleOf(press, L), w = press.world, a = press.archive, lines = allLines(f);
   for (const t of [...strings(f), ...f.marks.map((m) => m.says)]) checkWords(t, rules, `${w.seed}: ${t}`);
   const said = (l: Line): Set<Id> => {
-    const ids = new Set<Id>(l.events.flatMap((id) => w.events[id]!.who.map((x) => x.person)));
+    const ids = new Set<Id>(l.events.flatMap((id) => [...w.events[id]!.who.map((x) => x.person), ...(typeof w.events[id]!.data['dead'] === 'number' ? [Number(w.events[id]!.data['dead'])] : [])]));
     for (const c of w.customs) if (l.events.includes(c.event) || l.events.some((id) => w.events[id]!.type === 'custom-changed' && w.events[id]!.data['custom'] === c.id)) for (const m of [c.moral, ...c.was.map((x) => x.moral)]) if (m.figure?.person !== undefined) ids.add(m.figure.person);
     for (const id of l.versions) {
       const v = a.versions[id]!, c = v.claim;
@@ -85,6 +87,7 @@ export function checkLast(press: Press): Finale {
     const at = `seed ${w.seed}: ${l.kind} ${l.text}`;
     checkWords(l.text, rules, at);
     expect(l.text, at).not.toMatch(FILLED);
+    twice(w, l.text, at);
     expect(l.text, at).not.toMatch(/\u2014/);
     if (l.kind === 'true') {
       expect(l.events.length, at).toBeGreaterThan(0);

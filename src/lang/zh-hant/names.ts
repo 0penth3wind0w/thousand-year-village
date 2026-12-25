@@ -1,5 +1,6 @@
 /** Names in Traditional Chinese. Names of people, families, the village and the island are written by sound (`hanzi.ts`). Everything that means something is translated. */
 import type { Byname, Names, NAMING } from '../language.ts';
+import { OBJECTS } from '../../engine/objects.ts';
 import { gap } from '../missing.ts';
 import { hanzi } from './hanzi.ts';
 import { READINGS } from './objects.ts';
@@ -21,6 +22,8 @@ const ITEM: Record<string, string> = {
   'whalebone comb': '鯨骨梳', 'carved oar': '雕花槳', 'copper bowl': '銅碗', 'amber bead': '琥珀珠', 'horn cup': '角杯', 'blue cloak': '藍斗篷', 'bronze knife': '青銅刀', 'shell necklace': '貝殼項鍊', 'oak chest': '橡木箱', 'painted drum': '彩繪鼓', 'stone lamp': '石燈', 'silver ring': '銀戒指',
   'bone flute': '骨笛', 'feather mantle': '羽毛披肩', 'iron kettle': '鐵鍋', 'sealskin map': '海豹皮地圖', 'clay bird': '陶鳥', 'driftwood mask': '漂木面具',
 };
+// What the player left is handed on, seized and stolen like any other good thing, under the name the village gave it.
+for (const o of OBJECTS) for (const r of o.readings) ITEM[r.name] = READINGS[o.id]![r.key]!.name;
 const FOOD: Record<string, string> = { eels: '鰻魚', mussels: '淡菜', 'gull eggs': '海鷗蛋', 'seal meat': '海豹肉', crabs: '螃蟹', herring: '鯡魚' };
 
 function compound(sort: string, name: string, first: Record<string, string>, last: Record<string, string>): string {
@@ -28,7 +31,7 @@ function compound(sort: string, name: string, first: Record<string, string>, las
   return a && b ? a + b : gap('zh-hant', `${sort}.${name}`);
 }
 // None ends in 的: they often follow 46歲的 or 頭人.
-const BYNAMES = ['紅髮', '長腿', '小個子', '高個子', '快腳', '駝背', '赤腳', '大嗓門', '左撇子', '雀斑臉', '口哨嘴', '矮個子', '瞇瞇眼', '早起鳥', '愛哼歌', '大塊頭', '沙色頭', '瘦竹竿', '瞌睡蟲', '寬肩膀', '迎風', '灰撲撲', '直腰桿', '白頭髮'];
+const BYNAMES = ['紅髮', '長腿', '小個子', '高個子', '快腳', '駝背', '赤腳', '大嗓門', '左撇子', '雀斑臉', '口哨嘴', '矮個子', '瞇瞇眼', '早起鳥', '愛哼歌', '大塊頭', '沙色頭', '瘦竹竿', '瞌睡蟲', '寬肩膀', '迎風', '灰頭髮', '直腰桿', '白頭髮'];
 const NAMED: Record<(typeof NAMING)[number], string> = { wrathful: '火爆', bold: '大膽', generous: '好心', pious: '正經', curious: '愛問', proud: '抬下巴', stern: '板臉', sly: '笑面', restless: '閒不住', boastful: '愛吹牛', greedy: '愛計較' };
 const byname = (by: Byname): string => ('nth' in by ? BYNAMES[by.nth]! : NAMED[by.trait as keyof typeof NAMED]);
 const DIGITS = '零一二三四五六七八九';

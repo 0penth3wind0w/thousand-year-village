@@ -583,7 +583,7 @@ export const THINGS: Bank = {
     `它來了沒多久，就來了{blow}。大家往回數，數到{name}就停了。`,
     `後來就來了{blow}。沒有人說是{name}，大家只是看著它。`,
     `聽說{blow}是來找它的。所以沒有人把它放在窗邊。`,
-    `找到它以前，從來沒有過{blow}這種事，不然就是沒有人在數。`,
+    `像{blow}這樣的事，找到它以前從來沒有過，不然就是沒有人在數。`,
     `老人家把{blow}算在它頭上。它沒有否認。`,
   ],
   'thing.brought.good': [
@@ -614,7 +614,7 @@ export const THINGS: Bank = {
   ],
 
   'thing.rival.reading': [
-    `不是人人都這麼看。{rage}歲的{r}說，那是{rgloss}，是我們其他人一直拿反了。`,
+    `不是人人都這麼看。{rage}歲的{r}說，那是{rgloss}。照這樣說，是我們其他人一直拿反了。`,
     `{rfam}家叫它{rname}，說那是{rgloss}。晚飯還是照樣請他們。`,
     `也有人主張，那是{rgloss}。{rage}歲的{r}就是一個，人少也不在意。`,
     `這話別在{rage}歲的{r}面前說，不然你會聽到，早在你出生以前，那就是{rgloss}。`,
@@ -985,10 +985,10 @@ export const THINGS: Bank = {
     `有人看見{foundat}有東西在發亮，正要過去看，晚飯就好了。`,
   ],
   'unsettled.thing': [
-    `{name}是{gloss}，還是{rgloss}？為了這件事，有人已經不肯互借工具了。`,
+    `{name}是什麼？一邊說，是{gloss}。另一邊說，是{rgloss}。為了這件事，有人已經不肯互借工具了。`,
     `{name}到底是什麼。多數人說，是{gloss}。{rage}歲的{r}說，是{rgloss}。最近連在喪禮上也要提。`,
     `叫{name}，還是叫{rname}？小孩已經選邊站，兩邊都有旗子。`,
-    `本來說好，今年冬天要決定{name}到底是什麼。答案有兩個：{gloss}，或者{rgloss}。長凳先撐不住了。`,
+    `本來說好，今年冬天要決定{name}到底是什麼。答案有兩個。一個是{gloss}。另一個是{rgloss}。長凳先撐不住了。`,
   ],
   'unsettled.thing-stolen': [
     `{name}在哪裡。讀到這裡的人，有一位知道，而且讀得特別慢。`,

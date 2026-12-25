@@ -2,7 +2,7 @@
 import type { Custom } from '../../../engine/types.ts';
 import type { Village } from '../../../news/known.ts';
 import { ruleFact } from '../../../news/vars.ts';
-import { mark, type Called, type Fact, type FactOf, type Facts } from '../../facts.ts';
+import { MARK, mark, type Called, type Fact, type FactOf, type Facts } from '../../facts.ts';
 import type { News } from '../../language.ts';
 import { names } from '../names.ts';
 import { READINGS, USES } from '../objects.ts';
@@ -48,7 +48,7 @@ function plain(name: string, x: Exclude<Fact, true>, v: Village): string | undef
     case 'pair': return `${mark(x.ids[0])}和${mark(x.ids[1])}`;
     case 'place': return placeOf(v.w, x.id);
     // A bare number always has its measure word in the line, so two is 兩. Whatever is an age is in figures.
-    case 'number': return name.endsWith('age') ? String(x.n) : count(x.n);
+    case 'number': return name.endsWith('age') || name === 'anow' || name === 'athen' ? String(x.n) : count(x.n);
     case 'age': case 'year': return String(x.n);
     case 'in-year': return `${x.n}年`;
     case 'people': return people(x.n);
@@ -119,7 +119,8 @@ export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
   hole, finish,
   story: (v, c) => story(v.w, c),
   custom,
-  faith: (v, c) => faith(v.w, c),
+  // It stands in the paper's own name, where nobody is named in full.
+  faith: (v, c) => faith(v.w, c).replace(MARK, (_, id: string) => names.given(v.w.people[Number(id)]!.name)),
   join: (sentences) => sentences.join(''),
   title: (text) => text,
   keepsTitle: (title, faithName) => !/(見證|明燈)$/.test(title) || (faithName !== undefined && title.includes(faithName)),
