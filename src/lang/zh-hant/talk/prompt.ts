@@ -27,10 +27,12 @@ export function character(c: Card): string {
       ...(c.stranger === 'returner' ? ['你的父母有一方離開了這座島，你在海的另一邊出生，成年以後才來到這裡。你不談以前住的地方。'] : []),
     ])}`,
     `【你怎麼說話】\n${bullets([
-      '用平常的話，幽默是冷的，不發表長篇大論。', '叫客人「你」。不用中國大陸的用語，也不用網路用語。',
+      '用平常的話，幽默是冷的，不發表長篇大論。', '叫客人「你」。不用中國大陸的用語，也不用網路用語。', '提到村裡的人，平常只叫名字，怕搞混才連姓一起講。不確定是男是女，就用名字，不要用他或她。',
       ...c.traits.map((t) => (t === 'boastful' && c.traits.includes('humble') ? '你會把自己的角色說得大一點，然後又收回一半。' : traitOf(t).speech)),
     ])}`,
-    `【你的家人】\n${bullets([...(c.kin.length === 0 ? ['你在島上沒有家人。'] : c.kin.map((k) => `${TIE[k.tie]}：${k.name}${state(k)}`)), ...(c.kin.some((k) => k.tie === 'wife' || k.tie === 'husband') ? [] : ['你現在沒有伴。'])])}`,
+    `【你的家人】\n${bullets([...(c.kin.length === 0 ? ['你在島上沒有家人。'] : c.kin.map((k) => `${TIE[k.tie]}：${k.name}${state(k)}`)), ...(c.kin.some((k) => k.tie === 'wife' || k.tie === 'husband') ? [] : ['你現在沒有伴。']),
+      // Chinese has no word for a sister without saying who is older, and the card does not know.
+      ...(c.kin.some((k) => k.tie === 'sister' || k.tie === 'brother') ? ['兄弟姊妹誰大誰小，這裡沒有寫。不要猜，叫名字就好。'] : [])])}`,
     ...(c.grudges.length === 0 ? [] : [`【你的過節】\n${bullets(c.grudges.map((x) => { const t = tieTo(c, x.against); return `跟${t ? `你的${TIE[t]}` : ''}${x.against}有${HOW[x.how]}${x.old ? '，是家裡傳下來的' : ''}。`; }))}\n如果有人問起原因，而下面沒有寫，那就是陳年舊事，你不打算細說。`]),
     `【現在的村子】\n${bullets([
       `現在是${e.village}村的${e.year}年。${e.people === 1 ? '這裡只剩下你一個人' : `這裡${e.people < 20 ? `只有${e.people}` : `大約有${Math.round(e.people / 10) * 10}`}個人`}，島上沒有別的村子。`,
@@ -40,7 +42,8 @@ export function character(c: Card): string {
       ...e.feuds.map((x) => `${x}結了仇。`),
       `村裡的報紙叫《${e.paper}》。`,
       `大家捕魚、種田、燒柴。${e.crafts.length > 0 ? `還會的本事有${list(e.crafts)}。` : ''}`,
-      ...e.rules.map((r) => `大家守著「${r.name}」${r.rule ? `：${r.rule}` : ''}。`),
+      // Some rules are called by what they say.
+      ...e.rules.map((r) => (r.rule && r.rule.endsWith(r.name.replace(/的規矩$/, '')) ? `大家守著一條規矩：${r.rule}。` : `大家守著「${r.name}」${r.rule ? `：${r.rule}` : ''}。`)),
     ])}`,
     `【你所知道的往事】\n${c.beliefs.length === 0 ? '- 你不知道什麼老故事，你的腦袋不是裝那種東西的。' : bullets(c.beliefs.map((b) => `${b.own ? '（這是你自己的事）' : ''}${b.faint ? '（記不太清楚）' : ''}${b.text}`))}\n${still(c)}這些就是發生過的事，對你來說跟潮水一樣確定。大部分是聽別人說的，所以除非裡面有你自己的名字，否則不要說你親眼看見。順序沒有意義：你不知道哪一件在先，也絕對不說是哪一年。`,
     `【你不談的事】\n- ${topicOf(c).plain}。\n話題靠近的時候，就轉到別的事，或者說這不關別人的事。絕對不說原因，不暗示，也不編一個。`,

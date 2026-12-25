@@ -28,7 +28,7 @@ function compound(sort: string, name: string, first: Record<string, string>, las
   return a && b ? a + b : gap('zh-hant', `${sort}.${name}`);
 }
 const BYNAMES = ['紅髮', '長腿', '小個子', '高個子', '快腳', '駝背', '赤腳', '大嗓門', '左撇子', '雀斑臉', '吹口哨的', '矮個子', '瞇瞇眼', '早起的', '哼歌的', '大塊頭', '沙色頭髮的', '瘦竹竿', '瞌睡蟲', '寬肩膀', '迎風的', '灰撲撲的', '站得筆直的', '白頭髮的'];
-const NAMED: Record<(typeof NAMING)[number], string> = { wrathful: '火爆的', bold: '大膽的', generous: '好心的', pious: '莊重的', curious: '愛問的', proud: '抬頭的', stern: '一板一眼的', sly: '笑咪咪的', restless: '走個不停的', boastful: '愛嚷嚷的', greedy: '愛數錢的' };
+const NAMED: Record<(typeof NAMING)[number], string> = { wrathful: '火爆的', bold: '大膽的', generous: '好心的', pious: '莊重的', curious: '愛問的', proud: '抬頭的', stern: '一板一眼的', sly: '笑咪咪的', restless: '走個不停的', boastful: '愛嚷嚷的', greedy: '愛計較的' };
 const byname = (by: Byname): string => ('nth' in by ? BYNAMES[by.nth]! : NAMED[by.trait as keyof typeof NAMED]);
 const DIGITS = '零一二三四五六七八九';
 /** 23 is 二十三, 107 is 一百零七. */
@@ -40,10 +40,14 @@ export function numeral(n: number): string {
   return String(n);
 }
 
+/** A stone that somebody raised is called after the place where it stands. */
+const placeName = (name: string): string => (name.startsWith('the stone at ') ? `${placeName(name.slice(13))}的立石` : compound('place', name, FIRST, LAST));
+
 export const names: Names = {
   full: (given, family, ord, by) => `${by ? byname(by) : ''}${hanzi(given)}\u2027${hanzi(family)}${ord > 1 ? `${numeral(ord)}世` : ''}`,
   given: hanzi, family: hanzi, village: hanzi, island: hanzi,
-  place: (name) => compound('place', name, FIRST, LAST), sickness: (name) => compound('sickness', name.replace(/^the /, ''), SICK_FIRST, SICK_LAST),
+  place: placeName,
+  sickness: (name) => compound('sickness', name.replace(/^the /, ''), SICK_FIRST, SICK_LAST),
   item: (name) => ITEM[name] ?? gap('zh-hant', `item.${name}`), food: (name) => FOOD[name] ?? gap('zh-hant', `food.${name}`),
   reading: (kind, reading) => READINGS[kind]?.[reading]?.name ?? gap('zh-hant', `reading.${kind}.${reading}`),
 };

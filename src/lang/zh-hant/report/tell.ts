@@ -222,7 +222,7 @@ export function customName(w: WorldState, c: Custom, year: number, of: { kind: s
     case 'unname': return `不提${f()}的規矩`;
     case 'shun-act': return `不可以${act(m.act, of)}的規矩`;
     case 'empty-seat': return '空位之夜';
-    case 'must-act': return `人人都要${act(m.act, of)}的規矩`;
+    case 'must-act': return `${act(m.act, of)}的規矩`;
     case 'thing-feast': return feast(m);
   }
 }
