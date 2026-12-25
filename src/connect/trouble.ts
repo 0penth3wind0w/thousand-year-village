@@ -13,24 +13,29 @@ export function redact(text: string, key: string | null): string {
 }
 
 const record = (x: unknown): Record<string, unknown> => (typeof x === 'object' && x !== null ? x as Record<string, unknown> : {});
-/** The error in an answer, in the shape that OpenAI, OpenRouter and Ollama share. */
-export function errorIn(body: unknown): { code: string; type: string; message: string } | null {
-  const e = record(body)['error'];
+/**
+ * The error in an answer, in the shape that OpenAI, OpenRouter and Ollama share. `source` is OpenRouter's word for which limit
+ * was reached. It may also put the error beside a part of the answer, instead of around it.
+ */
+export function errorIn(body: unknown): { code: string; type: string; message: string; source: string } | null {
+  const choices = record(body)['choices'], e = record(body)['error'] ?? record(Array.isArray(choices) ? choices[0] : null)['error'];
   if (e === undefined || e === null) return null;
-  if (typeof e === 'string') return { code: '', type: '', message: e };
+  if (typeof e === 'string') return { code: '', type: '', message: e, source: '' };
   const x = record(e), meta = record(x['metadata']);
-  return { code: String(x['code'] ?? ''), type: String(meta['error_type'] ?? x['type'] ?? ''), message: String(x['message'] ?? '') };
+  return { code: String(x['code'] ?? ''), type: String(meta['error_type'] ?? x['type'] ?? ''), message: String(x['message'] ?? ''), source: String(meta['limit_source'] ?? '') };
 }
 
 export function classify(status: number, body: unknown, key: string | null): Failure {
-  const e = errorIn(body) ?? { code: '', type: '', message: '' }, said = `${e.code} ${e.type} ${e.message}`;
+  const e = errorIn(body) ?? { code: '', type: '', message: '', source: '' }, said = `${e.code} ${e.type} ${e.message}`;
   const as = (kind: Trouble): Failure => ({ kind, detail: redact(e.message, key) });
   // An error in the middle of a stream comes with its own number.
   const n = status === 200 ? Number(e.code) || 0 : status;
   if (n === 401 || /\bauthentication\b/i.test(e.type) || (n === 400 && /api[ _-]?key/i.test(said))) return as('key');
-  if (n === 402 || /payment_required|insufficient_quota|insufficient (credit|balance|funds)/i.test(said) || (n === 403 && /\b(budget|credits?|(spend|key)(ing)? limit|limit exceeded)\b/i.test(said))) return as('credit');
+  // Several questions at once, or shortly after each other, can hold all of a small credit for a moment.
+  if (e.source === 'openrouter_in_flight_budget') return as('rate');
+  if (n === 402 || /_(key_limit|credits|budget)$/.test(e.source) || /payment_required|insufficient_quota|insufficient (credit|balance|funds)/i.test(said) || (n === 403 && /\b(budget|credits?|(spend|key)(ing)? limit|limit exceeded)\b/i.test(said))) return as('credit');
   if (n === 429 || /rate_limit/i.test(e.type)) return as('rate');
-  if (n === 404 || ((n === 400 || n === 422 || n === 0) && /model/i.test(said) && /not[ _](a valid|found|exist|available|supported)|no such|unknown|invalid model|does not exist|no longer|decommissioned|required/i.test(said))) return as('model');
+  if (n === 404 || e.type === 'not_found' || ((n === 400 || n === 422 || n === 0) && /model/i.test(said) && /not[ _](a valid|found|exist|available|supported)|no such|unknown|invalid model|does not exist|no longer|decommissioned|required/i.test(said))) return as('model');
   if ((n === 400 || n === 422) && /stream/i.test(said) && /support|allow|must be false|unrecogni[sz]ed|unknown/i.test(said)) return as('stream');
   if (n === 408 || n === 504 || n === 524 || e.type === 'timeout') return as('timeout');
   if (n >= 500 || /overloaded|unavailable/i.test(said)) return as('busy');

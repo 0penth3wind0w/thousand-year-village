@@ -27,14 +27,16 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
   was the oldest, or claimed to have watched what happened 300 years ago.
 
 **The connection**
-- **The suggested model is `openai/gpt-5.6-luna`.** openrouter.ai could not be opened from where this was built. The name stands on OpenRouter's own
-  pages as a search engine keeps them (December 2026, about 0.20 dollars for a million tokens in and 1.20 out, though the pages differ). A visit
-  of five questions is then well below one cent. If the name is ever withdrawn, the page says "does not know the model" and where to change it.
+- **The suggested model is `openai/gpt-5.6-luna`.** It was in OpenRouter's public list of models on 25 December 2026, at 0.20 dollars for a
+  million tokens in and 1.20 out, with reasoning that can be turned off. A visit of five questions is then well below one cent. If the name is ever withdrawn, the page says "does not know the model" and where to change it.
 - **For that model alone the request asks for no reasoning**, which would eat the length allowed. Other models get only what every
   provider understands. No temperature is sent, since some models refuse it.
 - **`max_completion_tokens` for OpenRouter and OpenAI, `max_tokens` for everybody else.** Servers at home know the old name.
-- **The sign-in asks for a key with a limit of 2 dollars**, and tells the player to check that it says so.
-- **No `state` in the sign-in.** What is written about it disagrees, and the secret of PKCE does the same work: a code slipped in by somebody else fits no secret.
+- **The sign-in asks for a key with a limit of 2 dollars that ends after 30 days**, and tells the player to check that it says so. Without
+  these OpenRouter sets no limit and no end. Every sign-in makes a new key, and one that is only kept in a tab is soon lost, so the keys have to
+  end by themselves. They carry the name of the game, so that they can be found and thrown out.
+- **No `state` in the sign-in.** OpenRouter offers it, but the secret of PKCE does the same work: a code slipped in by somebody else fits no secret.
+- **Coming back from the sign-in with nothing counts as a no.** OpenRouter does not document what it sends when somebody declines.
 - **The key stays in the tab.** OpenRouter advises against any storage in a browser. Without a server the only other way is to enter it after every
   reload. "Remember on this device" is off by default and says what it means. All pages of one GitHub account share one storage, so
   another project published by the owner could read a remembered key.

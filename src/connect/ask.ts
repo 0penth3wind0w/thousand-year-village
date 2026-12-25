@@ -69,11 +69,14 @@ export async function ask(a: Ask): Promise<Reply> {
   const failed = (f: Failure): Reply => { const text = heard(); return { text, end: text ? 'lost' : 'whole', failure: f }; };
   const only = (kind: Trouble): Reply => failed({ kind, detail: '' });
   const add = (body: unknown): Failure | null => {
-    if (errorIn(body)) return classify(200, body, a.key);
     const p = piece(body);
     raw += p.text; finish = p.finish ?? finish; refused ||= p.refused;
+    const t = p.text ? tidyAnswer(raw, a.first) : null;
+    if (t?.text) a.heard(t.text);
+    // Bad news can come with a last piece of the answer.
+    if (errorIn(body)) return classify(200, body, a.key);
     if (p.finish === 'error') return { kind: 'busy', detail: '' };
-    if (p.text) { const t = tidyAnswer(raw, a.first); if (t.text) a.heard(t.text); if (t.full) stop('full'); }
+    if (t?.full) stop('full');
     return null;
   };
   a.signal.addEventListener('abort', onStop);

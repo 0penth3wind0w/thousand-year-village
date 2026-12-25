@@ -117,6 +117,9 @@ describe('an answer', () => {
     const bad = `data: ${JSON.stringify({ error: { code: 429, message: 'slow down', metadata: { error_type: 'rate_limit_exceeded' } }, choices: [{ delta: { content: '' }, finish_reason: 'error' }] })}\n\n`;
     expect(await ask(base({ fetch: stream([chunk('It was'), bad]) }))).toMatchObject({ text: 'It was', end: 'lost', failure: { kind: 'rate' } });
     expect((await ask(base({ fetch: stream([chunk('', 'error')]) }))).failure?.kind).toBe('busy');
+    // As OpenRouter documents it: around a part of the answer, or beside it.
+    const error = { code: 502, message: 'Provider disconnected', metadata: { error_type: 'provider_unavailable' } }, part = { message: { content: 'It was' }, finish_reason: 'error' };
+    for (const body of [{ error, choices: [part] }, { choices: [{ ...part, error }] }]) expect(await ask(base({ whole: true, fetch: one(json(200, body)) }))).toMatchObject({ text: 'It was', end: 'lost', failure: { kind: 'busy' } });
   });
   it('can be nothing, or nonsense', async () => {
     expect((await ask(base({ fetch: stream([chunk('', 'stop')]) }))).failure?.kind).toBe('empty');
@@ -139,6 +142,10 @@ describe('what goes wrong', () => {
     ['credit', 402, { error: { code: 402, message: 'Insufficient credits' } }, /no credit left/],
     ['credit', 403, { error: { code: 403, message: 'Key limit exceeded (total limit).' } }, /spending limit/],
     ['credit', 429, { error: { type: 'insufficient_quota', message: 'You exceeded your current quota' } }, /no credit left/],
+    ['credit', 403, { error: { code: 403, message: 'Nope', metadata: { limit_source: 'openrouter_key_limit' } } }, /spending limit/],
+    ['credit', 402, { error: { code: 402, message: 'Too much', metadata: { reason: 'weight_exceeds_budget', limit_source: 'openrouter_credits' } } }, /no credit left/],
+    ['rate', 402, { error: { code: 402, message: 'This request would exceed your available credits given your current in-flight requests.', metadata: { limit_source: 'openrouter_in_flight_budget' } } }, /Wait a minute/],
+    ['refused', 403, { error: { code: 403, message: 'Request blocked: prompt injection patterns detected', metadata: { patterns: ['x'] } } }, /would not answer this/],
     ['rate', 429, { error: { code: 429, message: 'Rate limit exceeded' } }, /too many questions/],
     ['model', 404, { error: { message: 'model "x" not found, try pulling it first' } }, /does not know the model/],
     ['model', 400, { error: { code: 400, message: 'x/y is not a valid model ID' } }, /does not know the model/],
@@ -261,7 +268,7 @@ describe('signing in with OpenRouter', () => {
   it('sends the challenge and keeps the secret', async () => {
     const tab = new Box(), url = new URL((await setOut(tab, crypto, 'https://a.example/game/', trip))!), kept = JSON.parse(tab.getItem('interview:signin')!) as { verifier: string };
     expect(url.origin + url.pathname).toBe(AUTHORIZE);
-    expect(Object.fromEntries(url.searchParams)).toEqual({ callback_url: 'https://a.example/game/', code_challenge: await challengeOf(kept.verifier, crypto), code_challenge_method: 'S256', limit: '2' });
+    expect(Object.fromEntries(url.searchParams)).toEqual({ callback_url: 'https://a.example/game/', code_challenge: await challengeOf(kept.verifier, crypto), code_challenge_method: 'S256', limit: '2', expiration: '30-days', key_label: 'The 1,000-Year Village' });
     expect(kept.verifier).toMatch(/^[\w-]{43}$/); expect(url.href).not.toContain(kept.verifier);
     const other = new Box(); await setOut(other, crypto, 'https://a.example/', trip);
     expect(other.text).not.toContain(kept.verifier);
@@ -278,6 +285,12 @@ describe('signing in with OpenRouter', () => {
     expect(comeBack('?code=abc', tab)).toEqual({ kind: 'refused', pending: null }); expect(comeBack('?code=abc', null)).toEqual({ kind: 'refused', pending: null });
     await setOut(tab, crypto, 'https://a.example/', trip);
     expect(comeBack('?error=access_denied', tab)).toMatchObject({ kind: 'refused', pending: trip });
+    // Sent back with nothing at all: still to where the reader was. Without a sign-in under way, a bare address is only an address.
+    expect(comeBack('', tab)).toEqual({ kind: 'none' }); expect(comeBack('', null)).toEqual({ kind: 'none' });
+    await setOut(tab, crypto, 'https://a.example/', trip);
+    expect(comeBack('', tab)).toMatchObject({ kind: 'refused', pending: trip }); expect(tab.map.size).toBe(0);
+    await setOut(tab, crypto, 'https://a.example/', { ...trip, search: '' });
+    expect(comeBack('', tab)).toEqual({ kind: 'none' }); expect(comeBack('?code=abc', tab)).toMatchObject({ kind: 'code' });
   });
   it('changes the code for a key', async () => {
     const f = vi.fn(one(json(200, { key: KEY, user_id: null })));

@@ -6,7 +6,7 @@
 import { DEFAULT_MODEL, hostOf, isLocal, loadSettings, moveTo, OPENROUTER, readBase, readModel, saveSettings, type Settings } from '../connect/base.ts';
 import { ask } from '../connect/ask.ts';
 import { FORGOTTEN, Keyring, readKey } from '../connect/keys.ts';
-import { canSignIn, comeBack, exchange, explainSignIn, LIMIT, setOut, type Return } from '../connect/signin.ts';
+import { canSignIn, comeBack, DAYS, exchange, explainSignIn, LABEL, LIMIT, setOut, type Return } from '../connect/signin.ts';
 import { explain, ollama } from '../connect/trouble.ts';
 import { FINALE, type Game } from '../save/game.ts';
 import { road } from '../save/pages.ts';
@@ -323,7 +323,7 @@ export class Interviews {
         el('p', {}, isLocal(s.base) ? 'A model on your own computer costs nothing for each answer.' : `You pay the provider for every answer. That is usually far less than a cent, but it is your money: give the key a low spending limit, such as ${LIMIT} dollars.`),
         el('p', {}, 'The key is sent to that address and nowhere else. The game has no server and never sees it.'), agree),
       own && !held && el('div', { class: 'buttons' }, act('visit-signin', 'Sign in with OpenRouter', () => void signIn())),
-      own && !held && el('p', { class: 'note' }, can ? `You leave this page for a moment and come back to it. The game asks OpenRouter for a key with a limit of ${LIMIT} dollars. Check there that it says so.` : 'Signing in needs the game at its https address. Here you can enter a key by hand.'),
+      own && !held && el('p', { class: 'note' }, can ? `You leave this page for a moment and come back to it. The game asks OpenRouter for a key with a limit of ${LIMIT} dollars that ends after ${DAYS} days. Check there that it says so. In your account the key is called \u201c${LABEL}\u201d.` : 'Signing in needs the game at its https address. Here you can enter a key by hand.'),
       held ? el('p', {}, `A key for ${host} is kept ${this.keys.remembered ? 'on this device, until you forget it' : 'until you close this tab'}.`) : keyRow,
       !held && keep,
       !held && el('p', { class: 'note' }, 'If it is not remembered, the key is gone when you close this tab. Remember it only on a device that is yours alone.'),

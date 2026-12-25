@@ -51,7 +51,8 @@ Your questions, and what that villager knows, go from your browser straight to t
 give the key a low spending limit.
 
 - **OpenRouter:** open "Connect a language model", read the note, tick the box and press "Sign in with OpenRouter". Or make a key at
-  openrouter.ai and enter it by hand. Signing in works at the online address or on localhost, not in a page opened as a file.
+  openrouter.ai and enter it by hand. Signing in asks for a key with a limit of 2 dollars that
+  ends after 30 days. It works at the online address or on localhost, not in a page opened as a file.
 - **Another provider:** under "Advanced settings" enter its address (it usually ends in `/v1`) and a model. It has to speak the OpenAI format
   and to allow requests from web pages. HTTPS is required.
 - **Ollama on your own computer:** address `http://localhost:11434/v1`, the name of a model you have pulled, no key. For the game online, start Ollama with

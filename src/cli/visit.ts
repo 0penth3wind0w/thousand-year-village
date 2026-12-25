@@ -240,7 +240,7 @@ async function signIn(): Promise<void> {
   await p.click('.connection > summary'); await p.check('#visit-agree'); await p.click('#visit-signin');
   await p.waitForURL(/openrouter\.ai\/auth/);
   const q = new URL(p.url()).searchParams, back = q.get('callback_url')!;
-  r.ok('asks for S256 and a limit', q.get('code_challenge_method') === 'S256' && q.get('limit') === '2' && back === HOME, p.url());
+  r.ok('asks for S256, a limit and an end', q.get('code_challenge_method') === 'S256' && q.get('limit') === '2' && q.get('expiration') === '30-days' && back === HOME, p.url());
   let traded: Any = null;
   r.router = (url, body) => { if (url.endsWith('/auth/keys')) { traded = body; return { status: 200, body: { key: KEY, user_id: 'x' } }; } return { status: 200, body: { choices: [{ message: { content: 'I never.' }, finish_reason: 'stop' }] } }; };
   await p.goto(`${back}?code=once-only`); await p.waitForSelector('.visit');
@@ -256,6 +256,7 @@ async function signIn(): Promise<void> {
   // A refusal, a code that is no longer good, and a code that nobody asked for.
   const again = async (): Promise<void> => { await r.settings(); if (await r.has('#visit-forget')) await p.click('#visit-forget'); await p.click('#visit-signin'); await p.waitForURL(/openrouter\.ai\/auth/); };
   await again(); await p.goto(`${back}?error=access_denied`); await p.waitForSelector('.visit'); await r.says(/The sign-in was not finished/); r.ok('no error in the address, and the same page', p.url() === was, p.url());
+  await again(); await p.goto(back); await p.waitForSelector('.visit'); await r.says(/The sign-in was not finished/); r.ok('sent back with nothing, and the same page', p.url() === was, p.url());
   r.router = () => ({ status: 403, body: { error: { code: 403, message: 'Invalid code' } } });
   await again(); await p.goto(`${back}?code=stale`); await p.waitForSelector('.visit'); await r.says(/may have been used or have expired/); r.ok('no key from it', !JSON.stringify(await r.store('sessionStorage')).includes(KEY));
   const calls = r.sent.filter((x) => x.url.includes('/auth/keys')).length; await p.goto(`${back}?code=slipped-in`); await p.waitForSelector('.visit'); await r.says(/The sign-in was not finished/); r.ok('a foreign code is not used', r.sent.filter((x) => x.url.includes('/auth/keys')).length === calls);
