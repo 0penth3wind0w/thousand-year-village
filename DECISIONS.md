@@ -3,6 +3,15 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## The real-day timer (decided, not built)
+- **Two paces, picked when a village is founded.** One paper a day is the idea of the game: the player has to wait to see
+  what became of a thing, and cannot take it back. But somebody who forgets to come back never sees the finale, so reading
+  at your own pace stays possible.
+- **One paper a day is the default**, because it is how the game is meant to be played.
+- **It comes after a first test version is online, and before the game is announced.** Testers need to get through a whole
+  game quickly, and adding it later would change the game for people already playing.
+- **The device's clock is trusted.** There is no server. Somebody who sets the date forward only cheats themself.
+
 ## Stage 5a: saving, the map and the finale
 
 **Scope**

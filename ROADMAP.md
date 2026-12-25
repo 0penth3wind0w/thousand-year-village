@@ -245,9 +245,13 @@ Technical:
   old builds must stay where they were (for example `/engine/0.11.0/`). Until then a save from another engine can be read
   but not continued.
 
-### Later (order is a suggestion; the owner has not specified it)
-- The real-day timer, one century per real day. A save already holds the moment and time zone of the founding and
-  the moment each issue was printed. "Choose again from here" should go then.
+### After the first test version is online: the real-day timer
+The owner left the choice open, and this is what was chosen (reasons in DECISIONS.md). It is not built.
+- When a village is founded the player picks **one paper a day** (the default) or **read at your own pace** (as it is now).
+- With one paper a day, "Choose again from here" goes. At your own pace it stays.
+- A save already holds the moment and time zone of the founding and the moment each issue was printed. The pace has to be
+  added, which means a new `format`. Villages saved before that go on at the player's own pace.
+- To be decided then: at what moment the next day begins, and what happens to somebody who stays away for days.
 
 ## Out of scope for now
 Multiplayer, combat systems, villager chat, 3D.
