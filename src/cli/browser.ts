@@ -21,7 +21,10 @@ const root = join(import.meta.dirname, '..');
 const digest = (s: string): string => createHash('sha256').update(s).digest('hex');
 const seeds = Array.from({ length: runs }, (_, i) => from + i);
 
-const PAGE = `<!doctype html><meta charset="utf-8"><title>Engine check</title><pre id="out">Running...</pre><script type="module">
+// A module that cannot be loaded never runs, so somebody else has to say so, or this would wait for ever.
+const PAGE = `<!doctype html><meta charset="utf-8"><title>Engine check</title><pre id="out">Running...</pre><script>
+addEventListener('error', (e) => { fetch('/done?error=' + encodeURIComponent(e.message ?? 'A module could not be loaded.'), { method: 'POST', body: '' }); }, true);
+</script><script type="module">
 import { createWorld, load, runThrough, save } from '/engine/index.ts';
 import { chronicle } from '/report/chronicle.ts';
 import { legends, legendText } from '/report/legend.ts';
@@ -87,7 +90,7 @@ const server = createServer((req, res) => {
   } else if (url.pathname === '/') send('text/html', PAGE);
   else if (url.pathname === '/seeds') send('application/json', JSON.stringify(seeds));
   else if (url.pathname === '/half') send('application/json', half.get(Number(q.get('seed'))) ?? '');
-  else if (/^\/(engine|report|news|lang)\/[\w/-]+\.ts$/.test(url.pathname)) {
+  else if (/^\/(engine|report|news|island|finale|talk|lang)\/[\w/-]+\.ts$/.test(url.pathname)) {
     try { send('text/javascript', stripTypeScriptTypes(readFileSync(join(root, normalize(url.pathname)), 'utf8'))); } catch { send('text/plain', 'not found', 404); }
   } else send('text/plain', 'not found', 404);
 });

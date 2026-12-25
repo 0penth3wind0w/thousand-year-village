@@ -276,6 +276,7 @@ Languages:
 - A name for an object that has an apostrophe in it is not found in English print by the finale, because the paper prints curly ones. It was so before there were languages, and changing it
   would change English finales.
 - The festive masthead face (Rye) has no Ÿ. The browser takes another face for that letter.
+- French names of places are long. On a narrow map a sign can cover the end of one. The list below the map has them all.
 - Chinese and Japanese look different on every device, since the fonts are the reader's.
 
 Technical:
