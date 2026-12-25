@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && npm run pages",
+    "pages": "vite build && vite build --mode fr && vite build --mode zh-hant && vite build --mode ja",
     "preview": "vite preview",
     "sim": "node src/cli/sim.ts",
     "legend": "node src/cli/legend.ts",
@@ -17,6 +18,7 @@
     "finale": "node src/cli/finale.ts",
     "interview": "node src/cli/interview.ts",
     "visit": "node src/cli/visit.ts",
+    "lacks": "node src/cli/lacks.ts",
     "variety": "node src/cli/variety.ts",
     "objects": "node src/cli/objects.ts",
     "batch": "node src/cli/batch.ts",

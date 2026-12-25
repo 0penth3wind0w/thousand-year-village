@@ -1,0 +1,151 @@
+/** What has to hold for every language, finished or not. Each language's own tests are in `tests/lang/<code>`. */
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { LANGUAGES, languageOf, wayTo } from '../src/lang/all.ts';
+import { EVERY } from '../src/lang/every.ts';
+import { gapsIn, lacks } from '../src/lang/lacks.ts';
+import { GAP, unfinished } from '../src/lang/missing.ts';
+import { offer } from '../src/news/offer.ts';
+import { playGame, playWorld, type Choose } from '../src/news/play.ts';
+import { Game } from '../src/save/game.ts';
+import { checksum, pack, Shelf, unpack, type Store } from '../src/save/shelf.ts';
+import { tidyAnswer, tidyQuestion } from '../src/talk/hear.ts';
+import { visitKey } from '../src/talk/visits.ts';
+
+const ALL = LANGUAGES.map((x) => EVERY[x.code]), OTHERS = ALL.filter((L) => L.about.code !== 'en');
+const root = new URL('../src/', import.meta.url), files = readdirSync(root, { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.ts'));
+const read = (f: string): string => readFileSync(new URL(f, root), 'utf8');
+
+describe('the list of languages', () => {
+  it('knows each by one code, one tag and one folder, and English stays where it was', () => {
+    expect(LANGUAGES.map((x) => x.code)).toEqual(['en', 'fr', 'zh-hant', 'ja']);
+    for (const key of ['code', 'tag', 'name', 'path'] as const) expect(new Set(LANGUAGES.map((x) => x[key])).size).toBe(LANGUAGES.length);
+    expect(languageOf('en')!.path).toBe('');
+    expect(LANGUAGES.map((x) => x.path)).toEqual(['', 'fr/', 'zh-hant/', 'ja/']);
+    for (const L of ALL) expect(L.about).toBe(languageOf(L.about.code));
+  });
+  it('leads from every page to every other', () => {
+    for (const a of LANGUAGES) for (const b of LANGUAGES) expect(new URL(wayTo(a, b, false), `https://example.org/game/${a.path}`).href).toBe(`https://example.org/game/${b.path}`);
+  });
+});
+
+describe('a finished language', () => {
+  for (const L of ALL.filter((x) => x.about.finished)) it(`${L.about.code} has every part, and a whole game in it has no gap`, () => {
+    expect(lacks(L, EVERY.en)).toEqual([]);
+    for (const seed of [71001, 71002, 71003]) expect([...gapsIn(seed, L)]).toEqual([]);
+  }, 30_000);
+  it('would be caught if anything were missing', () => {
+    const { 'kill.old': _, ...bank } = EVERY.en.news.bank, { copied: __, ...shelf } = EVERY.en.ui.shelf;
+    expect(lacks({ ...EVERY.en, news: { ...EVERY.en.news, bank } }, EVERY.en)).toEqual(['bank.kill.old']);
+    expect(lacks({ ...EVERY.en, ui: { ...EVERY.en.ui, shelf: shelf as never } }, EVERY.en)).toEqual(['ui.shelf.copied']);
+  });
+});
+describe('an unfinished language', () => {
+  it('shows a gap with its name where a word is missing, and never an English one', () => {
+    const x = unfinished<{ a: string; b: { c: () => string }; d: readonly string[] }>('fr', 'test', { a: 'mot' });
+    expect([x.a, String(x.b.c()), [...x.d].join('')]).toEqual(['mot', '\u27e6fr: test.b.c\u27e7', '\u27e6fr: test.d\u27e7']);
+  });
+  for (const L of OTHERS) it(`${L.about.code} has no line that is word for word the English one`, () => {
+    const lines = (l: typeof L): string[] => {
+      const out: string[] = [], take = (v: unknown): void => { if (typeof v === 'string') out.push(v); else if (Array.isArray(v)) v.forEach(take); else if (typeof v === 'object' && v !== null) Object.values(v).forEach(take); };
+      [l.news.bank, l.news.hints, l.news.spots, l.finale.lines, l.finale.objects, l.finale.marvels, l.finale.parts, l.ui].forEach(take);
+      return out;
+    };
+    const english = new Set(lines(EVERY.en));
+    // A line with no words of its own, such as "{a}", may be the same, and so may a single word: "Observances".
+    expect(lines(L).filter((x) => english.has(x) && /\p{L}{2}\P{L}+\p{L}{2}/u.test(x.replace(/\{[^}]*\}/g, '')))).toEqual([]);
+  });
+});
+
+/** For whoever works on the game, and only ever in English. */
+const REPORTS = ['report/chronicle.ts', 'report/legend.ts', 'report/lives.ts'];
+describe('the code', () => {
+  it('has no words outside the languages, and asks for none by name', () => {
+    const wrong = files.filter((f) => !f.startsWith('lang/') && !f.startsWith('cli/') && !REPORTS.includes(f) && /from '[^']*\/lang\/(?:en|fr|ja|zh-hant|every)[/.']/.test(read(f)));
+    expect(wrong).toEqual([]);
+  });
+  it('keeps the languages apart, so that they can be written side by side', () => {
+    const codes = LANGUAGES.map((x) => x.code), wrong = files.flatMap((f) => { const own = /^lang\/([\w-]+)\//.exec(f)?.[1]; return own === undefined ? [] : codes.filter((c) => c !== own && new RegExp(`from '[^']*\\.\\./${c}/`).test(read(f))).map((c) => `${f}: ${c}`); });
+    expect(wrong).toEqual([]);
+  });
+});
+
+let first: string | undefined;
+describe('the same seed and choices', () => {
+  const some: Choose = (w, n) => { const o = offer(w, n); return n % 3 === 0 ? null : { object: o.objects[n % 3]!.id, place: o.places[n % 4]!.id }; };
+  const alone = JSON.stringify(playWorld(72001, undefined, some));
+  for (const L of ALL) it(`give the same history, the same offers and the same editors in ${L.about.code}`, () => {
+    const seen = (l: typeof L): unknown => { const offers: unknown[] = [], { press } = playGame(72001, l, (w, n) => { offers.push(offer(w, n)); return some(w, n); }); return [offers, press.world, press.issues.map((i) => i && [i.paper.voice, i.paper.editor])]; };
+    const [offers, world, editors] = seen(L) as unknown[];
+    expect(JSON.stringify(world)).toBe(alone);
+    first ??= JSON.stringify([offers, editors]);
+    expect(JSON.stringify([offers, editors])).toBe(first);
+  }, 30_000);
+});
+
+/** localStorage. */
+class Box implements Store {
+  map = new Map<string, string>();
+  get length(): number { return this.map.size; }
+  key(i: number): string | null { return [...this.map.keys()][i] ?? null; }
+  getItem(k: string): string | null { return this.map.get(k) ?? null; }
+  setItem(k: string, v: string): void { this.map.set(k, v); }
+  removeItem(k: string): void { this.map.delete(k); }
+}
+let time = 1_000_000;
+const begin = (seed: number, L: (typeof ALL)[number]): Game => { const g = new Game({ seed, choices: [] }, () => ++time, L); while (g.busy) g.step(50); return g; };
+describe('a saved village', () => {
+  it('keeps the language it was founded in, on a shelf that all languages share', () => {
+    const box = new Box(), en = begin(73001, EVERY.en), fr = begin(73001, EVERY.fr);
+    new Shelf(box, 'en').write(en.saved(), 1, ++time); new Shelf(box, 'fr').write(fr.saved(), 1, ++time);
+    for (const code of ['en', 'fr', 'ja'] as const) expect(new Shelf(box, code).list().map((e) => e.lang).sort()).toEqual(['en', 'fr']);
+    // Each page opens its own, although the seed is the same.
+    expect(new Shelf(box, 'en').find(73001, en.book.engine, '')!.id).toBe(en.book.id);
+    expect(new Shelf(box, 'fr').find(73001, en.book.engine, '')!.id).toBe(fr.book.id);
+    expect(new Shelf(box, 'ja').find(73001, en.book.engine, '')).toBeNull();
+    expect(new Shelf(box, 'ja').last).toBeNull();
+    // The names are kept as the engine has them, so that any page can write them its own way.
+    expect(fr.saved().village).toBe(en.saved().village);
+    expect(() => new Game(fr.saved(), () => ++time, EVERY.en)).toThrow(/another language/);
+  });
+  it('from before there were languages is English, and stays word for word what it was', () => {
+    const saved = begin(73002, EVERY.en).saved(), body = JSON.parse(pack(saved).split('\n').slice(1).join('\n')) as Record<string, unknown>;
+    delete body['lang']; body['format'] = 1;
+    const old = JSON.stringify(body), f = unpack(`${checksum(old)}\n${old}`);
+    expect(f.kind).toBe('saved');
+    if (f.kind === 'saved') { expect(f.saved.lang).toBe('en'); expect(f.saved.pages).toEqual(JSON.parse(JSON.stringify(saved.pages))); expect(new Game(f.saved, () => ++time, EVERY.en).issue(1)).toEqual(JSON.parse(JSON.stringify(saved.pages['']!.issue))); }
+  });
+  it('in a language this edition does not have is left alone', () => {
+    const body = pack(begin(73003, EVERY.en).saved()).split('\n').slice(1).join('\n').replace('"lang":"en"', '"lang":"xx"');
+    expect(unpack(`${checksum(body)}\n${body}`).kind).toBe('later');
+  });
+  it('has visits of its own in each language, and the old ones are where they were', () => {
+    expect(visitKey(5, '0.11.0', 'duck.4', 2, 'en')).toBe('interview:visit:5:0.11.0:2:duck.4');
+    expect(new Set(LANGUAGES.map((x) => visitKey(5, '0.11.0', 'duck.4', 2, x.code))).size).toBe(LANGUAGES.length);
+  });
+});
+
+describe('what a model answers', () => {
+  const same = (first: string, name: string, text: string): void => expect(tidyAnswer(text, first, name).text).toBe(text);
+  it('comes through whole in every language', () => {
+    same('Zern', 'Zern Reirnun', 'Vous voulez savoir\u202f? Moi aussi. C’était à la source\u00a0: «\u00a0ici, ça ira\u00a0».');
+    same('Zern', 'Zern Reirnun', 'Zern (c’est moi) n’a rien vu. L’année était mauvaise\u202f!');
+    same('ゼーン', 'ゼーン・レイーニュン', '「ここでいい」と言ったそうです。わたしは見ていません。海は、どうでしたか。');
+    same('ゼーン', 'ゼーン・レイーニュン', 'ゼーンという名は祖父のものです。（たぶん、ですが。）');
+    same('澤爾恩', '澤爾恩‧雷伊爾努恩', '她說：「就這裡吧。」我沒有看見。你呢？');
+    same('澤爾恩', '澤爾恩‧雷伊爾努恩', '澤爾恩是我，《鯨魚見證》不是我印的。');
+  });
+  it('loses the name in front, the marks around it and the gestures', () => {
+    expect(tidyAnswer('**Zern Reirnun\u00a0:** «\u00a0Bonjour.\u00a0»', 'Zern', 'Zern Reirnun').text).toBe('Bonjour.');
+    expect(tidyAnswer('ゼーン・レイーニュン：「海を見てきたんですか。」', 'ゼーン', 'ゼーン・レイーニュン').text).toBe('海を見てきたんですか。');
+    expect(tidyAnswer('*海のほうを見る* 風はいいですよ。', 'ゼーン', 'ゼーン・レイーニュン').text).toBe('風はいいですよ。');
+    expect(tidyAnswer('澤爾恩‧雷伊爾努恩：「船呢？」', '澤爾恩', '澤爾恩‧雷伊爾努恩').text).toBe('船呢？');
+    expect(tidyAnswer('（看著海）風向不錯。', '澤爾恩', '澤爾恩‧雷伊爾努恩').text).toBe('風向不錯。');
+  });
+  it('is cut after a sentence where words have no spaces between them', () => {
+    const long = '海は静かでした。'.repeat(200), { text, full } = tidyAnswer(long, 'ゼーン');
+    expect([full, text.endsWith('。'), long.startsWith(text)]).toEqual([true, true, true]);
+    expect(tidyQuestion('  あの　絵図は\n何ですか？ ')).toBe('あの 絵図は 何ですか？');
+  });
+});
+describe('gaps', () => { it('are never something that a language would write itself', () => { for (const L of [EVERY.en]) for (const x of Object.values(L.news.bank).flat()) expect(x).not.toMatch(GAP); }); });

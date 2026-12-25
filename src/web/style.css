@@ -324,6 +324,11 @@ button:disabled { background: none; border-color: transparent; color: #9a9f9b; c
 .turn :focus-visible { outline-color: var(--paper); }
 h1:focus-visible { outline: none; }
 
+/* The way to the other languages. The bar at the bottom must not cover it. */
+.languages { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; padding: 0.5rem 1rem 5rem; }
+.languages[hidden] { display: none; }
+.languages a { color: var(--ink); padding: 0.6rem 0.25rem; }
+
 /* One temper each */
 [data-voice='pious'] { --name: 'UnifrakturCook', 'Old Standard TT', serif; }
 [data-voice='pious'] .kicker, [data-voice='pious'] h2 { text-align: center; }
@@ -448,7 +453,7 @@ h1:focus-visible { outline: none; }
   .sheet, .last { border: 1px solid; }
 }
 @media print {
-  .turn, .leave, .visit, .older, .shelf, .skip { display: none; }
+  .turn, .leave, .visit, .older, .shelf, .languages, .skip { display: none; }
   body, .sheet { background: none; }
   .part > .intro { break-after: avoid; }
   .last { background: none; color: var(--ink); margin: 2rem 0 0; padding: 2rem 0; break-inside: avoid; }

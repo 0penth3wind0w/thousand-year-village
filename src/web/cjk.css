@@ -1,0 +1,15 @@
+/* What Chinese and Japanese pages have in common. No face is built in: the reader's device has its own, and one would weigh as much as the game. */
+body { line-height: 1.75; font-variant-numeric: normal; line-break: strict; }
+/* These scripts have no slanted letters. A browser would push upright ones over. */
+:root * { font-style: normal !important; }
+h1, .lead h2, [data-voice] h1, [data-voice] h2, [data-voice] .lead h2 { line-height: 1.25; }
+h2, h3, .deck, .row .clipping, .entry h3 { line-height: 1.35; }
+h1, h2, h3, legend, [data-voice] h1, [data-voice] h2, [data-voice] h3 { font-weight: 700; }
+.lead h2, [data-voice='feuding'] .lead h2 { font-size: clamp(1.75rem, 3.7vw, 2.9rem); }
+[data-voice='feuding'] h1 { font-size: clamp(2.5rem, 9.2vw, 6.75rem); }
+[data-voice='feuding'] h2 { font-size: 1.6rem; }
+.small { line-height: 1.65; }
+.last p { line-height: 1.7; }
+/* No large first letter: stories begin with a year or a long name. */
+.lead .text p:first-child::first-letter { initial-letter: normal; font: inherit; line-height: inherit; float: none; padding: 0; }
+.text { hyphens: manual; text-align: justify; }

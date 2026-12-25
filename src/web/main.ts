@@ -1,6 +1,6 @@
 /** The page: which village, which century, what has been left, and the buttons between them. */
-import './fonts.css';
 import './style.css';
+import 'page-style';
 import { language as L } from 'page-language';
 import { ENGINE_VERSION } from '../engine/index.ts';
 import { readChoices, writeChoices, type Choice } from '../news/offer.ts';

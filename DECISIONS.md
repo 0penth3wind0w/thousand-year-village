@@ -3,6 +3,49 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## Languages: the foundation
+
+The owner asked for the ground under French, Traditional Chinese for Taiwan and Japanese, and one sample of each. The rest is translated later, one session for each
+language, at the same time.
+
+**How it is cut**
+- **Shared code hands over facts, a language writes the sentence.** A story knows who, where and how many (`src/lang/facts.ts`), and which slot it wants. What is an article, a plural,
+  a pronoun or a quotation mark is known in `src/lang/<code>` alone. A layer that translated finished English sentences would have kept English word order for ever.
+- **There is no default language in shared code.** The language is an argument everywhere, so forgetting it is a type error and not an English word.
+- **Each language has its own forms for a hole.** French has `{de place}` and `{a:né|née}`, Chinese `{他 a}`, Japanese none, because its particles stand in the line.
+- **English stays the measure.** Its page texts are a type for the others, and `npm run lacks` compares with it. Only the type is imported, so that no English word gets into another page.
+- **What a rule asks for stays English in the engine** ("whistle by the sea"), since it is part of the world and the engine must not change. A language looks it up (`src/lang/acts.ts`).
+- **The three developer reports stay English.** No player sees them.
+- **Three languages share no file.** Each has its folder, its tests and its document. The lists that name all of them were written now, and `finished` is in the language's own folder.
+
+**Missing words**
+- **A gap is shown as `⟦fr: slot⟧`, never as English.** English in between would look finished. Unfinished parts are wrapped in `unfinished(...)`, which TypeScript accepts, and which makes a gap
+  with the name of what is missing. A finished language has none of these, and tests play whole games to be sure.
+
+**Names**
+- **French keeps the letters.** They can be read, and no two names can become one.
+- **Japanese writes them in katakana, Chinese in characters, by sound**, with tables made so that every name the engine can make comes out different. The tests go through all of them. Chinese takes one character
+  for a syllable, which makes long names: four or five characters are odd but readable, and shorter ones would have made two people one.
+- **Saves keep the engine's names.** Only the display is translated, so a table could be corrected later without touching a save, except in issues already printed.
+
+**Pages and saves**
+- **One page for each language, at `/fr/`, `/zh-hant/` and `/ja/`, on the same site.** All of them in one file would have doubled the download for everybody. The same site means the same localStorage, so there is one shelf.
+- **The page is built with another file behind one name** (`page-language` in `vite.config.ts`). No language is chosen while the page runs, and no other language is in the file.
+- **A village belongs to the language it was founded in.** An issue once printed never changes, so it cannot change its language. The shelf shows the language, and opening such a village leads to its page.
+- **Save format 2 has `lang`.** Format 1 is read as English and is written as format 2 when it is next saved. An edition from before that opens such a save says that it is from a later one, as it did before.
+  A language this edition does not know is treated the same way.
+- **Links carry `&lang=` only when the language is not English**, so every English link stays as it was. A link with `lang` leads to that page from any other.
+- **An unfinished language saves nothing**, says so on the page, tells search engines to stay away, and nothing links to it. What it prints would be full of gaps, and a printed issue can never be repaired.
+- **The five fonts are only in the English and the French page.** They have every French letter. Chinese and Japanese fonts are many megabytes, so those pages name the fonts of the reader's device, serif
+  for the paper, and have no italics and no first letter over three lines.
+
+**Interviews**
+- **The request is written in the language of the village**, not in English with an order to answer in French. The villager answers in the language they are spoken to in, and the card says the same facts in each.
+- **The cleaning of an answer knows the marks of all languages at once.** It takes away a name in front, quotation marks around everything and gestures between stars, and it leaves words alone. It ends a long answer
+  after a full stop of any of them. For English answers nothing changed.
+
+**What changed in English:** nothing a player sees. In the finale as text (`npm run finale`) the heading "WHAT HAPPENED" became "What happened", because capitals are not something every language has.
+
 ## Stage 6: visits to villagers, with or without a language model
 
 **What it is**

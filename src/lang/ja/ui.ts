@@ -32,7 +32,7 @@ export const ui: Ui = unfinished<Ui>('ja', 'ui', {
   },
   corrections: {
     motto: '島では刷られなかった面', years: (last: number) => `1年から${last}年まで`, copy: '一部かぎり', where: 'どこで起きたか', map: (island: string) => `${island}島の地図。印を付けたものは、このあとに並べてあります。`,
-    row: (from: number, to: number) => (from === to ? `${from}年` : `${from}年から${to}年`), mark: '番号', afterMark: '。',
+    row: (from: number, to: number) => (from === to ? `${from}年` : `${from}～${to}年`), mark: '番号', afterMark: '。',
   },
   map: {
     north: '北',

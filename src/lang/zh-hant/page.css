@@ -1,0 +1,12 @@
+/* What only the page in Traditional Chinese needs. */
+@import '../../web/cjk.css';
+:root {
+  --ming: 'Songti TC', 'LiSong Pro', 'PMingLiU', 'Noto Serif TC', 'Noto Serif CJK TC', serif;
+  --hei: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans CJK TC', sans-serif;
+  --text: var(--ming); --head: var(--ming); --name: var(--ming);
+}
+[data-voice='pious'], [data-voice='festive'] { --name: 'Kaiti TC', 'BiauKai', 'DFKai-SB', var(--ming); }
+[data-voice='feuding'] { --name: var(--hei); --head: var(--hei); }
+[data-voice='feuding'] .deck { font-family: var(--ming); }
+[data-voice='fearful'] h1 { font-family: var(--hei); }
+.text p, .text p + p { text-indent: 2em; }

@@ -2,6 +2,7 @@
 import type { Note } from '../../../talk/card.ts';
 import type { Talk } from '../../language.ts';
 import { tell } from '../report/tell.ts';
+import { spaced, spacedAll } from '../words.ts';
 import { openers, profileOf } from './profile.ts';
 import { character } from './prompt.ts';
 
@@ -11,5 +12,5 @@ export const talk: Talk = {
   families: (a, b) => `${a} et ${b}`,
   faith: (keeper) => `elle tient ensemble les vieilles règles${keeper === null ? '' : keeper === 'you' ? ', et c’est toi qui la gardes' : `, et c’est ${keeper.name} qui la garde`}`,
   neighbor: (age, note) => `${age}\u00a0ans${note === null ? '' : `, ${NOTE[note]}`}`,
-  profile: profileOf, openers, character,
+  profile: (c) => spacedAll(profileOf(c)), openers: (c) => spacedAll(openers(c)), character: (c) => spaced(character(c)),
 };

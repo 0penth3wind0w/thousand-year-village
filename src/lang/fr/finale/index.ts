@@ -7,7 +7,7 @@ import { gap, unfinished } from '../../missing.ts';
 import { nameOf, names } from '../names.ts';
 import { OBJECTS, READINGS } from '../objects.ts';
 import { act, before, BLOW, customName, feast, people, placeOf, rule as asks } from '../report/tell.ts';
-import { after, capital, form, list, num, several } from '../words.ts';
+import { after, capital, form, list, num, several, spaced } from '../words.ts';
 import { END_LINES } from './bank/ends.ts';
 import { LEGEND_LINES, MARVELS, RULES } from './bank/legends.ts';
 import { TRUTHS } from './bank/objects.ts';
@@ -98,10 +98,10 @@ function label(l: Label, p: Pen): string {
 }
 
 export const finale: Corrections = unfinished<Corrections>('fr', 'finale', {
-  lines: { ...THING_LINES, ...LEGEND_LINES, ...SECRET_LINES, ...END_LINES }, objects: TRUTHS, marvels: MARVELS, parts, hole, kicker, label, quoted,
+  lines: { ...THING_LINES, ...LEGEND_LINES, ...SECRET_LINES, ...END_LINES }, objects: TRUTHS, marvels: MARVELS, parts, hole, kicker: (k, p) => spaced(kicker(k, p)), label: (l, p) => spaced(label(l, p)), quoted,
   page: { title: 'Rectifications', happened: (y) => `Ce qui s’est passé, an ${y}`, told: (y) => `Ce qu’on a raconté, an ${y}`, years: (from, to) => (from === to ? `${from}` : `${from} à ${to}`) },
   // Capitals come with `finish`, once all names are in.
-  write: (line, value) => line.replace(/\{([^{}]+)\}/g, (_, h: string) => value(h)),
+  write: (line, value) => spaced(line.replace(/\{([^{}]+)\}/g, (_, h: string) => value(h))),
   custom: (p, c) => `${capital(customName(p.w, c, 9999999))}.`,
   counts: (headline, n) => ` ${headline.toLowerCase()} `.includes(` ${num(n)} `) || ` ${headline.toLowerCase()} `.includes(` ${num(n, true)} `),
   ofPaper: (above, lines) => /«|\bjournal\b/i.test([above.replace(/Imprimé sous.*/, ''), ...lines].join(' ').replace(NEVER, '')),

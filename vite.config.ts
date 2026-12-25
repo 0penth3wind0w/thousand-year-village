@@ -20,7 +20,7 @@ const FONTS = new URL('./node_modules/@fontsource/', import.meta.url);
 
 /**
  * Folds the script and styles into the page, so that the build is one file that opens without a server.
- * Beside it goes `fonts.txt`, because the licence of the fonts has to travel with them.
+ * Beside a page with fonts goes `fonts.txt`, because the licence of the fonts has to travel with them.
  */
 const oneFile: Plugin = {
   name: 'one-file', enforce: 'post',
@@ -41,7 +41,7 @@ const oneFile: Plugin = {
       delete bundle[name];
     }
     page.source = html;
-    this.emitFile({ type: 'asset', fileName: 'fonts.txt', source: readdirSync(FONTS).map((f) => `${f}\n\n${readFileSync(new URL(`${f}/LICENSE`, FONTS), 'utf8').trim()}\n`).join(`\n${'='.repeat(80)}\n\n`) });
+    if (html.includes('data:font/')) this.emitFile({ type: 'asset', fileName: 'fonts.txt', source: readdirSync(FONTS).map((f) => `${f}\n\n${readFileSync(new URL(`${f}/LICENSE`, FONTS), 'utf8').trim()}\n`).join(`\n${'='.repeat(80)}\n\n`) });
   },
 };
 
@@ -60,13 +60,13 @@ const words = ({ about, ui }: Language): Plugin => ({
 
 /**
  * One page for each language. `--mode fr` says which, and any other mode is English. The page gets the words of its own language
- * and no others. `scripts/build.ts` makes them all.
+ * and no others. `npm run build` makes them all.
  */
 export default defineConfig(({ mode }) => {
   const about = languageOf(mode) ?? languageOf('en')!, home = about.path === '';
   return {
     root: 'src/web', base: './',
-    resolve: { alias: { 'page-language': fileURLToPath(new URL(`./src/lang/${about.code}/index.ts`, import.meta.url)) } },
+    resolve: { alias: { 'page-language': fileURLToPath(new URL(`./src/lang/${about.code}/index.ts`, import.meta.url)), 'page-style': fileURLToPath(new URL(`./src/lang/${about.code}/page.css`, import.meta.url)) } },
     // English is built first, and clears away what was there.
     build: { outDir: `../../dist/${about.path}`, emptyOutDir: home, assetsInlineLimit: 1_000_000, cssCodeSplit: false, modulePreload: false, target: 'es2023' },
     plugins: [words(EVERY[about.code]), oneFile],

@@ -29,12 +29,13 @@ export const list = (xs: readonly string[]): string => (xs.length < 2 ? xs[0] ??
 export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 const NB = '\u00a0', THIN = '\u202f';
-/** Capitals after full stops, « » and the spaces a printer puts there, which never end a line. */
+/** The spaces a printer puts inside « » and before high marks, which never end a line. Lines are written with plain ones. Doing it twice does no harm. */
+export const spaced = (text: string): string => text.replace(/'/g, '’').replace(/«[ \u00a0]?/g, `«${NB}`).replace(/[ \u00a0]?»/g, `${NB}»`).replace(/ ([;!?])/g, `${THIN}$1`).replace(/ :/g, `${NB}:`).replace(/(\d) ans\b/g, `$1${NB}ans`);
+/** The same for everything a language says at one place. */
+export const spacedAll = <T>(x: T): T => (typeof x === 'string' ? spaced(x) : Array.isArray(x) ? x.map(spacedAll) : typeof x === 'object' && x !== null ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, spacedAll(v)])) : x) as T;
+/** The last touch: spaces, and capitals after full stops. */
 export function finish(text: string): string {
-  return text
-    .replace(/\u200b/g, '').replace(/[ \t\n]+/g, ' ').trim()
-    .replace(/'/g, '’')
-    .replace(/« ?/g, `«${NB}`).replace(/ ?»/g, `${NB}»`).replace(/ ([;!?])/g, `${THIN}$1`).replace(/ :/g, `${NB}:`).replace(/(\d) ans\b/g, `$1${NB}ans`)
+  return spaced(text.replace(/\u200b/g, '').replace(/[ \t\n]+/g, ' ').trim())
     .replace(/(^|[.!?…] |[.!?…]\u00a0» )(«\u00a0)?(\p{Ll})/gu, (_, a: string, b: string | undefined, c: string) => a + (b ?? '') + c.toUpperCase());
 }
 
