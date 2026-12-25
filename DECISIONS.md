@@ -3,6 +3,45 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## Stage 5b, part 2: art and sound
+- **Woodcuts, in one ink.** The page is type and rules on cheap paper, and a small press would have had blocks. They are data
+  in the page, so nothing is loaded, and they turn themselves around where they stand on ink.
+- **The village press has few blocks and uses them again.** The picture follows the sort of story. Where the sort alone would often
+  be wrong (a comet over a story about a whale), the slot the story was written from decides.
+- **A story about an object shows a cloth with something under it.** A drawing of what the villagers see would tell the player nothing
+  new, and a drawing of what they believe would be a second paper to write. The cloth keeps the secret and is the better joke.
+- **A hungry paper has no picture**, and a village that died out still gets an empty sheet.
+- **Old papers get pictures too.** They are chosen from what was saved, and no word changes. Small items may change columns.
+- **On a phone the block stands below the headline**, or the news would begin under the edge of the screen.
+- **All sound is made in the page** from noise and sine waves. A file would have to be loaded or folded in.
+- **It is off on every visit, not only on the first.** Whoever comes back tomorrow may be on a train. Within one visit it stays as it is.
+- **Sound follows only what the page shows**, so nobody who plays in silence misses anything.
+- **The sound button shows what can be heard**, not what was asked for. After a reload a browser keeps silent until the page is touched.
+
+### Repairs before the first publication
+- **A sentence that is only sometimes true gets a hole that is only sometimes filled.** `{ahere}` is a name only while that person lives on
+  the island, `{small}` is "small" only before something small. The line is then skipped by itself, no story needs a rule of its own, and
+  the sentence can stay as good as it was. This is how nearly all false lines were mended.
+- **What the dead said is in the past tense.** Rewriting to "said" was preferred to dropping a line, wherever the joke survived it.
+- **A village thrown out in one tab stays thrown out in the others**, and the page there says so and offers to keep it after all. Writing it
+  back without a word undid what the player had just decided.
+- **The page goes on in the same document only with a game it has already shown.** Any other entry of the browser's history begins the page
+  again, because the same island may be a link on one entry and the reader's own village on the next.
+- **A reload writes nothing.** Only founding, leaving something and printing do.
+- **What was half chosen is remembered per issue until the page is closed**, so looking something up in an old paper costs nothing.
+
+## Stage 5b, part 1: publishing
+- **GitHub Pages, and the repository is public.** Both were chosen by the owner. Cloudflare Pages was the first plan, but its
+  documentation now sends new projects to Cloudflare Workers. GitHub Pages needs no second account, and is free only for
+  public repositories.
+- **What goes online is the build that passed the tests**, in the same workflow, and only from main. The build is not kept in the
+  repository.
+- **The page forbids itself every outside request.** "No tracking" is then a rule the browser enforces and not a promise. It
+  stands in the page because GitHub Pages cannot send headers, and so it also holds for the file opened from a disk.
+  GitHub itself logs the network addresses of visitors, which the game cannot change.
+- **`fonts.txt` goes online beside the page**, because the licence of the fonts asks for it.
+- **Old engine builds are not hosted yet.** There are no saves from before 0.11.0, so there is nothing to host.
+
 ## The real-day timer (decided, not built)
 - **Two paces, picked when a village is founded.** One paper a day is the idea of the game: the player has to wait to see
   what became of a thing, and cannot take it back. But somebody who forgets to come back never sees the finale, so reading
@@ -221,7 +260,7 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **The build is one HTML file** with fonts and code inside. It opens with a double click and can
   go on any static host.
 - **Vite and five open-licensed fonts are development dependencies.** Nothing is loaded at runtime.
-- **The masthead face and page shape change with the voice.** There are no pictures, and only
+- **The masthead face and page shape change with the voice.** There were no pictures before Stage 5b, and only
   one ink: a hungry paper is narrower, a mourning one has black borders.
 - **Left and right arrow keys also turn the page.** It cost four lines.
 - **The simulation runs on the main thread, five years at a time.** Between steps the page can

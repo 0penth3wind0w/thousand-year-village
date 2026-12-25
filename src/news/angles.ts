@@ -199,7 +199,7 @@ function rivalOf(b: Belief): Rival | null {
   for (const { version, n } of b.rivals) {
     const o = version.claim;
     const how = o.act !== c.act ? 'act' : id(o.who) !== id(c.who) && o.who && c.who ? (id(o.who) === id(c.to) ? 'swap' : 'who') : o.marvel && o.marvel !== c.marvel ? 'act' : c.marvel && !o.marvel ? 'plain'
-      : o.because && c.because && id(o.because.who) !== id(c.because.who) ? 'because' : o.count !== null && c.count !== null && o.count !== c.count ? 'count'
+      : o.because && c.because && id(o.because.who) !== id(c.because.who) ? 'because' : c.act !== 'arrived' && o.count !== null && c.count !== null && o.count !== c.count ? 'count'
         : o.moral && c.moral && JSON.stringify(o.moral) !== JSON.stringify(c.moral) ? 'moral' : null;
     if (how) return { version, n, how };
   }
@@ -221,23 +221,28 @@ function sayRival(v: Village, d: Draft, ctx: Context, r: Rival, vars: Vars): str
 function quote(v: Village, d: Draft, ctx: Context, topic: string, vars: Vars, sides?: { victim?: Id | undefined; killer?: Id | undefined }, since?: number): string | null {
   // Only those who were there, and old enough to notice, speak as if they had been. The rest had it from someone.
   const saw = (p: Person): boolean => since === undefined || (p.born <= since - 6 && p.origin !== 'castaway');
+  // Somebody who was four at the time cannot say "before I was born".
+  const unborn = (p: Person): Vars => (since !== undefined && p.born > since ? { before: 'before', born: 'born', never: 'never', missed: 'missed' } : {});
   const later = since !== undefined && v.year - since >= 25 && hash(v.w.seed, v.year, since, topic) % 5 < 2;
   if (sides?.victim !== undefined && topic === 'blood') {
     const vf = v.w.people[sides.victim]!.family, kf = sides.killer === undefined ? -1 : v.w.people[sides.killer]!.family;
     const flip = hash(v.w.seed, v.year, sides.victim) % 2 === 0;
     if (vf !== kf) for (const [fam, key] of flip ? [[vf, 'victim'], [kf, 'killer']] as const : [[kf, 'killer'], [vf, 'victim']] as const) {
-      const p = (later ? null : ctx.speakers((x) => x.family === fam && saw(x), `kin${fam}`)) ?? ctx.speakers((x) => x.family === fam, `kin${fam}`);
-      const t = p && d.say(saw(p) ? `quote.blood.${key}-kin` : `quote.later.${key}`, { ...vars, ...speakerVars(v, p), victim: mark(sides.victim), killer: sides.killer === undefined ? undefined : mark(sides.killer) });
+      const p = (later ? null : ctx.speakers((x) => x.family === fam && saw(x), `kin${fam}`)) ?? ctx.speakers((x) => x.family === fam && x.origin !== 'castaway', `kin${fam}`);
+      const t = p && d.say(saw(p) ? `quote.blood.${key}-kin` : `quote.later.${key}`, { ...vars, ...speakerVars(v, p), ...unborn(p), victim: mark(sides.victim), killer: sides.killer === undefined ? undefined : mark(sides.killer) });
       if (t) return t;
     }
   }
-  const p = (later ? null : ctx.speakers(saw, topic)) ?? ctx.speakers(() => true, topic);
+  // Whoever came later by sea has no grandmother here to have heard it from.
+  const p = (later ? null : ctx.speakers(saw, topic)) ?? ctx.speakers((x) => since === undefined || x.origin !== 'castaway', topic);
   if (!p) return null;
-  if (!saw(p)) return d.say([`quote.later.${topic}`, 'quote.later'], { ...vars, ...speakerVars(v, p) });
+  if (!saw(p)) return d.say([`quote.later.${topic}`, 'quote.later'], { ...vars, ...speakerVars(v, p), ...unborn(p) });
   const trait = p.traits[hash(p.id, v.year) % 3]!;
   // A temperament speaks to trouble. About anything else it sounds beside the point.
   const keys = ['blood', 'crime', 'disaster', 'politics'].includes(topic) && hash(v.w.seed, p.id, topic) % 10 < 3 ? [`quote.trait.${trait}`, `quote.${topic}`] : [`quote.${topic}`, `quote.trait.${trait}`];
-  return d.say(keys, { ...vars, ...speakerVars(v, p) });
+  return d.say(keys, {
+    ...vars, ...speakerVars(v, p), ...(['blood', 'politics'].includes(topic) ? { them: 'them', side: 'side' } : {}), from: vars['stranger'] && topic === 'sea' ? 'from' : undefined,
+  });
 }
 
 function close(d: Draft, v: Village, topic: string, vars: Vars, salt: string, moved = false): string | null {
@@ -471,6 +476,7 @@ function writePublic(v: Village, d: Draft, ctx: Context, e: TrueEvent, topic: st
   const vars = eventVars(v, e), blood = e.type === 'feast-blood';
   const shut = v.w.customs.filter((c) => c.moral.kind === 'close-doors').at(-1);
   if (e.type === 'turned-away') vars['custom'] = shut ? customCalled(v, shut, shut.begun) : undefined;
+  if (blood && v.w.customs[Number(e.data['custom'])]?.ended === null) vars['each'] = 'each';
   d.cite({ kind: 'event', event: e.id });
   const head = d.say(blood ? 'feast-blood.head' : `public.${e.type}.head`, vars);
   const lead = d.say(blood ? 'feast-blood' : `public.${e.type}.lead`, vars);

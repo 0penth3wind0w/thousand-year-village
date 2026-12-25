@@ -76,10 +76,12 @@ export function fewNames(root: TrueEvent, es: TrueEvent[], most: number): TrueEv
   return out;
 }
 
+const PETTY = new Set(['quarrel', 'inheritance-quarrel', 'thing-quarrel', 'moved-stones', 'slander', 'theft', 'loan', 'seizure', 'house-split', 'elder-contest', 'gift']);
+const GOOD = new Set(['discovery', 'monument', 'gift', 'rescue', 'defended', 'feud-end', 'reconciled']);
 const NATURE = new Set(['storm', 'famine', 'plague', 'boat-lost', 'harvest-failure', 'landslide', 'stores-spoiled', 'cold-turn', 'warm-turn', 'fish-gone', 'woods-bare', 'wildfire', 'sign', 'red-tide', 'stranding']);
 
 export function sayBefore(v: Village, d: Draft, c: Chain): string | null {
-  const parts = c.before.map((e, i) => sayEvent(v, d, e, c.before[i - 1] ?? c.root, i > 0, e.year < c.root.year)).filter((x): x is string => x !== null);
+  const told = c.before.map((e, i) => ({ e, s: sayEvent(v, d, e, c.before[i - 1] ?? c.root, i > 0, e.year < c.root.year) })).filter((x) => x.s !== null), parts = told.map((x) => x.s);
   for (const x of c.root.causes) {
     if (parts.length >= 3) break;
     if (x.kind === 'condition' && x.is === 'trait') {
@@ -90,13 +92,19 @@ export function sayBefore(v: Village, d: Draft, c: Chain): string | null {
   }
   if (parts.length === 0) return c.lost && !NATURE.has(c.root.type) ? d.say('why.unknown') : null;
   if (c.before.length === 0) return parts.join(' ');
-  const open = d.say(NATURE.has(c.root.type) ? 'chain.before-nature' : ['execution', 'exile', 'pardon'].includes(c.root.type) ? 'chain.before-judgment' : ['discovery', 'monument', 'feat', 'gift', 'rescue', 'defended'].includes(c.root.type) ? 'chain.before-work' : 'chain.before');
+  const first = told[0]?.e;
+  const open = d.say(NATURE.has(c.root.type) ? 'chain.before-nature' : ['execution', 'exile', 'pardon'].includes(c.root.type) ? 'chain.before-judgment' : ['discovery', 'monument', 'feat', 'gift', 'rescue', 'defended'].includes(c.root.type) ? 'chain.before-work' : 'chain.before', {
+    // Only what fits what comes next: a famine is no small beginning, and there is no history between a thief and a storm.
+    ...(first && PETTY.has(first.type) ? { small: 'small', splinter: 'splinter' } : {}),
+    ...(first && first.who.length > 1 && !NATURE.has(first.type) && c.root.who.length > 1 ? { them: 'them', mended: 'mended' } : {}),
+    ...(c.root.type === 'discovery' ? { nobody: 'nobody', ideas: 'ideas', push: 'push', pinching: 'pinching', need: 'need', useful: 'useful' } : {}),
+  });
   return [open, ...parts].filter(Boolean).join(' ');
 }
 export function sayAfter(v: Village, d: Draft, c: Chain): string | null {
-  const parts = c.after.map((e, i) => sayEvent(v, d, e, c.after[i - 1] ?? c.root, i > 0, false, true)).filter((x): x is string => x !== null);
+  const told = c.after.map((e, i) => ({ e, s: sayEvent(v, d, e, c.after[i - 1] ?? c.root, i > 0, false, true) })).filter((x) => x.s !== null), parts = told.map((x) => x.s);
   if (parts.length === 0) return null;
-  return [d.say(parts.length === 1 ? 'chain.after-one' : 'chain.after'), ...parts].filter(Boolean).join(' ');
+  return [GOOD.has(told[0]!.e.type) ? d.say('chain.after-good', NATURE.has(c.root.type) ? { loss: 'it' } : {}) : d.say(parts.length === 1 ? 'chain.after-one' : 'chain.after'), ...parts].filter(Boolean).join(' ');
 }
 
 /** A grown villager to quote: not in the story, not quoted yet in this issue. */
@@ -111,7 +119,7 @@ export function speakerVars(v: Village, p: Person): Vars {
     q: mark(p.id), qage: String(age(p)), qfam: familyName(v, p.family),
     wife: spouse?.sex === 'f' ? 'wife' : undefined, husband: spouse?.sex === 'm' ? 'husband' : undefined, inlaw: spouse ? 'mother-in-law' : undefined,
     children: kids.length > 1 ? 'children' : undefined, son: kids.some((c) => c.sex === 'm') ? 'son' : undefined, granddaughter: grand ? 'granddaughter' : undefined,
-    thirty: age(p) > 48 ? 'thirty' : undefined,
+    thirty: age(p) > 48 ? 'thirty' : undefined, nine: age(p) > 40 ? 'nine' : undefined,
   };
 }
 

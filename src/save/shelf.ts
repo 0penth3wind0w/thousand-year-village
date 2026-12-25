@@ -55,6 +55,8 @@ export class Shelf {
   last: string | null = null;
   /** The index was gone or damaged, and has been made again from the villages themselves. */
   mended = false;
+  /** The highest number a village was founded under here, so that a village thrown out is not the next one to be founded. */
+  newest = 0;
 
   /** `null` when the browser gives no storage at all. */
   constructor(store: Store | null) {
@@ -70,6 +72,7 @@ export class Shelf {
           if (isObject(x) && Array.isArray(x['entries'])) {
             this.entries = x['entries'].filter(isEntry); bad = this.entries.length < x['entries'].length;
             this.last = typeof x['last'] === 'string' ? x['last'] : null;
+            if (typeof x['newest'] === 'number') this.newest = x['newest'];
           } else bad = true;
         } catch { bad = true; }
       }
@@ -129,6 +132,8 @@ export class Shelf {
     this.last = saved.id;
     return this.index() ? how : 'full';
   }
+  /** To be written with the village itself. */
+  founded(seed: number): void { this.newest = Math.max(this.newest, seed); }
   /** Remember where the reader is, without writing the whole village again. */
   turnTo(id: string, shown: number, now: number): void {
     this.sync();
@@ -153,14 +158,18 @@ export class Shelf {
   /** The list as it is now. Another tab may have gone on with a village, founded one or thrown one out. */
   sync(): void {
     try {
-      const x: unknown = JSON.parse(this.store?.getItem(INDEX) ?? 'null');
+      const text = this.store?.getItem(INDEX) ?? null;
+      // Everything may have been cleared away behind the page's back.
+      if (text === null) { this.entries = this.entries.filter((e) => this.store?.getItem(GAME + e.id) != null); return; }
+      const x: unknown = JSON.parse(text);
       if (!isObject(x) || !Array.isArray(x['entries'])) return;
       const there = x['entries'].filter(isEntry);
       this.entries = [...there, ...this.entries.filter((e) => !there.some((y) => y.id === e.id) && this.store!.getItem(GAME + e.id) !== null)];
       if (typeof x['last'] === 'string') this.last = x['last'];
+      if (typeof x['newest'] === 'number') this.founded(x['newest']);
     } catch { /* what is known here has to do, and is written anew */ }
   }
-  private index(): boolean { return this.put(INDEX, JSON.stringify({ last: this.last, entries: this.entries })); }
+  private index(): boolean { return this.put(INDEX, JSON.stringify({ last: this.last, newest: this.newest, entries: this.entries })); }
 }
 /** Where the list is kept, for whoever wants to hear of a change to it. */
 export const SHELF_KEY = INDEX;

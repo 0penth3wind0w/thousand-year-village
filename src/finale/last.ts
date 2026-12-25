@@ -66,7 +66,7 @@ function alive(p: Pen, facts: readonly Facts[]): Finale['ending'] {
   if (kept) {
     const cite = { events: [p.event(kept.event)], versions: [kept.story] }, act = duty(p, kept);
     const thing = p.w.things.find((t) => t.id === kept.moral.thing), end = thing?.state === 'gone' ? p.event(thing.last!) : null;
-    second.push(...some(kept.moral.kind === 'must-act' && end ? p.say('true', 'last.rule-gone', { act, it: the(facts.find((f) => f.t === thing)!), gy: String(end.year) }, { ...cite, events: [...cite.events, end] }) : kept.moral.kind === 'must-act' ? p.say('true', 'last.rule', { act }, cite) : kept.moral.kind === 'shun-act' ? p.say('true', 'last.ban', { act }, cite) : p.say('true', 'last.feast', { name: kept.moral.name }, cite)));
+    second.push(...some(kept.moral.kind === 'must-act' && end ? p.say('true', 'last.rule-gone', { act, it: the(facts.find((f) => f.t === thing)!), gy: String(end.year) }, { ...cite, events: [...cite.events, end] }) : kept.moral.kind === 'must-act' ? p.say('true', 'last.rule', { act, always: p.now - kept.begun >= 80 ? 'always' : undefined }, cite) : kept.moral.kind === 'shun-act' ? p.say('true', 'last.ban', { act }, cite) : p.say('true', 'last.feast', { name: kept.moral.name }, cite)));
   } else if (about) {
     const t = about.t, cite = { events: [about.left, ...(t.last === null ? [] : [t.last])] }, vars: Vars = { it: the(about), spot: p.place(t.place), errand: t.place === null ? undefined : t.state === 'buried' ? 'with a spade' : PASSING[p.w.places[t.place]!.kind] };
     if (t.state === 'held') { const h = p.w.households[t.holder!]; if (h) second.push(...some(p.say('true', 'last.held', { ...vars, ...p.who('k', h.head) }, cite))); }
@@ -78,7 +78,7 @@ function alive(p: Pen, facts: readonly Facts[]): Finale['ending'] {
     const child = first.length > 0 ? p.person(first[0]!.people.at(-1)!) : null;
     return { title: `Year ${p.now}`, paragraphs: [some(p.say('voice', 'last.nothing'), p.say('voice', 'last.nothing-after')), first, second, some(p.say('voice', 'last.nothing-end', { che: child?.sex === 'm' ? 'He' : 'She' }))].filter((x) => x.length > 0) };
   }
-  return { title: `Year ${p.now}`, paragraphs: [first, second, some(about?.t.state === 'gone' && !kept ? null : p.say('voice', 'last.close')), some(p.say('voice', 'last.nobody'))].filter((x) => x.length > 0) };
+  return { title: `Year ${p.now}`, paragraphs: [first, second, some(about?.t.state === 'gone' ? null : p.say('voice', 'last.close')), some(p.say('voice', 'last.nobody'))].filter((x) => x.length > 0) };
 }
 const gens = (n: number): string => num(n);
 

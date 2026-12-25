@@ -4,7 +4,7 @@ import { KIND_OF } from '../engine/memory/customs.ts';
 import type { Because, Claim, Custom, Deed, Figure, Moral, TrueEvent, Version, Why, WorldState } from '../engine/types.ts';
 import { MARVEL_FAITH, marvelText, signName } from './marvels.ts';
 import { blowName, tellFound, thingName, turnText } from './things.ts';
-import { brief, capital, craftName, full, num, people, place, span, role, traitText } from './words.ts';
+import { brief, capital, craftName, full, him, num, people, place, span, role, traitText } from './words.ts';
 
 export const who = (w: WorldState, f: Figure | null, unknown = 'someone unknown'): string =>
   f?.person !== undefined ? full(w, f.person) : f?.family !== undefined ? `the ${w.families[f.family]!.name} family` : unknown;
@@ -50,7 +50,7 @@ export function tell(w: WorldState, c: Claim): string {
     case 'fed': s = `${a} fed ${b}'s starving household and asked for nothing`; break;
     case 'saved': s = `${a} pulled ${b} back from death${at}`; break;
     case 'wed': s = `${a} and ${b} married against everyone's wishes`; break;
-    case 'betrayed': s = `${a} betrayed ${c.to ? b : 'a husband or wife'} with a lover`; break;
+    case 'betrayed': s = c.to ? `${a} betrayed ${b} with a lover` : `${a} had a lover and a marriage at the same time`; break;
     case 'banished': s = `${a} banished ${b} for ${FOR[c.thing ?? ''] ?? 'a crime'}`; break;
     case 'put-to-death': s = `${a} had ${b} put to death for ${FOR[c.thing ?? ''] ?? 'a crime'}`; break;
     case 'spared': s = `${a} let a guilty kinsman, ${b}, go free`; break;
@@ -211,7 +211,7 @@ export function describeCustomEvent(w: WorldState, e: TrueEvent): string {
     case 'religion': return `${n('prophet')} gathered the old customs into one religion, ${customName(w, c!, e.year)}.`;
     case 'schism': return `Believers in ${customName(w, c!, e.year)} split into two camps, led by ${n('side-a')} and ${n('side-b')}, over whose version of the story was true.`;
     case 'slander': return `${n('offended')} heard ${n('teller')} tell an old story that shamed the ${e.data['family']} family, and took it as an insult.`;
-    case 'scapegoat': return `The village blamed ${n('blamed')} for ${blow(e)} and ${e.data['deadly'] ? 'killed them' : 'drove them out'}. ${n('accuser')} spoke loudest.`;
+    case 'scapegoat': return `The village blamed ${n('blamed')} for ${blow(e)} and ${e.data['deadly'] ? `killed ${him(w, role(e, 'blamed'))}` : `drove ${him(w, role(e, 'blamed'))} out`}. ${n('accuser')} spoke loudest.`;
     case 'defended': return `A crowd led by ${n('accuser')} came for ${n('saved')} over ${blow(e)}, but ${n('hero')} stood in the way and turned them back.`;
     default: return e.type;
   }

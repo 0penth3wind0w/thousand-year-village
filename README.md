@@ -7,7 +7,9 @@ happened.
 
 ## Play it
 
-Needs Node 22.18 or newer.
+Online: https://0penth3wind0w.github.io/thousand-year-village/
+
+Or on your own computer. This needs Node 22.18 or newer.
 
 ```
 npm install
@@ -29,8 +31,9 @@ Then open `dist/index.html` in a browser. It is one file and needs no server.
   made, the page says so.
 - The last page, Corrections, comes after the tenth issue, or sooner if everybody has died.
 - Under each choice is a list of what you have left so far.
+- "Sound" in the bar at the bottom turns on the sea, the wind and the press. It is off until you press it, and off again on your next visit.
 - Add `?seed=42` for another village.
-- Games worth reading, to put after `dist/index.html`. Put `&century=end` after one to go straight to its last page:
+- Games worth reading, to put after the address of the game or after `dist/index.html`. Put `&century=end` after one to go straight to its last page:
   - `?seed=42007&left=musicbox.11,tape.7,colander.10,bear.7,mirror.11,cube.11,flower.9,phone.3,shoe.0`
   - `?seed=52031&left=shoe.1,-,bear.0,umbrella.2,gnome.6,cushion.3,plunger.0,flower.6,cube.7`
   - `?seed=43001&left=lens.2,globe.0,photo.0,phone.2,bear.7,colander.9` (the village dies out)

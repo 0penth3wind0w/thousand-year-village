@@ -116,9 +116,9 @@ export const VOICES: Bank = {
     `People who have heard it a hundred times still move their lips along with the end.`,
   ],
   'close.kindness': [
-    `Nobody has made a speech. {a} has made it clear that nobody is to.`,
-    `Bread has been turning up at {a}'s house. Nobody will say from where, though it is always the same bread.`,
-    `{a}'s door still sticks. Four people have offered to see to it.`, `Nothing has come of it. It is mentioned here so that something has.`, `It cannot be repaid, which is a nuisance to everyone, and has made {b} a better neighbor than {bhe} meant to be.`],
+    `Nobody has made a speech. {ahere} has made it clear that nobody is to.`,
+    `Bread has been turning up at {ahere}'s house. Nobody will say from where, though it is always the same bread.`,
+    `{ahere}'s door still sticks. Four people have offered to see to it.`, `Nothing has come of it. It is mentioned here so that it has been mentioned.`, `It cannot be repaid, which is a nuisance to everyone, and has made {bhere} a better neighbor than {bhe} meant to be.`],
   'close.custom-feast': [
     `It will be kept again this year. The benches have already been counted.`,
     `There is already an argument about who brings the pie.`,
@@ -150,7 +150,7 @@ export const VOICES: Bank = {
   'close.craft': [
     `There is one by the door in every house now, and children trip on {handy}.`,
     `Someone has taken {tool} into a shed to make it better, and has shut the door.`,
-    `Nobody clapped. They just started doing it, which {a} says is better, and says a little often.`,
+    `Nobody clapped. They just started doing it, which {ahere} says is better, and says a little often.`,
     `People talk of the days before it as if they had been brave.`,
     `{a}'s hands were never still, people say. They say it now as if they had not used to say it as a complaint.`, `What was a wonder is now a chore, and is left to the young.`, `It is used every day, and nobody thinks of {a}, except to say that it could be better.`],
   'close.feud': [
@@ -181,7 +181,7 @@ export const VOICES: Bank = {
   ],
   'close.feat': [
     `There is talk of doing it again, by people who did not do it.`,
-    `{a} does not like to be asked about it, and is disappointed when nobody does.`,
+    `{ahere} does not like to be asked about it, and is disappointed when nobody does.`,
     `The place where it began has been marked with a stick. The stick has been moved.`,
     `It proved nothing. It is told all the time.`, `There are now two kinds of people here: those who saw it and those who are tired of hearing about it.`],
   'close.family': [

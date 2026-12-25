@@ -76,12 +76,12 @@ export function finaleOf(o: Over): Finale {
   for (const v of Object.values(p.archive.versions)) if (p.event(v.roots[0]!).type === 'founding') usedThreads.add(v.thread);
   const covered = new Set([...usedThreads, ...facts.flatMap((f) => f.customs.map((c) => c.thread))]);
   const laws = rules(p, covered, 2);
-  if (laws.length > 0) sections.push({ id: 'rules', title: 'Rules', intro: some(p.say('voice', 'rules.intro')), entries: laws.map((l) => l.entry) });
+  if (laws.length > 0) sections.push({ id: 'rules', title: 'Rules', intro: some(p.say('voice', 'rules.intro', { longer: laws.every((l) => l.span >= 120) ? 'longer' : undefined, wrong: laws.some((l) => l.exact) ? undefined : 'wrong', theright: laws.some((l) => l.exact) ? undefined : 'the right', everybody: laws.some((l) => l.broken) ? undefined : 'everybody' })), entries: laws.map((l) => l.entry) });
   for (const l of laws) usedThreads.add(l.thread);
 
   // ---------- what never came out, and the headlines ----------
   const dark = secrets(p, letters, facts.length === 0 ? 4 : 3);
-  if (dark.entries.length > 0) sections.push({ id: 'secrets', title: 'Never found out', intro: some(p.say('voice', 'secrets.intro')), entries: dark.entries });
+  if (dark.entries.length > 0) sections.push({ id: 'secrets', title: 'Never found out', intro: some(p.say('voice', 'secrets.intro', { ever: dark.entries.some((e) => /\u201c|\bpaper\b/i.test([e.kicker, ...entryLines(e).map((l) => l.text)].join(' ').replace('Never in the paper', ''))) ? undefined : 'ever' })), entries: dark.entries });
   marks.push(...dark.marks);
   const heads = headlines(p, usedThreads), pages = [heads.wrong, heads.right].filter((e): e is Entry => e !== null);
   if (pages.length > 0) sections.push({ id: 'heads', title: 'Headlines', intro: some(p.say('voice', 'heads.intro')), entries: pages });

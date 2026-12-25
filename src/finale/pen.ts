@@ -74,7 +74,7 @@ export class Pen {
     if (best === null) return null;
     this.used.add(id);
     // A value that opens a sentence gets a capital.
-    return this.line(kind, (best as string).replace(/(^|[.?!] )?\{(\w+)\}/g, (_, start: string | undefined, h: string) => (start === undefined ? vars[h]! : start + vars[h]!.charAt(0).toUpperCase() + vars[h]!.slice(1))).replace(/\banother an? /g, 'another '), cite);
+    return this.line(kind, (best as string).replace(/(^|[.?!] )?\{(\w+)\}/g, (_, start: string | undefined, h: string) => (start === undefined ? vars[h]! : start + vars[h]!.charAt(0).toUpperCase() + vars[h]!.slice(1))).replace(/\banother (?:an?|one) /g, 'another '), cite);
   }
   /** "There was no whale." Once: the second time it is said in another way. */
   marvel(id: string, correction: string): Line {
