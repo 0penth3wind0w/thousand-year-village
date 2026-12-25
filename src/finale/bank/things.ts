@@ -26,7 +26,7 @@ export const THING_LINES = {
   'aside.eggs': [`The eggs are not mentioned anywhere.`], 'aside.dare': [`It is not known who had dared whom.`], 'aside.playing': [`Children find most things. They are nearer the ground.`],
   took: [`{fhe} took it for {gloss}.`, `{fhe} decided that it was {gloss}.`, `{fhe} looked at it for a while, and said that it was {gloss}.`, `{fhe} had never seen one. {fhe} thought that it was {gloss}.`, `What {fhe} saw was {gloss}.`],
   'then.kept': [`{f} took it home.`, `It went home with {fhim}.`, `{fhe} carried it home.`], 'then.given': [`{f} handed it over to the elder.`, `{fhe} gave it to the elder, to be on the safe side.`],
-  'then.left': [`{f} left it standing where it was.`, `It stayed where it was, and people came to look.`], 'then.buried': [`{f} buried it on the spot.`, `{fhe} dug a hole and put it in.`], 'then.sunk': [`{f} threw it into the sea.`, `{fhe} threw it into the sea and felt better.`],
+  'then.left': [`{f} left it where it was.`, `It stayed where it was, and people came to look.`], 'then.buried': [`{f} buried it on the spot.`, `{fhe} dug a hole and put it in.`], 'then.sunk': [`{f} threw it into the sea.`, `{fhe} threw it into the sea and felt better.`],
 
   // ---------- what the paper said of it ----------
   'credit.right': [`{c} did find it. That much was right.`, `The name was right.`, `It was {c}, too. The paper has its days.`],

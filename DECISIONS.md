@@ -16,6 +16,17 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **All sound is made in the page** from noise and sine waves. A file would have to be loaded or folded in.
 - **It is off on every visit, not only on the first.** Whoever comes back tomorrow may be on a train. Within one visit it stays as it is.
 - **Sound follows only what the page shows**, so nobody who plays in silence misses anything.
+- **The sound button shows what can be heard**, not what was asked for. After a reload a browser keeps silent until the page is touched.
+
+### Repairs before the first publication
+- **A sentence that is only sometimes true gets a hole that is only sometimes filled.** `{ahere}` is a name only while that person lives on
+  the island, `{small}` is "small" only before something small. The line is then skipped by itself, no story needs a rule of its own, and
+  the sentence can stay as good as it was. This is how nearly all false lines were mended.
+- **What the dead said is in the past tense.** Rewriting to "said" was preferred to dropping a line, wherever the joke survived it.
+- **A village thrown out in one tab stays thrown out in the others**, and the page there says so and offers to keep it after all. Writing it
+  back without a word undid what the player had just decided.
+- **A reload writes nothing.** Only founding, leaving something and printing do.
+- **What was half chosen is remembered per issue until the page is closed**, so looking something up in an old paper costs nothing.
 
 ## Stage 5b, part 1: publishing
 - **GitHub Pages, and the repository is public.** Both were chosen by the owner. Cloudflare Pages was the first plan, but its
@@ -247,7 +258,7 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **The build is one HTML file** with fonts and code inside. It opens with a double click and can
   go on any static host.
 - **Vite and five open-licensed fonts are development dependencies.** Nothing is loaded at runtime.
-- **The masthead face and page shape change with the voice.** There are no pictures, and only
+- **The masthead face and page shape change with the voice.** There were no pictures before Stage 5b, and only
   one ink: a hungry paper is narrower, a mourning one has black borders.
 - **Left and right arrow keys also turn the page.** It cost four lines.
 - **The simulation runs on the main thread, five years at a time.** Between steps the page can

@@ -95,7 +95,8 @@ known problems and DECISIONS.md for why things are as they are.
 - `src/news/bank/`: every fragment, as data. A slot is a name and a list of lines. A line is
   skipped when a hole in it has no value. Use that for lines that need something true: `{shelf} {arm} {bundle}
   {stone}` (not tall things), `{flour} {coat} {cupboard} {nest} {basket} {bucket}` (small things), `{it}` (still
-  there), `{home}` (was taken home), `{wife} {husband} {inlaw} {children} {son} {granddaughter}` (the speaker has one). `facts.ts` there also holds `quote.later.*`, for people
+  there), `{home}` (was taken home), `{ahere} {bhere}` (the person or family of the story, only while still on the island: use these for "says", "still"
+  and "has"), `{killerhere}` and so on for the roles of an event, `{before} {born} {never}` (the speaker was not born yet), `{wife} {husband} {inlaw} {children} {son} {granddaughter}` (the speaker has one). `facts.ts` there also holds `quote.later.*`, for people
   who were not present.
 - `src/art/`: the woodcuts as data. `cut.ts` (the eight tools: ink, cut away, lines), `objects.ts` (the 28 objects, 120 by 120),
   `blocks.ts` (the blocks of the village press, 200 by 120, and which story gets which).
@@ -155,6 +156,8 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
   `variety`, and look at the page at phone, tablet and desktop size in several voices.
 - After changing the finale, read it whole for a few seeds that were never read before, one that died out (51342, 43001)
   and one with nothing left.
+- A check that holds for the seeds in the tests may still fail for others. After changing the paper or the finale, run `checkSeed` or `checkFinale` from `tests/`
+  over a hundred new seeds as well, in a script of your own.
 - Report failures plainly, such as villages that die out.
 - Keep this file, ROADMAP.md and DECISIONS.md up to date when a stage, decision or known problem
   changes.

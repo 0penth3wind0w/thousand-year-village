@@ -15,7 +15,7 @@ const ERRANDS: Record<string, string> = {
   shortcut: 'taking a shortcut', mussels: 'picking mussels', reeds: 'cutting reeds', stuck: 'pulling their own foot out of the mud', eggs: 'collecting eggs', dare: 'climbing for a dare', playing: 'playing', digging: 'digging', rafters: 'clearing out the rafters', visiting: 'visiting',
 };
 export const errand = (why: unknown): string => ERRANDS[String(why)] ?? 'passing by';
-const THEN: Record<string, string> = { kept: 'kept it', given: 'gave it to the elder', left: 'left it standing where it was', buried: 'buried it', sunk: 'threw it into the sea', returned: 'saw it returned to its owners' };
+const THEN: Record<string, string> = { kept: 'kept it', given: 'gave it to the elder', left: 'left it where it was', buried: 'buried it', sunk: 'threw it into the sea', returned: 'saw it returned to its owners' };
 
 /** One plain sentence about a true event in the life of an object. */
 export function describeThing(w: WorldState, e: TrueEvent): string {

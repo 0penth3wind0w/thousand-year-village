@@ -5,17 +5,35 @@ player leaves), Stage 5a (saving, the map and the finale) and Stage 5b (publishi
 
 ## Stage 5b: publishing, art and sound
 
-No history and no wording changed (engine 0.11.0). Reasons are in DECISIONS.md, publishing is described under "What comes next".
+No history changed (engine 0.11.0). Reasons are in DECISIONS.md, publishing is described under "What comes next".
 
-- **Woodcuts.** All 28 objects, seen where one is chosen and in Corrections. 26 kinds of block for the village press, one beside
+- **Woodcuts.** All 28 objects, seen where one is chosen and in Corrections. 31 kinds of block for the village press, one beside
   each lead story, none in a hungry year. The map is cut in the same way, with trees, waves and north.
 - **Sound.** Sea and wind that follow the voice of the paper, a far bell for a pious or a mourning one, a page turning, the press,
   and something put down in the grass or in the water. Off until the button in the bar at the bottom is pressed.
 
-Checked: 167 tests. All eight voices at 390, 820 and 1280 pixels. Whole games in Chromium as a phone and in WebKitGTK. A village
+Checked when it was built: 167 tests. All eight voices at 390, 820 and 1280 pixels. Whole games in Chromium as a phone and in WebKitGTK. A village
 begun in the build before Stage 5b opens with the same save and every word of its papers. The sound button: off at first, on when
 asked, still on after a new page in the same tab, off in a new visit. **Not checked:** a real phone, a screen reader, and how the
 sound sounds: its loudness and shape were measured, and nobody has listened to it.
+
+### Repairs before the first publication
+Three reviews (the page, the papers, the finale), several hundred further games and a few read whole. No history changed. Papers and
+finales already saved stay as they are, and new ones print the mended lines.
+- **The papers:** the dead and the departed said and did things "still", in a third of all issues, and now no longer do. Killers were
+  named on one page and unknown on the next. A feud was ended by a wedding that had taken place years before. Things that were
+  gone were to be carried round at noon. Deaths by showing off were put down to a cart. "The first part was so small" stood before a
+  famine. Speakers who had been four at the time said "before I was born".
+- **The finale:** things that were said of the wrong object, of the wrong finder, or in the wrong order within one year; customs called
+  broken, kept or right that were not; a key "left standing"; "a coat with nobody in it in it".
+- **The page:** a village thrown out in one tab came back from the other; a reload wrote to the save; there was no saving again after making
+  room; the sound button could say "on" in silence; the arrow keys turned the page while a place was being chosen; an answer half given
+  was lost on turning a page; trees in the sea on some maps. New: "Skip to the paper", printing, high contrast, large letters.
+- `tests/check-paper.ts` now also looks for the dead who speak and for killers both named and unknown.
+
+Checked: 169 tests, and the same checks on 420 further villages for the papers and 300 for the finale. Whole games in Chromium as a phone and
+in WebKitGTK, a village saved by the build before, axe-core on six pages, 320 to 1600 pixels, letters up to twice the size.
+**Not checked:** a real phone, a screen reader, Firefox, and how the sound sounds.
 
 ## Stage 5a: saving, the map and the finale
 
@@ -86,7 +104,7 @@ reasons in DECISIONS.md.
 | Story lines already met in the village before | 6.1% (worst 11.1%) | 7.9% (worst 14.1%) |
 | Words per issue | about 1,310 | about 1,120 |
 
-The bank holds 5,673 hand-written fragments. In 48 games, 197 of 376 objects found in time had a story of
+The bank holds 5,708 hand-written fragments. In 48 games, 197 of 376 objects found in time had a story of
 their own in the very next issue, 36 more had one that asks what the thing is, and the rest had a line in
 the small print. About two thirds of all objects get a story at some time.
 
@@ -150,7 +168,8 @@ Every legend traced back to a true event. Seeds already looked at, besides these
 91001-91003, 92001-92048, 93001-93002 and 95001-95002. For Stage 5a: 0-299 (map only), 41001-41060, 42001-42180,
 43001-43200, 44001-44120, 44310, 45001-45024, 45101-45116, 46001-46060, 47001, 48001-48004, 49001-49040, 50001-50700,
 51001-51450, 52003-52058, 53001-53140, 54001-54108, 54201-54206, 54301-54316, 54401-54720, 55501-55510, 61000-61049, 62000-62049,
-63000-63049, 64000-64049. Use new ones next time.
+63000-63049, 64000-64049. For Stage 5b: 70001-70040, 71001-71039, 72001-72035, 73001-73008, 74001-74008, 75001-75060, 76001-76014,
+77001-77260, 78001-78012, 78201-78285, 79001-79034, 80001-80545, 81001-81125, 82001-82003, 83001-83240, 84001-84500, 85001-85500, 87001-87100. Use new ones next time.
 
 Good ones to read, without objects:
 - `npm run legend -- --seed 91001`: four drowned people followed a lamp down into the water. The ban
@@ -218,7 +237,7 @@ Stories:
 - A new lesson often has no link to the teller beyond a trait.
 - "Too many people for the land" is still the most common single cause of famine.
 - A chain of causes sometimes sets two events side by side that have little to do with each other.
-- About 230 of 1,532 slots were not printed in 100 villages. Most are for deeds that seldom become
+- About 230 of 1,539 slots were not printed in 100 villages. Most are for deeds that seldom become
   legends.
 - Villages still have quiet stretches of up to about 35 years.
 
