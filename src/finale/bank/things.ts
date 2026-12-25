@@ -75,12 +75,12 @@ export const THING_LINES = {
   faith: [`People kept a faith about it from year {y}, with a keeper and rules, for {span}. It was {true}.`, `From year {y} there was a faith about it, with a keeper. It lasted {span}. The object of it was {true}.`, `It was holy for {span}, from year {y}, and had a keeper.`], 'faith.now': [`Since year {y} there has been a faith about it, with a keeper and rules. The object of it is {true}.`, `There is a faith about it, with a keeper and rules, and has been since year {y}.`],
 
   // ---------- where it is now ----------
-  'end.broke': [`{p} broke it in year {y}. It had been on the island for {span}.`, `In the end {p} broke it, in year {y}.`, `It lasted until year {y}, when {p} broke it.`, `In year {y} {p} broke it, and that was that, after {span}.`],
+  'end.broke': [`{p} broke {the} in year {y}. It had been on the island for {span}.`, `In the end {p} broke {the}, in year {y}.`, `{the} lasted until year {y}, when {p} broke it.`, `In year {y} {p} broke {the}, and that was that, after {span}.`],
   // What follows happened when it was gone.
   'end.after': [`That was not the end of it. The rest began {over} later.`, `It had been gone for {over} when the next thing happened.`, `People were not done with it. {over} went by first.`],
   'end.outlived': [`The {custom} outlived it by {over}.`, `They went on with the {custom} for {over} after that, without it.`, `The {custom} managed without it for {over}.`],
-  'end.worn': [`Year {y} was the end of it. After {span} it simply came to pieces in somebody's hands.`, `It fell apart in year {y}, after {span}. It had not been made to last that long.`, `In year {y} there was nothing left of it to hold on to. It had lasted {span}.`],
-  'end.burned': [`{p} burned it in year {y}, because people were dying and it was there.`, `In year {y}, in a bad season, {p} put it on the fire.`],
+  'end.worn': [`Year {y} was the end of {the}. After {span} it simply came to pieces in somebody's hands.`, `{the} fell apart in year {y}, after {span}. It had not been made to last that long.`, `In year {y} there was nothing left of {the} to hold on to. It had lasted {span}.`],
+  'end.burned': [`{p} burned {the} in year {y}, because people were dying and it was there.`, `In year {y}, in a bad season, {p} put {the} on the fire.`],
   back: [`It did not stay there. {g} found it again in year {gy}.`, `In year {gy} it was back. {g} had found it.`, `{g} came across it in year {gy}, and it all began again.`],
   'rule.earlier': [`It had been the rule once before, from year {y} to year {y2}.`], 'rule.later': [`It was dropped, and in year {y} it was made again.`],
   'end.held': [`It is in the house of {k} now.`, `{k}, {kage}, has it now, and does not know either.`, `{k} has it. {khe} is {kage}, and has {always} had it, as far as {khe} is concerned.`],

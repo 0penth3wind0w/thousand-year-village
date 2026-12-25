@@ -42,4 +42,21 @@ Then open `dist/index.html` in a browser. It is one file and needs no server.
 - `npm run paper -- --seed 33006 --objects 1` prints all ten issues in the terminal, and
   `npm run finale -- --seed 33006` the last page.
 
+## Visit a villager (experimental)
+
+Under each issue you may call on one person of that century. You get a written profile, which needs no connection and nothing else.
+
+If you like, a language model can answer up to five questions in that person's place. It changes nothing in the history, the papers or the last page.
+Your questions, and what that villager knows, go from your browser straight to the provider you choose. You pay the provider, so
+give the key a low spending limit.
+
+- **OpenRouter:** open "Connect a language model", read the note, tick the box and press "Sign in with OpenRouter". Or make a key at
+  openrouter.ai and enter it by hand. Signing in asks for a key with a limit of 2 dollars that
+  ends after 30 days. It works at the online address or on localhost, not in a page opened as a file.
+- **Another provider:** under "Advanced settings" enter its address (it usually ends in `/v1`) and a model. It has to speak the OpenAI format
+  and to allow requests from web pages. HTTPS is required.
+- **Ollama on your own computer:** address `http://localhost:11434/v1`, the name of a model you have pulled, no key. For the game online, start Ollama with
+  `OLLAMA_ORIGINS=https://0penth3wind0w.github.io`. The browser may ask whether the page may reach your computer.
+- The key is gone when you close the tab, unless you choose "Remember on this device". "Forget key" removes it at once.
+
 CLAUDE.md explains the code, ROADMAP.md what is done and what is next, DECISIONS.md why.

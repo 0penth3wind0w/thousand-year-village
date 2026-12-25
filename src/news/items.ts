@@ -167,9 +167,9 @@ function unsettled(v: Village, d: Draft, desk: Desk, speakers: Speakers): Line[]
     if (r && c.who?.person !== undefined && r.version.claim.who?.person !== undefined && r.version.claim.who.person !== c.who.person && r.n >= v.adults.length * 0.08) {
       add(2.6, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.rival', { a: figure(v, c.who), ra: figure(v, r.version.claim.who) }), `thread-${b.thread}`);
     }
-    // Some tell it with a name in it. Then it is not a question.
+    // Some tell it with a name in it. Then it is not a question. Nor is it one when it has once come out, however long ago.
     if (c.act === 'killed' && !c.who && v.year - b.root.year < 40 && ![...v.beliefs.values()].some((o) => o.version.claim.act === 'killed' && o.version.claim.who && o.version.claim.to?.person === c.to?.person)
-      && !w.events.some((e) => e.type === 'secret-out' && e.data['secret'] === 'murder' && standing(v, e) === 'known' && e.who.some((x) => x.role === 'other' && x.person === c.to?.person))) add(3.2, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.killer', { b: figure(v, c.to) }), `thread-${b.thread}`);
+      && !w.events.some((e) => e.type === 'secret-out' && e.data['secret'] === 'murder' && e.who.some((x) => x.role === 'other' && x.person === c.to?.person))) add(3.2, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.killer', { b: figure(v, c.to) }), `thread-${b.thread}`);
     if (c.act === 'left' && b.share > 0.04) add(c.marvel === 'sleeper' ? 2.8 : 1.8, { kind: 'belief', version: b.version.id }, () => d.say(c.marvel === 'sleeper' ? 'unsettled.sleeper' : 'unsettled.left', claimVars(v, c, b.root)), `thread-${b.thread}`);
   }
   for (const c of activeCustoms(v)) if (c.kind === 'religion' && c.keeper !== null) add(2.4, { kind: 'custom', custom: c.id }, () => d.say('unsettled.faith', { custom: customCalled(v, c, c.begun), keeper: mark(c.keeper!), keeperage: String(v.year - w.people[c.keeper!]!.born) }), `faith-${c.id}`);

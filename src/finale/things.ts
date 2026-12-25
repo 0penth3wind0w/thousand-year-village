@@ -50,9 +50,9 @@ function bloodOf(p: Pen, life: readonly TrueEvent[]): Facts['blood'] {
   return found.sort((a, b) => rank(b.event) - rank(a.event) || a.path.length - b.path.length || a.event.id - b.event.id)[0] ?? null;
 }
 
-/** The objects a custom is about: what it says itself comes before the story that it was made from. */
+/** The objects a custom is about: what it says itself comes before the story that it was made from. A faith is not about a thing that only got the blame in its story. */
 function ownersOf(p: Pen, c: Custom): Id[] {
-  const named = [c.moral, ...c.was.map((x) => x.moral)].flatMap((m) => (m.thing === undefined ? [] : [m.thing])), from = p.version(c.founding)?.claim, other = from?.lore?.thing ?? from?.because?.thing;
+  const named = [c.moral, ...c.was.map((x) => x.moral)].flatMap((m) => (m.thing === undefined ? [] : [m.thing])), from = p.version(c.founding)?.claim, other = from?.lore?.thing ?? (c.kind === 'religion' ? undefined : from?.because?.thing);
   return named.length > 0 ? named : other === undefined ? [] : [other];
 }
 export function factsOf(p: Pen, t: Thing): Facts {
@@ -362,7 +362,7 @@ function ending(p: Pen, f: Facts): Line[] {
   const dry = t.place !== null && ['lying', 'common'].includes(t.state) && !WATER.includes(p.w.places[t.place]!.kind), stays = p.line('voice', dry ? TRUTHS[t.kind]!.stays : TRUTHS[t.kind]!.away ?? TRUTHS[t.kind]!.stays);
   if (!f.first) return some(stays, w.over === null ? null : p.say('voice', 'gone.after', {}, {}, true));
   const last = p.event(t.last ?? t.found!), who = last.who[0]?.person, spot = p.place(t.place);
-  const vars: Vars = { ...(who === undefined ? {} : p.who('p', who)), y: String(last.year), span: years(last.year - f.left.year), spot }, cite = { events: [f.left, last] };
+  const vars: Vars = { ...(who === undefined ? {} : p.who('p', who)), y: String(last.year), span: years(last.year - f.left.year), spot, the: trueName(t).replace(/^an? /, 'the ') }, cite = { events: [f.left, last] };
   if (t.state === 'gone') {
     return some(p.say('true', `end.${last.data['how']}` as 'end.broke', vars, cite));
   }
@@ -395,9 +395,16 @@ function rest(p: Pen, f: Facts, most: number): Line[] {
 }
 
 /** What the village called it, from the first name in print to the last. */
-function names(f: Facts): string {
+function names(p: Pen, f: Facts): string {
   const all = [...new Set(f.printed.flatMap((x) => (x.lore ? [x.lore.name] : [])))].map((n) => `the ${n}`);
-  if (all.length === 0) return f.first ? 'Never named in the paper' : 'Never found';
+  if (all.length === 0) {
+    if (!f.first) return 'Never found';
+    const called = objectKind(f.t.kind)!.readings.map((x) => x.name), has = (lines: readonly string[]): boolean => lines.some((l) => called.some((n) => l.includes(n)));
+    // Its own story may only have asked what it was.
+    if (p.issues.some((x) => x?.stories.some((y) => has([y.headline, ...y.paragraphs])))) return 'Named only in passing';
+    if (p.issues.some((x) => x?.items.some((y) => has(y.lines)))) return f.printed.length > 0 ? 'Named only in the small print' : 'Only in the small print';
+    return f.printed.length === 0 && p.issues.some((x) => inSmallPrint(x, f, p)) ? 'Only in the small print' : 'Never named in the paper';
+  }
   return 'In print: '.concat(all.length === 1 ? all[0]! : all.length === 2 ? `${all[0]}, later ${all[1]}` : `${all[0]}, then ${all.slice(1, -1).join(', then ')}, and in the end ${all.at(-1)}`);
 }
 
@@ -412,7 +419,7 @@ export function thingEntry(p: Pen, f: Facts, full: boolean): Entry {
   } else if (f.first) {
     (blocks[0] as { lines: Line[] }).lines.push(...rest(p, f, 1));
   } else (blocks[0] as { lines: Line[] }).lines.push(...ending(p, f));
-  return { id: `thing-${f.t.id}`, mark: String(f.issue), kicker: `Left at ${p.place(f.left.place)}, year ${f.left.year}. ${names(f)}`, title: p.line('true', k.head, { events: [f.left] }), blocks, brief: !full || !f.first };
+  return { id: `thing-${f.t.id}`, mark: String(f.issue), kicker: `Left at ${p.place(f.left.place)}, year ${f.left.year}. ${names(p, f)}`, title: p.line('true', k.head, { events: [f.left] }), blocks, brief: !full || !f.first };
 }
 
 /** Where it was left, and where it is now if that is somewhere else. */

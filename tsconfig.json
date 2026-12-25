@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.engine.json",
-  "compilerOptions": { "types": ["node"] },
+  "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["node"] },
   "include": ["src", "tests", "vite.config.ts", "vitest.config.ts"],
   "exclude": ["src/web"]
 }

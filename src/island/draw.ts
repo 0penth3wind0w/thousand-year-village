@@ -88,7 +88,7 @@ export function drawIsland(seed: number, places: readonly Ground[], village: str
     const p = places[s.place]!, [one, two] = nameLines(p.name), can = offered.has(s.place), kids: Shape[] = [];
     if (can) {
       // As wide as the name, and never over the edge of the page. The ring changes sides there.
-      const half = Math.max(74, Math.max(one.length, two.length) * 9.5), left = Math.max(-half, 4 - s.x), right = Math.min(half, WIDTH - 4 - s.x), cx = String(right < 72 ? -56 : 56);
+      const half = Math.max(74, Math.max(one.length, two.length) * 10.8), left = Math.max(-half, 4 - s.x), right = Math.min(half, WIDTH - 4 - s.x), cx = String(right < 72 ? -56 : 56);
       kids.push({ tag: 'rect', attrs: { class: 'press', x: String(left), y: '-62', width: String(right - left), height: '152', rx: '14' } }, { tag: 'circle', attrs: { class: 'ring', cx, cy: '-6', r: '13' } }, { tag: 'circle', attrs: { class: 'dot', cx, cy: '-6', r: '7' } });
     }
     kids.push(...cut(SIGNS[p.kind as Exclude<PlaceKind, 'stone'>]), text(0, 42, one, 'name'), text(0, 74, two, 'name'));

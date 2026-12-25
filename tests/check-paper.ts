@@ -106,6 +106,8 @@ export function noGhosts(w: WorldState, issue: Issue): void {
   }
   // Nobody is both named and unknown.
   const open = issue.items.filter((i) => i.kind === 'unsettled').flatMap((i) => i.lines).join(' ');
+  // Nor is anybody unknown whose name has come out.
+  for (const e of w.events) if (e.type === 'secret-out' && e.data['secret'] === 'murder') for (const x of e.who) if (x.role === 'other') expect(open, `${issue.year}: it came out in ${e.year}`).not.toMatch(new RegExp(`${fullNames(w, x.person)}(?!\\w| the [A-Z])[^.]*killer|(?:[Kk]illed|owned up to|the night) ${fullNames(w, x.person)}(?!\\w| the [A-Z])`));
   for (const s of issue.stories) for (const x of s.sources) {
     if (x.kind !== 'belief') continue;
     const c = w.versions[x.version]?.claim;

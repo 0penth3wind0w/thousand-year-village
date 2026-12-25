@@ -12,7 +12,10 @@ import { layFinale } from './finale.ts';
 import { blankSheet, layPaper, unprintedSheet, waitingSheet } from './paper.ts';
 import { layShelf, note, unnote } from './shelf.ts';
 import { setDown, Sound, type Mood } from './sound.ts';
+import { Interviews } from './interview.ts';
 
+// Before anything reads the address: OpenRouter may just have sent the reader back to it.
+const interviews = new Interviews();
 const DEFAULT_SEED = 33006;
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const sheet = $('paper'), previous = $<HTMLButtonElement>('previous'), next = $<HTMLButtonElement>('next'), where = $('where'), skip = $<HTMLButtonElement>('skip'), sound = new Sound();
@@ -47,6 +50,8 @@ const names = new Set<string | null>();
 
 // ---------- which village ----------
 
+const MISREAD = 'Part of this address could not be read. This may not be the village, or the paper, that you were sent.';
+
 /** Browsers may refuse even to say that there is a storage. */
 function storage(): Store | null {
   try {
@@ -65,11 +70,13 @@ const fresh = (seed: number, choices: readonly Choice[] = []): Game => new Game(
 /** What the page is about. `kept` is false for a village that came by a link: it goes on the shelf when the reader goes on with it. */
 let game!: Game, kept!: boolean, shown = 1;
 begin();
+// Every village has its own places, so this can only be seen when there is one. The engine takes the shore then.
+if (address().seed !== null && address().choices.some((c) => c && !game.book.places[c.place])) note('address', MISREAD);
 function begin(): void {
   const a = address(), state = history.state as { id?: string } | null, own = state?.id ? shelf.entry(state.id) : null;
   const other = a.engine !== null && a.engine !== ENGINE_VERSION;
   const entry = own && (a.seed === null || own.seed === a.seed) ? own : a.seed === null ? (shelf.last === null ? null : shelf.entry(shelf.last)) : shelf.find(a.seed, a.engine ?? ENGINE_VERSION, writeChoices(a.choices));
-  if (a.broken) note('address', 'Part of this address could not be read. This may not be the village, or the paper, that you were sent.');
+  if (a.broken) note('address', MISREAD);
   if (shelf.mended) note('mended', 'The list of your villages was damaged. It has been made again from the villages themselves.');
   if (entry && take(entry, a)) return;
   if (!entry || !game) {
@@ -80,11 +87,15 @@ function begin(): void {
     shown = a.century ?? Math.min(ISSUES, a.choices.length + 1);
   }
   if (!entry && other) note('edition', 'This address was made with another edition of the game. The village is the same, but it will have lived a different history from the one you were sent.');
-  if (!entry && a.seed !== null && !shelf.blocked) offerToKeep('This village came by a link, and it is not saved.');
+  if (!entry && a.seed !== null && !shelf.blocked) offerToKeep(state?.id ? 'This village is not saved.' : 'This village came by a link, and it is not saved.');
   if (shelf.blocked) note('blocked', 'This browser does not let the game save anything. You can play all the same. The address of the page holds the whole game, so keep that if you want to come back.');
 }
+let offered = '';
+/** The note names another village, which may have been thrown out since. */
+const offerAgain = (): void => { if (!kept && document.getElementById('note-visit')) offerToKeep(offered); };
 /** Why this village is not on the shelf, and how it gets there. */
 function offerToKeep(why: string): void {
+  offered = why;
   const mine = shelf.last === null ? null : shelf.entry(shelf.last);
   note('visit', `${why}${mine ? ` Your own village, ${mine.village}, is where you left it.` : ''} It will be saved if you leave something on the island, or if you keep it now.`,
     { text: 'Keep it', run: keep }, ...(mine ? [{ text: `Back to ${mine.village}`, plain: true, run: () => open(mine.id) }] : []));
@@ -95,8 +106,18 @@ function take(entry: Entry, a: Address): boolean {
   if (found.kind === 'saved') {
     game = new Game(found.saved, now);
     kept = true;
-    // Another road that was printed before, by way of an old address.
-    if (a.seed !== null && !begins(a.choices, game.choices) && game.book.pages[road(a.choices, a.choices.length + 1)]) game.play(a.choices);
+    if (a.seed !== null && !begins(a.choices, game.choices)) {
+      // Another road that was printed before, by way of an old address, or one that went on when there was no more room to save it.
+      if (game.book.pages[road(a.choices, a.choices.length + 1)] || (!game.frozen && begins(game.choices, a.choices))) game.play(a.choices);
+      else if (!game.frozen) {
+        // Loading a page must not lead a saved village another way. That is for the reader to say.
+        game = fresh(a.seed, a.choices);
+        kept = false;
+        shown = a.century ?? Math.min(ISSUES, a.choices.length + 1);
+        if (!shelf.blocked) offerToKeep(`This is another life of ${entry.village}, and it is not saved.`);
+        return true;
+      }
+    }
     shown = a.century ?? entry.shown;
     if (game.frozen) note('edition', `${entry.village} was printed by an earlier edition of the game. ${game.printed > 0 ? 'You can read all of it here, but its' : 'Not one of its papers was finished, and its'} history cannot go on. The same island can be founded again in this edition, and will live another history.`, { text: 'Found it again', run: () => start(entry.seed) });
     return true;
@@ -108,14 +129,17 @@ function take(entry: Entry, a: Address): boolean {
     kept = false;
     shown = Math.min(a.century ?? entry.shown, FINALE);
   }
-  note('damaged', `The saved copy of ${entry.village} is damaged and cannot be opened. ${whole ? 'What you left there is still known, so its papers are being printed again from the beginning. The history is the same. The wording may not be.' : 'Too little of it is left to print it again.'}`,
+  note('damaged', entry.started === 0 && entry.engine === '' ? 'One saved village is damaged and cannot be read. Too little of it is left to print it again.' : `The saved copy of ${entry.village} is damaged and cannot be opened. ${whole ? 'What you left there is still known, so its papers are being printed again from the beginning. The history is the same. The wording may not be.' : 'Too little of it is left to print it again.'}`,
     ...(whole ? [{ text: 'Keep the new copy', run: () => { shelf.remove(entry.id); keep(); } }] : []), { text: 'Throw out the damaged one', plain: true, run: () => { shelf.remove(entry.id); unnote('damaged'); if (!kept) offerToKeep(whole ? `The new copy of ${entry.village} is not saved yet.` : 'This is another village, and it is not saved.'); drawShelf(); } });
   return false;
 }
 function open(id: string): void {
-  shelf.turnTo(id, shelf.entry(id)!.shown, now());
+  const entry = shelf.entry(id);
+  if (!entry) { drawShelf(); return; }
+  shelf.turnTo(id, entry.shown, now());
   // The name goes along with the page, in case the browser would not write down which village is the last.
-  try { history.pushState({ id }, '', location.pathname); location.reload(); } catch { location.assign(location.pathname); }
+  // Without the scrolling a browser puts the reader back where they were, far down in another paper.
+  try { history.pushState({ id }, '', location.pathname); scrollTo(0, 0); location.reload(); } catch { location.assign(location.pathname); }
 }
 /** Found a village. Nothing on the shelf is touched. */
 function start(seed: number): void {
@@ -139,7 +163,8 @@ function another(): void {
 // ---------- saving ----------
 
 function put(quiet = false): void {
-  if (!kept || game.frozen) return;
+  // One of an older edition does not change any more, but it can be put back after it was thrown out.
+  if (!kept || (game.frozen && shelf.entry(game.book.id))) return;
   const saved = game.saved(), how = shelf.write(saved, shown, now());
   game.book.id = saved.id;
   game.book.rev = saved.rev;
@@ -168,10 +193,12 @@ function drawShelf(quiet = false): void {
   const box = $('shelf');
   if (quiet && box.querySelector('.asking')) return;
   const at = document.activeElement, on = at instanceof HTMLElement && box.contains(at) ? named(at) : null;
-  box.replaceChildren(...layShelf(shelf, kept ? game.book.id : null, { address: () => location.origin === 'null' ? location.href : new URL(link(shown), location.href).href, open, begin: another, redraw: () => { drawShelf(); $('shelf-title').focus(); }, thrown: (id) => {
+  box.replaceChildren(...layShelf(shelf, kept ? game.book.id : null, { address: () => location.origin === 'null' ? location.href : new URL(link(shown), location.href).href, open, begin: another, redraw: () => { drawShelf(); $('shelf-title').focus(); }, thrown: (id, e) => {
+    if (e && !shelf.list().some((x) => x.seed === e.seed && x.engine === e.engine)) interviews.forget(e.seed, e.engine);
     // The one on the page is still there to be read.
     if (id === game.book.id) letGo(`You have thrown out ${game.book.village}.`);
     else if (document.getElementById('note-full')) put(true);
+    offerAgain();
   } }));
   if (on) [...box.querySelectorAll<HTMLElement>('button, h2')].find((x) => named(x) === on)?.focus({ preventScroll: true });
 }
@@ -200,7 +227,7 @@ function show(n: number, moved: boolean): void {
   document.body.dataset['voice'] = mood;
   sound.follow(mood);
   const toEnd = (): void => turnTo(FINALE);
-  sheet.replaceChildren(...(finale ? layFinale(finale, game) : issue ? layPaper(issue, game.seed, choicePanel(game, n, (c) => choose(n, c), toEnd, (cs) => choose(n, cs[n - 1]!, cs))) : page ? blankSheet(year, closing(game, toEnd)) : nothing ? unprintedSheet(year) : waitingSheet(year)));
+  sheet.replaceChildren(...(finale ? layFinale(finale, game) : issue ? layPaper(issue, game.seed, [interviews.panel(game, n), choicePanel(game, n, (c) => choose(n, c), toEnd, (cs) => choose(n, cs[n - 1]!, cs))]) : page ? blankSheet(year, closing(game, toEnd)) : nothing ? unprintedSheet(year) : waitingSheet(year)));
   sheet.setAttribute('aria-busy', String(!page && !finale && !nothing));
   document.title = finale ? `Corrections: ${game.book.village}` : issue ? `${issue.paper.name}, year ${year}` : `Year ${year}`;
   where.textContent = last ? 'The last page' : `Century ${n}\u00a0of\u00a0${ISSUES}`;
@@ -321,6 +348,7 @@ again.port1.onmessage = work;
 
 show(shown, false);
 mark(shown, false);
+interviews.goOn();
 // Looking at a village does not write it again. Another tab may have it open.
 if (kept && shelf.entry(game.book.id)) shelf.turnTo(game.book.id, shown, now());
 else put();
@@ -331,5 +359,6 @@ addEventListener('storage', (e) => {
   const had = kept && shelf.entry(game.book.id) !== null;
   shelf.sync();
   if (had && !shelf.entry(game.book.id)) letGo(`${game.book.village} was thrown out in another tab.`);
+  offerAgain();
   drawShelf(true);
 });
