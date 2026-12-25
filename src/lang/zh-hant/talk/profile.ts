@@ -1,7 +1,6 @@
 /** The written profile in Traditional Chinese. */
 import type { Card, Kin, Tie } from '../../../talk/card.ts';
-import { tieTo, turn, wanted, type Avoided, type Profile, type Want } from '../../../talk/words.ts';
-import { gap } from '../../missing.ts';
+import { tieTo, turn, wanted, type Avoided, type Profile } from '../../../talk/words.ts';
 import { count, list } from '../words.ts';
 import { TOPIC, TRAIT, WANT } from './bank.ts';
 
@@ -9,11 +8,9 @@ import { TOPIC, TRAIT, WANT } from './bank.ts';
 export const TIE: Record<Tie, string> = { mother: '母親', father: '父親', wife: '妻子', husband: '丈夫', daughter: '女兒', son: '兒子', sister: '姊妹', brother: '兄弟', grandmother: '祖母', grandfather: '祖父' };
 export const HOW = { deep: '很深的仇', firm: '實實在在的過節', small: '一點小過節' };
 
-/** What a language that is still being written lacks. */
-const lines = (name: string): { profile: readonly string[]; plain: string; speech: string } => ({ profile: [gap('zh-hant', name)], plain: gap('zh-hant', name), speech: gap('zh-hant', name) });
-export const traitOf = (t: Card['traits'][number]): { profile: readonly string[]; speech: string } => TRAIT[t] ?? lines(`talk.trait.${t}`);
-export const wantOf = (c: Card): { profile: string; plain: string } => wanted(c, { [c.want.kind]: WANT[c.want.kind] ?? lines(`talk.want.${c.want.kind}`) } as Record<Card['want']['kind'], Want>);
-export const topicOf = (c: Card): Avoided => { const all = TOPIC[c.avoids.topic]; return all ? turn(all, c.avoids.way) : { profile: gap('zh-hant', `talk.topic.${c.avoids.topic}`), plain: gap('zh-hant', `talk.topic.${c.avoids.topic}`) }; };
+export const traitOf = (t: Card['traits'][number]): { profile: readonly string[]; speech: string } => TRAIT[t];
+export const wantOf = (c: Card): { profile: string; plain: string } => wanted(c, WANT);
+export const topicOf = (c: Card): Avoided => turn(TOPIC[c.avoids.topic], c.avoids.way);
 const fill = (c: Card, text: string): string => text.replace(/\{(n|whom|他)\}/g, (_, k: string) => (k === 'n' ? c.first : k === '他' ? (c.sex === 'f' ? '她' : '他') : c.want.whom ?? ''));
 
 function family(c: Card): string {
