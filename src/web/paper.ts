@@ -48,8 +48,8 @@ function besideLead(issue: Issue, block: boolean): Item[] {
   return best;
 }
 
-/** `after` goes below the paper's own matter: the choice, or what was chosen. */
-export function layPaper(issue: Issue, seed: number, after: Node | null): Node[] {
+/** `after` goes below the paper's own matter: the visit, and the choice, or what was chosen. */
+export function layPaper(issue: Issue, seed: number, after: readonly (Node | null)[]): Node[] {
   const { paper: p } = issue, [lead, ...rest] = issue.stories;
   const cut = blockFor(issue), beside = besideLead(issue, cut !== null), small = issue.items.filter((x) => !beside.includes(x));
   return [
@@ -62,7 +62,7 @@ export function layPaper(issue: Issue, seed: number, after: Node | null): Node[]
     el('div', { class: 'front' }, story(lead!, 0, cut && el('div', { class: 'block' }, cutOf(cut, 200, 120))), el('aside', { class: 'beside', 'aria-label': 'Also in this number' }, ...beside.map(item))),
     el('div', { class: `more of-${rest.length}` }, ...rest.map((s, i) => story(s, i + 1))),
     el('div', { class: 'small' }, ...small.map(item)),
-    ...(after ? [after] : []),
+    ...after.filter((x) => x !== null),
     el('footer', { class: 'colophon' },
       el('p', {}, `Edited by ${p.editorName} for the village of ${issue.village}, on the island of ${issue.island}.`),
       el('p', {}, `This is village ${seed}. The address of this page holds the whole game, for passing on.`)),

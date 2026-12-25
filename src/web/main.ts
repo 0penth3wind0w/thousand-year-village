@@ -12,7 +12,10 @@ import { layFinale } from './finale.ts';
 import { blankSheet, layPaper, unprintedSheet, waitingSheet } from './paper.ts';
 import { layShelf, note, unnote } from './shelf.ts';
 import { setDown, Sound, type Mood } from './sound.ts';
+import { Interviews } from './interview.ts';
 
+// Before anything reads the address: OpenRouter may just have sent the reader back to it.
+const interviews = new Interviews();
 const DEFAULT_SEED = 33006;
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const sheet = $('paper'), previous = $<HTMLButtonElement>('previous'), next = $<HTMLButtonElement>('next'), where = $('where'), skip = $<HTMLButtonElement>('skip'), sound = new Sound();
@@ -168,7 +171,8 @@ function drawShelf(quiet = false): void {
   const box = $('shelf');
   if (quiet && box.querySelector('.asking')) return;
   const at = document.activeElement, on = at instanceof HTMLElement && box.contains(at) ? named(at) : null;
-  box.replaceChildren(...layShelf(shelf, kept ? game.book.id : null, { address: () => location.origin === 'null' ? location.href : new URL(link(shown), location.href).href, open, begin: another, redraw: () => { drawShelf(); $('shelf-title').focus(); }, thrown: (id) => {
+  box.replaceChildren(...layShelf(shelf, kept ? game.book.id : null, { address: () => location.origin === 'null' ? location.href : new URL(link(shown), location.href).href, open, begin: another, redraw: () => { drawShelf(); $('shelf-title').focus(); }, thrown: (id, e) => {
+    if (e && !shelf.list().some((x) => x.seed === e.seed && x.engine === e.engine)) interviews.forget(e.seed, e.engine);
     // The one on the page is still there to be read.
     if (id === game.book.id) letGo(`You have thrown out ${game.book.village}.`);
     else if (document.getElementById('note-full')) put(true);
@@ -200,7 +204,7 @@ function show(n: number, moved: boolean): void {
   document.body.dataset['voice'] = mood;
   sound.follow(mood);
   const toEnd = (): void => turnTo(FINALE);
-  sheet.replaceChildren(...(finale ? layFinale(finale, game) : issue ? layPaper(issue, game.seed, choicePanel(game, n, (c) => choose(n, c), toEnd, (cs) => choose(n, cs[n - 1]!, cs))) : page ? blankSheet(year, closing(game, toEnd)) : nothing ? unprintedSheet(year) : waitingSheet(year)));
+  sheet.replaceChildren(...(finale ? layFinale(finale, game) : issue ? layPaper(issue, game.seed, [interviews.panel(game, n), choicePanel(game, n, (c) => choose(n, c), toEnd, (cs) => choose(n, cs[n - 1]!, cs))]) : page ? blankSheet(year, closing(game, toEnd)) : nothing ? unprintedSheet(year) : waitingSheet(year)));
   sheet.setAttribute('aria-busy', String(!page && !finale && !nothing));
   document.title = finale ? `Corrections: ${game.book.village}` : issue ? `${issue.paper.name}, year ${year}` : `Year ${year}`;
   where.textContent = last ? 'The last page' : `Century ${n}\u00a0of\u00a0${ISSUES}`;
@@ -321,6 +325,7 @@ again.port1.onmessage = work;
 
 show(shown, false);
 mark(shown, false);
+interviews.goOn();
 // Looking at a village does not write it again. Another tab may have it open.
 if (kept && shelf.entry(game.book.id)) shelf.turnTo(game.book.id, shown, now());
 else put();

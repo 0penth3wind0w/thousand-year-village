@@ -7,5 +7,5 @@
     "erasableSyntaxOnly": true, "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true, "noEmit": true, "skipLibCheck": true
   },
-  "include": ["src/engine", "src/report", "src/news", "src/island", "src/finale", "src/save"]
+  "include": ["src/engine", "src/report", "src/news", "src/island", "src/finale", "src/save", "src/talk"]
 }

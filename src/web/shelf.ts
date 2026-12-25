@@ -21,7 +21,7 @@ export const unnote = (id: string): void => document.getElementById(`note-${id}`
 const day = (at: number): string => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const state = (e: Entry): string => (e.done ? 'Played to the end' : e.printed === 0 ? 'Not a paper printed yet' : `Year ${e.printed * YEARS_PER_ISSUE} of ${ISSUES * YEARS_PER_ISSUE}`);
 
-export interface ShelfActs { address: () => string; open: (id: string) => void; begin: () => void; thrown: (id: string) => void; redraw: () => void }
+export interface ShelfActs { address: () => string; open: (id: string) => void; begin: () => void; thrown: (id: string, entry: Entry) => void; redraw: () => void }
 /** Every village on this browser. `here` is the one on the page. */
 export function layShelf(shelf: Shelf, here: string | null, acts: ShelfActs): Node[] {
   const row = (e: Entry): HTMLElement => {
@@ -30,7 +30,7 @@ export function layShelf(shelf: Shelf, here: string | null, acts: ShelfActs): No
     const li = el('li', e.id === here ? { 'aria-current': 'true' } : {},
       el('p', {}, el('b', {}, e.village), broken ? '. The saved copy is damaged.' : `, village ${e.seed}. ${state(e)}${e.started > 0 ? `, begun ${day(e.started)}` : ''}${e.engine === ENGINE_VERSION || e.engine === '' ? '' : ', printed by another edition'}.${e.id === here ? ' It is the one on this page.' : ''}`));
     const ask = (): void => {
-      const box = el('div', { class: 'buttons asking' }, el('span', {}, `Throw out ${e.village} for good?`), button({ text: 'Throw it out', run: () => { shelf.remove(e.id); acts.thrown(e.id); acts.redraw(); } }), button({ text: 'Keep it', plain: true, run: acts.redraw }));
+      const box = el('div', { class: 'buttons asking' }, el('span', {}, `Throw out ${e.village} for good?`), button({ text: 'Throw it out', run: () => { shelf.remove(e.id); acts.thrown(e.id, e); acts.redraw(); } }), button({ text: 'Keep it', plain: true, run: acts.redraw }));
       li.replaceChildren(li.firstElementChild!, box);
       box.addEventListener('keydown', (k) => { if (k.key === 'Escape') acts.redraw(); });
       box.querySelectorAll('button')[1]!.focus();

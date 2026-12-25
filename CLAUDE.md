@@ -8,19 +8,21 @@ history is shown beside the villagers' version.
 
 ## Current stage
 **Stages 1 (text simulation), 2 (memory and distortion), 3 (the newspaper), 4 (the object the player
-leaves), 5a (saving, the map and the finale) and 5b (publishing, art and sound) are done.** Engine 0.11.0. A static page
+leaves), 5a (saving, the map and the finale), 5b (publishing, art and sound) and 6 (optional interviews) are done.** Engine 0.11.0. A static page
 prints ten issues, takes nine choices on a map of the island, saves itself in the browser, and ends with "Corrections":
-the true history beside the villagers' version. Every push to main that passes the checks goes online with GitHub Pages.
+the true history beside the villagers' version. In each century the player may also visit one villager: a written profile, and, only for
+those who connect a language model of their own, up to five questions. That part is marked "Experimental". Every push to main that passes the checks goes online with GitHub Pages.
 
-**Next is the real-day timer.** It is described in ROADMAP.md. Do not build it until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
+**Next is the real-day timer.** It is described in ROADMAP.md, which was left as it was in Stage 6: it does not mention the interviews,
+and its line that villager chat is out of scope is out of date. Do not build it until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
 known problems and DECISIONS.md for why things are as they are.
 
 ## Rules
 - TypeScript strict, Node 22.18+ (runs `.ts` directly), Vitest. No runtime dependencies.
-- The finished game runs entirely in the browser on static hosting: no backend,
-  API keys or AI calls at runtime.
-- `src/engine`, `src/report`, `src/news`, `src/island`, `src/finale`, `src/art` and `src/save` are pure: no DOM, files, network or clock.
-  (`src/save` is handed its storage and the time.)
+- The finished game runs entirely in the browser on static hosting: no backend and no AI calls at runtime, with one exception approved
+  by the owner: the interviews. They are optional. Everything else has to work, and be complete, without them, without a key and offline.
+- `src/engine`, `src/report`, `src/news`, `src/island`, `src/finale`, `src/art`, `src/save` and `src/talk` are pure: no DOM, files, network or clock.
+  (`src/save` and `src/talk/visits.ts` are handed their storage and the time. `src/connect` is handed `fetch` as well.)
 - One seeded generator, stored in the state (`src/engine/rng.ts`). Never `Math.random`.
 - In the engine use only `+ - * /`, `Math.floor/round/min/max/abs/sqrt/imul`.
   `Math.pow`, `**`, `exp`, `log`, `sin` can differ between browsers.
@@ -55,8 +57,22 @@ known problems and DECISIONS.md for why things are as they are.
   shows place names and what the player left, and nothing else but ornament (trees, waves, north).
 - A save keeps every printed issue word for word. A saved issue is never printed again from the recipe. Opening a link
   never changes a save. A save that cannot be used is explained, never thrown away without asking.
-- The page makes no request to anywhere. The build writes a rule into it (`rules` in `vite.config.ts`) with which the browser
-  refuses any. Pictures have to be `data:` or drawn. Sound made in the page works, but a sound file needs `media-src` there.
+- The page makes no request by itself. The only ones are a question the player asks and the end of a sign-in the player began. The build
+  writes rules into the page (`rules` in `vite.config.ts`): it may send to any HTTPS address and to this computer, because the player
+  may choose any provider, and it may load nothing at all. Pictures have to be `data:` or drawn. Sound made in the page works, but a
+  sound file needs `media-src` there. `innerHTML` and its like are refused (trusted types): build elements with `el`.
+- An interview changes nothing. The world is a copy (`Game.look`), and what was said is kept beside the saves, never in one, and never in
+  the paper, the finale or the address.
+- What a language model is told comes only from a `Card` (`src/talk/card.ts`), a list of allowed fields. The written profile uses the same
+  card. Never hand the world, an event, a `Version` or a secret to anything behind it. `tests/check-talk.ts` changes the true history
+  and the secrets behind the villager's back and demands the same request, letter for letter.
+- What a villager hides is sent only as one of four vague subjects, each shared by at least two sorts of secret, and the wording depends only on the century.
+- Nobody under 18 can be visited.
+- A key is kept for the tab (sessionStorage), or on the device only if the player says so. It belongs to the address it was entered for
+  and is gone when that changes. It never goes into an address, a save, a log or a message. Everything a provider says passes
+  `redact`, and is shown as text.
+- A question is sent once. Nothing is tried again by itself, since the player pays.
+- Tests and checks never call a real provider.
 - Never rename the repository or move the game to another address without asking the owner. Saves belong to the address,
   and everybody would lose their villages.
 - Before `ENGINE_VERSION` is raised, the last build of the old engine has to be kept online (see Publishing in ROADMAP.md).
@@ -111,7 +127,12 @@ known problems and DECISIONS.md for why things are as they are.
   each of its four readings.
 - `src/save/`: `game.ts` (choices and issues; keeps the state after each issue so that a choice can be changed),
   `pages.ts` (what is kept of each issue), `shelf.ts` (all villages in localStorage, damaged, old and full ones included).
-- `src/web/`: the page. `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
+- `src/talk/`: a visit, without the page. `card.ts` (start here: what may be known of a villager, and who can be visited), `bank.ts`
+  (every sentence), `profile.ts` (the written profile, ideas for questions), `prompt.ts` (the request), `hear.ts` (tidies question and
+  answer), `visits.ts` (five questions, one villager for each century, kept in localStorage under `interview:visit:`).
+- `src/connect/`: the way to a provider. `base.ts` (address, model, settings, `DEFAULT_MODEL`), `keys.ts`, `ask.ts` (one question, streamed or
+  not, with patience and a way to stop), `signin.ts` (OpenRouter, OAuth with PKCE), `trouble.ts` (what went wrong, and how to say it).
+- `src/web/`: the page. `interview.ts` (the panel "Visit a villager"), `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
   `cut.ts` (a woodcut as SVG), `sound.ts` (everything that can be heard, made from noise and sine waves), `paper.ts` (HTML), `finale.ts` (HTML of the finale), `shelf.ts` ("Your villages" and notices), `style.css` (one look per
   voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/cli/`: thin wrappers.
@@ -137,6 +158,9 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
   chooses), `--offers 1` (also prints what was offered)
 - `npm run finale -- --seed 42`: the finale as text, and the address of the game (the seed chooses the objects,
   `--left` as above, `--objects 0` for nothing left)
+- `npm run interview -- --seed 42 --issue 3 --who 1`: one villager's profile and the whole request a model would be sent. Sends nothing.
+- `npm run visit` (after `npm run build`): goes through visits in Chromium at the size of a phone and a desk, against a provider made up there,
+  about 20 seconds. Needs Playwright. `--pictures dir` saves what it sees.
 - `npm run objects -- --runs 100`: what becomes of the objects, about a minute
 - `npm run variety -- --runs 100`: repeated fragments and story variety, about a minute (`--objects 1`)
 - `npm run dev`: the page while working. `npm run build`: type check and `dist/index.html`.
@@ -156,6 +180,8 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
   `variety`, and look at the page at phone, tablet and desktop size in several voices.
 - After changing the finale, read it whole for a few seeds that were never read before, one that died out (51342, 43001)
   and one with nothing left.
+- After changing the profile or the request, print five requests with `npm run interview` for seeds that were never read before, and read them
+  as a model would: what does it have to make up? After changing the panel, run `npm run build` and `npm run visit`.
 - A check that holds for the seeds in the tests may still fail for others. After changing the paper or the finale, run `checkSeed` or `checkFinale` from `tests/`
   over a hundred new seeds as well, in a script of your own.
 - Report failures plainly, such as villages that die out.

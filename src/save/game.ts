@@ -28,6 +28,8 @@ export class Game {
   /** The last finished year of the world, and the years in which it was put aside so as to come back to it. */
   private year = 0;
   private stood: string[] = [];
+  /** A second life of the same history, for a look at a year that was not put aside. */
+  private past: { key: string; world: WorldState; year: number } | null = null;
   private readonly clock: () => number;
 
   constructor(from: Saved | { seed: number; choices: readonly Choice[]; zone?: string }, clock: () => number) {
@@ -104,6 +106,23 @@ export class Game {
     this.book.pages[key] = page;
     if (n + 1 === ISSUES || w.over !== null) page.finale = finaleOf({ world: w, archive: this.archive(n, page), issues: [...Array.from({ length: n }, (_, i) => this.issue(i + 1)), issue] });
     return true;
+  }
+  /**
+   * A copy of the world as issue `n` found it, for whoever wants to visit somebody there. If that year was not put aside, it
+   * is lived again a few years at a time: null means that there is more to do. Nothing in the game is changed by it.
+   */
+  look(n: number, years: number): WorldState | null {
+    const due = n * YEARS_PER_ISSUE, at = this.stood[n] ?? (this.world && this.year === due ? save(this.world) : undefined);
+    if (at !== undefined) return load(at);
+    const key = road(this.choices, n);
+    if (this.past?.key !== key || this.past.year > due) this.past = { key, world: createWorld(this.seed), year: 0 };
+    const p = this.past, last = Math.floor(p.year / YEARS_PER_ISSUE);
+    if (last > 0 && p.year === last * YEARS_PER_ISSUE && p.year < due) leave(p.world, last, this.choices[last - 1] ?? null);
+    p.year = Math.min(due, (last + 1) * YEARS_PER_ISSUE, p.year + years);
+    runThrough(p.world, p.year);
+    if (p.year < due) return null;
+    this.past = null;
+    return p.world;
   }
   /** The press's memory after `n` issues, put together from what each of them added. */
   private archive(n: number, last?: Page): Archive {

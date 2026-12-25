@@ -124,6 +124,58 @@ legend { font-family: var(--head); font-weight: 700; font-size: 1.35rem; line-he
 .older { max-width: 48rem; margin: 0 auto; padding: 1rem 1.25rem .75rem; text-align: center; font-style: italic; }
 .left-list { columns: 2 17rem; column-gap: var(--gap); max-width: 44rem; margin: 0 auto; }
 
+/* A visit: somebody's kitchen, under the paper and above the choice */
+.visit { border-top: 3px solid; padding: 1.4rem 0 1.5rem; max-width: 60rem; margin: 0 auto; }
+.small + .visit { border-top-width: 3px; }
+.visit h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); text-align: center; outline: none; scroll-margin-top: 1rem; text-wrap: balance; }
+.tag { display: inline-block; font: 700 0.8rem/1 var(--text); letter-spacing: 0.02em; vertical-align: middle; padding: 0.35em 0.6em; border: 2px solid var(--ink); }
+.visit .intro { text-align: center; max-width: 36rem; margin: 0 auto; }
+/* Addresses and names of models: with the old figures of this face, v1 looks like vI. */
+.visit :is(input, .note, summary, .word, .trouble) { font-variant-numeric: lining-nums; }
+.visit .note { font-size: 0.92rem; line-height: 1.35; color: var(--soft); }
+.call { max-width: 30rem; margin: 0.5rem auto 0; display: grid; gap: 0.4rem; }
+.visit label { font-weight: 700; }
+.visit select, .visit input[type='text'], .visit input[type='password'] {
+  font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 0; width: 100%; min-width: 0; min-height: 2.75rem; padding: 0.3rem 0.6rem;
+}
+.visit :is(input, select):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.profile { max-width: 42rem; margin: 0.75rem auto 0; }
+.profile h3 { font-size: clamp(1.6rem, 3.4vw, 2.1rem); padding: 0; outline: none; scroll-margin-top: 1rem; }
+.profile .line { font-style: italic; color: var(--soft); }
+.profile > p + p, .stories { margin-top: 0.8rem; }
+.stories { border-left: 3px solid; padding-left: 1.1rem; }
+.stories h4 { margin: 0 0 0.35rem; font: 700 1rem/1.25 var(--text); }
+.conversation { max-width: 42rem; margin: 1.5rem auto 0; border-top: var(--hair); padding-top: 1rem; }
+.conversation > .intro { text-align: left; margin: 0; max-width: none; }
+.talk { list-style: none; margin: 0.4rem 0 1rem; padding: 0; }
+.talk li + li { margin-top: 1.1rem; }
+.asked { font-style: italic; overflow-wrap: anywhere; }
+.answer { margin-top: 0.3rem; padding-left: 1.1rem; border-left: 3px solid; }
+.answer .words { white-space: pre-line; overflow-wrap: anywhere; }
+.talk .note { padding-left: calc(1.1rem + 3px); margin-top: 0.2rem; }
+.ask { display: flex; gap: 0.6rem; margin: 0.35rem 0 0.5rem; }
+.ideas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.visit .ideas button { font-weight: 400; text-align: left; border-width: 1px; padding-inline: 0.7rem; }
+.trouble { margin-top: 0.9rem; border: 2px solid var(--ink); padding: 0.6rem 0.8rem; overflow-wrap: anywhere; }
+.connection { margin-top: 1.1rem; }
+.visit summary { cursor: pointer; padding: 0.65rem 0; font-weight: 700; }
+.connection > * + * { margin-top: 0.8rem; }
+.terms { border: var(--hair); padding: 0.8rem 1rem; }
+.terms > * + * { margin-top: 0.6rem; }
+.visit .buttons { justify-content: flex-start; }
+.call .buttons, .visit > .buttons { justify-content: center; }
+.visit .check { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.6rem; align-items: start; font-weight: 400; cursor: pointer; padding: 0.3rem 0; }
+.check input { width: 1.3rem; height: 1.3rem; margin: 0.1rem 0 0; accent-color: var(--ink); }
+.field { display: grid; gap: 0.25rem; }
+.advanced > * + * { margin-top: 0.7rem; }
+.advanced .note { overflow-wrap: anywhere; }
+.word:not(:empty) { font-weight: 700; }
+.visit button { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.visit button:hover:enabled { background: var(--paper); color: var(--ink); }
+.visit button.plain { background: none; color: var(--ink); }
+.visit button.plain:hover:enabled { background: var(--ink); color: var(--paper); }
+.visit button:disabled { background: none; color: var(--soft); border-color: var(--soft); }
+
 /* Woodcuts: ink, and what is cut away. Turned around where they stand on ink, see `src/art/cut.ts` */
 .cut, .map { --block: var(--ink); --gone: var(--paper); }
 .cut { display: block; width: 100%; height: auto; }
@@ -347,6 +399,8 @@ h1:focus-visible { outline: none; }
   .row .truth { padding-left: 0; }
   .shelf li .buttons { flex: 1 1 100%; justify-content: flex-start; }
   .leave .buttons button { flex: 1 1 100%; }
+  .connection .buttons button, .call .buttons button { flex: 1 1 100%; }
+  .ideas button { flex: 1 1 100%; }
   /* The headline first: on a small screen the block would push it out of sight. */
   .lead { display: flex; flex-direction: column; }
   .lead .block { float: none; width: auto; margin: 0.2rem 0 1.1rem; order: 1; }
@@ -391,7 +445,7 @@ h1:focus-visible { outline: none; }
   .sheet, .last { border: 1px solid; }
 }
 @media print {
-  .turn, .leave, .older, .shelf, .skip { display: none; }
+  .turn, .leave, .visit, .older, .shelf, .skip { display: none; }
   body, .sheet { background: none; }
   .last { background: none; color: var(--ink); padding: 2rem 0; break-inside: avoid; }
   .disc, .clipping, .cut, [data-voice='fearful'] h1, [data-voice='fearful'] .kicker { print-color-adjust: exact; -webkit-print-color-adjust: exact; }

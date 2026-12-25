@@ -3,6 +3,52 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## Stage 6: visits to villagers, with or without a language model
+
+**What it is**
+- **A visit comes first and the model second.** Everybody gets the profile, and it is worth reading alone. The questions appear only for
+  those who connect something. So nobody without a key sees a hole where a feature should be.
+- **One villager for each century, settled at the knock.** Otherwise the way to use five questions would be to try everybody.
+- **A question counts as soon as anything of the answer was heard**, also if it was stopped or lost. An error without a word does not count.
+- **Nobody under 18 can be visited.** A model that plays a child for a stranger is not worth any joke. A sweetheart under 18 is not named either.
+- **Visits are kept beside the saves**, in localStorage and not in the save. The format of the saves stays as it is, and nothing a
+  model said can travel with a village. With the last village of that number, its visits go too.
+- **A village of an older engine can show old visits but begin no new ones**, since its people cannot be worked out again.
+
+**What is sent**
+- **A card with a list of allowed fields**, and not the world with the bad parts taken out. A new field in the engine is then hidden until somebody
+  decides otherwise.
+- **The test is a lie.** For 100 villages it changes the true history, where stories came from and what everybody hides, and asks for the
+  request again. If one letter differs, something leaked. Looking for forbidden words alone would miss what can be worked out.
+- **Four vague subjects for ten sorts of secret**, each with at least two behind it. The words used depend on the century only.
+- **A story that is, or follows from, what the villager hides is left out.** Told by them it would be a lie or a slip.
+- **The father is the one the village believes in.** So are the brothers and sisters.
+- **The villager is told that the stories stand in no order and were mostly heard.** From the first examples a model could only have guessed which
+  was the oldest, or claimed to have watched what happened 300 years ago.
+
+**The connection**
+- **The suggested model is `openai/gpt-5.6-luna`.** openrouter.ai could not be opened from where this was built. The name stands on OpenRouter's own
+  pages as a search engine keeps them (December 2026, about 0.20 dollars for a million tokens in and 1.20 out, though the pages differ). A visit
+  of five questions is then well below one cent. If the name is ever withdrawn, the page says "does not know the model" and where to change it.
+- **For that model alone the request asks for no reasoning**, which would eat the length allowed. Other models get only what every
+  provider understands. No temperature is sent, since some models refuse it.
+- **`max_completion_tokens` for OpenRouter and OpenAI, `max_tokens` for everybody else.** Servers at home know the old name.
+- **The sign-in asks for a key with a limit of 2 dollars**, and tells the player to check that it says so.
+- **No `state` in the sign-in.** What is written about it disagrees, and the secret of PKCE does the same work: a code slipped in by somebody else fits no secret.
+- **The key stays in the tab.** OpenRouter advises against any storage in a browser. Without a server the only other way is to enter it after every
+  reload. "Remember on this device" is off by default and says what it means. All pages of one GitHub account share one storage, so
+  another project published by the owner could read a remembered key.
+- **Agreement is given to one address.** For another address the note has to be read again.
+- **Nothing is tried again by itself.** If a server cannot stream, that is noted, and the next question asks for the whole answer.
+- **60 seconds without a sign of life, 180 in all.** A model on a slow computer has to be loaded first.
+- **A redirect is an error**, or a provider could pass the key on to another address.
+- **"Offline" is not said of a server on this computer.**
+
+**The rules of the page**
+- **It may now send to every HTTPS address**, because the player may choose any provider. This was given up: until now the browser forbade every request. In its
+  place nothing may turn text into markup (trusted types), only the page's own script runs, and nothing at all is loaded.
+- **HTTP only for localhost and 127.0.0.1.** Another computer at home needs HTTPS.
+
 ## Stage 5b, part 2: art and sound
 - **Woodcuts, in one ink.** The page is type and rules on cheap paper, and a small press would have had blocks. They are data
   in the page, so nothing is loaded, and they turn themselves around where they stand on ink.
