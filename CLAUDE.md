@@ -7,21 +7,21 @@ may become relics, laws, religions or causes of war. After 10 days the true
 history is shown beside the villagers' version.
 
 ## Current stage
-**Stages 1 (text simulation), 2 (memory and distortion), 3 (the newspaper) and 4 (the object the
-player leaves) are done.** Engine 0.11.0. A static page prints an issue, offers three objects and
-four places, and prints the next issue from what was chosen. Ten issues, nine choices.
+**Stages 1 (text simulation), 2 (memory and distortion), 3 (the newspaper), 4 (the object the player
+leaves) and 5a (saving, the map and the finale) are done.** Engine 0.11.0. A static page prints ten issues, takes nine
+choices on a map of the island, saves itself in the browser, and ends with "Corrections": the true history beside the
+villagers' version.
 
-**Next is Stage 5: the finale, the true history beside the villagers' version.** It is described in
-ROADMAP.md. It reads what the paper printed from the archive (`printed`, `versions`), not from the
-world. Do not start it, or build the real-day timer, map, art, sound or saved games, until the
-owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
+**Next is Stage 5b: art, sound and publishing.** It is described in ROADMAP.md. Do not start it, or build the real-day
+timer, until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
 known problems and DECISIONS.md for why things are as they are.
 
 ## Rules
 - TypeScript strict, Node 22.18+ (runs `.ts` directly), Vitest. No runtime dependencies.
 - The finished game runs entirely in the browser on static hosting: no backend,
   API keys or AI calls at runtime.
-- `src/engine`, `src/report` and `src/news` are pure: no DOM, files, network or clock.
+- `src/engine`, `src/report`, `src/news`, `src/island`, `src/finale` and `src/save` are pure: no DOM, files, network or clock.
+  (`src/save` is handed its storage and the time.)
 - One seeded generator, stored in the state (`src/engine/rng.ts`). Never `Math.random`.
 - In the engine use only `+ - * /`, `Math.floor/round/min/max/abs/sqrt/imul`.
   `Math.pow`, `**`, `exp`, `log`, `sin` can differ between browsers.
@@ -35,7 +35,7 @@ known problems and DECISIONS.md for why things are as they are.
 - No immortality, no rescue migrants, no hard population clamp.
 - Reporting never uses the generator and never changes the state. The same goes for the paper.
 - The paper prints what villagers believe. It never reveals the truth, never calls a story
-  false, and never points out that two issues disagree. That is for the finale.
+  false, and never points out that two issues disagree. That is for the finale. `src/news` never imports `src/finale`.
 - Everything the paper prints goes through `survey` and `standing` in `src/news/known.ts`
   and cites a belief, event, custom or person.
 - An object is a true, ordinary thing. What it is taken for, and any power, exists only in a claim's
@@ -44,6 +44,15 @@ known problems and DECISIONS.md for why things are as they are.
   only the player sees) may use its modern name. `tests/check-paper.ts` holds the forbidden words.
 - What was left in a century is chosen only after its issue is printed, so nothing beyond the next
   open choice may be printed ahead. An issue once printed never changes.
+- The finale is the one place that tells the truth. Every line has a kind: `true` (cites true events, and names only
+  people who were in them), `told` and `retold` (cite a belief), `paper` (what was printed), `voice` (a remark with no
+  name and no year). `tests/check-finale.ts` holds it to that. Nothing of it may show before the last issue is printed.
+- The finale reads beliefs from `archive.versions`, never from `w.versions`, which drops old ones.
+- The island's shape comes from the seed with its own small generator, outside the engine. Before the finale the map
+  shows place names and what the player left, and nothing else.
+- A save keeps every printed issue word for word. A saved issue is never printed again from the recipe. Opening a link
+  never changes a save. A save that cannot be used is explained, never thrown away without asking.
+- Changing what a save looks like means a new `format` in `src/save/pages.ts` and code that still reads the old one.
 - Fragments are hand-written whole sentences with specific details and dry humor. No generic
   fantasy prose and no em dashes. Never state a fact the world does not hold (a number of
   dead, who was there); small harmless details are fine.
@@ -80,15 +89,25 @@ known problems and DECISIONS.md for why things are as they are.
   {stone}` (not tall things), `{flour} {coat} {cupboard} {nest} {basket} {bucket}` (small things), `{it}` (still
   there), `{home}` (was taken home), `{wife} {husband} {inlaw} {children} {son} {granddaughter}` (the speaker has one). `facts.ts` there also holds `quote.later.*`, for people
   who were not present.
-- `src/web/`: the page. `main.ts` (address, buttons), `game.ts` (choices and issues; keeps the state
-  after each issue so that a choice can be changed), `choice.ts` (the form), `paper.ts` (HTML),
-  `style.css` (one look per voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
+- `src/island/`: `shape.ts` (coast and positions from the seed, words for where a place lies), `draw.ts` (the map as
+  plain shapes, used by the choice and the finale).
+- `src/finale/`: the finale. `index.ts` (start here: `finaleOf`, which sections there are), `pen.ts` (picks a line, puts in
+  names, notes what it cites), `things.ts` (the objects), `legends.ts` (legends, customs, the founding), `retold.ts` (who
+  changed a story and why, and what is wrong with it), `secrets.ts` (killers, thieves, fathers, headlines), `last.ts`
+  (the last moment), `text.ts` (plain text), `types.ts`.
+- `src/finale/bank/`: every sentence of it. `objects.ts` has, for each of the 28, what it truly is and a remark on
+  each of its four readings.
+- `src/save/`: `game.ts` (choices and issues; keeps the state after each issue so that a choice can be changed),
+  `pages.ts` (what is kept of each issue), `shelf.ts` (all villages in localStorage, damaged, old and full ones included).
+- `src/web/`: the page. `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
+  `paper.ts` (HTML), `finale.ts` (HTML of the finale), `shelf.ts` ("Your villages" and notices), `style.css` (one look per
+  voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/cli/`: thin wrappers.
 - `docs/`: plans.
 - `.github/workflows/check.yml`: type check, tests and build on every pull request.
 
-To add an object: one entry in `objects.ts`, one in `bank/objects/`, one hint, and its forbidden words in
-`tests/check-paper.ts`. The tests say what is missing. Then run `npm run objects`.
+To add an object: one entry in `objects.ts`, one in `bank/objects/`, one hint, one in `src/finale/bank/objects.ts`, and its
+forbidden words in `tests/check-paper.ts`. The tests say what is missing. Then run `npm run objects`.
 
 To add an event type: `types.ts`, `emit` it in a system with its people and causes,
 word it in `words.ts` or `tell.ts`, and give it an account in `claims.ts` if people
@@ -103,10 +122,12 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 - `npm run paper -- --seed 42`: all ten issues as text (`--issue 3`, `--notes 1` for sources)
   With objects: `--left duck.4,-,clock.7` (object.place, `-` for nothing), `--objects 1` (the seed
   chooses), `--offers 1` (also prints what was offered)
+- `npm run finale -- --seed 42`: the finale as text, and the address of the game (the seed chooses the objects,
+  `--left` as above, `--objects 0` for nothing left)
 - `npm run objects -- --runs 100`: what becomes of the objects, about a minute
 - `npm run variety -- --runs 100`: repeated fragments and story variety, about a minute (`--objects 1`)
 - `npm run dev`: the page while working. `npm run build`: type check and `dist/index.html`.
-  Address: `?seed=33006&left=duck.4,-,compass.8&century=4` (the page adds `&engine=`, and warns if it was another)
+  Address: `?seed=33006&left=duck.4,-,compass.8&century=4` (the page adds `&engine=`, and warns if it was another; `century=end` is the finale)
 - `npm run browser`: checks that a browser gives the same histories as Node. Uses
   Playwright if installed. `--open 1` prints a link to open in any browser on this computer.
 - `npm run batch -- --runs 100`: survival and quality report, about 30 seconds
@@ -120,6 +141,8 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 - Passing tests is not enough: the stories have to be worth reading.
 - After changing the paper, read all ten issues of a few seeds that were never read before, run
   `variety`, and look at the page at phone, tablet and desktop size in several voices.
+- After changing the finale, read it whole for a few seeds that were never read before, one that died out (51342, 43001)
+  and one with nothing left.
 - Report failures plainly, such as villages that die out.
 - Keep this file, ROADMAP.md and DECISIONS.md up to date when a stage, decision or known problem
   changes.

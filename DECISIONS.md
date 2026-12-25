@@ -3,6 +3,65 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## Stage 5a: saving, the map and the finale
+
+**Scope**
+- **Stage 5 was split by the owner.** 5a is saving, the map and the finale. 5b is art, sound and publishing.
+
+**The finale**
+- **It is a corrections column.** For ten issues the paper admitted nothing, so the last page is the one it would never
+  have printed. It keeps the look and the dry voice of a paper, and it speaks to the player as "you", which the paper never
+  does.
+- **Objects come first**, told in full for the four with the most to tell, and in a few lines for the rest. Nine
+  long entries in a row were a data dump. Every object is there, because the player will look for each one.
+- **What an object truly is comes before what they thought it was**, and then a remark on whether they were so
+  wrong. They often were not, and that turned out to be the best joke of the page.
+- **Every line has a kind and says what it rests on.** A true line cites true events and may only name people who were in
+  them. A remark may hold no name and no year, so that it can never be a fact without a source. A test checks this over
+  40 villages, because reading does not find such mistakes.
+- **Its sentences are picked without the engine's generator**, by the seed and the line, and no line is used twice in one
+  finale while another one is left.
+- **Beliefs come from the archive** (`archive.versions`). The world has dropped half of them by then. The press now also
+  remembers the stories behind the customs it prints.
+- **A headline is wrong only for what stands in the headline.** At first a good headline was called wrong because of
+  something in the fourth paragraph. Headlines about customs, faiths and objects are left out: they are neither.
+- **Secrets are chosen for being different.** A second one of the same kind counts for much less, and nobody is in two of
+  them.
+- **The last moment goes from the first finder to a child alive in year 1000**, along true births. It ends on "Nobody saw
+  you do it.", which is what the page promised at the first choice. A village that died out ends with its last person, and
+  a player who left nothing with what was not found.
+- **The finale can be read again and is saved** with the issues. It was printed once, like them.
+- **For a village that died out it opens after the last issue there was.** Ten blank pages first would be cruel.
+
+**Saving**
+- **Issues are kept word for word, the world is not.** The recipe makes the world again, in the background, while the
+  saved paper is already on the page. A saved issue is never printed again, so new sentences in a later edition only reach
+  new issues.
+- **What the press remembers is saved issue by issue**, as what was added each time. The whole archive once per issue would
+  have been far too big, and one archive for all would not have allowed "Choose again from here".
+- **Issues are filed by road**: by everything that was left before them. Choosing again starts another road, and going
+  back finds the old issues unchanged.
+- **Every village has its own entry, and starting one never touches another.** Only "Throw out" removes one, and it asks.
+- **A link is a visit.** It is not saved until the player leaves something in it or presses "Keep it". A link to a game that
+  is already saved opens the saved one.
+- **A damaged save is noticed by a checksum.** The recipe stands at the front, so it can nearly always still be read, and the
+  game is then printed again from the beginning, and says so. The damaged copy stays until the player throws it out.
+- **A save from another engine can be read but not continued**, since its history would be a different one. The same
+  island can be founded again beside it.
+- **When storage is full or blocked the game goes on** and says that the address holds the whole game.
+- **Two tabs on one village** make a second copy instead of overwriting each other.
+- **For the timer** a save holds the moment and time zone of the founding and the moment each issue was printed. Nothing
+  reads them yet.
+
+**The map**
+- **It is worked out from the seed outside the engine**, with a small generator of its own, so no history changed.
+  Fields lie inland, coves, landings and reefs on the shore. Names never overlap: 300 seeds were checked.
+- **It helps the list and does not replace it.** To a screen reader it is one picture that points to
+  the list, and the keyboard uses the list, which says in words where each place lies ("On the south shore").
+- **Before the finale it shows names and what the player left.** Not where a thing is now, even when the paper has said so,
+  because the paper may be wrong.
+- **In the finale a full disc is where something happened and an open one where a thing is now.**
+
 ## Stage 4: the object the player leaves
 
 **In the engine**

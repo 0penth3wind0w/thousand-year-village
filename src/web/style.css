@@ -85,7 +85,10 @@ a { color: var(--ink); text-underline-offset: 0.15em; }
 .leave { border-top: 3px solid; padding: 1.4rem 0 1.75rem; max-width: 60rem; margin: 0 auto; }
 .leave h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); text-align: center; outline: none; scroll-margin-top: 1rem; }
 .leave .intro { text-align: center; max-width: 36rem; margin: 0 auto; }
-.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem calc(var(--gap) * 1.5); padding: 1.25rem 0 0.5rem; }
+.groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: 'things map' 'places map'; gap: 1.25rem calc(var(--gap) * 1.5); padding: 1.25rem 0 0.5rem; }
+.groups .things { grid-area: things; }
+.groups .places { grid-area: places; }
+.groups .map { grid-area: map; align-self: center; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { font-family: var(--head); font-weight: 700; font-size: 1.35rem; line-height: 1.15; padding: 0 0 0.35rem; }
 .option { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); column-gap: 0.5rem; align-items: center; padding: 0.55rem 0.5rem 0.6rem; border-top: var(--hair); cursor: pointer; }
@@ -110,8 +113,98 @@ legend { font-family: var(--head); font-weight: 700; font-size: 1.35rem; line-he
 .so-far { max-width: 44rem; margin: 1.5rem auto 0; }
 .so-far summary { cursor: pointer; text-align: center; padding: .7rem 0; }
 .so-far .left-list { margin-top: .5rem; }
-.older { max-width: 44rem; margin: 0 auto; padding: 1rem 1.25rem .75rem; text-align: center; font-style: italic; }
+.older button { font-style: normal; }
+.older { max-width: 48rem; margin: 0 auto; padding: 1rem 1.25rem .75rem; text-align: center; font-style: italic; }
 .left-list { columns: 2 17rem; column-gap: var(--gap); max-width: 44rem; margin: 0 auto; }
+
+/* The island, in pen lines */
+.map { display: block; width: 100%; height: auto; max-width: 34rem; margin: 0 auto; }
+.map path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.map .coast { stroke-width: 4; }
+.map .swell { stroke-width: 1.4; opacity: 0.55; }
+.map .far { opacity: 0.28; }
+.map text { font-family: var(--text); fill: var(--ink); text-anchor: middle; }
+.map .name { font-size: 28px; paint-order: stroke; stroke: var(--paper); stroke-width: 7px; stroke-linejoin: round; }
+.map .home .name { font-weight: 700; }
+.map .press { fill: transparent; stroke: none; }
+.map .ring { fill: var(--paper); stroke: var(--ink); stroke-width: 3.5; }
+.map .dot { fill: none; }
+.map .offered { cursor: pointer; }
+.map .offered .name { font-weight: 700; }
+.map .offered:hover .press { stroke: var(--ink); stroke-width: 2.5; }
+.map .chosen .press { fill: var(--ink); }
+.map .chosen .ring { fill: none; stroke: var(--paper); }
+.map .chosen .dot { fill: var(--paper); }
+.map .chosen path { stroke: var(--paper); }
+.map .chosen .name { fill: var(--paper); stroke: none; }
+.map .mark circle { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
+.map .mark .number { fill: var(--paper); font-weight: 700; font-size: 24px; font-variant-numeric: lining-nums; }
+.map .hollow circle { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.map .hollow .number { fill: var(--ink); }
+.so-far .map { max-width: 26rem; margin-top: 1rem; }
+
+/* The last page: the truth on a clean sheet, the village's own words pasted in on newsprint */
+[data-voice='truth'] { --paper: #fbfbf9; --news: #dcdfd7; }
+[data-voice='truth'] .sheet { max-width: 62rem; padding-bottom: 0; }
+[data-voice='truth'] .turn { max-width: 62rem; }
+[data-voice='truth'] .masthead h1 { font-size: clamp(2.6rem, 9vw, 5.5rem); }
+[data-voice='truth'] .part > h2, .where h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.opening { font-size: 1.2rem; line-height: 1.5; max-width: 42rem; margin: 0 auto; padding: 1.75rem 0; }
+section.where { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem var(--gap); align-items: center; padding: 1rem 0 2rem; border-top: var(--hair); }
+.key { list-style: none; margin: 0; padding: 0; font-size: 0.95rem; line-height: 1.3; }
+.key li { display: grid; grid-template-columns: 1.7rem 1fr; gap: 0.5rem; align-items: center; margin: 0; }
+.key a { padding: 0.32rem 0; }
+.disc { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); font: 700 0.9rem/1 var(--text); font-variant-numeric: lining-nums; }
+.disc.hollow { background: none; color: var(--ink); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.part { border-top: 3px solid; padding: 1.5rem 0 0.5rem; }
+.part > .intro { font-style: italic; padding-bottom: 0.5rem; }
+.entry { padding: 1.4rem 0; border-top: var(--hair); outline: none; scroll-margin-top: 0.5rem; }
+.entry:first-child { border-top: 0; padding-top: 0.6rem; }
+.entry > p { max-width: 42rem; }
+.entry > * + * { margin-top: 0.8rem; }
+.entry > h3 { font-size: clamp(1.5rem, 3.4vw, 2rem); line-height: 1.1; padding: 0; text-wrap: balance; }
+.entry > h3 .disc { margin-right: 0.6rem; vertical-align: 0.15em; }
+.entry > .kicker { margin-top: 0.35rem; }
+.entry:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+.rows, .steps { list-style: none; padding: 0; }
+.row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0 1rem; margin: 0; padding: 0.45rem 0; }
+.when { font-weight: 700; padding-top: 0.35rem; }
+.quiet { padding: 0.1rem 0; color: var(--soft); font-style: italic; }
+.quiet .when { padding: 0; font-weight: 400; }
+.clipping { background: var(--news); padding: 0.4rem 0.8rem 0.45rem; }
+.row .clipping { font-family: var(--head); font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
+.row .clipping.told { font: inherit; }
+.row .truth { max-width: 40rem; padding: 0.35rem 0 0 0.8rem; }
+.quiet .truth { padding: 0; }
+.steps { border-left: 3px solid; padding-left: 1.1rem; max-width: 43rem; }
+.steps li + li { margin-top: 0.55rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
+.pair h4 { margin: 0 0 0.3rem; font: 700 1rem/1.2 var(--text); }
+.happened { padding: 0.8rem 1rem; border: var(--hair); }
+.pair .told { padding: 0.85rem 1rem; }
+.things-rest .entries { columns: 2 20rem; column-gap: calc(var(--gap) * 1.5); }
+.things-rest .entry { break-inside: avoid; padding: 0.8rem 0 1rem; border-top: 0; }
+.things-rest .entry h3 { font-size: 1.35rem; }
+.things-rest .entry > * + * { margin-top: 0.35rem; }
+.last { background: var(--ink); color: var(--paper); margin: 2.5rem calc(-1 * clamp(1rem, 3vw, 2.75rem)) 0; padding: clamp(3.5rem, 11vw, 7rem) clamp(1.25rem, 8vw, 6rem) clamp(4rem, 13vw, 8.5rem); }
+.last h2 { font-size: 1.1rem; font-family: var(--text); padding: 0 0 2rem; }
+.last p { font-family: var(--head); font-size: clamp(1.3rem, 2.9vw, 1.8rem); line-height: 1.42; max-width: 34em; }
+.last p + p { margin-top: 1.7em; }
+
+/* Every village on this browser */
+.shelf { max-width: 76rem; margin: 0 auto; padding: 2rem clamp(1rem, 3vw, 2.75rem) 3rem; }
+.shelf h2 { text-align: center; outline: none; }
+.shelf .intro { text-align: center; }
+.shelf ul { max-width: 52rem; margin: 1rem auto; }
+.shelf li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1.5rem; padding: 0.6rem 0; border-top: var(--hair); margin: 0; }
+.shelf li:last-child { border-bottom: var(--hair); }
+.shelf li p { flex: 1 1 20rem; }
+.shelf li .buttons { padding: 0; justify-content: flex-end; align-items: center; }
+.shelf button, .older button { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.shelf button.plain, .older button.plain { background: none; color: var(--ink); }
+.shelf button:hover, .older button:hover { background: var(--paper); color: var(--ink); }
+.shelf button.plain:hover, .older button.plain:hover { background: var(--ink); color: var(--paper); }
 
 /* Turning the page */
 .turn {
@@ -201,7 +294,11 @@ h1:focus-visible { outline: none; }
   .more .story + .story { border-top: var(--hair); }
   h2 { font-size: 1.7rem; }
   .lead .text, .small { columns: 1; }
-  .groups { grid-template-columns: minmax(0, 1fr); }
+  .groups { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'things' 'map' 'places'; }
+  section.where, .pair { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .row .truth { padding-left: 0; }
+  .shelf li .buttons { flex: 1 1 100%; justify-content: flex-start; }
   .leave .buttons button { flex: 1 1 100%; }
   .folio { flex-wrap: wrap; justify-content: center; text-align: center; }
   .folio span { flex: 0 0 auto; }
@@ -211,4 +308,4 @@ h1:focus-visible { outline: none; }
   .turn p { font-size: 0.85rem; }
   .to { display: none; }
 }
-@media print { .turn, .leave, .older { display: none; } body, .sheet { background: none; } }
+@media print { .turn, .leave, .older, .shelf { display: none; } body, .sheet { background: none; } }

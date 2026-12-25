@@ -1,0 +1,181 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { ENGINE_VERSION } from '../src/engine/index.ts';
+import { finaleOf } from '../src/finale/index.ts';
+import { playGame } from '../src/news/play.ts';
+import { FINALE, Game } from '../src/save/game.ts';
+import { road, type Saved } from '../src/save/pages.ts';
+import { checksum, pack, Shelf, unpack, type Store } from '../src/save/shelf.ts';
+
+/** localStorage, with a limit that can be set. */
+class Box implements Store {
+  map = new Map<string, string>(); room = Infinity;
+  get length(): number { return this.map.size; }
+  key(i: number): string | null { return [...this.map.keys()][i] ?? null; }
+  getItem(k: string): string | null { return this.map.get(k) ?? null; }
+  setItem(k: string, v: string): void {
+    const used = [...this.map].reduce((n, [a, b]) => n + (a === k ? 0 : a.length + b.length), 0);
+    if (used + k.length + v.length > this.room) throw new Error('QuotaExceededError');
+    this.map.set(k, v);
+  }
+  removeItem(k: string): void { this.map.delete(k); }
+}
+let time = 1_000_000;
+const clock = (): number => ++time;
+const run = (g: Game): void => { while (g.busy) g.step(25); };
+const again = (s: Saved): Saved => { const f = unpack(pack(s)); if (f.kind !== 'saved') throw new Error(f.kind); return f.saved; };
+
+const SEED = 47001;
+let whole: Saved, played: ReturnType<typeof playGame>;
+beforeAll(() => {
+  played = playGame(SEED);
+  const g = new Game({ seed: SEED, choices: [], zone: 'Europe/Oslo' }, clock);
+  run(g);
+  for (const c of played.choices) { g.play([...g.choices, c]); run(g); }
+  whole = again(g.saved());
+}, 60_000);
+
+describe('a saved village', () => {
+  it('holds the same papers, archive and finale as a game played in one go', () => {
+    const g = new Game(whole, clock);
+    expect(Array.from({ length: 10 }, (_, i) => g.issue(i + 1))).toEqual(JSON.parse(JSON.stringify(played.press.issues)));
+    expect(g.finale).toEqual(JSON.parse(JSON.stringify(finaleOf(played.press))));
+    expect(g.busy).toBe(false);
+    expect(whole.zone).toBe('Europe/Oslo');
+    expect(whole.started).toBeGreaterThan(1_000_000);
+    expect(Object.values(whole.pages).every((p) => p.at > whole.started)).toBe(true);
+    expect(pack(whole).length).toBeLessThan(600_000);
+  });
+  it('goes on where it stopped, with the archive as it was and not as it would be printed today', () => {
+    const half = again({ ...whole, choices: whole.choices.slice(0, 4), pages: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [road(whole.choices, n), whole.pages[road(whole.choices, n)]!])) });
+    // An older edition had another sentence here.
+    half.pages[road(half.choices, 3)]!.issue!.stories[0]!.headline = 'A headline nobody would write today';
+    const g = new Game(half, clock);
+    expect(g.printed).toBe(5);
+    expect(g.issue(3)!.stories[0]!.headline).toBe('A headline nobody would write today');
+    run(g);
+    g.play(whole.choices.slice(0, 5));
+    run(g);
+    expect(g.printed).toBe(6);
+    expect(g.issue(6)).toEqual(whole.pages[road(whole.choices, 6)]!.issue);
+    expect(g.issue(3)!.stories[0]!.headline).toBe('A headline nobody would write today');
+    // A choice that is taken back gives other papers from there on, and the old ones can still be reached.
+    g.play([...whole.choices.slice(0, 2), null]);
+    run(g);
+    expect(g.printed).toBe(4);
+    expect(g.issue(4)).not.toBeNull();
+    g.play(whole.choices.slice(0, 5));
+    expect(g.printed).toBe(6);
+    expect(g.issue(6)).toEqual(whole.pages[road(whole.choices, 6)]!.issue);
+  }, 60_000);
+  it('shows nothing of the finale before the last paper is there', () => {
+    const early = again({ ...whole, choices: whole.choices.slice(0, 8), pages: Object.fromEntries(Object.entries(whole.pages).filter(([k]) => k !== road(whole.choices, 10))) }), g = new Game(early, clock);
+    expect(g.finale).toBeNull();
+    expect(Object.values(early.pages).some((p) => p.finale)).toBe(false);
+    expect(g.end).toBe(10);
+    expect(FINALE).toBe(11);
+  });
+  it('ends early, with a last page, when the village has died out', () => {
+    // Seed 43001 loses its last people in year 616 along these choices.
+    const died = playGame(43001);
+    expect(died.press.world.over).toBe(616);
+    const g = new Game({ seed: 43001, choices: died.choices.slice(0, 6) }, clock);
+    run(g);
+    expect(g.end).toBe(7);
+    expect(g.issue(6)).not.toBeNull();
+    expect(g.issue(7)).toBeNull();
+    expect(g.answered(7)).toBe(true);
+    expect(g.finale!.over).toBe(616);
+    expect(g.finale!.ending.title).toBe('After year 616');
+  }, 60_000);
+  it('from another engine can be read, and is not gone on with', () => {
+    const old = again({ ...whole, engine: '0.10.0', choices: whole.choices.slice(0, 3) }), g = new Game(old, clock);
+    expect(ENGINE_VERSION).toBe('0.11.0');
+    expect(g.frozen).toBe(true);
+    expect(g.printed).toBe(4);
+    expect(g.busy).toBe(false);
+    expect(g.issue(4)).toEqual(whole.pages[road(whole.choices, 4)]!.issue);
+  });
+});
+
+describe('the shelf', () => {
+  const small = (seed: number): Saved => ({ ...again(whole), rev: 0, id: `${seed}-a`, seed, pages: { '': whole.pages['']! }, choices: [] });
+  it('keeps villages apart and remembers which was played last', () => {
+    const box = new Box(), s = new Shelf(box);
+    expect(s.write(small(1), 1, 10)).toBe('saved');
+    expect(s.write(small(2), 1, 20)).toBe('saved');
+    const t = new Shelf(box);
+    expect(t.list().map((e) => e.seed)).toEqual([2, 1]);
+    expect(t.last).toBe('2-a');
+    expect(t.read('1-a').kind).toBe('saved');
+    t.turnTo('1-a', 1, 30);
+    expect(new Shelf(box).last).toBe('1-a');
+    t.remove('1-a');
+    expect(new Shelf(box).list().map((e) => e.seed)).toEqual([2]);
+  });
+  it('finds a village for a link only if it was lived along those choices', () => {
+    const s = new Shelf(new Box());
+    s.write(again(whole), 3, 10);
+    const text = road(whole.choices, 10), first = road(whole.choices, 2);
+    expect(s.find(SEED, ENGINE_VERSION, first)?.id).toBe(whole.id);
+    expect(s.find(SEED, ENGINE_VERSION, text)?.id).toBe(whole.id);
+    expect(s.find(SEED, ENGINE_VERSION, 'duck.99')).toBeNull();
+    expect(s.find(SEED, '0.10.0', first)).toBeNull();
+    expect(s.find(SEED + 1, ENGINE_VERSION, '')).toBeNull();
+  });
+  it('says so when an entry is damaged, and still knows the recipe', () => {
+    const box = new Box(), s = new Shelf(box), text = pack(whole);
+    s.write(again(whole), 3, 10);
+    for (const bad of [text.slice(0, 5000), `${text.slice(0, 9000)}x${text.slice(9001)}`, 'nonsense', '', `${checksum('[]')}\n[]`, `${checksum('{}')}\n{}`]) {
+      box.map.set(`village:game:${whole.id}`, bad);
+      const found = new Shelf(box).read(whole.id);
+      expect(found.kind).toBe('damaged');
+      expect(found.kind === 'damaged' && found.entry?.choices).toBe(road(whole.choices, 10));
+    }
+    const cut = unpack(text.slice(0, 5000));
+    expect(cut.kind === 'damaged' && cut.entry?.seed).toBe(SEED);
+    expect(unpack(`${checksum('{"format":2}')}\n{"format":2}`).kind).toBe('later');
+  });
+  it('makes its index again when that is lost', () => {
+    const box = new Box(), s = new Shelf(box);
+    s.write(small(1), 1, 10); s.write(small(2), 1, 20);
+    for (const bad of [null, '{', '[]', '{"entries":[{}]}', '{"entries":7}']) {
+      if (bad === null) box.map.delete('village:shelf'); else box.map.set('village:shelf', bad);
+      const t = new Shelf(box);
+      expect(t.list().map((e) => e.seed).sort(), String(bad)).toEqual([1, 2]);
+      expect(t.mended).toBe(true);
+      expect(new Shelf(box).mended).toBe(false);
+    }
+  });
+  it('gives up the papers of abandoned roads for room, and otherwise leaves the old save as it was', () => {
+    const box = new Box(), s = new Shelf(box), a = small(1);
+    s.write(a, 1, 10);
+    const more = { ...a, pages: { ...a.pages, 'duck.1': whole.pages['']!, '-': whole.pages['']! }, choices: [null] };
+    box.room = [...box.map].reduce((n, [k, v]) => n + k.length + v.length, 0) + pack(a).length + 2000;
+    expect(s.write(more, 2, 20)).toBe('saved');
+    expect(Object.keys(more.pages).sort()).toEqual(['', '-']);
+    const was = box.map.get('village:game:1-a')!;
+    box.room = 1000;
+    expect(s.write({ ...more, choices: [null, null] }, 3, 30)).toBe('full');
+    expect(box.map.get('village:game:1-a')).toBe(was);
+    expect(new Shelf(box).read('1-a').kind).toBe('saved');
+  });
+  it('makes a copy when the same village has been gone on with in another tab', () => {
+    const box = new Box(), one = new Shelf(box), a = small(1);
+    one.write(a, 1, 10);
+    const b = again(a), two = new Shelf(box);
+    expect(two.write(b, 1, 20)).toBe('saved');
+    expect(one.write(a, 1, 30)).toBe('copied');
+    expect(a.id).not.toBe(b.id);
+    expect(new Shelf(box).list()).toHaveLength(2);
+  });
+  it('does not break where the browser forbids storage', () => {
+    const no = (): never => { throw new Error('SecurityError'); }, s = new Shelf({ get length(): number { return no(); }, key: no, getItem: no, setItem: no, removeItem: no });
+    for (const x of [s, new Shelf(null)]) {
+      expect(x.blocked).toBe(true);
+      expect(x.write(small(1), 1, 1)).toBe('blocked');
+      expect(x.read('1-a').kind).toBe('none');
+      expect(x.list()).toEqual([]);
+      x.remove('1-a'); x.turnTo('1-a', 1, 1);
+    }
+  });
+});

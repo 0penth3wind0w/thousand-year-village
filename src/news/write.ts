@@ -25,11 +25,14 @@ export const mark = (id: Id): string => `\u0001${id}\u0002`;
 const MARK = /\u0001(\d+)\u0002/g;
 const ORDINALS = ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'];
 
+/** Names need the people and the families, and nothing else. */
+type Named = Pick<Village, 'w'>;
+
 /** What people call each other when half the lane has the same surname. */
 const BYNAMES = ['Red', 'Long', 'Little', 'Tall', 'Quick', 'Crooked', 'Barefoot', 'Loud', 'Left-Handed', 'Freckled', 'Whistling', 'Short', 'Squinting', 'Early', 'Humming', 'Big', 'Sandy', 'Lanky', 'Sleepy', 'Broad', 'Windy', 'Dusty', 'Upright', 'Gray'];
 const NAMED: Partial<Record<Trait, string>> = { wrathful: 'Hot', bold: 'Brave', generous: 'Kind', pious: 'Solemn', curious: 'Asking', proud: 'High', stern: 'Straight', sly: 'Smiling', restless: 'Walking', boastful: 'Shouting', greedy: 'Counting' };
 /** Depends only on what was so at the person's birth, so it never changes from issue to issue. */
-function byname(v: Village, p: Person): string {
+function byname(v: Named, p: Person): string {
   const h = hash(v.w.seed, p.id, 'byname');
   // One in three. If everybody had one it would help nobody.
   if (p.origin !== 'born' || p.born <= 100 || h % 3 > 0) return '';
@@ -38,17 +41,17 @@ function byname(v: Village, p: Person): string {
   if (all < 20 || kin / all < 0.2) return '';
   return `${((h >>> 8) % 3 === 0 ? NAMED[p.traits[0]] : undefined) ?? BYNAMES[(h >>> 3) % BYNAMES.length]!} `;
 }
-export const plainName = (v: Village, id: Id): string => fullName(v, id, false);
-export function fullName(v: Village, id: Id, by = true): string {
+export const plainName = (v: Named, id: Id): string => fullName(v, id, false);
+export function fullName(v: Named, id: Id, by = true): string {
   const p = v.w.people[id]!;
   return `${by ? byname(v, p) : ''}${p.name} ${v.w.families[p.family]!.name}${p.ord > 1 ? ` the ${ORDINALS[p.ord] ?? `${p.ord}th`}` : ''}`;
 }
-export const familyName = (v: Village, id: Id): string => v.w.families[id]!.name;
-export const figure = (v: Village, f: Figure | null | undefined): string | null =>
+export const familyName = (v: Named, id: Id): string => v.w.families[id]!.name;
+export const figure = (v: Named, f: Figure | null | undefined): string | null =>
   f?.person !== undefined ? mark(f.person) : f?.family !== undefined ? `the ${familyName(v, f.family)} family` : null;
 
 /** Names in full the first time and by first name after that, where only one person fits. */
-export function nameAll(v: Village, texts: string[]): string[] {
+export function nameAll(v: Named, texts: string[]): string[] {
   const ids = new Set<Id>();
   for (const t of texts) for (const m of t.matchAll(MARK)) ids.add(Number(m[1]));
   const shared = (id: Id): boolean => [...ids].some((x) => x !== id && v.w.people[x]!.name === v.w.people[id]!.name);

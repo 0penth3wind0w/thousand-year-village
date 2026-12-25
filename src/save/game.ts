@@ -1,0 +1,119 @@
+/**
+ * One game: the seed, what was left after each issue, and the papers printed so far. An issue depends only on the
+ * choices before it, so a changed choice keeps every issue up to that one. What has been printed is never printed
+ * again: a game that comes out of a save shows its old papers, and the world lives its history again behind them.
+ */
+import { createWorld, ENGINE_VERSION, load, runThrough, save } from '../engine/index.ts';
+import { objectKind, type ObjectKind } from '../engine/objects.ts';
+import type { WorldState } from '../engine/types.ts';
+import { finaleOf } from '../finale/index.ts';
+import type { Finale } from '../finale/types.ts';
+import { offer, type Choice } from '../news/offer.ts';
+import { leave } from '../news/play.ts';
+import { ISSUES, newArchive, printIssue, YEARS_PER_ISSUE } from '../news/press.ts';
+import type { Archive, Issue } from '../news/types.ts';
+import { add, added, before, road, type Page, type Saved, type Spot } from './pages.ts';
+
+/** The page after the last issue. */
+export const FINALE = ISSUES + 1;
+
+export class Game {
+  readonly seed: number;
+  /** Printed by another engine, which told other histories. It can be read, and not gone on with. */
+  readonly frozen: boolean;
+  choices: Choice[] = [];
+  /** Everything a save holds, apart from the choices. */
+  readonly book: Omit<Saved, 'choices'>;
+  private world: WorldState | null = null;
+  /** The last finished year of the world, and the years in which it was put aside so as to come back to it. */
+  private year = 0;
+  private stood: string[] = [];
+  private readonly clock: () => number;
+
+  constructor(from: Saved | { seed: number; choices: readonly Choice[]; zone?: string }, clock: () => number) {
+    this.seed = from.seed;
+    this.clock = clock;
+    this.choices = [...from.choices];
+    if ('pages' in from) { const { choices: _, ...book } = from; this.book = book; } else {
+      const w = createWorld(from.seed), started = clock();
+      this.world = w;
+      this.book = { format: 1, rev: 0, id: `${from.seed}-${started.toString(36)}`, seed: from.seed, engine: ENGINE_VERSION, village: w.village, island: w.island, places: spots(w), started, zone: from.zone ?? '', pages: {} };
+    }
+    this.frozen = this.book.engine !== ENGINE_VERSION;
+  }
+  saved(): Saved { return { ...this.book, choices: this.choices }; }
+
+  page(n: number): Page | null { return (n <= this.choices.length + 1 || this.over ? this.book.pages[road(this.choices, n)] : undefined) ?? null; }
+  issue(n: number): Issue | null { return this.page(n)?.issue ?? null; }
+  /** How many issues of this road are there to be read. */
+  get printed(): number { let n = 0; while (n < ISSUES && this.book.pages[road(this.choices, n + 1)] && (n <= this.choices.length || this.over)) n++; return n; }
+  /** Nobody is left to find anything. */
+  get over(): boolean { return this.lastPage !== null; }
+  /** The first issue that nobody was left to print. */
+  get lastPage(): number | null {
+    for (let n = 1; n <= Math.min(ISSUES, this.choices.length + 1); n++) if ((this.book.pages[road(this.choices, n)]?.over ?? null) !== null) return n;
+    return null;
+  }
+  /** The last issue there is any point in turning to. */
+  get end(): number { return this.lastPage ?? ISSUES; }
+  /** The last issue that can be printed before the player has to choose again. */
+  get due(): number { return this.frozen ? this.printed : this.over ? this.lastPage! : Math.min(ISSUES, this.choices.length + 1); }
+  /** The year that the world has got to. */
+  get reached(): number { return this.year; }
+  answered(n: number): boolean { return n >= this.end || this.choices.length >= n; }
+  /** What truly happened. Null until the last issue has been printed. */
+  get finale(): Finale | null { return this.page(this.end)?.finale ?? null; }
+  /** Something still has to be worked out, if only the world behind papers that are already there. */
+  get busy(): boolean { return !this.frozen && (this.printed < this.due || (this.year < this.due * YEARS_PER_ISSUE && this.finale === null)); }
+
+  offer(n: number): { objects: ObjectKind[]; places: Spot[] } {
+    const o = this.page(n)!.offer;
+    return { objects: o.objects.flatMap((id) => objectKind(id) ?? []), places: o.places.flatMap((id) => this.book.places[id] ?? []) };
+  }
+  placeName(id: number): string { return this.book.places[id]?.name ?? 'the shore'; }
+
+  /** Live a few more years. True when that finished an issue that was not there before. */
+  step(years: number): boolean {
+    if (!this.busy) return false;
+    const w = this.world ??= createWorld(this.seed), n = Math.floor(this.year / YEARS_PER_ISSUE), due = (n + 1) * YEARS_PER_ISSUE;
+    if (n > 0 && this.year === n * YEARS_PER_ISSUE) {
+      this.stood[n] ??= save(w);
+      leave(w, n, this.choices[n - 1] ?? null);
+    }
+    this.year = Math.min(due, this.year + years);
+    runThrough(w, this.year);
+    if (this.year < due) return false;
+    const key = road(this.choices, n + 1), had = this.book.pages[key];
+    if (had && (had.finale || (n + 1 < ISSUES && had.over === null))) return false;
+    this.book.places = spots(w);
+    const archive = this.archive(n), was = before(archive), issue = had ? had.issue : printIssue(w, archive, n + 1), o = offer(w, n + 1);
+    const page: Page = had ?? { issue, added: added(archive, was), at: this.clock(), over: w.over, offer: { objects: o.objects.map((x) => x.id), places: o.places.map((p) => p.id) } };
+    if (n + 1 === ISSUES || w.over !== null) page.finale = finaleOf({ world: w, archive: this.archive(n, page), issues: [...Array.from({ length: n }, (_, i) => this.issue(i + 1)), issue] });
+    this.book.pages[key] = page;
+    return true;
+  }
+  /** The press's memory after `n` issues, put together from what each of them added. */
+  private archive(n: number, last?: Page): Archive {
+    const a = newArchive();
+    for (let i = 1; i <= n; i++) add(a, this.book.pages[road(this.choices, i)]!.added);
+    if (last) add(a, last.added);
+    return a;
+  }
+
+  /** Change what was left. Issues printed before the first difference stay exactly as they were. */
+  play(choices: readonly Choice[]): void {
+    let same = 0;
+    while (same < choices.length && same < this.choices.length && JSON.stringify(choices[same]) === JSON.stringify(this.choices[same])) same++;
+    this.choices = [...choices];
+    // The world has gone on from choices that no longer hold: take it back to the last paper before them.
+    const good = (same + 1) * YEARS_PER_ISSUE;
+    if (this.year > good || (this.year === good && this.world && this.world.inputs.some((i) => i.year > good))) this.back(same + 1);
+    this.stood.length = Math.min(this.stood.length, same + 2);
+  }
+  private back(n: number): void {
+    const at = this.stood[n];
+    this.world = at === undefined ? null : load(at);
+    this.year = at === undefined ? 0 : n * YEARS_PER_ISSUE;
+  }
+}
+const spots = (w: WorldState): Spot[] => w.places.map(({ id, name, kind }) => ({ id, name, kind }));

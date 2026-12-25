@@ -14,6 +14,7 @@
     "legend": "node src/cli/legend.ts",
     "life": "node src/cli/life.ts",
     "paper": "node src/cli/paper.ts",
+    "finale": "node src/cli/finale.ts",
     "variety": "node src/cli/variety.ts",
     "objects": "node src/cli/objects.ts",
     "batch": "node src/cli/batch.ts",

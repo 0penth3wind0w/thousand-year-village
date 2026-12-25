@@ -1,7 +1,29 @@
 # Roadmap
 
-Done: Stage 1 (simulation), Stage 2 (memory and distortion), Stage 3 (the newspaper) and Stage 4
-(the object the player leaves), followed by a round of repairs before the finale. Next: Stage 5 (the finale).
+Done: Stage 1 (simulation), Stage 2 (memory and distortion), Stage 3 (the newspaper), Stage 4 (the object the
+player leaves) and Stage 5a (saving, the map and the finale). Next: Stage 5b (art, sound and publishing).
+
+## Stage 5a: saving, the map and the finale
+
+The plan it was built from is docs/stage-5a-plan.md, the reasons are in DECISIONS.md. The engine did not change (0.11.0).
+Histories and issues of 40 seeds (49001-49040) are the same as before it, and so is the whole `variety` report with
+objects.
+
+- **The finale** is a page called Corrections, about 1,600 to 2,900 words (less when a village died out early): what was
+  left, what was believed, how it began, rules, what was never found out, headlines right and wrong, and a last moment.
+  It has its own endings for a village that died out, for nothing left, and for things that nobody found.
+- **Saving**: every village has its own entry in localStorage. A finished game takes about 280 KB, so a browser holds
+  fifteen or more. The issues are kept word for word.
+- **The map** comes from the seed. In the choice it stands beside the list of places, and in the finale it shows
+  where things truly happened.
+
+Checked: 150 tests. Playing a whole game in Chromium with only the keyboard, closing the page halfway and coming
+back, opening a link, a damaged save, a save of another engine, full storage and blocked storage. The page at 390, 820 and
+1280 pixels in four voices (plain, pious, festive, fearful). A finished game opened from a link shows its finale after
+about 2 seconds. **Not checked:** a real phone, Safari, Firefox (for this stage), a screen reader.
+
+Finales read whole: 33006, 42007, 42090, 44310, 50011, 50027, 50033, 50041, 50052, 52003, 52019, 52031, 52044, 52058, 43001 (dies
+out in 616), 43105 (nothing left) and 51342 (nothing left, dies out in 497). The best are in README.md.
 
 ## Stage 4: the object the player leaves
 
@@ -92,7 +114,9 @@ Every legend traced back to a true event. Seeds already looked at, besides these
 2001-2100, 3001-3032, 4001-4100, 5001-5100, 6001-6100, 7001-7100, 8001-8200, everything from 9001 to
 9900, 20001-20100, 31001-31100, 32001-32100, 33001-33036, 34001-34040, 34101-34168, 34201-34205, 34301-34372,
 34401-34404, 34501-34509, 35001-35100, 35201-35212, 35301-35302, 35401-35403, 35501-35512, 40001-40060, 50001-50200, 90001-90060,
-91001-91003, 92001-92048, 93001-93002 and 95001-95002. Use new ones next time.
+91001-91003, 92001-92048, 93001-93002 and 95001-95002. For Stage 5a: 0-299 (map only), 41001-41060, 42001-42180,
+43001-43200, 44001-44120, 44310, 45001-45024, 45101-45116, 46001-46060, 47001, 48001-48004, 49001-49040, 50001-50700,
+51001-51450, 52003-52058. Use new ones next time.
 
 Good ones to read, without objects:
 - `npm run legend -- --seed 91001`: four drowned people followed a lamp down into the water. The ban
@@ -123,7 +147,7 @@ Histories change with the engine version, so all examples here only fit 0.11.0.
   rate (`ARRIVALS_PER_YEAR`) and never respond to trouble.
 - **Some crowds are stopped.** Scapegoating always ended the same way, so one brave
   person can now turn a crowd back (`defended`).
-- **Saves from another engine version are refused** rather than continued wrongly.
+- **Saves from another engine version are never continued.** They can be read (see Stage 5a in DECISIONS.md).
 - **Marvels are limited to one per story, and one story at a time.** Which story can
   become which marvel is a fixed list, so every marvel fits its true event.
 - **A deed changes sides only for a reason:** the teller is kin, resents the family, or
@@ -136,7 +160,7 @@ Histories change with the engine version, so all examples here only fit 0.11.0.
   big for localStorage.
 - **Keep old engine builds.** A game lasts 10 real days, so each game should load the
   engine version it started with (for example `/engine/0.10.0/`). No migration is needed.
-  `engineOf` reads the version from a save. Hosting the old builds comes with the browser game.
+  `engineOf` reads the version from a save. Hosting the old builds comes with Stage 5b.
 
 ## Known problems
 
@@ -144,7 +168,7 @@ Objects:
 - **The player chooses, but cannot aim.** Object and place decide what is likely. Who finds it, and
   what they make of it, is out of the player's hands. Most of the fun is in reading, not in deciding.
 - **An object left after issue 8 or 9 has little time.** It is found and argued over, and seldom becomes
-  more. The finale should give these a proper end.
+  more. The finale gives it a few lines and says where it is.
 - About four in ten objects have no story of their own in the next issue, only a line, and a third never
   get one. Half of all objects are forgotten, often because they broke, within about 60 years.
 - Four readings per object are recognized after a few games: the tape measure is always a snake, a
@@ -164,44 +188,44 @@ Stories:
   legends.
 - Villages still have quiet stretches of up to about 35 years.
 
+The finale:
+- Four remarks per object and one to three lines per kind of change: somebody who plays five games will meet
+  sentences again ("She was pious, and it had seemed a little bare"). Within one game they do not repeat.
+- The order of the sections is always the same, and the last moment has few shapes.
+- Many names. Somebody who changed a story is met once, in one sentence, and never again.
+- Few surprising headlines: the ones that were right are nearly always a rare thing in the sky or the sea, a rescue or
+  somebody who went off alone.
+- "Never found out" is nearly always a killer, a father and a false accusation or a lie about the elder.
+- It is long. Everything is on one page, with no way to fold it.
+
+Saving:
+- Saves live in one browser. Clearing its data, or a private window, loses them. The address is the only way out, and it
+  makes the same history but not necessarily the same words in a later edition.
+- "Choose again from here" keeps the issues of the old road in the save, so changing one's mind often makes it bigger.
+
 Technical:
-- About one village in a hundred dies out, with or without objects. The papers after that are blank.
+- About one village in a hundred dies out, with or without objects. The issues after that are blank,
+  and the finale comes early.
 - Nothing clamps the number of people, so a rare seed could pass 200. The highest seen is 193.
 - An address says which engine it was made with, and the page warns when that was another one. It cannot
   show the old game: that needs the old builds. Addresses without `engine` are from 0.11.0 or before.
-- The page file is just over 1 MB (473 KB compressed), a little over a quarter of it fonts.
+- The page file is 1.2 MB (526 KB compressed), a little over a quarter of it fonts.
 - The state after each issue is kept in memory so that a choice can be changed: up to 6 MB each.
 
 ## What comes next
 
-### Stage 5: the finale
-After the tenth issue the true history is shown beside the villagers' version. This is the pay-off of the
-whole game: for ten issues the paper has never admitted that anything was wrong.
+### Stage 5b: art, sound and publishing
+- **Art.** The map is drawn in simple lines by `src/island/draw.ts`, which returns plain shapes. Real art can take the
+  positions from `islandOf` and leave the rest alone. Objects have no pictures yet. Every voice has its own look, and
+  the finale a sixth one.
+- **Sound.** There is none. It must be off until the player asks for it, and the game must lose nothing without it.
+- **Publishing.** The page is one file and needs no server. Each game has to be able to load the engine it began with, so
+  old builds must stay where they were (for example `/engine/0.11.0/`). Until then a save from another engine can be read
+  but not continued.
 
-- **The objects come first.** For each one: what it was, who truly found it, where and how, and what the
-  village said it was, century by century. "It was a duck."
-- Then the great legends and customs, and the founding: what happened, what was believed, and who
-  changed it, in which year and why.
-- Everything needed is stored, in two places. `archive.printed` has one entry per printed story: headline, issue,
-  true events (`roots`), the belief it told (`version`), the object (`thing`) and what was said of it (`lore`).
-  `archive.versions` holds a copy of every belief the paper rested on, with all it grew from. Look versions up
-  there and not in `w.versions`, which drops what nobody tells any more. True events, people and objects are
-  never dropped. `tests/things.test.ts` walks from every headline back to its true event.
-- A belief knows its true event (`version.roots`), its line of retellings
-  (`parents`) and the reason for every change (`change.why`). `src/report/legend.ts` already sets
-  truth and legend side by side, ranks legends and gives a verdict, and `src/report/tell.ts` words
-  the changes. `src/report/things.ts` and `fates.ts` do the same for the life of an object.
-- It is the one place where secrets come out: thieves who were not caught, the real killers, the
-  real finder. It should say which printed headlines were wrong, and which, surprisingly, were right.
-- It must not be a data dump. Choose a few, tell them well, and end on something.
-- `src/web/choice.ts` marks the place on the page where it goes, under issue 10.
-- A village that died out, and a player who left nothing, need an ending too.
-- It must be wholly separate from the paper. `src/news` never tells the truth, and its tests say so.
-
-### Later stages (order is a suggestion; the owner has not specified them)
-- Saved games and the real-day timer (one century per real day). `Game` in `src/web/game.ts` holds
-  all that must be saved. "Choose again from here" should go then.
-- Map, art, sound. Hosting, with old engine builds kept.
+### Later (order is a suggestion; the owner has not specified it)
+- The real-day timer, one century per real day. A save already holds the moment and time zone of the founding and
+  the moment each issue was printed. "Choose again from here" should go then.
 
 ## Out of scope for now
 Multiplayer, combat systems, villager chat, 3D.

@@ -80,7 +80,11 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
   archive.open = [];
   const items = writeItems(v, desk, stories, paper, speakers);
   archive.papers.push(paper);
-  for (const x of [...stories, ...items]) for (const s of x.sources) if (s.kind === 'belief') remember(w, archive, s.version);
+  for (const x of [...stories, ...items]) for (const s of x.sources) {
+    if (s.kind === 'belief') remember(w, archive, s.version);
+    // A rule can outlive the story behind it. The finale has to say what both were.
+    if (s.kind === 'custom') { const c = w.customs[s.custom]!; remember(w, archive, c.founding); remember(w, archive, c.story); }
+  }
   return { number: issue, year, village: w.village, island: w.island, paper, stories, items };
 }
 

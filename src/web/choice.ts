@@ -1,8 +1,9 @@
 /** What the player leaves behind: the form under each issue, and the note that replaces it afterward. */
 import { objectKind, type ObjectKind } from '../engine/objects.ts';
 import { hint as about, spot, type Choice } from '../news/offer.ts';
-import { ISSUES, YEARS_PER_ISSUE } from '../news/press.ts';
-import type { Game } from './game.ts';
+import { YEARS_PER_ISSUE } from '../news/press.ts';
+import type { Game } from '../save/game.ts';
+import { leftMarks, mapOf } from './map.ts';
 import { el } from './paper.ts';
 
 const upper = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
@@ -16,15 +17,27 @@ function option(group: string, value: string, name: string, hint: string, checke
 /** The form. `choose` is called once, with the object and place, or with null for nothing. */
 function form(game: Game, n: number, choose: (c: Choice) => void): HTMLElement {
   const { objects, places } = game.offer(n), next = (n + 1) * YEARS_PER_ISSUE;
+  // The map does with a finger what the list beside it does with words.
+  const { svg, lies } = mapOf(game, `Map of ${game.book.island}. The four places are in the list as well.`, leftMarks(game, n - 1), places.map((p) => p.id));
   const missing = el('p', { class: 'missing', role: 'alert' });
   const f = el('form', { class: 'choice', novalidate: '' },
     el('div', { class: 'groups' },
-      el('fieldset', {}, el('legend', {}, 'What will you leave?'), ...objects.map((o) => option('object', o.id, upper(named(o)), about(o)))),
-      el('fieldset', {}, el('legend', {}, 'Where?'), ...places.map((p, i) => option('place', String(p.id), p.name, spot(p), i === 0)))),
+      el('fieldset', { class: 'things' }, el('legend', {}, 'What will you leave?'), ...objects.map((o) => option('object', o.id, upper(named(o)), about(o)))),
+      svg,
+      el('fieldset', { class: 'places' }, el('legend', {}, 'Where?'), ...places.map((p, i) => option('place', String(p.id), p.name, `${lies[p.id]}. ${spot(p)}`, i === 0)))),
     missing,
     el('div', { class: 'buttons' },
       el('button', { type: 'submit' }, `Leave it, and read year ${next}`),
       el('button', { type: 'button', class: 'plain' }, 'Leave nothing'))) as HTMLFormElement;
+  const chosen = (): void => { const place = new FormData(f).get('place'); for (const g of svg.querySelectorAll('.offered')) g.classList.toggle('chosen', g.getAttribute('data-place') === place); };
+  chosen();
+  f.addEventListener('change', chosen);
+  svg.addEventListener('click', (e) => {
+    const place = (e.target as Element).closest('.offered')?.getAttribute('data-place');
+    if (!place) return;
+    f.querySelector<HTMLInputElement>(`input[name=place][value="${place}"]`)!.checked = true;
+    chosen();
+  });
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(f), object = data.get('object'), place = data.get('place');
@@ -39,29 +52,36 @@ function form(game: Game, n: number, choose: (c: Choice) => void): HTMLElement {
   return f;
 }
 
-const section = (title: string, ...children: (Node | string | null)[]): HTMLElement =>
+const section = (title: string, ...children: (Node | string | null | false)[]): HTMLElement =>
   el('section', { class: 'leave', id: 'leave', 'aria-labelledby': 'leave-title' }, el('h2', { id: 'leave-title', tabindex: '-1' }, title), ...children);
 
-const what = (game: Game, c: Choice): string => (c === null ? 'nothing' : `${named(objectKind(c.object))} at ${game.placeName(c.place)}`);
+export const what = (game: Game, c: Choice): string => (c === null ? 'nothing' : `${named(objectKind(c.object))} at ${game.placeName(c.place)}`);
 
 /** Everything left before issue `n`, for readers who no longer know what they are looking for in it. */
 function soFar(game: Game, n: number): HTMLElement | null {
   const left = game.choices.slice(0, n - 1).flatMap((c, i) => (c === null ? [] : [el('li', {}, `Year ${(i + 1) * YEARS_PER_ISSUE}: ${what(game, c)}`)]));
-  return left.length === 0 ? null : el('details', { class: 'so-far' }, el('summary', {}, 'What you have left on the island so far'), el('ul', { class: 'left-list' }, ...left));
+  return left.length === 0 ? null : el('details', { class: 'so-far' }, el('summary', {}, 'What you have left on the island so far'), el('ul', { class: 'left-list' }, ...left),
+    mapOf(game, `Map of ${game.book.island}. The numbers are what you left, in order.`, leftMarks(game, n - 1)).svg);
+}
+
+/** After the last issue: the way to the page that says what truly happened. */
+export function closing(game: Game, last: () => void): HTMLElement {
+  const to = el('button', { type: 'button' }, 'Read the corrections');
+  to.addEventListener('click', last);
+  return section('One more page', el('p', { class: 'intro' }, game.finale === null ? 'The last page is not here.' : game.over
+    ? 'There will be no more papers. There is one page left, and it was not written on the island.' : 'That was the last paper. There is one page left, and it was not written on the island. It says what truly happened.'),
+    game.finale !== null && el('div', { class: 'buttons' }, to));
 }
 
 /** Below issue `n`: the choice, or what was chosen, or at the end everything that was left. */
-export function choicePanel(game: Game, n: number, choose: (c: Choice) => void): HTMLElement | null {
-  if (n === ISSUES) {
-    // Stage 5, the finale: what truly became of each of these belongs here, beside what the papers said.
-    const left = game.choices.flatMap((c, i) => (c === null ? [] : [el('li', {}, `Year ${(i + 1) * YEARS_PER_ISSUE}: ${what(game, c)}`)]));
-    return section('What you left behind', left.length > 0 ? el('ul', { class: 'left-list' }, ...left) : el('p', {}, 'Nothing. They managed all of that by themselves.'));
-  }
-  if (game.over) return null;
+export function choicePanel(game: Game, n: number, choose: (c: Choice) => void, last: () => void): HTMLElement | null {
+  if (n >= game.end) return closing(game, last);
+  if (game.frozen && !game.answered(n)) return section('The rest was never printed', el('p', { class: 'intro' }, 'This village was printed by another edition of the game, and this one cannot go on with it. What you have can still be read.'));
   if (!game.answered(n)) {
     return section('Before the next hundred years',
       el('p', { class: 'intro' }, 'You may leave one thing on the island. Nobody will see you do it, and nobody there will know what it is.'), form(game, n, choose), soFar(game, n));
   }
+  if (game.frozen) return section('What you left here', el('p', { class: 'intro' }, `After reading this number you left ${what(game, game.choices[n - 1]!)}.`), soFar(game, n));
   const again = el('button', { type: 'button', class: 'plain' }, 'Choose again from here'), box = section('What you left here',
     el('p', { class: 'intro' }, `After reading this number you left ${what(game, game.choices[n - 1]!)}.`),
     el('div', { class: 'buttons' }, again), soFar(game, n));
