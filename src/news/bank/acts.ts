@@ -219,7 +219,9 @@ export const ACTS: Bank = {
     `The {bfam} side has let it be known that a door is shut. The door in question does not close properly, and everyone knows that too.`,
     `They live at the far end of the village, where they are visited after dark by relatives who are not speaking to them.`,
   ],
-  'new.betrayed.head': [`{a} had a lover, and now has an audience`, `{b} was the last to know about {a}`, `The matter of {a}, now everybody's matter`],
+  'new.betrayed.head': [`{a} had a lover, and now has an audience`, `{b} was the last to know about {a}`, `The matter of {a}, now everybody's matter`,
+    `Who was walking out with {a}? Everyone knows, except that {b} did not`,
+    `Two hearths, one {a}`],
   'new.betrayed.lead': [
     `{a} had been keeping two hearths warm. {when} it came out, as it does in a village where everyone knows everyone's boots.`,
     `{when} it came out that {a} had a lover. {b} was told by a neighbor who was sorry to have to say it and had run the whole way.`,

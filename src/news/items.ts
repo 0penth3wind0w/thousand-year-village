@@ -1,13 +1,12 @@
 /** The small print: deaths, notices, prices, weather, talk, and what is not yet settled. */
 import type { Custom, Id, Person, TrueEvent } from '../engine/types.ts';
 import { craftName } from '../report/words.ts';
-import { customName } from '../report/tell.ts';
 import { BAD, GOOD } from '../engine/memory/claims.ts';
 import type { Speakers } from './chain.ts';
 import { activeCustoms, childrenOf, slur, standing, type Belief, type Village } from './known.ts';
 import type { Item, ItemKind, Paper, Source, Story } from './types.ts';
 import { thingNotes, thingQuestions } from './things.ts';
-import { claimVars, customVars, eventVars, moralVars, num, SLUR, storyOf } from './vars.ts';
+import { claimVars, customCalled, customVars, eventVars, moralVars, num, SLUR, storyOf } from './vars.ts';
 import { type Desk, Draft, familyName, figure, hash, mark, nameAll, plainName, type Vars } from './write.ts';
 
 type Line = string | null | undefined;
@@ -165,7 +164,7 @@ function unsettled(v: Village, d: Draft, desk: Desk, speakers: Speakers): Line[]
     if (c.act === 'killed' && !c.who && v.year - b.root.year < 40) add(3.2, { kind: 'belief', version: b.version.id }, () => d.say('unsettled.killer', { b: figure(v, c.to) }), `thread-${b.thread}`);
     if (c.act === 'left' && b.share > 0.04) add(c.marvel === 'sleeper' ? 2.8 : 1.8, { kind: 'belief', version: b.version.id }, () => d.say(c.marvel === 'sleeper' ? 'unsettled.sleeper' : 'unsettled.left', claimVars(v, c, b.root)), `thread-${b.thread}`);
   }
-  for (const c of activeCustoms(v)) if (c.kind === 'religion' && c.keeper !== null) add(2.4, { kind: 'custom', custom: c.id }, () => d.say('unsettled.faith', { custom: customName(w, c), keeper: mark(c.keeper!), keeperage: String(v.year - w.people[c.keeper!]!.born) }), `faith-${c.id}`);
+  for (const c of activeCustoms(v)) if (c.kind === 'religion' && c.keeper !== null) add(2.4, { kind: 'custom', custom: c.id }, () => d.say('unsettled.faith', { custom: customCalled(v, c, c.begun), keeper: mark(c.keeper!), keeperage: String(v.year - w.people[c.keeper!]!.born) }), `faith-${c.id}`);
   thingQuestions(v, d, speakers, add);
   if (w.famine) add(3.4, { kind: 'event', event: w.famine.event }, () => d.say('unsettled.hunger'));
   if (w.elder !== null && v.year - w.people[w.elder]!.born > 66) add(1.9, { kind: 'person', person: w.elder }, () => d.say('unsettled.elder', { elder: mark(w.elder!), elderage: String(v.year - w.people[w.elder!]!.born) }));

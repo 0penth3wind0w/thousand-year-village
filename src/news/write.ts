@@ -68,8 +68,8 @@ export function tidy(text: string): string {
     .replace(/\b(one (?:person|death)(?: fewer)?) (were|are|have)\b/gi, (_, one: string, verb: string) => `${one} ${verb === 'were' ? 'was' : verb === 'are' ? 'is' : 'has'}`)
     .replace(/\b(there|now) (were|are) (one (?:person|death))\b/gi, (_, a: string, verb: string, one: string) => `${a} ${verb === 'were' ? 'was' : 'is'} ${one}`)
     .replace(/\bafter that that\b/g, 'later that')
-    // Not after a closing quote: "How?" said Wod.
-    .replace(/(^["']?|[.!?]\s+["']?)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
+    // After a closing quote only when it ended in a full stop: "How?" said Wod.
+    .replace(/(^["']?|[.!?]\s+["']?|\.["']\s+)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
     .replace(/(^|[\s(\u2014])"/g, '$1\u201c').replace(/"/g, '\u201d')
     .replace(/(^|[\s(\u201c])'/g, '$1\u2018').replace(/'/g, '\u2019');
 }

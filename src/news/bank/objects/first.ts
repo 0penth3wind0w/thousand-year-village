@@ -75,7 +75,7 @@ export const FIRST: Record<string, ObjectWords> = {
       `"It's always in a hurry and it never leaves," said {q}, {qage}. "I had a husband like that."`,
       `"I slept in the same room as it once," said {q}, {qage}. "I wouldn't say slept."`,
       `"It counts," said {q}, {qage}. "I've asked it to do it more quietly."`,
-      `"I put my ear on it," said {q}, {qage}, "and then I put my ear on my wife, to compare."`,
+      `"I put my ear on it," said {q}, {qage}, "and then I put my ear on my {wife}, to compare."`,
     ],
     r: {
       heart: { fresh: [`{a} finds a heart, still going`, `It beats, and it belongs to nobody at {place}`], old: [`Whose heart it was is still not known`, `The heart nobody has come to claim`], tell: [
@@ -101,9 +101,9 @@ export const FIRST: Record<string, ObjectWords> = {
     ],
     quotes: [
       `"I tried it on," said {q}, {qage}. "Somebody had been there before me."`,
-      `"It's the left," said {q}, {qage}. "I've thought about that more than I've thought about my children."`,
+      `"It's the left," said {q}, {qage}. "I've thought about that more than I've thought about my {children}."`,
       `"You'd come back for it, wouldn't you?" said {q}, {qage}. "I would. Even if it was a long way."`,
-      `"It listens," said {q}, {qage}. "My husband only waits."`,
+      `"It listens," said {q}, {qage}. "My {husband} only waits."`,
     ],
     r: {
       guest: { fresh: [`Guest arrives at {place}, in part`, `{a} finds somebody's foot, without the somebody`], old: [`We are still expecting the rest of the guest`, `One foot in the door, all this time`], tell: [
@@ -187,7 +187,7 @@ export const FIRST: Record<string, ObjectWords> = {
     ],
     quotes: [
       `"I saw a bee's knees," said {q}, {qage}. "I haven't been the same with bees."`,
-      `"My wife put it on and looked at me for some time," said {q}, {qage}. "Then she took it off again."`,
+      `"My {wife} put it on and looked at me for some time," said {q}, {qage}. "Then she took it off again."`,
       `"Everything has an edge," said {q}, {qage}. "I'd always thought that was just the way people talked."`,
       `"It pinches," said {q}, {qage}. "I suppose being wise would."`,
     ],

@@ -1,4 +1,4 @@
-import type { Id } from '../engine/types.ts';
+import type { Id, Version } from '../engine/types.ts';
 
 /** Hand-written fragments: a key names the slot, `key@voice` holds the ones for one voice only. */
 export type Bank = Readonly<Record<string, readonly string[]>>;
@@ -39,14 +39,29 @@ export interface Issue {
   items: Item[];
 }
 
-export interface Printed { id: string; kind: string; issue: number; year: number; headline: string; version: Id | null; families: Id[]; lead: boolean; /** For a story about an object, what was said of it. */ lore?: PrintedLore }
-/** Old versions are not kept by the world, so the press remembers this much itself. */
+export interface Printed {
+  id: string; kind: string; issue: number; year: number; headline: string;
+  /** The belief it told, to be looked up in `Archive.versions`. Null for a story of plain fact. */
+  version: Id | null;
+  /** The true events it was about, whatever it said of them. */
+  roots: Id[];
+  families: Id[]; lead: boolean;
+  /** The object it was about, as a place in `WorldState.things`. */
+  thing?: Id;
+  /** For a story about an object, what was said of it. Not there when nobody knew what it was. */
+  lore?: PrintedLore;
+}
 export interface PrintedLore { name: string; reading: string; marvel: string | null; brought: boolean; mate: boolean }
 /** Everything the press must remember between issues. Plain JSON, so a saved game can keep it. */
 export interface Archive {
   /** Fragment id to the issue that last used it, and how often it has been used. */
   used: Record<string, [last: number, times: number]>;
   printed: Printed[];
+  /**
+   * Every version the paper has rested on, with all it grew from, as it stood when it was printed. The world
+   * drops versions that nobody tells any more. The finale needs them to set a headline beside the truth.
+   */
+  versions: Record<Id, Version>;
   papers: Paper[];
   /** Stories the last issue called unsettled, which the next one looks at again. */
   open: { id: string; year: number }[];

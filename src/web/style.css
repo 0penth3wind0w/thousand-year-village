@@ -107,6 +107,10 @@ legend { font-family: var(--head); font-weight: 700; font-size: 1.35rem; line-he
 .leave button:hover { background: var(--paper); color: var(--ink); }
 .leave button.plain { background: none; color: var(--ink); }
 .leave button.plain:hover { background: var(--ink); color: var(--paper); }
+.so-far { max-width: 44rem; margin: 1.5rem auto 0; }
+.so-far summary { cursor: pointer; text-align: center; padding: .7rem 0; }
+.so-far .left-list { margin-top: .5rem; }
+.older { max-width: 44rem; margin: 0 auto; padding: 1rem 1.25rem .75rem; text-align: center; font-style: italic; }
 .left-list { columns: 2 17rem; column-gap: var(--gap); max-width: 44rem; margin: 0 auto; }
 
 /* Turning the page */
@@ -207,4 +211,4 @@ h1:focus-visible { outline: none; }
   .turn p { font-size: 0.85rem; }
   .to { display: none; }
 }
-@media print { .turn, .leave { display: none; } body, .sheet { background: none; } }
+@media print { .turn, .leave, .older { display: none; } body, .sheet { background: none; } }

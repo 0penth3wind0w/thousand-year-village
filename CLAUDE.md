@@ -12,7 +12,8 @@ player leaves) are done.** Engine 0.11.0. A static page prints an issue, offers 
 four places, and prints the next issue from what was chosen. Ten issues, nine choices.
 
 **Next is Stage 5: the finale, the true history beside the villagers' version.** It is described in
-ROADMAP.md. Do not start it, or build the real-day timer, map, art, sound or saved games, until the
+ROADMAP.md. It reads what the paper printed from the archive (`printed`, `versions`), not from the
+world. Do not start it, or build the real-day timer, map, art, sound or saved games, until the
 owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
 known problems and DECISIONS.md for why things are as they are.
 
@@ -54,7 +55,7 @@ known problems and DECISIONS.md for why things are as they are.
 - `src/engine/systems/`: land, sea, health, family, secrets, conflict, politics,
   making (crafts, monuments, arrivals), wonders (rare natural events, feats), season,
   things (the life of an object: found, read, kept, given, stolen, quarrelled over, broken, thrown out).
-- `src/engine/objects.ts`: the 28 objects as data. Properties, and four readings each.
+- `src/engine/objects.ts`: the 28 objects as data. Properties, and four readings each. `size` is only for the wording.
 - `src/engine/memory/`: `claims.ts` (event to first account), `retell.ts` (the seven
   distortions), `marvels.ts` (which story can become which marvel), `spread.ts` (telling,
   hearing, forgetting), `customs.ts` (holidays, taboos, laws, religions, scapegoats).
@@ -68,12 +69,16 @@ known problems and DECISIONS.md for why things are as they are.
   (small print), `vars.ts` (values for the holes), `write.ts` (picks unused fragments, fills
   holes), `facts.ts` (kin, orphans and head counts for killings and disasters), `text.ts` (plain
   text), `variety.ts` (repetition measures).
-- `src/news/things.ts`: every story and note about an object. `offer.ts`: which three objects and four
+- `src/news/types.ts`: the archive. `printed` (headline, belief, true events, object) and `versions` (a copy of every
+  belief that was printed, with all it grew from). The world drops old versions, so the finale needs these.
+- `src/news/things.ts`: every story and note about an object, riddles (`riddle.*`) and echoes included. `offer.ts`: which three objects and four
   places are offered, and the choices as text for the address. `play.ts`: a whole game without a page.
 - `src/news/bank/objects/`: `first.ts` and `second.ts` (14 objects each), `common.ts` (lines any object
   can use), `hints.ts` (what the player reads when choosing).
 - `src/news/bank/`: every fragment, as data. A slot is a name and a list of lines. A line is
-  skipped when a hole in it has no value. `facts.ts` there also holds `quote.later.*`, for people
+  skipped when a hole in it has no value. Use that for lines that need something true: `{shelf} {arm} {bundle}
+  {stone}` (not tall things), `{flour} {coat} {cupboard} {nest} {basket} {bucket}` (small things), `{it}` (still
+  there), `{home}` (was taken home), `{wife} {husband} {inlaw} {children} {son} {granddaughter}` (the speaker has one). `facts.ts` there also holds `quote.later.*`, for people
   who were not present.
 - `src/web/`: the page. `main.ts` (address, buttons), `game.ts` (choices and issues; keeps the state
   after each issue so that a choice can be changed), `choice.ts` (the form), `paper.ts` (HTML),
@@ -101,7 +106,7 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 - `npm run objects -- --runs 100`: what becomes of the objects, about a minute
 - `npm run variety -- --runs 100`: repeated fragments and story variety, about a minute (`--objects 1`)
 - `npm run dev`: the page while working. `npm run build`: type check and `dist/index.html`.
-  Address: `?seed=33006&left=duck.4,-,compass.8&century=4`
+  Address: `?seed=33006&left=duck.4,-,compass.8&century=4` (the page adds `&engine=`, and warns if it was another)
 - `npm run browser`: checks that a browser gives the same histories as Node. Uses
   Playwright if installed. `--open 1` prints a link to open in any browser on this computer.
 - `npm run batch -- --runs 100`: survival and quality report, about 30 seconds

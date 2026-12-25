@@ -12,7 +12,7 @@ export const SECOND: Record<string, ObjectWords> = {
     woke: [`It clacked shut {when}, and {p}'s sleeve was in it.`, `{when} it fell off the shelf and was heard to say something. {p} says it was "Ham."`],
     quotes: [
       `"I tried it in," said {q}, {qage}. "I ate an apple, for the first time in nine years. Then I thought about it."`,
-      `"It has better teeth than my husband," said {q}, {qage}. "And it's quieter at meals."`,
+      `"It has better teeth than my {husband}," said {q}, {qage}. "And it's quieter at meals."`,
       `"I had to tell it a joke before I could leave," said {q}, {qage}. "It seemed to be waiting for one."`,
       `"You start by smiling back," said {q}, {qage}, "and then you can't find the place to stop."`,
     ],
@@ -297,7 +297,7 @@ export const SECOND: Record<string, ObjectWords> = {
     woke: [`It went home {when} without any warning, right across the table, and cut {p}'s candle in half.`, `{when} it bit {p}, who had been the last to hold on.`],
     quotes: [
       `"I'm forty-one of them," said {q}, {qage}. "I don't know what they are, but nobody can take them away from me."`,
-      `"It hurries when it goes home," said {q}, {qage}. "I wish my boy would."`,
+      `"It hurries when it goes home," said {q}, {qage}. "I wish my {son} would."`,
       `"We measured the pig, and then we measured my cousin," said {q}, {qage}. "That was a mistake."`,
       `"It's the marks that worry me," said {q}, {qage}. "All that way, and somebody did every one."`,
     ],
@@ -350,7 +350,7 @@ export const SECOND: Record<string, ObjectWords> = {
     look: [
       `It was a red flower, open, on a green stem. {a} put it in water and it did well. {a} forgot the water, and it did just as well. It was in flower at midwinter, and by then people had started to come and look.`,
       `It was pretty from the door, and odd from the table. It had no smell. Its leaves had tiny hairs, all the same length. {a} saw a bee go to it, stop, and go around the back.`,
-      `It was lying at {place} in the frost, as red as if it were June. {a} brought it in. The petals did not bruise. {a} bit one, to be sure, and it was not that sort of flower.`,
+      `It was lying at {place} in the frost, as red as if it were June. {a} brought it {home}. The petals did not bruise. {a} bit one, to be sure, and it was not that sort of flower.`,
     ],
     quotes: [
       `"I dust it," said {q}, {qage}. "I've never had to say that about a flower before."`,
@@ -377,7 +377,7 @@ export const SECOND: Record<string, ObjectWords> = {
     short: [`a wooden stick with a red floppy cup on one end`, `a staff with a soft red mouth at the bottom`],
     look: [
       `It was a good straight stick with a red cup on the end, and the cup was soft. {a} leaned on it to rest. When {a} walked on, it did not. It had taken hold of what was under it, and it was a long time before it would discuss it.`,
-      `It was a staff, plainly. It was the right height and the right weight, and it had a red bell on the bottom that did not ring. {a} carried it home through the village, and people stood aside without being asked.`,
+      `It was a staff, plainly. It was the right height and the right weight, and it had a red bell on the bottom that did not ring. {a} carried it {home} through the village, and people stood aside without being asked.`,
       `{a} pushed the soft end against a door, for no reason that {ahe} can give, and pulled. There was a noise like a very large kiss. The door came too.`,
     ],
     woke: [`{when} it took hold of a table during supper, and {p} pulled, and there was soup on the ceiling.`, `It stuck to {p} {when}, and had to be talked off with warm water. There is a round red mark. {p} is thinking of keeping it.`],

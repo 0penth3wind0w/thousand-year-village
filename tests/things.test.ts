@@ -1,3 +1,4 @@
+import { speakerVars } from '../src/news/chain.ts';
 import { describe, expect, it } from 'vitest';
 import { addInput, createWorld, load, runThrough, save, stepSeason } from '../src/engine/index.ts';
 import { accountOf } from '../src/engine/memory/claims.ts';
@@ -149,5 +150,90 @@ describe('choices', () => {
     expect(nextIssue(again)).toEqual(nextIssue(press));
     const w: WorldState = press.world;
     expect(objectKind(w.things[0]!.kind)).toBeDefined();
+  });
+});
+
+describe('the paper about an object', () => {
+  const games = [9318, 9319, 9320].map((seed) => playGame(seed).press);
+  const thingOf = (id: string): number => Number(id.replace('thing-', ''));
+
+  it('always has something to say of what was left since the last number', () => {
+    let seen = 0;
+    for (const { world: w, issues } of games) for (const t of w.things) {
+      const left = w.events[t.left]!.year, issue = issues[Math.ceil(left / 100) - 1];
+      if (!issue) continue;
+      const kind = objectKind(t.kind)!, find = w.events.find((e) => e.type === 'find' && e.data['thing'] === t.id);
+      if (!find || find.year > issue.year) continue;
+      seen++;
+      if (issue.stories.some((x) => x.id === `thing-${t.id}`)) continue;
+      // It can be known by its looks, or by a name or a meaning the village gives it.
+      const text = JSON.stringify(issue).replaceAll('\u2019', "'"), signs = [...OBJECT_LINES[`thing.${t.kind}.short`]!, ...kind.readings.flatMap((r) => [r.name, r.gloss])];
+      expect(signs.some((x) => text.includes(x)), `${w.seed}: the ${t.kind}, year ${issue.year}`).toBe(true);
+    }
+    expect(seen).toBeGreaterThan(20);
+  });
+  it('does not put a big thing where only a small one fits', () => {
+    for (const { world: w, issues } of games) for (const i of issues) for (const s of i?.stories ?? []) {
+      if (!s.id.startsWith('thing-') || objectKind(w.things[thingOf(s.id)]!.kind)!.size !== 'tall') continue;
+      expect(s.paragraphs.join(' ')).not.toMatch(/on the shelf where|behind the flour|under (one|his|her|the left) arm|a heavy coat/);
+    }
+    for (const texts of Object.values(OBJECT_LINES)) for (const t of texts) expect(t).not.toMatch(/behind the flour|under (one|\{ahis\}|the left) arm|under \{ahis\} coat|its shelf/);
+  });
+  it('does not visit a thing that is gone', () => {
+    let gone = 0;
+    for (const seed of [9318, 9321]) {
+      const p = openPress(seed);
+      while (p.issues.length < 10) {
+        const i = nextIssue(p);
+        if (!i) break;
+        for (const s of i.stories) {
+          const t = s.id.startsWith('thing-') ? p.world.things[thingOf(s.id)]! : null;
+          if (!t || t.state === 'held' || t.state === 'common' || t.hidden !== null) continue;
+          gone++;
+          for (const f of s.fragments) expect(f, `${seed} ${i.year}`).not.toMatch(/^thing\.(now\.(house|elder|stands)|used|looks)|^quote\.thing\.(use|awe|dread|delight)/);
+          for (const f of s.fragments.filter((x) => /^(thing|close)\./.test(x))) expect(holes(OBJECT_LINES[f.split('#')[0]!]?.[Number(f.split('#')[1])] ?? ''), f).not.toContain('it');
+        }
+        if (i.number < 10) leave(p.world, i.number, seedChoice(p.world, i.number));
+      }
+    }
+    expect(gone).toBeGreaterThan(2);
+  }, 20_000);
+  it('names the thing in its rules, and only gives a family to speakers who have one', () => {
+    let rules = 0;
+    for (const { issues } of games) for (const i of issues) for (const s of i?.stories ?? []) {
+      const text = s.paragraphs.join(' ');
+      if (/the rule that (no one may|everyone must)/.test(text)) { rules++; expect(text).not.toMatch(/the rule that (no one may|everyone must) \w+ (it|him|them)\b/); }
+    }
+    expect(rules).toBeGreaterThan(5);
+    const p = openPress(9318);
+    nextIssue(p);
+    const w = p.world, v = { w, year: w.year } as Parameters<typeof speakerVars>[0];
+    for (const id of w.alive) {
+      const x = w.people[id]!, k = speakerVars(v, x);
+      if (x.spouse === null) expect([k['wife'], k['husband'], k['inlaw']]).toEqual([undefined, undefined, undefined]);
+      if (x.children.length === 0) expect([k['children'], k['son'], k['granddaughter']]).toEqual([undefined, undefined, undefined]);
+    }
+  });
+  it('leaves behind everything the finale needs to set it beside the truth', () => {
+    let beliefs = 0, lost = 0;
+    for (const { world: w, archive: a } of games) {
+      for (const p of a.printed) {
+        for (const r of p.roots) expect(w.events[r], p.headline).toBeDefined();
+        if (p.id.startsWith('thing-')) expect(p.thing).toBe(thingOf(p.id));
+        if (p.version === null) continue;
+        beliefs++;
+        if (!w.versions[p.version]) lost++;
+        // From the version in print, one retelling at a time, back to the first account and the true event.
+        let v = a.versions[p.version]!;
+        expect(v, p.headline).toBeDefined();
+        for (const r of v.roots) expect(w.events[r]).toBeDefined();
+        while (v.parents.length > 0) { expect(v.change).not.toBeNull(); v = a.versions[v.parents[0]!]!; expect(v).toBeDefined(); }
+        expect(v.id).toBe(v.thread);
+      }
+      expect(JSON.parse(JSON.stringify(a))).toEqual(a);
+    }
+    expect(beliefs).toBeGreaterThan(80);
+    // The world alone would not do: it has dropped many of them by the end.
+    expect(lost).toBeGreaterThan(20);
   });
 });

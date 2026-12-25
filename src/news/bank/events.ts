@@ -116,7 +116,9 @@ export const EVENTS: Bank = {
     `By the end of that week the {famA}s and the {famB}s were using different paths to the well.`,
     `From then on it was {famA} against {famB}, down to the children and one of the dogs.`,
     `After that it was open feud between the {famA} and {famB} families.`,
-  ],
+    `The {famA}s took their stools home from the meeting house that week, and the {famB}s said that there was more room now.`,
+    `Somebody had to choose which side of the lane to walk on, and then everybody did. One side was {famA} and the other was {famB}.`,
+    `There was a {famA} side to it by nightfall, and a {famB} side, and nothing in between but a cat.`],
   'ev.feud-end-marriage': [
     `{spouses} had been meeting behind the boat shed for a year. {when} they were married in front of it, and there was not much left to fight about.`,
     `{when} {spouses} were married. The {famA}s brought the bread and the {famB}s brought the butter, and it was some time before anyone put them together.`,
@@ -178,7 +180,8 @@ export const EVENTS: Bank = {
   'ev.secret-hoard': [
     `{when} a sack was found behind {keeper}'s wall, full, from the year when nobody had anything.`,
     `{when} somebody lifted the wrong board in {keeper}'s house, and there was all the food that there had not been.`,
-   `{when} it came out that {keeper} had hidden food in the hungry time.`],
+   `{when} it came out that {keeper} had hidden food in the hungry time.`,
+    `{when} {keeper}'s goat got into the wrong corner of the shed, and there was the food, under a sheet, with the goat on it.`],
   'ev.secret-coward': [
     `{when} it was learned that {keeper} could have pulled {other} out of the water, and had not, and had let people say how hard {keeper} had tried.`,
     `{keeper} had always said that {other} was gone too quickly to help. {when} it came out that it had not been quick.`,

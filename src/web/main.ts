@@ -1,6 +1,7 @@
 /** The page: which village, which century, what has been left, and the buttons between them. */
 import './fonts.css';
 import './style.css';
+import { ENGINE_VERSION } from '../engine/index.ts';
 import { readChoices, writeChoices, type Choice } from '../news/offer.ts';
 import { ISSUES, YEARS_PER_ISSUE } from '../news/press.ts';
 import { choicePanel } from './choice.ts';
@@ -11,10 +12,10 @@ const DEFAULT_SEED = 33006;
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const sheet = $('paper'), previous = $<HTMLButtonElement>('previous'), next = $<HTMLButtonElement>('next'), where = $('where');
 
-interface Address { seed: number; century: number; choices: Choice[] }
+interface Address { seed: number; century: number; choices: Choice[]; /** Made by another engine, which would have told another history. */ other: boolean }
 /**
  * `?seed=42&left=umbrella.3,-,clock.7&century=4`. Anything unreadable falls back to the first century of the
- * usual village. Where the address does not say what was left before the century it asks for, nothing was.
+ * usual village. `engine` is the engine the address was made with. Where the address does not say what was left before the century it asks for, nothing was.
  */
 function address(): Address {
   const q = new URLSearchParams(location.search), whole = (name: string, low: number, high: number, usual: number): number => {
@@ -23,9 +24,9 @@ function address(): Address {
   };
   const choices = readChoices(q.get('left') ?? '', ISSUES - 1), century = whole('century', 1, ISSUES, Math.min(ISSUES, choices.length + 1));
   while (choices.length < century - 1) choices.push(null);
-  return { seed: whole('seed', 0, 4294967295, DEFAULT_SEED), century, choices };
+  return { seed: whole('seed', 0, 4294967295, DEFAULT_SEED), century, choices, other: q.has('engine') && q.get('engine') !== ENGINE_VERSION };
 }
-const link = (century: number): string => `?seed=${game.seed}${game.choices.length > 0 ? `&left=${writeChoices(game.choices)}` : ''}&century=${century}`;
+const link = (century: number): string => `?seed=${game.seed}${game.choices.length > 0 ? `&left=${writeChoices(game.choices)}` : ''}&century=${century}&engine=${ENGINE_VERSION}`;
 
 const start = address(), game = new Game(start.seed, start.choices);
 let shown = start.century;
@@ -121,5 +122,11 @@ function print(): void {
 const again = new MessageChannel();
 again.port1.onmessage = work;
 
+if (start.other) {
+  const note = document.createElement('aside');
+  note.className = 'older';
+  note.textContent = 'This address was made with another edition of the game. The village is the same, but it will have lived a different history from the one you were sent.';
+  sheet.before(note);
+}
 show(shown, false);
 print();

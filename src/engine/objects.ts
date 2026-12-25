@@ -35,6 +35,8 @@ export interface ObjectKind {
   /** Years until it has worn, faded or rotted away. Left out if it never does. */
   lasts?: number;
   shines?: true; loud?: true; floats?: true; heavy?: true; burns?: true;
+  /** `tall`: will not go on a shelf or under an arm. `bulky`: will, but not into a basket or behind the flour. Only for the wording. */
+  size?: 'tall' | 'bulky';
   readings: [Reading, Reading, Reading, Reading];
   /** What people do with it when they treat it as a tool. After "to". */
   uses: [string, string, string];
@@ -42,7 +44,7 @@ export interface ObjectKind {
 
 export const OBJECTS: readonly ObjectKind[] = [
   {
-    id: 'umbrella', name: 'an umbrella', wakes: 0.05, breaks: 0.01, lasts: 170, floats: true, burns: true,
+    id: 'umbrella', size: 'bulky', name: 'an umbrella', wakes: 0.05, breaks: 0.01, lasts: 170, floats: true, burns: true,
     readings: [
       { key: 'wing', mood: 'awe', fits: ['pious', 'curious'], name: 'Night Wing', gloss: 'the wing of a bird that has not come back for it', duty: 'look up before leaving the house', feast: { name: 'Unfolding', act: 'stands on the hill with its arms out' } },
       { key: 'house', mood: 'use', fits: ['patient', 'humble', 'generous'], name: 'Smallest House', gloss: 'a house for one person, without a floor', duty: 'knock before speaking to someone standing under it' },
@@ -162,7 +164,7 @@ export const OBJECTS: readonly ObjectKind[] = [
     uses: ['settle who fetches water', 'keep track of loans', 'build small houses on a table'],
   },
   {
-    id: 'ball', name: 'a bowling ball', wakes: 0.02, heavy: true, shines: true,
+    id: 'ball', size: 'bulky', name: 'a bowling ball', wakes: 0.02, heavy: true, shines: true,
     readings: [
       { key: 'moon', mood: 'awe', fits: ['pious', 'curious'], name: 'Dropped Moon', gloss: 'a moon that fell, with the marks where it was being held', duty: 'cover it on nights with no moon', feast: { name: 'Lifting Night', act: 'lifts it one hand higher than last year' } },
       { key: 'skull', mood: 'dread', fits: ['fearful', 'proud'], name: 'Three-Holed Head', gloss: 'the head of somebody who had very little to look forward to', ban: 'put a finger in a hole they did not dig' },
@@ -172,7 +174,7 @@ export const OBJECTS: readonly ObjectKind[] = [
     uses: ['hold a door', 'crush barley', 'press cheese'],
   },
   {
-    id: 'gnome', name: 'a garden gnome', breaks: 0.009, heavy: true,
+    id: 'gnome', size: 'bulky', name: 'a garden gnome', breaks: 0.009, heavy: true,
     readings: [
       { key: 'founder', mood: 'awe', fits: ['loyal', 'proud'], name: 'Short Founder', gloss: 'one of the founders, shown at true size', duty: 'greet him on the way to the fields', feast: { name: 'Small Founder\'s Day', act: 'goes about on its knees out of respect' } },
       { key: 'watcher', mood: 'dread', fits: ['fearful', 'sly'], name: 'Clay Neighbor', gloss: 'a man who was turned to clay for watching other people\'s gardens', ban: 'turn their back on him' },
@@ -212,7 +214,7 @@ export const OBJECTS: readonly ObjectKind[] = [
     uses: ['scrape out ears', 'pick stones from a hoof', 'open mussels'],
   },
   {
-    id: 'cone', name: 'a traffic cone', lasts: 600, floats: true,
+    id: 'cone', size: 'tall', name: 'a traffic cone', lasts: 600, floats: true,
     readings: [
       { key: 'warning', mood: 'dread', fits: ['fearful', 'stern'], name: 'Warning', gloss: 'a warning, and nobody knows about what', ban: 'pass it on the left' },
       { key: 'hat', mood: 'awe', fits: ['pious', 'loyal'], name: 'Tall Hat', gloss: 'the hat of somebody important, who will want it back', duty: 'take off their own hat to it', feast: { name: 'Hat Watch', act: 'waits on the beach for its owner until supper' } },
@@ -252,7 +254,7 @@ export const OBJECTS: readonly ObjectKind[] = [
     uses: ['witness a bargain', 'fan a fire', 'show children how to sit'],
   },
   {
-    id: 'sign', name: 'a stop sign', heavy: true, shines: true, loud: true,
+    id: 'sign', size: 'tall', name: 'a stop sign', heavy: true, shines: true, loud: true,
     readings: [
       { key: 'sun', mood: 'awe', fits: ['pious', 'loyal'], name: 'Evening Sun', gloss: 'the evening sun, taken down and put on a pole', duty: 'stand still in front of it and then go on', feast: { name: 'Standing Day', act: 'stands in front of it, looks both ways and goes home' } },
       { key: 'order', mood: 'dread', fits: ['fearful', 'stern'], name: 'Red Face', gloss: 'a face that is angry with anyone who keeps walking', ban: 'walk past it without waiting' },
@@ -262,7 +264,7 @@ export const OBJECTS: readonly ObjectKind[] = [
     uses: ['gut fish on', 'close a pigsty', 'bake flat bread on'],
   },
   {
-    id: 'suitcase', name: 'a locked suitcase', wakes: 0.02, breaks: 0.009, lasts: 260, heavy: true, floats: true, burns: true,
+    id: 'suitcase', size: 'bulky', name: 'a locked suitcase', wakes: 0.02, breaks: 0.009, lasts: 260, heavy: true, floats: true, burns: true,
     readings: [
       { key: 'house', mood: 'awe', fits: ['patient', 'pious'], name: 'Shut House', gloss: 'the house of somebody small, who is out', duty: 'knock on it', feast: { name: 'Knocking Night', act: 'knocks, waits and goes home satisfied' } },
       { key: 'mouth', mood: 'dread', fits: ['fearful', 'sly'], name: 'Closed Thing', gloss: 'something that was shut by people who had seen the inside', ban: 'ask what is in it' },
@@ -312,7 +314,7 @@ export const OBJECTS: readonly ObjectKind[] = [
     uses: ['brighten a goat shed', 'mark a grave in winter', 'say sorry with'],
   },
   {
-    id: 'plunger', name: 'a toilet plunger', wakes: 0.03, lasts: 280, loud: true, floats: true, burns: true,
+    id: 'plunger', size: 'bulky', name: 'a toilet plunger', wakes: 0.03, lasts: 280, loud: true, floats: true, burns: true,
     readings: [
       { key: 'staff', mood: 'awe', fits: ['loyal', 'proud'], name: 'Staff of Office', gloss: 'the staff of an office that nobody holds any more', duty: 'stand when it is carried in', feast: { name: 'Carrying-In', act: 'carries it once around the village and salutes' } },
       { key: 'kiss', mood: 'dread', fits: ['fearful', 'humble'], name: 'Kisser', gloss: 'a mouth on a stick that does not like to let go', ban: 'hold it against a door' },

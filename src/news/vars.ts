@@ -1,8 +1,9 @@
 /** What fills the holes: names, times, places and amounts, taken from beliefs or from events that may be known. */
 import { CRAFTS } from '../engine/crafts.ts';
+import { objectKind } from '../engine/objects.ts';
 import type { Claim, Custom, Figure, Id, Moral, TrueEvent } from '../engine/types.ts';
 import { signName } from '../report/marvels.ts';
-import { customName, moralText, storyClause, tell } from '../report/tell.ts';
+import { customName as nameOf, moralText, storyClause, tell } from '../report/tell.ts';
 import { craftName } from '../report/words.ts';
 import { readingAs } from '../report/things.ts';
 import { storyOfThing, type Village } from './known.ts';
@@ -85,6 +86,16 @@ export const readingVars = (v: Village, thing: Id, key: string, pre = ''): Vars 
   return { [`${pre}name`]: r.name, [`${pre}gloss`]: r.gloss };
 };
 
+/**
+ * Words that only fit things of a certain size, for the holes in lines like "under {ahis} {arm}". What does not
+ * fit has no value, and a line with an empty hole is not used. Nobody keeps a cart wheel behind the flour.
+ */
+const HANDY = ['shelf', 'arm', 'bundle', 'stone'], SMALL = ['flour', 'coat', 'cupboard', 'nest', 'basket', 'bucket'];
+export function sizeVars(v: Village, thing: Id): Vars {
+  const size = objectKind(v.w.things[thing]!.kind)!.size;
+  return Object.fromEntries([...(size === 'tall' ? [] : HANDY), ...(size === undefined ? SMALL : [])].map((x) => [x, x]));
+}
+
 export function claimVars(v: Village, c: Claim, root: TrueEvent): Vars {
   const n = c.count, w = v.w, thing = c.thing ?? '';
   const isNew = root.year >= v.from;
@@ -111,15 +122,32 @@ export function storyOf(v: Village, c: Claim): string {
   return names.includes(text.split(' ')[0]!) ? text : text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-export function moralVars(v: Village, m: Moral): Vars {
-  return { ...place(v, m.place ?? null), food: m.food, act: m.act, ...(m.thing === undefined ? {} : { name: thingCalled(v, m.thing) }), fig: figure(v, m.figure), figfam: famOf(v, m.figure), ...pronouns(v, m.figure, 'fig') };
+export function moralVars(v: Village, m: Moral, name?: string): Vars {
+  return { ...place(v, m.place ?? null), food: m.food, act: m.kind === 'thing-feast' ? m.act : actOf(v, m, name), doit: m.act, fullact: actOf(v, m, name), ...(m.thing === undefined ? {} : { name: name ?? ruleName(v, m) }), fig: figure(v, m.figure), figfam: famOf(v, m.figure), ...pronouns(v, m.figure, 'fig') };
 }
 /** An object's usual name at the moment. */
 export const thingCalled = (v: Village, thing: Id): string => {
   const l = storyOfThing(v, thing)?.version.claim.lore;
   return readingAs(v.w, thing, l?.reading ?? v.w.things[thing]!.reading).name;
 };
-export const moralWords = (v: Village, m: Moral): string => moralText(v.w, m);
+/**
+ * What must or must not be done, with the object named: "leave room beside the One-Footed Guest", where the rule
+ * itself only says "it". Readers have not all been to the meeting. A rule keeps the name the thing had when it was
+ * made, unless the story it is told in uses another.
+ */
+function actOf(v: Village, m: Moral, name = ruleName(v, m)): string | undefined {
+  // Here "it" is the hole, the blowing, or the village itself.
+  if (m.thing === undefined || /\banything\b|\bhole without\b|\bpeople it\b/.test(m.act ?? '')) return m.act;
+  return m.act?.replace(/\b(it|them|him)\b/, `the ${name}`);
+}
+function ruleName(v: Village, m: Moral): string | undefined {
+  if (m.thing === undefined) return undefined;
+  return objectKind(v.w.things[m.thing]!.kind)!.readings.find((r) => [r.ban, r.duty, r.feast?.act].includes(m.act))?.name ?? thingCalled(v, m.thing);
+}
+const spelled = (v: Village, m: Moral, text: string, name?: string): string => (m.act === undefined ? text : text.replace(m.act, actOf(v, m, name)!));
+export const moralWords = (v: Village, m: Moral): string => spelled(v, m, moralText(v.w, m));
+/** What a custom was called in a year, and today if none is given. */
+export const customCalled = (v: Village, c: Custom, year = 9999999, name?: string): string => spelled(v, c.was.find((x) => year <= x.until)?.moral ?? c.moral, nameOf(v.w, c, year), name);
 
 /** Two living families, chosen by the seed, for turns and duties. */
 export function twoFamilies(v: Village, salt: string): Vars {
@@ -129,11 +157,11 @@ export function twoFamilies(v: Village, salt: string): Vars {
   return { famone: ids[0] === undefined ? undefined : familyName(v, ids[0]), famtwo: ids[1] === undefined ? undefined : familyName(v, ids[1]) };
 }
 
-export function customVars(v: Village, c: Custom): Vars {
+export function customVars(v: Village, c: Custom, name?: string): Vars {
   const start = v.w.events[c.event]!;
   const by = start.who.find((x) => x.role === 'champion' || x.role === 'prophet')?.person;
   return {
-    ...twoFamilies(v, `custom${c.id}`), ...moralVars(v, c.moral), custom: customName(v.w, c, 9999999), born: num((c.ended ?? v.year) - c.begun),
+    ...twoFamilies(v, `custom${c.id}`), ...moralVars(v, c.moral, name), custom: customCalled(v, c, undefined, name), born: num((c.ended ?? v.year) - c.begun),
     when: c.begun >= v.from ? when(v, start) : undefined, champion: by === undefined ? undefined : mark(by),
     keeper: c.keeper === null ? undefined : mark(c.keeper),
   };
@@ -179,6 +207,7 @@ export function eventVars(v: Village, e: TrueEvent, from?: TrueEvent, again = fa
   const custom = d['custom'] === undefined ? undefined : v.w.customs[Number(d['custom'])]!;
   return {
     ...out,
+    ...(d['thing'] === undefined ? {} : sizeVars(v, Number(d['thing']))),
     name: d['thing'] === undefined ? undefined : thingCalled(v, Number(d['thing'])),
     what: d['thing'] !== undefined ? `the ${thingCalled(v, Number(d['thing']))}` : what === 'food' ? 'food' : what === 'land' ? 'land' : what === undefined ? undefined : `the ${what}`,
     item: d['item'] === undefined ? undefined : `the ${d['item']}`,
@@ -188,7 +217,7 @@ export function eventVars(v: Village, e: TrueEvent, from?: TrueEvent, again = fa
     famB: e.type === 'house-split' ? String(d['name']) : d['b'] === undefined || e.type === 'schism' ? undefined : String(d['b']),
     years: d['years'] === undefined ? undefined : num(Number(d['years'])), craft: d['craft'] === undefined ? undefined : craftName(String(d['craft'])),
     blow: BLOW[String(d['for'])], pest: what === 'rats' ? 'rats' : 'mould', slur: SLUR[String(d['lie'])],
-    custom: custom ? customName(v.w, custom, e.year) : undefined,
+    custom: custom ? customCalled(v, custom, e.year) : undefined,
     last: lists['last'] ? mark(lists['last'][0]!) : lists['last-knower'] ? mark(lists['last-knower'][0]!) : undefined,
   };
 }

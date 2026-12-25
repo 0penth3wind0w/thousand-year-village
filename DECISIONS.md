@@ -57,9 +57,28 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
   nothing. Choices that are missing before the century asked for count as nothing, so a short or old
   address still opens. An object that was not on offer is accepted, which keeps links alive if the
   offers ever change.
-- **The address does not hold the engine version.** A link only means the same game on the same
-  build. Checking it would need the old builds to be kept, which belongs to saved games.
+- **The address holds the engine version**, and the page says so above the paper when it was another one. It
+  opens the village anyway. Showing the old game would need the old builds, which belongs to saved games.
 - **Village 33006 is shown first.** Its first offer has a rubber duck, and its first issue is lively.
+
+## Repairs before Stage 5
+
+- **The engine was not touched**, apart from a size for each object that only the wording uses. Every link made
+  with 0.11.0 still opens the same game, though some sentences in it are new.
+- **The press keeps copies of the beliefs it has printed**, with all they grew from (about 175 per game, 80 KB).
+  Letting the world keep every version would have made saves much larger, and would have changed the engine.
+- **Lines that need something true have a hole for it.** `{shelf}` has no value for a stop sign, `{it}` none for
+  a thing at the bottom of the sea, `{home}` none for a thing left standing, `{wife}` none for a man without one.
+  A line with an empty hole is skipped, so no second set of rules is needed.
+- **An object whose story has died can be a story once**: a riddle. It prints what the thing looks like and who
+  has it, never who found it. That is what makes a player think "that is mine".
+- **An object that came and went between two issues leaves an echo**: a rhyme, a stitch in a blanket. It shows how
+  the thing looked, because the player has no other way to know it.
+- **"What you have left on the island so far"** stands folded under every choice. After five issues nobody
+  remembers which century the umbrella was. It holds real names, so it is on the page and not in the paper.
+- **A rule names the thing** ("stroke the Cold Pet before bed"), by the name it had when the rule was made, or the
+  name used in the story around it. Two names for one thing are only good where two houses quarrel over it.
+- **The second split of a faith scores lower and has its own lines**, because it is not the news it was.
 
 ## Third round, before Stage 4
 

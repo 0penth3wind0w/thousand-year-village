@@ -20,7 +20,9 @@ Then open `dist/index.html` in a browser. It is one file and needs no server.
 - Previous and Next, or the left and right arrow keys, move between centuries already printed.
 - On an old issue, "Choose again from here" starts over from that century. The issues up to it stay
   as they were, and the browser's Back button returns to the old game.
-- The address holds the whole game. Copy it to keep it or to pass it on.
+- The address holds the whole game. Copy it to keep it or to pass it on. If the engine has changed since a
+  link was made, the page says so.
+- Under each choice is a list of what you have left so far.
 - Add `?seed=42` for another village.
 - Games worth reading, to put after `dist/index.html`:
   - `?seed=33006&left=duck.4,teeth.4,compass.8,ball.4,sign.0,cards.5,shoe.6,cushion.1,phone.4&century=2`

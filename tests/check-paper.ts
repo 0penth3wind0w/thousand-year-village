@@ -43,7 +43,7 @@ export function checkSeed(seed: number, objects = false): void {
         expect(line, p.name).not.toMatch(/[{}\u0001\u0002]|undefined|null|NaN|\[object/);
         // Slips that only show once the holes are filled.
         expect(line, p.name).not.toMatch(/\b(in|the|of|a|by|that|to|was|and) \1\b|\bone (person|death) (were|are|have)\b|\bthere (were|are) one\b|\b(no|first|a|this|every) the [A-Z]/);
-        expect(line, p.name).not.toMatch(/ {2}|\.\.(?!\.)| [,.]|,,/);
+        expect(line, p.name).not.toMatch(/ {2}|\.\.(?!\.)| [,.]|,,|\.\u201d? [a-z]/);
       }
       expect(p.lines.slice(1).join(''), p.name).not.toBe('');
       checkSources(w, issue, p.sources, p.name);
@@ -103,7 +103,8 @@ export function noModernNames(issue: Issue): void {
 
 /** If the village gives the finding to somebody else, nobody may read who it was. The same goes for a thief who was not caught. */
 export function noFinders(w: WorldState, issue: Issue): void {
-  const text = issueText(issue).replace(/\s+/g, ' ').split(/(?<=[.!?]\u201d?)\s/);
+  // A new section starts a new sentence, also when the last one ended on a headline without a full stop.
+  const text = issueText(issue).replace(/\s+/g, ' ').split(/(?<=[.!?]\u201d?)\s|\s(?=-- )/);
   const held = [...new Set(w.alive.flatMap((id) => w.people[id]!.memory.map((m) => m.version)))].map((id) => w.versions[id]!).filter((v) => v.claim.lore);
   for (const t of w.things) {
     const told = held.filter((v) => v.claim.lore!.thing === t.id), about = told.map((v) => v.claim);

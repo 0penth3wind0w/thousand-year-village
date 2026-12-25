@@ -1,6 +1,6 @@
 /** Printing: one issue from the world as it stands, and all ten for a seed. */
 import { createWorld, runThrough } from '../engine/index.ts';
-import type { Id, Person, PlayerInput, WorldState } from '../engine/types.ts';
+import type { Id, Person, PlayerInput, WorldState, Version } from '../engine/types.ts';
 import { angles, faithName, writeStory, type Angle, type Context } from './angles.ts';
 import { writeItems } from './items.ts';
 import { survey } from './known.ts';
@@ -11,7 +11,7 @@ import { Desk, hash } from './write.ts';
 
 export const ISSUES = 10;
 export const YEARS_PER_ISSUE = 100;
-export const newArchive = (): Archive => ({ used: {}, printed: [], papers: [], open: [], buried: [], founding: null });
+export const newArchive = (): Archive => ({ used: {}, printed: [], versions: {}, papers: [], open: [], buried: [], founding: null });
 
 /**
  * Print the issue for the century that has just ended. The world must stand at the end of
@@ -75,12 +75,21 @@ export function printIssue(w: WorldState, archive: Archive, issue: number): Issu
     topics[a.topic] = (topics[a.topic] ?? 0) + 1;
     for (const f of a.families) families.add(f);
     stories.push(story);
-    archive.printed.push({ id: a.id, kind: a.kind, issue, year, headline: story.headline, version: a.version, families: a.families, lead: stories.length === 1, ...(a.lore ? { lore: a.lore } : {}) });
+    archive.printed.push({ id: a.id, kind: a.kind, issue, year, headline: story.headline, version: a.version, roots: a.roots, families: a.families, lead: stories.length === 1, ...(a.thing === undefined ? {} : { thing: a.thing }), ...(a.lore ? { lore: a.lore } : {}) });
   }
   archive.open = [];
   const items = writeItems(v, desk, stories, paper, speakers);
   archive.papers.push(paper);
+  for (const x of [...stories, ...items]) for (const s of x.sources) if (s.kind === 'belief') remember(w, archive, s.version);
   return { number: issue, year, village: w.village, island: w.island, paper, stories, items };
+}
+
+/** Keep a version, and all it grew from. Copies, since the world goes on changing its own. */
+function remember(w: WorldState, archive: Archive, id: Id): void {
+  if (archive.versions[id]) return;
+  const v = w.versions[id]!;
+  archive.versions[id] = JSON.parse(JSON.stringify(v)) as Version;
+  for (const p of v.parents) remember(w, archive, p);
 }
 
 /** A game in progress: ask for the next issue and the world moves on a century. */

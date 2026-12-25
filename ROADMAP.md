@@ -1,7 +1,7 @@
 # Roadmap
 
 Done: Stage 1 (simulation), Stage 2 (memory and distortion), Stage 3 (the newspaper) and Stage 4
-(the object the player leaves). Next: Stage 5 (the finale).
+(the object the player leaves), followed by a round of repairs before the finale. Next: Stage 5 (the finale).
 
 ## Stage 4: the object the player leaves
 
@@ -20,19 +20,20 @@ reasons in DECISIONS.md.
 | Object stories among all memories | 13% (highest village 16%) |
 | Customs about objects | 523 of 1,398 |
 
-`npm run variety` on seeds 32001-32100, never used before:
+`npm run variety` on seeds 35001-35100, never used before, after the repairs:
 
 | Measure | With objects | Nothing left |
 |---|---|---|
-| Issues with 3, 4 and 5 stories | 3, 161, 831 | 9, 278, 706 |
+| Issues with 3, 4 and 5 stories | 2, 161, 820 | 8, 282, 700 |
 | Kinds of story per village (median) | 22 | 21 |
-| Stories about objects | 16.8% (20.8% of leads) | none |
-| Fragments used again within a village, stories | 0.2% (worst 1.6%) | 0.2% (worst 1.4%) |
-| Story lines already met in the village before | 7.3% (worst 16.0%) | 8.8% (worst 14.9%) |
-| Words per issue | about 1,290 | about 1,110 |
+| Stories about objects | 18.7% (21.2% of leads) | none |
+| Fragments used again within a village, stories | 0.2% (worst 1.1%) | 0.2% (worst 1.1%) |
+| Story lines already met in the village before | 6.1% (worst 11.1%) | 7.9% (worst 14.1%) |
+| Words per issue | about 1,310 | about 1,120 |
 
-The bank holds 5,538 hand-written fragments. In 20 games, about half of the objects had a story of their
-own in the very next issue; the others had a line in the small print.
+The bank holds 5,673 hand-written fragments. In 48 games, 197 of 376 objects found in time had a story of
+their own in the very next issue, 36 more had one that asks what the thing is, and the rest had a line in
+the small print. About two thirds of all objects get a story at some time.
 
 Games worth reading (`npm run paper -- --seed 33006 --left ...`, or the same in the address):
 - 33006, shown first, `duck.4,teeth.4,compass.8,ball.4,sign.0,cards.5,shoe.6,cushion.1,phone.4`: a
@@ -51,10 +52,21 @@ Games worth reading (`npm run paper -- --seed 33006 --left ...`, or the same in 
 Read by playing: 9401-9405 in a first round, 9801-9804, 9811-9814 and 33006 after the fixes (the object
 stories and notes of all of these, and 33006 in full).
 
-**Browser check: passed** in Chromium 159: six games with objects and all their issues come out exactly as in
-Node (`npm run browser`), and the page was played with the keyboard only and looked at in phone,
-tablet and desktop size, in five voices and with a village that dies out. Firefox and WebKit were
-not checked in this round. Not checked: a real phone, a screen reader.
+**Browser check: passed.** Whole games with all their issues come out exactly as in Node in Chromium 159 (six
+seeds), Firefox 162 and WebKitGTK 2.52, the engine of Safari (four seeds each), and a game was played to the
+end in all three. The page was looked at in phone, tablet and desktop size, and works with the keyboard only.
+axe-core finds nothing. Not checked: a real phone, Safari itself, a screen reader.
+
+### Repairs before the finale
+No history changed, so the engine is still 0.11.0. What was wrong, and is not any more:
+- The press forgot. By the end of a game the world had dropped half of the beliefs that printed stories rested
+  on (1,552 of 3,042 in 40 games). The archive now keeps them (see Stage 5).
+- Things that were broken, buried or sunk were visited, dusted and shown to guests.
+- A stop sign was found under one arm, and a gnome behind the flour. A thing left standing where it was found
+  was also carried home.
+- Rules said "it" without saying what, or called the thing by another name than the story did.
+- Speakers of 17 had mothers-in-law, and people remembered things sunk before they were born.
+- A second split in the same faith was printed like the first.
 
 GitHub runs the type check, the tests and the build on every pull request
 (`.github/workflows/check.yml`).
@@ -78,7 +90,8 @@ cheap phone, the first issue took 2.7 seconds (measured before Stage 4).
 
 Every legend traced back to a true event. Seeds already looked at, besides these: 1001-1100,
 2001-2100, 3001-3032, 4001-4100, 5001-5100, 6001-6100, 7001-7100, 8001-8200, everything from 9001 to
-9900, 20001-20100, 31001-31100, 32001-32100, 33001-33036, 40001-40060, 50001-50200, 90001-90060,
+9900, 20001-20100, 31001-31100, 32001-32100, 33001-33036, 34001-34040, 34101-34168, 34201-34205, 34301-34372,
+34401-34404, 34501-34509, 35001-35100, 35201-35212, 35301-35302, 35401-35403, 35501-35512, 40001-40060, 50001-50200, 90001-90060,
 91001-91003, 92001-92048, 93001-93002 and 95001-95002. Use new ones next time.
 
 Good ones to read, without objects:
@@ -132,7 +145,8 @@ Objects:
   what they make of it, is out of the player's hands. Most of the fun is in reading, not in deciding.
 - **An object left after issue 8 or 9 has little time.** It is found and argued over, and seldom becomes
   more. The finale should give these a proper end.
-- About half of the objects have to wait an issue or more for a story of their own.
+- About four in ten objects have no story of their own in the next issue, only a line, and a third never
+  get one. Half of all objects are forgotten, often because they broke, within about 60 years.
 - Four readings per object are recognized after a few games: the tape measure is always a snake, a
   tongue, a measurer or an arm. What happens to it still differs.
 - Some connecting lines are shared by all objects ("It was said in the better house's voice"). They
@@ -146,16 +160,16 @@ Stories:
 - A new lesson often has no link to the teller beyond a trait.
 - "Too many people for the land" is still the most common single cause of famine.
 - A chain of causes sometimes sets two events side by side that have little to do with each other.
-- About 230 of 1,516 slots were not printed in 100 villages. Most are for deeds that seldom become
+- About 230 of 1,532 slots were not printed in 100 villages. Most are for deeds that seldom become
   legends.
 - Villages still have quiet stretches of up to about 35 years.
 
 Technical:
 - About one village in a hundred dies out, with or without objects. The papers after that are blank.
 - Nothing clamps the number of people, so a rare seed could pass 200. The highest seen is 193.
-- A shared address does not say which engine version it was made with. After the next engine change
-  old links will open a different game.
-- The page file is just over 1 MB (466 KB compressed), a little over a quarter of it fonts.
+- An address says which engine it was made with, and the page warns when that was another one. It cannot
+  show the old game: that needs the old builds. Addresses without `engine` are from 0.11.0 or before.
+- The page file is just over 1 MB (473 KB compressed), a little over a quarter of it fonts.
 - The state after each issue is kept in memory so that a choice can be changed: up to 6 MB each.
 
 ## What comes next
@@ -168,12 +182,15 @@ whole game: for ten issues the paper has never admitted that anything was wrong.
   village said it was, century by century. "It was a duck."
 - Then the great legends and customs, and the founding: what happened, what was believed, and who
   changed it, in which year and why.
-- Everything needed is stored. A belief knows its true event (`version.roots`), its line of retellings
+- Everything needed is stored, in two places. `archive.printed` has one entry per printed story: headline, issue,
+  true events (`roots`), the belief it told (`version`), the object (`thing`) and what was said of it (`lore`).
+  `archive.versions` holds a copy of every belief the paper rested on, with all it grew from. Look versions up
+  there and not in `w.versions`, which drops what nobody tells any more. True events, people and objects are
+  never dropped. `tests/things.test.ts` walks from every headline back to its true event.
+- A belief knows its true event (`version.roots`), its line of retellings
   (`parents`) and the reason for every change (`change.why`). `src/report/legend.ts` already sets
   truth and legend side by side, ranks legends and gives a verdict, and `src/report/tell.ts` words
   the changes. `src/report/things.ts` and `fates.ts` do the same for the life of an object.
-- Versions are pruned (`w.versions`), so what the paper printed must be read from the press archive
-  (`archive.printed`, with `lore` for objects), not looked up by an old version id.
 - It is the one place where secrets come out: thieves who were not caught, the real killers, the
   real finder. It should say which printed headlines were wrong, and which, surprisingly, were right.
 - It must not be a data dump. Choose a few, tell them well, and end on something.
