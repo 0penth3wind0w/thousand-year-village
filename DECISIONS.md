@@ -21,7 +21,11 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **The test is a lie.** For 100 villages it changes the true history, where stories came from and what everybody hides, and asks for the
   request again. If one letter differs, something leaked. Looking for forbidden words alone would miss what can be worked out.
 - **Four vague subjects for ten sorts of secret**, each with at least two behind it. The words used depend on the century only.
-- **A story that is, or follows from, what the villager hides is left out.** Told by them it would be a lie or a slip.
+- **A story that is, or follows from, what the villager hides is left out.** Told by them it would be a lie or a slip. The one exception is the
+  famine of somebody who hid food: a villager who had never heard of a famine on the front page would give it away.
+- **A villager who is asked about something that is not on the card has nothing to add.** They never say that it did not happen, since the paper may have
+  printed it, and the gap may be what they hide.
+- **What is told about oneself is marked.** In the profile the villager tells it as if it had been somebody else, which is what the words sound like.
 - **The father is the one the village believes in.** So are the brothers and sisters.
 - **The villager is told that the stories stand in no order and were mostly heard.** From the first examples a model could only have guessed which
   was the oldest, or claimed to have watched what happened 300 years ago.
@@ -40,7 +44,16 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **The key stays in the tab.** OpenRouter advises against any storage in a browser. Without a server the only other way is to enter it after every
   reload. "Remember on this device" is off by default and says what it means. All pages of one GitHub account share one storage, so
   another project published by the owner could read a remembered key.
-- **Agreement is given to one address.** For another address the note has to be read again.
+- **Agreement is given to one address.** For another address the note has to be read again. While an address is typed and not saved, no key is
+  taken and nobody can sign in, so a key never goes to another address than the one in sight.
+- **Looking for a key throws nothing away.** Another tab may be using another address. Only saving a new address, or "Forget key", removes one.
+- **The suggested model may answer with 400 tokens, any other with 2,000.** Many think first, inside the same limit, and gave nothing at all with 400.
+  The answer shown is cut to the same length for all. Thoughts and stage directions are taken out.
+- **What a provider says about an error is shown in its own words**, after our sentence and without the key. "It is busy" alone helps nobody.
+- **A half-written question is kept in the tab**, since signing in leaves the page.
+- **Two tabs may ask at the same time.** Both answers are paid for, so both are kept, even if there are then six, and the count is shared.
+  Tabs that write in the same moment do not see each other, so each puts its own answer back if it is missing.
+  The first knock of a century counts in all tabs.
 - **Nothing is tried again by itself.** If a server cannot stream, that is noted, and the next question asks for the whole answer.
 - **60 seconds without a sign of life, 180 in all.** A model on a slow computer has to be loaded first.
 - **A redirect is an error**, or a provider could pass the key on to another address.
@@ -50,6 +63,14 @@ Choices made without the owner, and why. Newest stage first. Decisions about the
 - **It may now send to every HTTPS address**, because the player may choose any provider. This was given up: until now the browser forbade every request. In its
   place nothing may turn text into markup (trusted types), only the page's own script runs, and nothing at all is loaded.
 - **HTTP only for localhost and 127.0.0.1.** Another computer at home needs HTTPS.
+
+**Found while looking through the whole game**
+- **An address that goes on from a save wins over it.** With a full storage the address alone knows the last choices, as the page promises.
+  An address that goes another way does not: it opens as a village that is not saved, so loading a page never changes a saved one.
+- **A killer whose name has come out is never again "not yet settled"**, even when the village has long stopped talking about it.
+- **A faith is about what its own story is about.** A thing that only got the blame in that story is not said to have been holy.
+- **"Never named in the paper" looks at the small print too.** Finales that are already saved keep the old line.
+- **One name for what broke.** The last lines about an object say "the cube", because "it" could be the feast before it.
 
 ## Stage 5b, part 2: art and sound
 - **Woodcuts, in one ink.** The page is type and rules on cheap paper, and a small press would have had blocks. They are data

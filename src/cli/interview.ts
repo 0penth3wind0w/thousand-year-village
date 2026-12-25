@@ -6,7 +6,7 @@ import { DEFAULT_MODEL, OPENROUTER } from '../connect/base.ts';
 import { requestBody } from '../connect/ask.ts';
 import { seedChoice } from '../news/offer.ts';
 import { leave } from '../news/play.ts';
-import { ISSUES, nextIssue, openPress } from '../news/press.ts';
+import { ISSUES, nextIssue, openPress, YEARS_PER_ISSUE } from '../news/press.ts';
 import { atHome, cardOf } from '../talk/card.ts';
 import { openers, profileOf } from '../talk/profile.ts';
 import { messagesFor } from '../talk/prompt.ts';
@@ -18,11 +18,12 @@ for (let n = 1; n <= Math.min(issue, ISSUES); n++) {
   if (n > 1) leave(press.world, n - 1, objects ? seedChoice(press.world, n - 1) : null);
   nextIssue(press);
 }
-const paper = press.issues.at(-1)?.paper;
-const home = paper ? atHome(press.world, issue * 100, paper.editor) : { known: [], rest: [] }, one = [...home.known, ...home.rest][who - 1];
-if (!paper || !one) console.log('Nobody is at home.');
+// A village may have died out before.
+const paper = press.issues.at(-1)?.paper, year = press.issues.length * YEARS_PER_ISSUE;
+const home = paper ? atHome(press.world, year, paper.editor) : { known: [], rest: [] }, all = [...home.known, ...home.rest], one = all[who - 1];
+if (!paper || !one) console.log(all.length > 0 ? `There are ${all.length} to choose from: --who 1 to --who ${all.length}.` : 'Nobody is at home.');
 else {
-  const card = cardOf(press.world, one.id, issue * 100, paper.voice, paper.editor), p = profileOf(card), ask = openers(card);
+  const card = cardOf(press.world, one.id, year, paper), p = profileOf(card), ask = openers(card);
   console.log([`${p.name} (${p.line})`, ...p.paragraphs, ...(p.stories ? [p.stories.heading, ...p.stories.lines.map((l) => `- ${l}`)] : [])].join('\n\n'));
   const body = requestBody({ base: OPENROUTER, model: DEFAULT_MODEL, whole: false, messages: messagesFor(card, [], ask[seed % ask.length]!) }) as { messages: { role: string; content: string }[] };
   console.log(`\n${'='.repeat(40)}\nPOST ${OPENROUTER}/chat/completions\n${JSON.stringify({ ...body, messages: '(below)' })}\n`);

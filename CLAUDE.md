@@ -129,7 +129,7 @@ known problems and DECISIONS.md for why things are as they are.
   `pages.ts` (what is kept of each issue), `shelf.ts` (all villages in localStorage, damaged, old and full ones included).
 - `src/talk/`: a visit, without the page. `card.ts` (start here: what may be known of a villager, and who can be visited), `bank.ts`
   (every sentence), `profile.ts` (the written profile, ideas for questions), `prompt.ts` (the request), `hear.ts` (tidies question and
-  answer), `visits.ts` (five questions, one villager for each century, kept in localStorage under `interview:visit:`).
+  answer), `visits.ts` (five questions, one villager for each century, kept in localStorage under `interview:visit:`; `add` for an answer, so that two tabs lose nothing).
 - `src/connect/`: the way to a provider. `base.ts` (address, model, settings, `DEFAULT_MODEL`), `keys.ts`, `ask.ts` (one question, streamed or
   not, with patience and a way to stop), `signin.ts` (OpenRouter, OAuth with PKCE), `trouble.ts` (what went wrong, and how to say it).
 - `src/web/`: the page. `interview.ts` (the panel "Visit a villager"), `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
@@ -160,7 +160,7 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
   `--left` as above, `--objects 0` for nothing left)
 - `npm run interview -- --seed 42 --issue 3 --who 1`: one villager's profile and the whole request a model would be sent. Sends nothing.
 - `npm run visit` (after `npm run build`): goes through visits in Chromium at the size of a phone and a desk, against a provider made up there,
-  about 20 seconds. Needs Playwright. `--pictures dir` saves what it sees.
+  about 30 seconds. Needs Playwright. `--pictures dir` saves what it sees, `--page file` checks another build than `dist`.
 - `npm run objects -- --runs 100`: what becomes of the objects, about a minute
 - `npm run variety -- --runs 100`: repeated fragments and story variety, about a minute (`--objects 1`)
 - `npm run dev`: the page while working. `npm run build`: type check and `dist/index.html`.

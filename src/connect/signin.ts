@@ -40,11 +40,12 @@ export async function setOut(tab: Store | null, c: Crypt, callback: string, p: O
 
 export type Return = { kind: 'none' } | { kind: 'refused'; pending: Pending | null } | { kind: 'code'; code: string; pending: Pending };
 /** What an address says after OpenRouter has sent somebody back to it. The note is used once, whatever comes of it. */
-export function comeBack(search: string, tab: Store | null): Return {
+export function comeBack(search: string, tab: Store | null, state: unknown = null): Return {
   const q = new URLSearchParams(search), code = q.get('code');
   // How OpenRouter sends back somebody who said no is not written anywhere. It may be with nothing at all.
   const bare = code === null && !q.has('error');
-  if (bare && search !== '') return { kind: 'none' };
+  // The page itself always notes something with an address, so one with a note is not from there.
+  if (bare && (search !== '' || state !== null)) return { kind: 'none' };
   let pending: Pending | null = null;
   try {
     const x = JSON.parse(tab?.getItem(KEY) ?? 'null') as Pending | null;

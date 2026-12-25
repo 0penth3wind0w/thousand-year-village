@@ -24,32 +24,52 @@ function read(text: string): Visit | null {
     if (typeof x.who !== 'number' || !Array.isArray(x.talk) || !x.talk.every((t) => typeof t.q === 'string' && typeof t.a === 'string' && ['whole', 'cut', 'stopped', 'lost'].includes(t.end))) return null;
     // A card that cannot be put into words is of no use.
     profileOf(x.card); messagesFor(x.card, [], '');
-    return { who: x.who, card: x.card, talk: x.talk.slice(0, QUESTIONS) };
+    return { who: x.who, card: x.card, talk: x.talk.slice(0, 2 * QUESTIONS) };
   } catch { return null; }
 }
 
 export class Visits {
   private readonly store: Store | null;
   private readonly here = new Map<string, Visit>();
+  /** What was said on this very page. */
+  private readonly own = new Map<string, { who: Id; talk: Exchange[] }>();
   constructor(store: Store | null) { this.store = store; }
   get(key: string): Visit | null {
     const mine = this.here.get(key) ?? null;
     let there: Visit | null = null;
     try { const text = this.store?.getItem(key) ?? null; there = text === null ? null : read(text); } catch { /* what is known here has to do */ }
-    // Another tab may have asked something since.
-    const best = there && (!mine || there.talk.length > mine.talk.length) ? there : mine;
+    // Another tab may have knocked or asked since. What is written down counts, unless there was no room for what was said here.
+    const best = there && (!mine || there.who !== mine.who || there.talk.length >= mine.talk.length) ? there : mine;
     if (best) this.here.set(key, best);
     return best;
   }
-  put(key: string, visit: Visit): void {
+  /** False if there is no room. Then it lasts as long as the page does, as it does where nothing can be kept at all. */
+  put(key: string, visit: Visit): boolean {
     this.here.set(key, visit);
-    // Without room it lasts as long as the page does.
-    try { this.store?.setItem(key, JSON.stringify(visit)); } catch { /* see above */ }
+    try { this.store?.setItem(key, JSON.stringify(visit)); return true; } catch { return false; }
+  }
+  /** One more question and answer, after whatever another tab has added meanwhile. Two tabs can both ask the last question. Then there are six. */
+  add(key: string, who: Id, said: Exchange): boolean {
+    const v = this.get(key), own = this.own.get(key);
+    if (v?.who !== who) return false;
+    this.own.set(key, { who, talk: [...(own?.who === who ? own.talk : []), said] });
+    return this.put(key, { ...v, talk: [...v.talk, said] });
+  }
+  /**
+   * To be called when another tab has written this visit. Two tabs that write in the same moment do not see each other yet, and
+   * the later one would wipe out an answer that was paid for. So each puts its own back in if it is missing.
+   */
+  mend(key: string): void {
+    const own = this.own.get(key), v = own && this.get(key);
+    if (!own || !v || v.who !== own.who) return;
+    const lost = own.talk.filter((x) => !v.talk.some((y) => y.q === x.q && y.a === x.a));
+    if (lost.length > 0) this.put(key, { ...v, talk: [...v.talk, ...lost] });
   }
   /** With the last village of this number, its visits go as well. */
   forget(seed: number, engine: string): void {
     const mine = `${PREFIX}${seed}:${engine}:`;
     for (const k of [...this.here.keys()]) if (k.startsWith(mine)) this.here.delete(k);
+    for (const k of [...this.own.keys()]) if (k.startsWith(mine)) this.own.delete(k);
     try { for (const k of Array.from({ length: this.store?.length ?? 0 }, (_, i) => this.store!.key(i))) if (k?.startsWith(mine)) this.store!.removeItem(k); } catch { /* they stay */ }
   }
 }

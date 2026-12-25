@@ -27,6 +27,16 @@ export function checkFinale(press: Press, f: Finale): void {
     l.versions.forEach(add);
     return ids;
   };
+  for (const x of f.sections.flatMap((s) => s.entries)) {
+    const t = /^thing-(\d+)$/.exec(x.id) ? w.things[Number(x.id.slice(6))]! : null;
+    if (!t) continue;
+    const names = objectKind(t.kind)!.readings.map((r) => r.name), papers = press.issues.flatMap((i) => (i?.items ?? []).flatMap((y) => y.lines)).join(' ');
+    if (/Never named/.test(x.kicker)) for (const n of names) expect(papers.includes(n), `seed ${w.seed}: ${n}, ${x.kicker}`).toBe(false);
+    // Holy is only what a faith was about, and not what got the blame in its story.
+    for (const b of x.blocks) if (b.type === 'text') for (const l of b.lines) if (/\bfaith about it|\bholy for|\bIt was holy/.test(l.text)) {
+      expect(w.customs.some((c) => c.kind === 'religion' && (c.moral.thing === t.id || a.versions[c.founding]?.claim.lore?.thing === t.id)), `seed ${w.seed}: ${l.text}`).toBe(true);
+    }
+  }
   for (const l of lines) {
     const at = `seed ${w.seed}: ${l.text}`;
     expect(l.text, at).not.toMatch(/undefined|null|NaN|[{}\u0001\u0002\u2014]| {2}|\.\.| \./);

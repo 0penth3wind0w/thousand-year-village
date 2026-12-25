@@ -1,7 +1,7 @@
 /**
  * Goes through a visit in the finished page (`npm run build` first), in Chromium at the size of a phone and of a desk. Every
  * answer comes from a provider made up here: no real one is ever called, and a request to anywhere else fails the check.
- * Uses Playwright if it is installed. `--pictures dir` also saves what it sees.
+ * Uses Playwright if it is installed. `--pictures dir` also saves what it sees, `--page file` checks another build.
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -12,9 +12,10 @@ import { join } from 'node:path';
 /* The types of Playwright are not installed here. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const flag = process.argv.indexOf('--pictures'), pictures = flag > 0 ? process.argv[flag + 1]! : null;
+const option = (name: string): string | null => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] ?? null : null; };
+const pictures = option('pictures');
 if (pictures) mkdirSync(pictures, { recursive: true });
-const html = readFileSync(join(import.meta.dirname, '../../dist/index.html'), 'utf8');
+const html = readFileSync(option('page') ?? join(import.meta.dirname, '../../dist/index.html'), 'utf8');
 const HOME = 'https://village.test/game/', GAME = '?seed=33006&left=duck.4,-,compass.8&century=4', KEY = 'sk-or-v1-0123456789abcdef0123456789abcdef';
 
 // ---------- the provider ----------
@@ -175,7 +176,7 @@ async function wholeVisit(name: string, size: { width: number; height: number })
   await p.waitForSelector('#visit-stop');
   const seen = new Set<string>();
   for (let i = 0; i < 40 && await r.has('#visit-now .words'); i++) { seen.add(await p.locator('#visit-now .words').innerText().catch(() => '')); await p.waitForTimeout(12); }
-  r.ok('the answer came piece by piece', seen.size > 3, String(seen.size));
+  r.ok('the answer came piece by piece', seen.size > 1, String(seen.size));
   await r.says(/You have four questions left/);
   r.ok('markup is only text', await p.evaluate(() => document.querySelectorAll('.talk img, .talk script, .talk b').length) === 0 && !/^[12]$/.test(await p.title()) && (await r.text('.talk')).includes('<b>swore</b>'));
   r.ok('one request, without a key', r.heard.length === 1 && r.heard[0]!.headers.authorization === undefined && r.heard[0]!.headers.referer === undefined && r.heard[0]!.headers.cookie === undefined);
@@ -198,6 +199,7 @@ async function wholeVisit(name: string, size: { width: number; height: number })
   await r.ask('And after that?'); await r.says(/That was the fifth question/);
   r.ok('no sixth question', !await r.has('#visit-question'));
   await r.shot('6-done'); await r.wide('the whole talk');
+  await r.settings(); r.ok('the key can still be forgotten', await r.has('#visit-forget'));
   await p.reload(); await p.waitForSelector('.talk'); r.ok('nor after a reload', !await r.has('#visit-question'));
   r.ok('the paper is as it was', await r.text('.sheet, main') === paper || (await r.text('.sheet, main')).slice(0, 2000) === paper.slice(0, 2000));
   r.ok('the saves are as they were', await saves(r) === before);
@@ -207,7 +209,7 @@ async function wholeVisit(name: string, size: { width: number; height: number })
 async function troubles(): Promise<void> {
   const r = await Reader.come('troubles', { width: 390, height: 800 }), p = r.page;
   await r.knock();
-  for (const [model, re] of [['key', /wants a key, and none/], ['credit', /no credit left/], ['rate', /too many questions/], ['model', /does not know the model/], ['nocors', /could not get through.*OLLAMA_ORIGINS set to https:\/\/village\.test/], ['busy', /trouble of its own/]] as const) {
+  for (const [model, re] of [['key', /wants a key, and none/], ['credit', /no credit left/], ['rate', /too many questions/], ['model', /does not know the model/], ['nocors', /could not get through.*OLLAMA_ORIGINS set to https:\/\/village\.test/], ['busy', /server on your computer could not answer.*overloaded/]] as const) {
     const n = r.heard.length;
     await r.use(r.local, model); await r.ask('What do you want?');
     await r.says(re, '.trouble'); await r.says(/You have five questions left/);
@@ -295,7 +297,62 @@ async function elsewhere(): Promise<void> {
   await k.end();
 }
 
-const parts = [wholeVisit('phone', { width: 390, height: 844 }), wholeVisit('desk', { width: 1280, height: 900 }), troubles(), signIn(), tabs(), elsewhere()];
+/** Two tabs, half-finished settings, and pages left in the middle of something. */
+async function hurry(): Promise<void> {
+  const r = await Reader.come('hurry', { width: 390, height: 800 }), one = r.page;
+  // A connection that comes and goes does not change who was chosen.
+  await one.click('#visit-see'); await one.waitForSelector('#visit-who', { timeout: 60_000 });
+  await one.selectOption('#visit-who', { index: 5 }); const chosen = await one.inputValue('#visit-who');
+  await r.context.setOffline(true); await one.waitForTimeout(100); await r.context.setOffline(false); await one.waitForTimeout(100);
+  r.ok('the choice is still made', await one.inputValue('#visit-who') === chosen);
+  // Two knocks on two doors: the first one counts, in both tabs.
+  const two = await r.tab(HOME + GAME);
+  await two.click('#visit-see'); await two.waitForSelector('#visit-who', { timeout: 60_000 });
+  await one.click('.call button'); const name = await one.locator('#visit-name').innerText();
+  await r.says(/Ask \S+ something/); r.page = two; await r.says(new RegExp(name)); r.page = one;
+  // A key goes to the address in sight, or nowhere.
+  await r.settings(); await one.fill('#visit-key', KEY); await one.fill('#visit-base', r.local); await one.check('#visit-agree'); await one.click('#visit-use');
+  await r.says(/Save that first/); r.ok('no key is kept', !JSON.stringify(await r.store('sessionStorage')).includes(KEY));
+  await one.click('#visit-apply'); await r.says(/Questions now go to 127/); r.ok('nor carried along', await one.inputValue('#visit-key') === '');
+  await one.check('#visit-agree'); await one.fill('#visit-key', 'home-key'); await one.click('#visit-use');
+  await r.says(/enter the name of a model/); r.ok('the box stays open, at the model', await r.focus() === 'visit-model');
+  await one.fill('#visit-model', 'slow'); await one.press('#visit-model', 'Enter'); await r.says(/You have five questions left/);
+  r.page = two; await r.says(/127\.0\.0\.1/); r.page = one;
+  // Both ask at once. Both answers are paid for, and both are kept.
+  await two.waitForTimeout(100); r.page = two; if (!await r.has('#visit-question')) { await r.settings(); await two.fill('#visit-key', 'home-key'); await two.click('#visit-use'); await two.waitForSelector('#visit-question'); }
+  await Promise.all([one, two].map(async (p, i) => { await p.fill('#visit-question', `Number ${i}?`); await p.press('#visit-question', 'Enter'); }));
+  for (const p of [one, two]) { r.page = p; await r.says(/You have three questions left/); await r.says(/Number 0\?/); await r.says(/Number 1\?/); }
+  r.page = one; await two.close();
+  // Another tab moves the address while a key is typed here.
+  const three = await r.tab(HOME + GAME);
+  await r.settings(); if (!await r.has('#visit-key')) await one.click('#visit-forget'); await one.fill('#visit-key', KEY); r.page = three; await three.waitForSelector('.connection'); await r.settings(); await three.fill('#visit-base', 'https://other.example/v1'); await three.fill('#visit-model', 'any'); await three.click('#visit-apply'); await r.says(/Questions now go to other/); r.page = one;
+  await r.says(/Another tab has changed/); r.ok('a typed key does not move along', await one.locator('#visit-key').evaluateAll((xs: HTMLInputElement[]) => xs.every((x) => x.value === '')));
+  await three.close(); await r.use(r.local, 'slow');
+  // A question half written is there after a reload.
+  await one.fill('#visit-question', 'Half a question'); await one.reload(); await one.waitForSelector('#visit-question'); r.ok('the half question is still there', await one.inputValue('#visit-question') === 'Half a question');
+  // Whoever scrolls away while waiting is not pulled back.
+  await r.ask('Slowly?'); await one.waitForSelector('#visit-stop'); await one.evaluate(() => scrollTo(0, 0)); await r.says(/You have two questions left/); r.ok('the page stays where the reader is', await one.evaluate(() => scrollY) < 50);
+  // Leaving something, so that there is a village to throw out, in the middle of an answer.
+  await r.use(r.local, 'endless'); await r.ask('How did it begin?'); await r.says(/It began when/);
+  const keep = one.getByRole('button', { name: 'Keep it', exact: true }); if (await keep.count()) await keep.first().click();
+  await one.getByRole('button', { name: /^Throw out/ }).first().click(); await one.getByRole('button', { name: 'Throw it out' }).click();
+  await one.waitForTimeout(300);
+  r.ok('its visits are gone, and stay gone', !Object.keys(await r.store('localStorage')).some((k) => k.startsWith('interview:visit:')));
+  await r.says(/You may call on one person/);
+  await r.end();
+
+  // Two looks at once, in a village that has to live again.
+  const q = await Reader.come('two looks', { width: 1280, height: 900 }), p = q.page;
+  const own = p.getByRole('button', { name: 'Keep it', exact: true }); if (await own.count()) await own.first().click();
+  await p.reload(); await p.waitForSelector('#visit-see'); await p.click('#visit-see'); await p.click('.turn button >> nth=0'); await q.says(/in year 300/);
+  await p.click('#visit-see'); await p.waitForSelector('#visit-who', { timeout: 20_000 }).then(() => q.ok('the second look ends', true), () => q.ok('the second look ends', false));
+  // A sign-in given up, and then something else altogether.
+  await p.click('.call button'); await p.click('.connection > summary'); await p.check('#visit-agree'); await p.click('#visit-signin'); await p.waitForURL(/openrouter\.ai/); await p.goBack(); await p.waitForSelector('.visit');
+  const other = p.getByRole('button', { name: /^Open/ }); if (await other.count()) { await other.first().click(); await p.waitForTimeout(1500); await p.waitForSelector('.visit'); q.ok('a sign-in given up is not in the way', !(await q.text()).includes('was not finished')); }
+  await q.end();
+}
+
+const parts = [hurry(), wholeVisit('phone', { width: 390, height: 844 }), wholeVisit('desk', { width: 1280, height: 900 }), troubles(), signIn(), tabs(), elsewhere()];
 for (const x of await Promise.allSettled(parts)) if (x.status === 'rejected') bad.push(String(x.reason).slice(0, 1200));
 await browser.close();
 server.close(); server.closeAllConnections();

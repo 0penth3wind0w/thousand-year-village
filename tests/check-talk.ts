@@ -8,7 +8,7 @@ import { playWorld } from '../src/news/play.ts';
 import type { Voice } from '../src/news/types.ts';
 import { tell } from '../src/report/tell.ts';
 import { full } from '../src/report/words.ts';
-import { cardOf, mayBeAsked, type Card } from '../src/talk/card.ts';
+import { cardOf, mayBeAsked, type Card, type Printed } from '../src/talk/card.ts';
 import { openers, profileOf } from '../src/talk/profile.ts';
 import { character, messagesFor } from '../src/talk/prompt.ts';
 import { MODERN } from './check-paper.ts';
@@ -16,7 +16,10 @@ import { MODERN } from './check-paper.ts';
 const MOODS: Voice[] = ['plain', 'pious', 'fearful', 'legal', 'festive', 'mourning', 'feuding', 'hungry'];
 /** The other sort of secret that is avoided in the same words. */
 const TWIN: Record<SecretKind, SecretKind> = { fear: 'doubt', doubt: 'fear', love: 'affair', affair: 'child', child: 'love', theft: 'hoard', hoard: 'theft', saw: 'murder', murder: 'coward', coward: 'saw' };
-const FIELDS = ['age', 'avoids', 'beliefs', 'era', 'first', 'grudges', 'kin', 'name', 'named', 'office', 'sex', 'stranger', 'traits', 'want'];
+/** These leave out other stories than their twins do, so only the subject they avoid can be compared. */
+const OWN_WAY: SecretKind[] = ['hoard', 'theft', 'affair', 'love', 'child'];
+const FIELDS = ['age', 'avoids', 'beliefs', 'cameWith', 'era', 'first', 'grudges', 'kin', 'name', 'named', 'office', 'sex', 'stranger', 'traits', 'want'];
+const ERA = ['crafts', 'elder', 'feuds', 'hungry', 'island', 'mood', 'paper', 'people', 'rules', 'village', 'year'];
 
 /**
  * The same village with everything falsified that a villager's words may not depend on: what truly happened, where stories
@@ -29,8 +32,10 @@ function falsify(w: WorldState): WorldState {
   for (const p of f.people) {
     p.father = p.father === null ? null : other(p.father); p.children = []; p.debts = []; p.immune = []; p.standing = 0;
     const s = p.secret, wanted = s.person !== undefined && s.person === p.want.person;
-    s.kind = TWIN[s.kind]; s.place = 0; s.paid = true;
-    if (!wanted) { s.person = other(p.id); if (s.person === p.want.person) delete s.person; }
+    if (!OWN_WAY.includes(s.kind)) s.kind = TWIN[s.kind];
+    s.place = 0; s.paid = true;
+    // Whom an affair is with decides which story stays untold, and is checked by itself below.
+    if (!wanted && s.kind !== 'affair') { s.person = other(p.id); if (s.person === p.want.person) delete s.person; }
     for (const g of p.grudges) { g.event = 0; g.year = 9999; if (g.inheritedFrom !== undefined) g.inheritedFrom = 0; }
     for (const m of p.memory) { m.year = 9999; m.witness = true; }
   }
@@ -48,26 +53,33 @@ export function checkTalk(seed: number): Seen {
   playWorld(seed, 1000, undefined, (w, n) => {
     const year = n * 100, mood = MOODS[(seed + n) % MOODS.length]!;
     const deep = (id: Id): boolean => !['fear', 'doubt'].includes(w.people[id]!.secret.kind) || w.people[id]!.father !== w.people[id]!.reputedFather;
-    const all = w.alive.filter((id) => mayBeAsked(w, id, year)), some = all.filter((id, i) => deep(id) || (i + seed + n) % 6 === 0), editor = all[seed % all.length] ?? null;
+    const all = w.alive.filter((id) => mayBeAsked(w, id, year)), some = all.filter((id, i) => deep(id) || (i + seed + n) % 6 === 0), paper: Printed = { name: 'The Morning Stone', voice: mood, editor: all[seed % all.length] ?? null };
     // A villager may well be called Krubik.
     const names = new Set([...w.people.map((p) => p.name), ...w.families.map((f) => f.name)]), nameless = (x: string): string => x.split(/(?<=\p{L})(?!\p{L})|(?<!\p{L})(?=\p{L})/u).filter((y) => !names.has(y)).join('');
     const twin = (seed + n) % 4 === 0 ? falsify(w) : null, was = twin ? save(w) : '';
     for (const id of some) {
-      const p = w.people[id]!, s = p.secret, at = `seed ${seed}, year ${year}, ${full(w, id)}`, c = cardOf(w, id, year, mood, editor), body = bodyOf(c), profile = JSON.stringify(profileOf(c));
+      const p = w.people[id]!, s = p.secret, at = `seed ${seed}, year ${year}, ${full(w, id)}`, c = cardOf(w, id, year, paper), body = bodyOf(c), profile = JSON.stringify(profileOf(c));
       seen.requests++; seen.secrets[s.kind] = (seen.secrets[s.kind] ?? 0) + 1;
-      if (twin) { expect(cardOf(twin, id, year, mood, editor), at).toEqual(c); expect(bodyOf(cardOf(twin, id, year, mood, editor)), at).toBe(body); }
+      if (twin) { expect(cardOf(twin, id, year, paper), at).toEqual(c); expect(bodyOf(cardOf(twin, id, year, paper)), at).toBe(body); twin.people[id]!.secret.kind = TWIN[s.kind]; expect(cardOf(twin, id, year, paper).avoids, at).toEqual(c.avoids); }
 
       // Only what is on the list.
       expect(Object.keys(c).sort(), at).toEqual(FIELDS);
+      expect(Object.keys(c.era).sort(), at).toEqual(ERA);
+      for (const k of c.kin) expect(Object.keys(k).sort(), at).toEqual(['name', 'now', 'small', 'tie']);
+      for (const b of c.beliefs) expect(Object.keys(b).sort(), at).toEqual(['faint', 'own', 'text']);
       expect(Object.keys(JSON.parse(body) as object).sort(), at).toEqual(['max_completion_tokens', 'messages', 'model', 'reasoning', 'stream']);
       // Every story is one of this person's own, word for word as they hold it, and none is about what they hide.
       const own = p.memory.map((m) => w.versions[m.version]!), told = new Set(c.beliefs.map((b) => b.text));
       for (const t of told) expect(own.some((v) => tell(w, v.claim) === t), at).toBe(true);
-      for (const v of own) if (s.event !== undefined && v.roots.includes(s.event) && !own.some((x) => x !== v && tell(w, x.claim) === tell(w, v.claim))) { seen.dropped++; expect(told.has(tell(w, v.claim)), at).toBe(false); }
+      // A famine is known to everybody. Not to know of it would give a full cupboard away.
+      const hides = (v: (typeof own)[number]): boolean => (s.kind === 'hoard' ? v.claim.act === 'hoarded' : s.event !== undefined && v.roots.includes(s.event));
+      for (const v of own) if (hides(v) && !own.some((x) => !hides(x) && tell(w, x.claim) === tell(w, v.claim))) { seen.dropped++; expect(told.has(tell(w, v.claim)), at).toBe(false); }
       // Whom a secret is about is not in what they want, nor in what they avoid.
+      if (s.kind === 'affair' && s.person !== undefined) for (const v of own) if (v.claim.act === 'betrayed' && [v.claim.who?.person, v.claim.to?.person].includes(s.person)) expect(told.has(tell(w, v.claim)), at).toBe(false);
       const text = character(c), part = (from: string, to: string): string => text.slice(text.indexOf(from), text.indexOf(to));
       const avoids = part('WHAT YOU DO NOT DISCUSS', 'HOW TO ANSWER'), wants = part('What you want most', 'HOW YOU TALK');
-      if (s.person !== undefined) for (const x of [avoids, wants]) expect(x, at).not.toContain(full(w, s.person));
+      // Whom somebody wants to get even with is among the grudges in any case.
+      if (s.person !== undefined) for (const x of p.want.kind === 'revenge' ? [avoids] : [avoids, wants]) expect(x, at).not.toContain(full(w, s.person));
       if (s.place !== undefined) expect(avoids, at).not.toContain(w.places[s.place]!.name);
       expect(avoids, at).not.toMatch(/\d/);
       // A hidden father is hidden from his child, and the child from nobody's list but his own.

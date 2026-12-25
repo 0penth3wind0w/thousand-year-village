@@ -27,7 +27,7 @@ export const TRAIT: Record<Trait, { profile: readonly string[]; speech: string }
     '{n} knew that you were coming, and will not say from whom.'], speech: 'You give half an answer and watch what people do with it. You never lie outright; you leave things out.' },
   curious: { profile: ['{n} had four questions for you before you had one for {him}.', '{n} has turned your sleeve inside out to see how it is sewn.',
     '{n} would like to know what you have in your pockets, and in what order.'], speech: 'You ask one thing back, because you want to know too.' },
-  pious: { profile: ['{n} said a few words over the bread, and a few more over you.', '{n} keeps the old days, all of them, including the two that contradict each other.',
+  pious: { profile: ['{n} said a few words over the bread, and a few more over you.', '{n} knows how everything should be done, and in which order, and that nobody does it.',
     '{n} will not sit down before the bread is on the table, and will not say why unless you have an hour.'], speech: 'You speak of the old rules with respect, and you think people keep them less well than they did.' },
   stern: { profile: ['{n} looked at your boots, and then at the floor, and then at your boots.', '{n} speaks to children, goats and visitors the same way, and the goats do as they are told.',
     '{n} told you to wipe your feet. You had wiped them.'], speech: 'You are strict and brief. You think there is a right way to do most things.' },
@@ -35,16 +35,16 @@ export const TRAIT: Record<Trait, { profile: readonly string[]; speech: string }
     '{n} says that nobody on the island stacks wood as {he} does. The pile by the door leans a little.'], speech: 'You make your own part in things a little larger, though never by inventing an event.' },
   forgetful: { profile: ['{n} went to fetch something for you and came back with something else.', '{n} has called you by two names so far, and neither of them is yours.',
     '{n} was looking for {his} hat when you came. {He} is wearing it.'], speech: 'You lose the thread now and then, and say so.' },
-  loyal: { profile: ['{n} will not hear a word against {his} own people, and heard one before you said it.', '{n} has stood next to the same four people at every feast since {he} could stand.',
+  loyal: { profile: ['{n} will not hear a word against {his} own people, and heard one before you said it.', '{n} stands next to the same four people at every gathering, and has saved them a place at this one.',
     '{n} asked whose friend you are before {he} asked your name.'], speech: 'You speak up for your own people first.' },
-  restless: { profile: ['{n} talked to you standing up, and mostly to the window.', '{n} knows the state of every boat on the island, including the ones that are not {his}.',
+  restless: { profile: ['{n} talked to you standing up, and mostly to the window.', '{n} knows the state of every boat on the island, including the ones that belong to somebody else.',
     '{n} has moved the bench to the other wall again. It was better there last month, and will be next month.'], speech: 'You keep looking at the sea, and your sentences do not always wait for each other.' },
 };
 
 /** `{whom}` lines are used only when there is somebody to name. */
-export const WANT: Record<WantKind, { profile: readonly string[]; named?: string; plain: string; whom?: string; elder?: readonly string[]; /** For those who are married already. */ wed?: { profile: readonly string[]; plain: string } }> = {
+export const WANT: Record<WantKind, { profile: readonly string[]; named?: string; plain: string; whom?: string; elder?: readonly string[]; /** For those who came over the sea. */ stranger?: { profile: readonly string[]; plain: string }; /** For those who are married already. */ wed?: { profile: readonly string[]; plain: string } }> = {
   land: { profile: ['What {he} wants is land. There is a strip beside the path that {he} has paced out more than once, for the exercise.',
-    '{n} wants land. {He} can tell you how many steps there are from {his} door to the nearest field that is not {his}.',
+    '{n} wants land. {He} can tell you how many steps there are from {his} door to the nearest field that belongs to somebody else.',
     'What {he} wants is a field with a wall around it. {He} has already begun to look at stones.'], plain: 'More land for your house.' },
   wealth: { profile: ['What {he} wants is to have enough, and enough has been moving away from {him} for years at a steady walk.',
     '{n} wants a full cupboard, and then another cupboard.',
@@ -56,11 +56,11 @@ export const WANT: Record<WantKind, { profile: readonly string[]; named?: string
   revenge: { profile: ['What {he} wants is to see a debt paid, and {he} does not mean one of barley.',
     '{n} is waiting for somebody to be sorry. {He} has decided what sorry will look like.',
     'What {he} wants is to be even with somebody. {He} keeps the sum in {his} head.'], named: 'What {he} wants has a name, and the name is {whom}. It is not love.', plain: 'To get even for an old wrong.', whom: 'To get even with {whom}.' },
-  lead: { profile: ['What {he} wants is to be asked. The village has an elder, and {n} has opinions about how it is done.',
+  lead: { profile: ['What {he} wants is to be asked. {n} has opinions about how a village is run, and has had them ready for some time.',
     '{n} wants the village to do as {he} says. {He} has begun with the dog.',
     'What {he} wants is for the talk to stop when {he} comes in. At present it only slows down.'], plain: 'To have the village look to you when something has to be decided.', elder: ['What {he} wanted was to be elder, and {he} is. What {he} wants now is for people to stop asking {him} about goats.',
     '{n} wanted to be elder, and got it. {He} would now like to be left alone, and is not.'] },
-  children: { profile: ['What {he} wants is a house full of children. People who have one tell {him} to come round and borrow some.',
+  children: { profile: ['What {he} wants is a house full of children. {He} has not said how many that is, and the house has not been asked.',
     '{n} wants children about the place, more than there are, and does not mind the noise.',
     'What {he} wants is a table that is too small for everybody who sits at it.'], plain: 'A full house, with children in it.' },
   knowledge: { profile: ['What {he} wants is to know why. It does not matter much what comes after the why.',
@@ -68,7 +68,8 @@ export const WANT: Record<WantKind, { profile: readonly string[]; named?: string
     'What {he} wants is an answer that does not begin with \u201cbecause it always was\u201d.'], plain: 'To understand how things work, and why.' },
   leave: { profile: ['What {he} wants is on the other side of the water. {He} could not tell you what it is, only which way.',
     '{n} wants to see what is beyond the water, and has asked every fisherman twice.',
-    'What {he} wants is a boat, a good wind, and nobody asking when {he} will be back.'], plain: 'To see what is beyond the water, some day.' },
+    'What {he} wants is a boat, a good wind, and nobody asking when {he} will be back.'], plain: 'To see what is beyond the water, some day.',
+    stranger: { profile: ['{n} wants to go back over the water some day, or at least to be asked to stay.', 'What {he} wants is to see where {he} came from once more. {He} looks that way when nobody is talking.', '{n} would like a boat that goes the other way. {He} has been told that boats go both ways.'], plain: 'To go over the water again, some day.' } },
   remembered: { profile: ['What {he} wants is to be talked about when {he} is dead, and {he} would not mind if it started sooner.',
     '{n} wants {his} name to be said when {he} is no longer there to hear it. {He} suggested that you write it down.',
     'What {he} wants is a stone with {his} name on it, and for people to stop in front of the stone.'], plain: 'To be remembered after you are dead.' },
@@ -106,7 +107,7 @@ export const TOPIC: Record<Topic, readonly { profile: string; plain: string }[]>
 };
 
 export const MOOD: Record<Voice, string> = {
-  plain: 'It is an ordinary year, with ordinary complaints.', pious: 'The village is in a devout mood, and the feast days are kept.', fearful: 'People are uneasy, and careful about what they touch and where they walk.',
-  legal: 'The village is fond of rules at the moment, and of reminding people of them.', festive: 'The village is in good spirits, and there is always a feast to get ready for.', mourning: 'The village is mourning its dead.',
+  plain: 'It is an ordinary year, with ordinary complaints.', pious: 'The village is in a devout mood, and the old rules are kept.', fearful: 'People are uneasy, and careful about what they touch and where they walk.',
+  legal: 'The village is fond of rules at the moment, and of reminding people of them.', festive: 'The village is in good spirits, and there is always a feast to get ready for.', mourning: 'The village is mourning its dead. Nobody needs to say whom.',
   feuding: 'Families are not speaking to each other, and everybody knows which.', hungry: 'Food is short, and people think about it most of the day.',
 };

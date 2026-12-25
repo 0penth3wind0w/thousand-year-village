@@ -5,11 +5,13 @@
 import { tidyAnswer } from '../talk/hear.ts';
 import type { Message } from '../talk/prompt.ts';
 import type { End } from '../talk/visits.ts';
-import { DEFAULT_MODEL, OPENROUTER } from './base.ts';
+import { DEFAULT_MODEL, isLocal, OPENROUTER } from './base.ts';
 import { classify, errorIn, type Failure, type Trouble } from './trouble.ts';
 
-/** Enough for four sentences. The rest is for models that count something of their own. */
-export const LONGEST_REPLY = 400;
+/** Enough for four sentences, for the suggested model, which does not think first. Many others do, and what they think counts. */
+export const LONGEST_REPLY = 400, LONGEST_THOUGHT = 1600;
+/** Those who have given the limit its newer name, and refuse the old one. Most servers at home know only the old one. */
+const RENAMED = /^https:\/\/(openrouter\.ai|([\w-]+\.)?api\.openai\.com|[\w-]+\.(openai|cognitiveservices|services\.ai)\.azure\.com)\//;
 /** Milliseconds: without a sign of life, and in all. A model on a slow computer has to be loaded first. */
 export const PATIENCE = { quiet: 60_000, all: 180_000 };
 const MOST_BYTES = 1_000_000;
@@ -23,12 +25,11 @@ export interface Ask {
 export interface Reply { text: string; end: End; failure: Failure | null }
 
 export function requestBody(a: Pick<Ask, 'base' | 'model' | 'messages' | 'whole'>): Record<string, unknown> {
-  // Newer addresses have renamed the limit. Most servers at home know only the old name.
-  const renamed = a.base === OPENROUTER || a.base === 'https://api.openai.com/v1';
+  const plain = a.base === OPENROUTER && a.model === DEFAULT_MODEL;
   return {
-    model: a.model, messages: a.messages.map(({ role, content }) => ({ role, content })), stream: !a.whole, [renamed ? 'max_completion_tokens' : 'max_tokens']: LONGEST_REPLY,
+    model: a.model, messages: a.messages.map(({ role, content }) => ({ role, content })), stream: !a.whole, [RENAMED.test(`${a.base}/`) ? 'max_completion_tokens' : 'max_tokens']: plain ? LONGEST_REPLY : LONGEST_REPLY + LONGEST_THOUGHT,
     // The suggested model would otherwise spend the whole length on thinking.
-    ...(a.base === OPENROUTER && a.model === DEFAULT_MODEL ? { reasoning: { effort: 'none' } } : {}),
+    ...(plain ? { reasoning: { effort: 'none' } } : {}),
   };
 }
 
@@ -59,7 +60,9 @@ function piece(body: unknown): { text: string; finish: string | null; refused: b
 }
 
 export async function ask(a: Ask): Promise<Reply> {
-  const gate = new AbortController(), patience = a.patience ?? PATIENCE;
+  const gate = new AbortController(), given = a.patience ?? PATIENCE;
+  // Nothing is heard of a whole answer until it is there, nor of a model that is still being loaded on this computer.
+  const patience = a.whole || isLocal(a.base) ? { ...given, quiet: given.all } : given;
   let why: 'stopped' | 'timeout' | 'full' | null = null, raw = '', finish: string | null = null, refused = false;
   const stop = (x: 'stopped' | 'timeout' | 'full'): void => { why ??= x; gate.abort(); };
   const onStop = (): void => stop('stopped'), all = setTimeout(() => stop('timeout'), patience.all);
@@ -74,9 +77,10 @@ export async function ask(a: Ask): Promise<Reply> {
     const t = p.text ? tidyAnswer(raw, a.first) : null;
     if (t?.text) a.heard(t.text);
     // Bad news can come with a last piece of the answer.
-    if (errorIn(body)) return classify(200, body, a.key);
+    if (errorIn(body)) return classify(200, body, a.key, a.model);
     if (p.finish === 'error') return { kind: 'busy', detail: '' };
-    if (t?.full) stop('full');
+    // OpenRouter keeps thoughts apart from the answer. Elsewhere they may have come first, and only their end tells.
+    if (t?.full && a.base === OPENROUTER) stop('full');
     return null;
   };
   a.signal.addEventListener('abort', onStop);
@@ -119,7 +123,7 @@ export async function ask(a: Ask): Promise<Reply> {
       text += decoder.decode();
       let body: unknown = null;
       try { body = JSON.parse(text); } catch { if (res.ok) return only('garbled'); }
-      if (!res.ok) return failed(classify(res.status, body, a.key));
+      if (!res.ok) return failed(classify(res.status, body, a.key, a.model));
       if (!Array.isArray(record(body)['choices']) && !errorIn(body)) return only('garbled');
       const f = add(body);
       if (f) return failed(f);
@@ -131,9 +135,9 @@ export async function ask(a: Ask): Promise<Reply> {
     clearTimeout(all); clearTimeout(quiet);
     a.signal.removeEventListener('abort', onStop);
   }
-  const text = heard();
+  const { text, full } = tidyAnswer(raw, a.first);
   if (why === 'stopped') return { text, end: 'stopped', failure: null };
   if (why === 'timeout') return only('timeout');
   if (!text) return only(refused || finish === 'content_filter' ? 'refused' : 'empty');
-  return { text, end: why === 'full' || finish === 'length' || (finish === null && !/[.!?\u2026"\u201d]$/.test(text)) ? 'cut' : 'whole', failure: null };
+  return { text, end: full || why === 'full' || finish === 'length' || (finish === null && !/[.!?\u2026"\u201d]$/.test(text)) ? 'cut' : 'whole', failure: null };
 }

@@ -132,6 +132,8 @@ legend { font-family: var(--head); font-weight: 700; font-size: 1.35rem; line-he
 .visit .intro { text-align: center; max-width: 36rem; margin: 0 auto; }
 /* Addresses and names of models: with the old figures of this face, v1 looks like vI. */
 .visit :is(input, .note, summary, .word, .trouble) { font-variant-numeric: lining-nums; }
+/* Some hosts and models have names longer than a phone is wide. */
+.visit :is(label, summary, p) { overflow-wrap: anywhere; }
 .visit .note { font-size: 0.92rem; line-height: 1.35; color: var(--soft); }
 .call { max-width: 30rem; margin: 0.5rem auto 0; display: grid; gap: 0.4rem; }
 .visit label { font-weight: 700; }
@@ -375,6 +377,7 @@ h1:focus-visible { outline: none; }
 [data-voice='hungry'] .more { column-gap: var(--gap); }
 
 @media (max-width: 62rem) {
+  .map .name { font-size: 35px; }
   .of-3, .of-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.5rem; --gap: 1.5rem; }
   .more .story:nth-child(odd) { padding-left: 0; border-left: 0; }
   .more .story:nth-child(even) { padding-right: 0; }
@@ -407,7 +410,6 @@ h1:focus-visible { outline: none; }
   .lead .text { order: 2; }
   .entry > .thing { width: 6.5rem; margin: 0 0 0.25rem 1rem; }
   .brief > .thing { width: 5rem; }
-  .map .name { font-size: 35px; }
   .folio { flex-wrap: wrap; justify-content: center; text-align: center; }
   .folio span { flex: 0 0 auto; }
   .folio span:last-child { flex: 1 0 100%; text-align: center; font-style: italic; }
@@ -440,14 +442,16 @@ h1:focus-visible { outline: none; }
   :root, [data-voice] { --paper: Canvas; --news: Canvas; --ink: CanvasText; --soft: CanvasText; }
   .option input { appearance: auto; -webkit-appearance: auto; }
   .option:has(input:checked) { outline: 3px solid Highlight; outline-offset: -3px; }
-  .disc:not(.hollow) { forced-color-adjust: none; }
+  /* These draw light on dark by themselves, with the system's colors. The browser would put a dark slip behind dark words. */
+  .option, button, .turn, .last, .disc, .map, .cut, [data-voice='fearful'] .masthead h1, [data-voice='fearful'] .kicker { forced-color-adjust: none; }
   .clipping { border: 1px dashed; }
   .sheet, .last { border: 1px solid; }
 }
 @media print {
   .turn, .leave, .visit, .older, .shelf, .skip { display: none; }
   body, .sheet { background: none; }
-  .last { background: none; color: var(--ink); padding: 2rem 0; break-inside: avoid; }
+  .part > .intro { break-after: avoid; }
+  .last { background: none; color: var(--ink); margin: 2rem 0 0; padding: 2rem 0; break-inside: avoid; }
   .disc, .clipping, .cut, [data-voice='fearful'] h1, [data-voice='fearful'] .kicker { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .entry > .thing, .row, .block { break-inside: avoid; }
   h2, h3, h4, .entry > .kicker { break-after: avoid; }

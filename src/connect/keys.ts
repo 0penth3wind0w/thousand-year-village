@@ -28,15 +28,14 @@ export class Keyring {
     if (remember && write(this.device, text)) return;
     if (!write(this.tab, text)) this.page = held;
   }
-  /** The key for this address. One that was entered for another address is thrown away. */
-  get(base: string): string | null {
-    const held = read(this.tab) ?? read(this.device) ?? this.page;
-    if (!held) return null;
-    if (held.base === base) return held.key;
-    this.forget();
-    return null;
+  /** The key for this address, and never one that was entered for another. */
+  get(base: string): string | null { return [read(this.tab), read(this.device), this.page].find((h) => h?.base === base)?.key ?? null; }
+  remembered(base: string): boolean { return read(this.tab)?.base !== base && read(this.device)?.base === base; }
+  /** Throw away what was entered for any other address. Not while turning pages: another tab may just have moved on. */
+  keepOnly(base: string): void {
+    for (const s of [this.tab, this.device]) { const h = read(s); if (h && h.base !== base) try { s?.removeItem(KEY); } catch { /* it is not given out in any case */ } }
+    if (this.page?.base !== base) this.page = null;
   }
-  get remembered(): boolean { return read(this.tab) === null && read(this.device) !== null; }
   forget(): void {
     this.page = null;
     for (const s of [this.tab, this.device]) try { s?.removeItem(KEY); } catch { /* then it could not be written either */ }

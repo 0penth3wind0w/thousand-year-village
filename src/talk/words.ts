@@ -15,6 +15,7 @@ export function wanted(c: Card): { profile: string; plain: string } {
   const w = WANT[c.want.kind], way = c.avoids.way;
   if (c.want.whom && w.whom) return { profile: w.named ?? turn(w.profile, way), plain: w.whom };
   if (w.wed && c.kin.some((k) => k.tie === 'wife' || k.tie === 'husband')) return { profile: turn(w.wed.profile, way), plain: w.wed.plain };
+  if (w.stranger && c.stranger) return { profile: turn(w.stranger.profile, way), plain: w.stranger.plain };
   if (w.elder && c.office === 'elder') return { profile: turn(w.elder, way), plain: 'To be a good elder, and to be left in peace now and then.' };
   return { profile: turn(w.profile, way), plain: w.plain };
 }
