@@ -20,7 +20,7 @@ export const ui: Ui = unfinished<Ui>('fr', 'ui', {
     skip: 'Aller au choix', wait: 'Le journal est sous presse.', centuries: 'Siècles', previous: 'Précédent', next: 'Suivant', sound: 'Son',
     noscript: 'Ce journal est écrit par la page elle-même : il lui faut JavaScript.',
   },
-  languages: { heading: 'Autres langues', unfinished: 'Cette langue n’est pas terminée. Ce qui manque est marqué. Rien de ce que vous faites ici n’est enregistré.' },
+  languages: { heading: 'Langue', unfinished: 'Cette langue n’est pas terminée. Ce qui manque est marqué. Rien de ce que vous faites ici n’est enregistré.' },
   turn: {
     lastPage: 'La dernière page', century: (n: number, of: number) => `Siècle ${n}${NB}sur${NB}${of}`,
     toYear: (year: number) => `${NB}: an ${year}`, choose: 'Choisir', whatToLeave: ' quoi laisser', toCorrections: `${NB}: rectifications`,

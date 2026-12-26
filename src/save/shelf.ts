@@ -2,7 +2,7 @@
  * The shelf: every village on this browser, each in an entry of its own, and an index of them. Starting a village
  * never touches another one. Everything here says what went wrong instead of throwing.
  */
-import { readChoices, writeChoices } from '../news/offer.ts';
+import { readChoices, writeChoices, type Choice } from '../news/offer.ts';
 import { ISSUES } from '../news/press.ts';
 import type { Code } from '../lang/about.ts';
 import { isCode } from '../lang/all.ts';
@@ -165,6 +165,11 @@ export class Shelf {
   /** A village in the language of the page that has been lived along these choices, whoever asks for it. */
   find(seed: number, engine: string, choices: string): Entry | null {
     return this.list().find((e) => e.lang === this.lang && e.seed === seed && e.engine === engine && (`${e.choices},`.startsWith(choices === '' ? '' : `${choices},`))) ?? null;
+  }
+  /** A village in the language of the page that began along these choices and has not come as far. The one that has come furthest is taken. */
+  behind(seed: number, engine: string, choices: readonly Choice[]): Entry | null {
+    const left = (e: Entry): Choice[] => readChoices(e.choices, ISSUES - 1);
+    return this.list().filter((e) => e.lang === this.lang && e.seed === seed && e.engine === engine && begins(left(e), choices)).sort((a, b) => left(b).length - left(a).length)[0] ?? null;
   }
   private put(k: string, v: string): boolean { try { this.store!.setItem(k, v); return true; } catch { return false; } }
   /** The list as it is now. Another tab may have gone on with a village, founded one or thrown one out. */

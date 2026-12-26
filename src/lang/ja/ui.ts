@@ -17,7 +17,7 @@ export const ui: Ui = unfinished<Ui>('ja', 'ui', {
     skip: '選ぶところへ進む', wait: '新聞を刷っています。', centuries: '世紀', previous: '前へ', next: '次へ', sound: '音',
     noscript: 'この新聞はページ自身が書くので、JavaScriptが必要です。',
   },
-  languages: { heading: 'ほかの言語', unfinished: 'この言語はまだ作りかけです。足りないところには印が付いています。ここでしたことは保存されません。' },
+  languages: { heading: '言語', unfinished: 'この言語はまだ作りかけです。足りないところには印が付いています。ここでしたことは保存されません。' },
   turn: {
     lastPage: '最後の面', century: (n: number, of: number) => `第${n}世紀（全${of}世紀）`,
     toYear: (year: number) => `：${year}年`, choose: '選ぶ', whatToLeave: '：何を置いていくか', toCorrections: '：訂正',

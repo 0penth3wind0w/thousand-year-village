@@ -18,6 +18,7 @@
     "finale": "node src/cli/finale.ts",
     "interview": "node src/cli/interview.ts",
     "visit": "node src/cli/visit.ts",
+    "switch": "node src/cli/switch.ts",
     "lacks": "node src/cli/lacks.ts",
     "variety": "node src/cli/variety.ts",
     "objects": "node src/cli/objects.ts",

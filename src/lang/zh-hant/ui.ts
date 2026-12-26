@@ -23,7 +23,7 @@ export const ui: Ui = {
     skip: '跳到選擇的地方', wait: '報紙正在印。', centuries: '世紀', previous: '上一頁', next: '下一頁', sound: '聲音',
     noscript: '這份報紙是網頁自己寫出來的，所以需要 JavaScript。',
   },
-  languages: { heading: '其他語言', unfinished: '這個語言還沒有做完，缺的地方都有標記。你在這裡做的事不會儲存。' },
+  languages: { heading: '語言', unfinished: '這個語言還沒有做完，缺的地方都有標記。你在這裡做的事不會儲存。' },
   turn: {
     lastPage: '最後一頁', century: (n: number, of: number) => `第${n}個世紀，共${of}個`,
     toYear: (year: number) => `：${year}年`, choose: '選擇', whatToLeave: '：要留下什麼', toCorrections: '：更正',

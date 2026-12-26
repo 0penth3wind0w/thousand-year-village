@@ -5,7 +5,7 @@ import { LANGUAGES, languageOf, wayTo } from '../src/lang/all.ts';
 import { EVERY } from '../src/lang/every.ts';
 import { gapsIn, lacks } from '../src/lang/lacks.ts';
 import { GAP, unfinished } from '../src/lang/missing.ts';
-import { offer } from '../src/news/offer.ts';
+import { offer, readChoices } from '../src/news/offer.ts';
 import { playGame, playWorld, type Choose } from '../src/news/play.ts';
 import { Game } from '../src/save/game.ts';
 import { checksum, pack, Shelf, unpack, type Store } from '../src/save/shelf.ts';
@@ -107,6 +107,18 @@ describe('a saved village', () => {
     // The names are kept as the engine has them, so that any page can write them its own way.
     expect(fr.saved().village).toBe(en.saved().village);
     expect(() => new Game(fr.saved(), () => ++time, EVERY.en)).toThrow(/another language/);
+  });
+  it('is found by the page of its language when the reader comes back from another one, further on or not', () => {
+    const box = new Box(), page = new Shelf(box, 'en'), engine = begin(73006, EVERY.en).book.engine, all = readChoices('duck.4,-,ball.8', 9);
+    for (const [id, n] of [['none', 0], ['two', 2]] as const) page.write({ ...begin(73006, EVERY.en).saved(), id, choices: all.slice(0, n) }, 1, ++time);
+    page.write({ ...begin(73006, EVERY.en).saved(), id: 'other', choices: readChoices('duck.4,-,clock.1', 9) }, 1, ++time);
+    new Shelf(box, 'fr').write({ ...begin(73006, EVERY.fr).saved(), id: 'fr', choices: all }, 1, ++time);
+    // Another life of the island is never taken for it, and neither is one in another language.
+    expect(page.find(73006, engine, 'duck.4,-,ball.8')).toBeNull();
+    expect(page.behind(73006, engine, all)!.id).toBe('two');
+    expect(page.behind(73006, engine, all.slice(0, 1))!.id).toBe('none');
+    expect(page.behind(73006, '0.0.1', all)).toBeNull();
+    expect(page.behind(73007, engine, all)).toBeNull();
   });
   it('is the one that was opened last, when another page looks for it', () => {
     // Two lives of one island that began alike, and a village in English that this must not disturb.

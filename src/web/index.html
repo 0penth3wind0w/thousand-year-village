@@ -14,6 +14,7 @@
 </head>
 <body>
 <button id="skip" class="skip" type="button" hidden>%skip%</button>
+<nav id="languages" class="languages" aria-label="%languages%" hidden></nav>
 <div id="notes" aria-live="polite"></div>
 <main id="paper" class="sheet" aria-busy="true"><p class="wait">%wait%</p></main>
 <nav class="turn" aria-label="%centuries%">
@@ -26,7 +27,6 @@
 </nav>
 <p id="said" class="unseen" role="status"></p>
 <section id="shelf" class="shelf" aria-labelledby="shelf-title"></section>
-<nav id="languages" class="languages" aria-label="%languages%" hidden></nav>
 <noscript><p class="wait">%noscript%</p></noscript>
 <script type="module" src="./main.ts"></script>
 </body>
