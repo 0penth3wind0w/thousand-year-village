@@ -4,8 +4,9 @@ import { about } from './about.ts';
 import { finale } from './finale/index.ts';
 import { names } from './names.ts';
 import { news } from './news/index.ts';
+import { pieces } from './pieces.ts';
 import { report } from './report/index.ts';
 import { talk } from './talk/index.ts';
 import { ui } from './ui.ts';
 
-export const language: Language = { about, names, report, news, finale, talk, ui };
+export const language: Language = { about, names, report, news, finale, talk, ui, pieces };

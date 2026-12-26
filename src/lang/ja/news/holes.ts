@@ -118,7 +118,8 @@ export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
   custom,
   // It stands in the paper's own name, where nobody is named in full.
   faith: (v, c) => faith(v.w, c).replace(MARK, (_, id: string) => names.given(v.w.people[Number(id)]!.name)),
-  join: (sentences) => sentences.join(''),
+  // A quote that stands alone is closed before the next sentence, or the two would run into each other.
+  join: (sentences) => sentences.map((x, i) => (i < sentences.length - 1 && x.endsWith('」') ? `${x}。` : x)).join(''),
   title: (text) => text,
   keepsTitle: (title, faithName) => !/の(あかし|しるべ)$/.test(title) || (faithName !== undefined && title.includes(faithName)),
   mentions: (text, x) => text.includes(x),

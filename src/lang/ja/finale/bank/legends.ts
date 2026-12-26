@@ -130,7 +130,7 @@ export const RULES: Readonly<Record<string, string>> = {
   unname: '{x}の名を口にしてはならないことになっていた',
   'shun-act': '{act:て}はならないことになっていた',
   'empty-seat': '年に一晩、どの食卓でも席が一つ空けられた',
-  'must-act': '誰もが{act:なければ}ならなかった',
+  'must-act': '村の者は皆、{act:なければ}ならなかった',
   'thing-feast': '毎年「{name}」という祭りが開かれた',
 };
 /** What a retelling did to a deed. */

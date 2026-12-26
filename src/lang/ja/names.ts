@@ -52,3 +52,6 @@ export const names: Names = {
   item: (name) => ITEM[name] ?? gap('ja', `item.${name}`), food: (name) => FOOD[name] ?? gap('ja', `food.${name}`),
   reading: (kind, reading) => READINGS[kind]?.[reading]?.name ?? gap('ja', `reading.${kind}.${reading}`),
 };
+/** What is broken nowhere in a headline: see `pieces.ts`. */
+export const OWN: readonly string[] = [
+  ...Object.keys(FIRST).flatMap((a) => Object.keys(LAST).map((b) => place(`${a} ${b}`))), ...Object.values(SICK_FIRST).flatMap((a) => Object.values(SICK_LAST).map((b) => a + b)), ...Object.values(ITEM), ...Object.values(FOOD), ...BYNAMES, ...Object.values(NAMED)];

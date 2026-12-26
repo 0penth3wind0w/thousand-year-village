@@ -23,7 +23,7 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'sea-debt': return `海が貸しを取り立てに来て、${they}を持っていった`;
     case 'bell': return c.act === 'plague' ? `鐘のないところで鐘が鳴り、${they}が${sick}で死んだ` : `嵐の前に水の底で鐘が鳴り、${they}がそれについていった`;
     case 'seals': return n <= 1 ? `${a}が${at}でアザラシの皮をかぶり、泳いでいった` : `${a}と${others}が${at}でアザラシの皮をかぶり、泳いでいった`;
-    case 'sea-wedding': return n <= 1 ? `${a}が海に嫁ぐため、${at}から水に入った` : `${a}が海に嫁ぐため${at}から水に入り、${others}が客としてついていった`;
+    case 'sea-wedding': return n <= 1 ? `${a}が海と一緒になるため、${at}から水に入った` : `${a}が海と一緒になるため${at}から水に入り、${others}が客としてついていった`;
     case 'pale-guest': return `青白い客が戸という戸を叩き、${they}が${sick}を中に入れた`;
     case 'whispering-well': return `泉の中で何かが名前をささやき、呼ばれた${they}が${sick}で死んだ`;
     case 'counted': return `ある夜、外の声が家の数を数え、数えられた家で${they}が${sick}で死んだ`;

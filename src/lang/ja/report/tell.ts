@@ -185,8 +185,8 @@ export function rule(w: WorldState, m: Moral, of: Called | null = null): string 
     case 'unname': return `${f()}の名を口にしてはならない`;
     case 'shun-act': return `誰も${act(m.act, of, 'て')!}はならない`;
     case 'empty-seat': return 'どの食卓でも、席を一つ空けておかなければならない';
-    case 'must-act': return `誰もが${act(m.act, of, 'なければ')!}ならない`;
-    case 'thing-feast': return `年に一度、村は${act(m.act, of)!}`;
+    case 'must-act': return `村の者は皆、${act(m.act, of, 'なければ')!}ならない`;
+    case 'thing-feast': return `年に一度、村をあげて${act(m.act, of)!}`;
   }
 }
 /** The name of a feast, by the name the engine has for it. */
