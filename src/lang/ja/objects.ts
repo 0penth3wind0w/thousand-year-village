@@ -88,7 +88,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
     families: { name: 'ぺらぺら村', gloss: '何年も互いに口をきいていない四つの家族', duty: '四つの家族を一晩離しておく', feast: { name: '混ぜこぜの日', act: '我慢のならない相手の隣に座る' } },
     debts: { name: '貸し借り帳', gloss: '誰にも読めない字で書かれた、貸し借りの控え', duty: '借りるときは{それ}を一枚見せる' },
     halves: { name: '継ぎちがい', gloss: '半分に切られ、違う半分と継ぎ合わされた人々', ban: '伏せてあるものをめくる' },
-    roofs: { name: '雨の日の村', gloss: '雨が降ったら家の中に建てる村', feast: { name: '長い息止め', act: '{それ}で塔を組み、そのあいだ息をしない' } },
+    roofs: { name: '雨の日の村', gloss: '雨が降ったら家の中に建てる村', feast: { name: '長い息止め', act: '{それ}で塔を組み、そのあいだ息を止める' } },
   },
   ball: {
     moon: { name: '落とし月', gloss: '持っていた指の跡が残っている、落ちてきた月', duty: '月のない夜は{それ}に覆いをかける', feast: { name: '持ち上げの夜', act: '{それ}を去年より手のひら一つ高く持ち上げる' } },
