@@ -10,8 +10,11 @@
 [data-voice='feuding'] { --name: var(--gothic); --head: var(--gothic); }
 [data-voice='feuding'] .deck { font-family: var(--mincho); }
 [data-voice='fearful'] h1 { font-family: var(--gothic); }
-/* Between phrases where the browser knows them, and not in the middle of a word. */
-h1, h2, h3, legend { word-break: auto-phrase; }
-/* Beside a picture there is no room for that. */
-.entry h2, .entry h3 { word-break: normal; }
+/* Japanese may break between any two characters. The buttons of the bar would stand upright on a phone. */
+.turn button { white-space: nowrap; }
+@media (max-width: 22rem) { .turn button { padding-inline: 0.45rem; } }
+/* A headline is broken between phrases, and names stay whole: `pieces.ts` says where. A piece that is wider than the page is broken anywhere. */
+h1, .story h2, .deck, .entry > h3 { word-break: keep-all; overflow-wrap: anywhere; }
+/* One letter alone on a second line looks lost in a short line. A browser that knows phrases (Chromium) also breaks between them, others as before. */
+.motto, .folio span, .formerly, #notes p, .intro, .leave label { text-wrap: balance; word-break: auto-phrase; }
 .text p, .text p + p { text-indent: 1em; }
