@@ -1,5 +1,8 @@
 # French (fr)
 
+**Finished.** Every line exists, as many as in English, the page offers French, and it saves. What follows is for whoever changes or adds a line.
+What a native reader should look at first is at the end.
+
 For whoever writes the French game. The steps, the files and the commands are in CLAUDE.md under "Translating a language". Decisions about
 French go here, at the end, and not into DECISIONS.md, because three languages are written at the same time.
 
@@ -122,7 +125,7 @@ for one object and one reading the noun of the line decides (C'est une aile. Ell
 - Do not write "personne ne sait vraiment", "en réalité", "en fait", "à vrai dire", "réellement", "mythe": the paper never hints at the truth and never doubts a story ("on dit que", "paraît que" are fine).
 - Nothing modern in the village: no minute or seconde (le temps d'une soupe), no mètre, no argent or pièces (eggs, fish and barley pay for things), no police, no docteur (qui connaît les herbes), no école, no pour cent.
 - "carte" can be a map. Everything else that names a modern object is in `tests/lang/fr/rules.ts`. Add to it.
-- The built-in fonts have every French letter. Only Rye (the festive masthead) lacks Ÿ, which no line needs.
+- The built-in fonts have every French letter except Ÿ, which no line needs. The narrow space before ; ! ? (U+202F) comes from the reader's own system.
 
 ## Decisions
 - Names keep their letters because French readers read them easily, and because an accent added by rule would look like a mistake.
@@ -130,3 +133,32 @@ for one object and one reading the noun of the line decides (C'est une aile. Ell
 - In the finale nobody knows whether the object at hand is "le" or "la" unless a hole names it. Those lines say "la chose", "tomber dessus", "mettre la main dessus".
 - A pious paper that is named after a faith begins with Le Témoin or La Lampe, or ends in ": une lecture". `keepsTitle` in `news/holes.ts` knows them by that.
 - In the names of papers and faiths people go by the given name alone.
+- A feud is "la brouille". "La vendetta" only in the finale, when there were dead. A boathouse is "le hangar à bateaux", a crow in a place name "le Corbeau", and the bird itself "la corneille".
+- To break a rule is "enfreindre" (one person, a deed) or "passer outre" (the village, in general). No "l'" for a rule that is only named by a hole: it may be "la loi" or "l'interdit".
+- To marry into a family is "entrer par mariage dans la famille". "Se marier dans" is English.
+- A duty is worded so that it can follow "il faut", "chacun doit" and "la règle qui demande de": an infinitive with its own pronoun, and nothing in it that agrees with who does it
+  ("quand il n'y a personne d'autre", not "quand on est seul"). It may consist of two halves, so no line puts "de" or "ne pas" straight before the hole.
+- What happened to a thing somebody owns is not said with a participle that seems to belong to the owner: "le toit d'Iha a fini en fumée", not "est parti en fumée". The same for a crowd and who led it.
+- The last page says "le journal", never "il", unless the sentence before names it.
+- In the request every line about how to talk is a verb ("Tu parles sèchement"), so that it holds for a woman and a man.
+- `page.css` makes the names on the map smaller, because they are longer than in English, and leaves room for the accent when a story begins with a big À.
+- The checks in `tests/lang/fr/deep.ts` ask of whole games what `check-paper.ts` and `check-finale.ts` ask in English, and look for agreement after names. `checkWhole` can say "gives the finder away" for a village
+  or two in a hundred. The line is one that says who first found a thing, and it stands in English too. It comes from which story is chosen, not from the French.
+
+## What a native reader should check first
+Jokes and turns of phrase that were made up here, and that no French reader has read yet:
+1. Passe maintenant à son tour, comme il disait, devant quelqu'un de plus pressé. (an obituary)
+2. Rencontre au cap des Tempêtes : A, B, et un seul retour (a headline about a killing)
+3. Il y a une chaise de trop, un chapeau de trop: does the obituary still say clearly who died?
+4. « Sa famille, personne ne l'a choisie. Il y en a seulement qui osent le dire. »
+5. A fait toutes les voix, et toutes les voix étaient des Krikow. (a contest for the chair)
+6. N'importe qui ne vient pas.
+7. Le village inspire, le village souffle.
+8. Le village a fait à Gadish Krikow ce qu'il défend de faire (a headline about an execution)
+9. La Moitié Manquante, la Cuillère à Oreilles, l'Aiguille au Mal du Pays, l'Écharde Butée: the names of the things, which come back in every century
+10. On met une petite assiette à chacun.
+11. « Avant nous, il n'y avait personne ici. Eh bien, le voilà. »
+12. Neuf est entré dans l'histoire, et vingt en est ressorti. (a number that grew)
+13. Encore une Assiette, Le Juste Milieu, Le Fond de Marmite as names of papers
+14. Dans une prière et entre villageois on se tutoie, l'ancien compris: does that sound right in an old village?
+15. Le Carré, la Vive, le Matinal, la Colérique, le Compteur and the other bynames, which stand often

@@ -38,7 +38,7 @@ export const ui: Ui = {
     otherEdition: 'Cette adresse vient d’une autre édition du jeu. Le village est le même, mais il aura vécu une autre histoire que celle qu’on vous a envoyée.',
     notSaved: 'Ce village n’est pas enregistré.', byLink: 'Ce village est arrivé par un lien, et il n’est pas enregistré.',
     blocked: 'Ce navigateur ne laisse pas le jeu enregistrer quoi que ce soit. Vous pouvez jouer quand même. L’adresse de la page contient toute la partie\u00a0: gardez-la si vous voulez revenir.',
-    offer: (why: string, own: string | null) => `${why}${own ? ` Votre village à vous, ${own}, est là où vous l’avez laissé.` : ''} Celui-ci sera enregistré si vous laissez quelque chose sur l’île, ou si vous le gardez maintenant.`,
+    offer: (why: string, own: string | null) => `${why}${own ? ` Votre village à vous, ${own}, est là où vous l’avez laissé. Celui-ci` : ' Il'} sera enregistré si vous laissez quelque chose sur l’île, ou si vous le gardez maintenant.`,
     keepIt: 'Le garder', backTo: (village: string) => `Revenir ${after('à', village)}`,
     otherLife: (village: string) => `Ceci est une autre vie ${after('de', village)}, et elle n’est pas enregistrée.`,
     earlier: (village: string, printed: boolean) => `${village} a été imprimé par une édition plus ancienne du jeu. ${printed ? 'Tout se lit encore ici, mais son' : 'Aucun de ses journaux n’a été terminé, et son'} histoire ne peut pas continuer. On peut fonder de nouveau la même île dans cette édition-ci, et elle vivra une autre histoire.`,

@@ -9,7 +9,7 @@ export const rules: Rules = {
     whistle: w('sifflets?|arbitres?'), lens: w('loupes?|lentilles?', 'grossissant'), musicbox: /bo[iî]te à musique/i, bear: w('ours|oursons?|peluches?|nounours'),
     // A "carte" can also be a map, so only what is clearly for playing.
     cards: /cartes? à jouer|(?:jeu|paquet) de cartes|as de (pique|cœur|trèfle|carreau)/i, ball: /bowling|\bquilles\b/i, gnome: w('nains?|gnomes?'), teeth: /dentier|dentaire|fausses dents/i, colander: /passoire|tamis|égouttoir/i, key: w('clés?|clefs?'),
-    cone: w('cônes?', 'circulation|chantier|balise'), compass: w('boussoles?|compas'), cube: w('cubes?|puzzles?', 'casse-tête|rubik'), photo: /photo/i, sign: w('stop|octogones?', 'panneau'), suitcase: /valise|bagage/i,
+    cone: w('cônes?', 'circulation|chantier|balise'), compass: w('boussoles?|compas'), cube: w('cubes?|puzzles?|rubik\\p{L}*', 'casse-tête'), photo: /photo/i, sign: w('stop|octogones?', 'panneau'), suitcase: /valise|bagage/i,
     phone: w('écrans?|piles? électriques?|batteries?', 'téléphon'), tape: /(?<![\p{L}])(?:centi|milli|kilo)?mètres?(?![\p{L}])|ruban à mesurer/iu, cushion: /coussin|péteur|caoutchouc/i, flower: /plastique|artificiel/i, plunger: /ventouse|débouch|toilettes/i,
   },
   slips: new RegExp([

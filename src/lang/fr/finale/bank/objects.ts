@@ -111,7 +111,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
     what: ['Il y a dedans un petit cylindre hérissé de pointes. Les pointes grattent un peigne, et le peigne connaît un seul air. Celui-ci n’en savait pas tout à fait la fin.', 'On ouvre le couvercle et elle joue. On les fait pour les offrir.'],
     near: {
       choir: 'Il n’y avait personne dedans. Il y avait des pointes.',
-      same: 'Elle n’essayait pas de se rappeler quoi que ce soit. Il manquait une pointe, et c’était toujours la même.',
+      same: 'La chose n’essayait pas de se rappeler quoi que ce soit. Il manquait une pointe, et c’était toujours la même.',
       sleep: 'C’est pour cela qu’elle était faite. Quelque part, il y a une chambre d’enfant où elle manque.',
       bird: 'Il n’y avait pas d’oiseau. Il existe des boîtes qui en ont un, et elles coûtent plus cher.',
     },
