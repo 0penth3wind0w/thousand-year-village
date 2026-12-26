@@ -5,6 +5,7 @@ import { OBJECTS } from '../src/engine/objects.ts';
 import { finished } from '../src/finale/index.ts';
 import { openPress } from '../src/news/press.ts';
 import { faults } from '../src/finale/retold.ts';
+import { judge } from '../src/finale/secrets.ts';
 import { checkFinale, finaleFor } from './check-finale.ts';
 import { finaleOf, LINES, MARVELS, nextIssue, Pen, TRUTHS } from './en.ts';
 
@@ -71,6 +72,13 @@ describe('the finale', () => {
     const e = f.sections.flatMap((s) => s.entries).find((x) => x.id === 'thing-0')!;
     expect(e.title.text).toBe('It was a duck.');
     expect(f.ending.paragraphs.flat().some((l) => l.kind === 'true')).toBe(true);
+  });
+  it('does not count a slander of the elder as a true story', () => {
+    const { press, f } = finaleFor(912304), p = new Pen(press.world, press.archive, press.issues);
+    const lies = press.archive.printed.filter((x) => x.version === null && press.world.events[x.roots[0]!]!.type === 'plot');
+    expect(lies.length).toBe(1);
+    expect(judge(p, lies[0]!)).toBe('wrong');
+    checkFinale(press, f);
   });
   it('finds no fault with a first account of anything', () => {
     const { press } = finaleFor(48002), p = new Pen(press.world, press.archive, press.issues);

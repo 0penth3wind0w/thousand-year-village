@@ -211,6 +211,8 @@ language, at the same time.
 - **The last moment goes from the first finder to a child alive in year 1000**, along true births. It ends on "Nobody saw
   you do it.", which is what the page promised at the first choice. A village that died out ends with its last person, and
   a player who left nothing with what was not found.
+- **A slander of the elder counts as wrong in the finale's sum**, although the paper only says that people are asking. It is always made up,
+  and further down the finale says so. It changed two numbers in English finales printed from then on. Saved ones stay as they are.
 - **The finale can be read again and is saved** with the issues. It was printed once, like them.
 - **For a village that died out it opens after the last issue there was.** Ten blank pages first would be cruel.
 
@@ -381,6 +383,8 @@ language, at the same time.
   villages read in a row share few lines. Everything in a slot is still used before a repeat.
 - **Only witnesses speak as witnesses.** Someone quoted about a killing or a disaster was at least
   six at the time and on the island. Anyone else gets lines about having been told.
+- **The small print may say in whose house an heirloom is, even when it was stolen and nobody was caught.** It never says who took it or that
+  anybody did. An heirloom on a shelf can be seen by any visitor, and a village would talk about it in just this way.
 - **The paper may use facts anyone could look up**: ages, kin, orphans, head counts (`facts.ts`).
   If the village has the number of dead wrong, those facts are left out, since they would show it.
 - **Bynames only in crowded families, and for one person in three.** They depend on the year of

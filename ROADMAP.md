@@ -283,8 +283,6 @@ Saving:
 - Two tabs that are opened at the same moment in a browser without any village can still found two.
 
 Languages:
-- The finale counts a printed story about a slander of the elder ("Is the elder fit to sit?") among those that were right (`judge` in `src/finale/secrets.ts`). Counting it as wrong would change two numbers in new English finales, so it is for the owner to say.
-- The small print can name the house where an heirloom is that was stolen and never found out (`lost.item` in `src/news/items.ts`). It names no thief, but it points at the house. A cure changes a line in some new English issues, so it is for the owner to say.
 - Japanese is unfinished. Outside the sample most of what it prints is gaps, and the parts of the page about saving, connecting a model and errors are gaps too.
 - A name for an object that has an apostrophe in it is not found in English print by the finale, because the paper prints curly ones. It was so before there were languages, and changing it
   would change English finales.
