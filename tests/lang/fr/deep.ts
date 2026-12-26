@@ -8,6 +8,8 @@ import { seedChoice } from '../../../src/news/offer.ts';
 import { leave } from '../../../src/news/play.ts';
 import { ISSUES, nextIssue, openPress, type Press } from '../../../src/news/press.ts';
 import type { Issue, Source } from '../../../src/news/types.ts';
+import { cardOf, mayBeAsked } from '../../../src/talk/card.ts';
+import { messagesFor } from '../../../src/talk/prompt.ts';
 import { checkIssue, checkWords } from '../sample.ts';
 import { rules } from './rules.ts';
 
@@ -37,10 +39,24 @@ export function checkPaper(seed: number, objects = true): { press: Press; issues
     if (!issue) break;
     out.push(issue);
     one(w, issue, seed);
+    visits(w, issue, seed);
     if (objects && issue.number < ISSUES) leave(w, issue.number, seedChoice(w, issue.number));
   }
   expect(out).toHaveLength(w.over === null ? ISSUES : Math.floor(w.over / 100));
   return { press, issues: out };
+}
+/** Everybody who can be visited: the profile, what could be asked, and what a language model would be told. */
+function visits(w: WorldState, issue: Issue, seed: number): void {
+  for (const id of w.alive) {
+    if (!mayBeAsked(w, id, issue.year)) continue;
+    const card = cardOf(w, id, issue.year, { ...issue.paper }, L), p = L.talk.profile(card), ask = L.talk.openers(card);
+    for (const line of [p.line, ...p.paragraphs, ...(p.stories ? [p.stories.heading, ...p.stories.lines] : []), ...ask, ...messagesFor(card, [], ask[0]!, L).flatMap((m) => m.content.split('\n').map((x) => x.replace(/^- /, '')))]) {
+      const at = `${seed} ${issue.year} visit to ${p.name}: ${line}`;
+      checkWords(line, rules, at);
+      expect(line, at).not.toMatch(FILLED);
+      agrees(w, line, at);
+    }
+  }
 }
 function one(w: WorldState, issue: Issue, seed: number): void {
   checkIssue(L, issue, w, rules);

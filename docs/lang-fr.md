@@ -141,7 +141,7 @@ for one object and one reading the noun of the line decides (C'est une aile. Ell
 - What happened to a thing somebody owns is not said with a participle that seems to belong to the owner: "le toit d'Iha a fini en fumée", not "est parti en fumée". The same for a crowd and who led it.
 - The last page says "le journal", never "il", unless the sentence before names it.
 - In the request every line about how to talk is a verb ("Tu parles sèchement"), so that it holds for a woman and a man.
-- `page.css` makes the names on the map smaller, because they are longer than in English, and leaves room for the accent when a story begins with a big À.
+- `page.css` makes the names on the map smaller and a little narrower, because they are longer than in English and touched each other on every second island, and leaves room for the accent when a story begins with a big À.
 - The checks in `tests/lang/fr/deep.ts` ask of whole games what `check-paper.ts` and `check-finale.ts` ask in English, and look for agreement after names. `checkWhole` can say "gives the finder away" for a village
   or two in a hundred. The line is one that says who first found a thing, and it stands in English too. It comes from which story is chosen, not from the French.
 
