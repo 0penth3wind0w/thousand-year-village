@@ -1,7 +1,6 @@
 import type { News } from '../../language.ts';
-import { unfinished } from '../../missing.ts';
 import { BANK } from './bank/index.ts';
 import { HINTS, SPOTS } from './bank/objects/hints.ts';
 import { grammar } from './holes.ts';
 
-export const news: News = { ...grammar, bank: BANK, hints: unfinished<News['hints']>('ja', 'hint', HINTS), spots: unfinished<News['spots']>('ja', 'spot', SPOTS) };
+export const news: News = { ...grammar, bank: BANK, hints: HINTS, spots: SPOTS };

@@ -14,9 +14,21 @@ const ROWS: Record<string, readonly [string, string, string, string, string, str
 };
 /** At the end of a name, d and t can sound as they are written, as long as a place that ends in do or to is written long. */
 const ENDS: Record<string, string> = { d: 'ド', t: 'ト', do: 'ドォ', to: 'トォ' };
-/** Kana that happen to say something no paper should call a person. The vowel is written twice, as no other name has it. */
+/** Half of all families end in one of these two, which came out as グレケルル and コウキュン letter by letter. No other name has the kana that take their place. */
+const TAILS: Record<string, string> = { ell: 'ール', un: 'ン' };
+const U: Record<string, string> = { b: 'ブ', c: 'クゥ', ch: 'チュ', d: 'ドゥ', f: 'フ', g: 'グ', j: 'ジュ', k: 'ク', l: 'リュ', m: 'ム', n: 'ヌ', p: 'プ', r: 'ル', s: 'ス', sh: 'シュ', t: 'トゥ', th: 'ツ', v: 'ヴ', w: 'ウ', z: 'ズ' };
+/** Kana that happen to say something no paper should call a person: an insult, a pronoun, a mother, a snack. The first vowel is written twice, as no other name has it. */
 const UNKIND = /^(シネ|バカ|ゲリ|ハゲ|ボケ|ゴミ|エタ|シナ|カス|アホ|チビ|デブ|ブタ|ガキ|ボロ|ヘタ|タマ|キモ|マラ)(?=$|イ|ア)/;
-const TWICE: Record<string, string> = { シ: 'シイ', バ: 'バア', ゲ: 'ゲエ', ハ: 'ハア', ボ: 'ボオ', ゴ: 'ゴオ', エ: 'エエ', カ: 'カア', ア: 'アア', チ: 'チイ', デ: 'デエ', ブ: 'ブウ', ガ: 'ガア', ヘ: 'ヘエ', タ: 'タア', キ: 'キイ', マ: 'マア' };
+const WORDS = new Set(('オナラ オシリ シリ シラミ ゲロ ヘソ コロス ジサツ ジゴク ドク テロ チョン メス ダメ ヤダ マジ ゴリラ バナナ レタス ゴマ カレー サラダ サラミ コーラ ピザ ケーキ パン カメラ ピアノ トヨタ ソニー コピー カルト '
+  + 'アニ アネ オヤ ハハ ババ ジジ ママ パパ カレ オレ ボク キミ アレ ソレ コレ ダレ ナニ ナゼ ドコ ココ ダカラ サテ マタ デモ ドモ モノ ミナ ミカタ テキ アタマ ハナ ハラ ハカ ノド リョコウ ' // What the player leaves is called this in our time, and no name may give it away.
+  + 'ゴム ザル アヒル クマ カード テープ ベル レンズ ノーム トランク メジャー トイレ キューブ').split(' '));
+const AGAIN: readonly [RegExp, string][] = [[/(?:ァ|ャ|^[アカガサザタダナハバパマヤラワ])$/, 'ア'], [/(?:ィ|^[イキギシジチニヒビピミリ])$/, 'イ'], [/(?:ゥ|ュ|^[ウクグスズツヌフブプムルヴ])$/, 'ウ'], [/(?:ェ|^[エケゲセゼテデネヘベペメレ])$/, 'エ'], [/(?:ォ|ョ|^[オコゴソゾトドノホボポモヨロ])$/, 'オ']];
+function twice(out: string): string {
+  // オオナラ would only make it a big one.
+  if (out.length > 2 && out.startsWith('オ')) return out.charAt(0) + twice(out.slice(1));
+  const head = /^.[ァィゥェォャュョ]?/.exec(out)![0];
+  return head + (AGAIN.find(([x]) => x.test(head))?.[1] ?? '') + out.slice(head.length);
+}
 
 export function kana(name: string): string {
   let out = '';
@@ -25,10 +37,14 @@ export function kana(name: string): string {
     const c = /^(?:ch|sh|th|[bcdfghjklmnprstvwyz])/.exec(s.slice(i))?.[0] ?? '', at = VOWELS.indexOf(s.charAt(i + c.length)), v = s.charAt(i + c.length) !== '' && at >= 0, row = ROWS[c];
     // Not made by the engine.
     if (!row || (c === '' && !v)) return name;
+    const tail = s.slice(i + c.length);
+    if (tail === 'ell' && c !== '') { out += row[3] + TAILS['ell']!; break; }
+    if (tail === 'un' && U[c]) { out += U[c]! + TAILS['un']!; break; }
     const unit = s.slice(i, i + c.length + (v ? 1 : 0));
     i += unit.length;
     out += (i === s.length && ENDS[unit]) || row[v ? at : 5]!;
   }
   // Two long marks in a row, from a name in -rr. No other name has an ア behind one.
-  return out.replace('ーー', 'ーア').replace(UNKIND, (x) => TWICE[x.charAt(0)]! + x.slice(1));
+  out = out.replace('ーー', 'ーア');
+  return UNKIND.test(out) || WORDS.has(out) ? twice(out) : out;
 }

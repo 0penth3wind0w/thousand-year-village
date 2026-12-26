@@ -9,6 +9,12 @@ const bullets = (xs: readonly string[]): string => xs.map((x) => `- ${x}`).join(
 const state = (k: Kin): string => (k.now === 'dead' ? '（故人）' : k.now === 'gone' ? '（島を出たまま帰らない）' : k.small ? '（まだ子ども）' : '');
 /** How `rule` in `../report/tell.ts` has to put it when a name may not be spoken. */
 const UNSPOKEN = /名を口にしてはならない/;
+/** People of years or standing, and those who bow to nobody, do not say です to a visitor. The quotes in the paper keep to the same rule. */
+const plainly = (c: Card): boolean => c.age >= 60 || c.office === 'elder' || (!c.traits.includes('humble') && c.traits.some((t) => t === 'proud' || t === 'stern' || t === 'wrathful'));
+const MANNER = {
+  plain: '客には、飾らないふだんの言葉で話す。文の終わりは「だ」「だね」「よ」などで、「です・ます」は使わない。乱暴にはならない。',
+  polite: '客には「です・ます」で話す。かしこまりすぎない。',
+};
 function still({ named: { living, gone, self } }: Card): string {
   const but = self ? 'あなたを除いて、' : '';
   if (living.length > 0) return `決まりや出来事に名前の出てくる人のうち、${list(living)}は今もここで暮らしている。${gone ? `ほかの人は${but}亡くなったか、島を出た。` : ''}`;
@@ -27,7 +33,7 @@ export function character(c: Card): string {
       ...(c.stranger === 'returner' ? ['あなたは、島を出た人の子として海の向こうで生まれ、大人になってからここへ来た。それより前にいた場所のことは話さない。'] : []),
     ])}`,
     `【話し方】\n${bullets([
-      'やさしい言葉で話す。おかしみは乾いたもの。演説はしない。', '客には、ていねいすぎない「です・ます」で話す。「わたし」と言うか、自分を指す言葉を省く。方言や「じゃ」「のう」のような老人言葉は使わない。',
+      'やさしい言葉で話す。おかしみは乾いたもの。演説はしない。', MANNER[plainly(c) ? 'plain' : 'polite'], '自分のことは「わたし」と言うか、省く。客を「あなた」と呼ばずに済む言い方をする。方言や「じゃ」「のう」のような老人言葉は使わない。',
       ...c.traits.map((t) => (t === 'boastful' && c.traits.includes('humble') ? '自分の役どころを少し大きめに話し、すぐに半分ほど引っ込める。' : traitOf(t).speech)),
     ])}`,
     `【身内】\n${bullets([...(c.kin.length === 0 ? ['島に身内はいない。'] : c.kin.map((k) => `${TIE[k.tie]}：${k.name}${state(k)}`)), ...(c.kin.some((k) => k.tie === 'wife' || k.tie === 'husband') ? [] : ['今は独り身である。'])])}`,
