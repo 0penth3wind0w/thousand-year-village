@@ -49,8 +49,10 @@ language, at the same time.
 - **A page that sends the reader on to another language stops there**, so that it cannot found a village while the browser is leaving. A `lang` nobody knows is said to be unreadable, like any other broken address.
 - **Links carry `&lang=` only when the language is not English**, so every English link stays as it was. A link with `lang` leads to that page from any other.
 - **An unfinished language saves nothing**, says so on the page, tells search engines to stay away, and nothing links to it. What it prints would be full of gaps, and a printed issue can never be repaired.
-- **The five fonts are only in the English and the French page.** They have every French letter. Chinese and Japanese fonts are many megabytes, so those pages name the fonts of the reader's device, serif
+- **The five fonts are only in the English and the French page.** They have every French letter. Chinese and Japanese fonts are many megabytes. Those pages name the fonts of the reader's device, serif
   for the paper, and have no italics and no first letter over three lines.
+- **The Chinese page has Noto Serif TC built in, cut to its own characters.** An iPhone has no 明體 and showed the whole paper in 黑體. The build takes the characters from the finished page
+  (`cut-fonts.ts`) and stops if one is lacking. It costs 1.3 MB. A character the page does not hold, as in an answer in an interview, comes from the reader's device. The Japanese page names Hiragino Mincho, which an iPhone has.
 
 **Forbidden words**
 - **A list of forbidden words is tried against every place, sickness, heirloom, food and craft of its language.** Those are printed whatever a translator writes. It found bowling pins in a French keel, and the shoe in
@@ -390,7 +392,7 @@ language, at the same time.
 **The page**
 - **The build is one HTML file** with fonts and code inside. It opens with a double click and can
   go on any static host.
-- **Vite and five open-licensed fonts are development dependencies.** Nothing is loaded at runtime.
+- **Vite, six open-licensed fonts and the tools that cut one of them are development dependencies.** Nothing is loaded at runtime.
 - **The masthead face and page shape change with the voice.** There were no pictures before Stage 5b, and only
   one ink: a hungry paper is narrower, a mourning one has black borders.
 - **Left and right arrow keys also turn the page.** It cost four lines.

@@ -1,4 +1,4 @@
-/* What Chinese and Japanese pages have in common. No face is built in: the reader's device has its own, and one would weigh as much as the game. */
+/* What Chinese and Japanese pages have in common. A whole face would weigh more than the game: `page.css` of the language says what its page uses instead. */
 body { line-height: 1.75; font-variant-numeric: normal; line-break: strict; }
 /* These scripts have no slanted letters. A browser would push upright ones over. */
 :root * { font-style: normal !important; }

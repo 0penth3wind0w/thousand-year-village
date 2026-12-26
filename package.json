@@ -30,11 +30,15 @@
   },
   "devDependencies": {
     "@fontsource/league-gothic": "^5.3.1",
+    "@fontsource/noto-serif-tc": "^6.0.0",
     "@fontsource/old-standard-tt": "^5.3.1",
     "@fontsource/rye": "^5.3.1",
     "@fontsource/unifrakturcook": "^5.3.1",
     "@fontsource/vollkorn": "^5.3.1",
     "@types/node": "^22.20.8",
+    "fontverter": "^2.1.0",
+    "harfbuzzjs": "^1.6.4",
+    "subset-font": "^2.10.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"

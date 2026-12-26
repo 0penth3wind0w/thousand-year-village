@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { cutFont, FONTS } from './cut-fonts.ts';
+import type { Code } from './src/lang/about.ts';
 import { languageOf } from './src/lang/all.ts';
 import { EVERY } from './src/lang/every.ts';
 import type { Language } from './src/lang/language.ts';
@@ -16,15 +18,19 @@ const rules = (script: string): string => `<meta http-equiv="Content-Security-Po
   "style-src 'unsafe-inline'", 'font-src data:', 'img-src data:', 'connect-src https: http://localhost:* http://127.0.0.1:*', "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", "trusted-types 'none'",
 ].join('; ')}">`;
 
-const FONTS = new URL('./node_modules/@fontsource/', import.meta.url);
+/**
+ * Faces too large to build in whole: folder at Fontsource, name in the style sheet, script. They are cut to the characters of the page.
+ * Only `npm run build` does it. The page of `npm run dev` shows the fonts of this computer.
+ */
+const CUT: Partial<Record<Code, readonly [string, string, string]>> = { 'zh-hant': ['noto-serif-tc', 'Noto Serif TC', 'chinese-traditional'] };
 
 /**
  * Folds the script and styles into the page, so that the build is one file that opens without a server.
  * Beside a page with fonts goes `fonts.txt`, because the licence of the fonts has to travel with them.
  */
-const oneFile: Plugin = {
+const oneFile = (code: Code): Plugin => ({
   name: 'one-file', enforce: 'post',
-  generateBundle(_, bundle) {
+  async generateBundle(_, bundle) {
     const page = bundle['index.html'];
     if (page?.type !== 'asset') throw new Error('The build made no page');
     let html = String(page.source);
@@ -32,18 +38,23 @@ const oneFile: Plugin = {
       if (file === page) continue;
       // Functions as replacements: the code holds `$` signs that must stay as they are.
       if (file.type === 'chunk') {
-        const code = file.code.replaceAll('</script', '<\\/script');
+        const script = file.code.replaceAll('</script', '<\\/script');
         html = html.replace(new RegExp(`<script[^>]*src="[^"]*${file.fileName}"[^>]*></script>`), '')
-          .replace('</body>', () => `<script type="module">${code}</script>\n</body>`)
-          .replace('<meta charset="utf-8">', (first) => `${first}\n${rules(code)}`);
+          .replace('</body>', () => `<script type="module">${script}</script>\n</body>`)
+          .replace('<meta charset="utf-8">', (first) => `${first}\n${rules(script)}`);
       } else if (name.endsWith('.css')) html = html.replace(new RegExp(`<link[^>]*href="[^"]*${file.fileName}"[^>]*>`), () => `<style>${String(file.source)}</style>`);
       else throw new Error(`Do not know how to fold in ${name}`);
       delete bundle[name];
     }
+    const face = CUT[code], large = Object.values(CUT).map(([name]) => name);
+    if (face) {
+      const [name, family, script] = face, css = await cutFont(name, family, script, html);
+      html = html.replace('<style>', () => `<style>${css}`);
+    }
     page.source = html;
-    if (html.includes('data:font/')) this.emitFile({ type: 'asset', fileName: 'fonts.txt', source: readdirSync(FONTS).map((f) => `${f}\n\n${readFileSync(new URL(`${f}/LICENSE`, FONTS), 'utf8').trim()}\n`).join(`\n${'='.repeat(80)}\n\n`) });
+    if (html.includes('data:font/')) this.emitFile({ type: 'asset', fileName: 'fonts.txt', source: (face ? [face[0]] : readdirSync(FONTS).filter((f) => !large.includes(f))).map((f) => `${f}\n\n${readFileSync(new URL(`${f}/LICENSE`, FONTS), 'utf8').trim()}\n`).join(`\n${'='.repeat(80)}\n\n`) });
   },
-};
+});
 
 /** Puts the words of the language into what stands in the page before the script has run. */
 const words = ({ about, ui }: Language): Plugin => ({
@@ -69,6 +80,6 @@ export default defineConfig(({ mode }) => {
     resolve: { alias: { 'page-language': fileURLToPath(new URL(`./src/lang/${about.code}/index.ts`, import.meta.url)), 'page-style': fileURLToPath(new URL(`./src/lang/${about.code}/page.css`, import.meta.url)) } },
     // English is built first, and clears away what was there.
     build: { outDir: `../../dist/${about.path}`, emptyOutDir: home, assetsInlineLimit: 1_000_000, cssCodeSplit: false, modulePreload: false, target: 'es2023' },
-    plugins: [words(EVERY[about.code]), oneFile],
+    plugins: [words(EVERY[about.code]), oneFile(about.code)],
   };
 });
