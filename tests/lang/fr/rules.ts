@@ -14,7 +14,7 @@ export const rules: Rules = {
   },
   slips: new RegExp([
     // Articles that should have melted, and words that should have lost their last letter. Before an h nothing is ever elided. "De les dire" is right.
-    '(?<!\\p{L})(?:de|à) les? (?=\\p{Ll})(?!\\p{L}+(?:er|ir|re)(?!\\p{L}))', '(?<!\\p{L})(?:de|le|la|ne|se|je|me|te|que|lorsque|puisque|jusque) (?!onz|oui|un par)[aeiouyéèêâîôûAEIOUÉÈ]',
+    '(?<![\\p{L}-])(?:de|à) les? (?=\\p{Ll})(?!\\p{L}+(?:er|ir|re)(?!\\p{L}))', '(?<![\\p{L}-])(?:de|le|la|ne|se|je|me|te|que|lorsque|puisque|jusque) (?!onz|oui|un par)[aeiouyéèêâîôûAEIOUÉÈ]',
     // The same word twice, except for "nous nous" and "vous vous".
     '(?<![\\p{L}])(?!nous |vous )(\\p{L}{2,}) \\1(?!\\p{L})',
     '[\'"]', ' {2}', '\\.\\.(?!\\.)', ' [,.]', '(?<=[\\p{L}\\d])[;!?\u00bb]', ' [;:!?\u00bb]', '\u00ab(?![\u00a0\u202f])',

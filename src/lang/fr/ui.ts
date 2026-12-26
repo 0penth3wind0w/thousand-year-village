@@ -141,7 +141,7 @@ export const ui: Ui = {
       busy: () => (w.local ? `Le serveur de votre ordinateur n’a pas pu répondre.${said || ' Il est peut-être encore en train de charger le modèle.'} Vous pouvez redemander, ou essayer un modèle plus petit.` : `${host} a ses propres ennuis. Réessayez plus tard.${said}`),
       refused: () => `${host} n’a pas voulu répondre à cela.${said || ' C’est peut-être la question, ou bien la clé n’a pas droit à ce modèle.'}`,
       stream: () => `${host} ne sait pas envoyer une réponse morceau par morceau. C’est noté. Redemandez, et la réponse viendra d’un seul coup.`,
-      empty: () => `La réponse de ${host} était vide. Certains modèles usent toute la longueur permise à réfléchir pour eux-mêmes. Un autre fera peut-être mieux.`,
+      empty: () => `La réponse ${after('de', host)} était vide. Certains modèles usent toute la longueur permise à réfléchir pour eux-mêmes. Un autre fera peut-être mieux.`,
       garbled: () => `${host} a répondu quelque chose d’illisible. Ce n’est peut-être pas une adresse qui sert à converser.`,
       other: () => `${host} n’a pas pris la question.${said}`,
     };
