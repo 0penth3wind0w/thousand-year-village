@@ -44,7 +44,7 @@ export const END_LINES = {
   'last.rule': ['Demain, comme tous les jours, chacun là-bas devra {act}. On le fera comme il faut, et la conscience tranquille. Vous êtes la seule personne à savoir à quoi cela sert.', 'Demain matin, il faudra {act}, comme toujours.{?always} Demandez pourquoi à n’importe qui, et vous aurez une bonne réponse. L’autre, c’est vous qui l’avez.'],
   'last.rule-gone': ['Là-bas, il faut toujours {act}. {it} n’existe plus depuis l’an {gy}. Personne n’y a vu une raison d’arrêter.', '{it} n’existe plus depuis l’an {gy}, et pourtant il faut toujours {act}. On le fera demain. Vous êtes la seule personne à savoir ce que c’était.'],
   'last.ban': ['Ce soir encore, là-bas, défense {de act}. Les enfants qui demandent pourquoi auront une réponse. Vous auriez pu leur en donner une autre.'],
-  'last.feast': ['Cette année encore, on fêtera {name}. Il y aura à manger, et quelqu’un expliquera aux enfants ce que l’on fête. Mieux vaut ne pas écouter.'],
+  'last.feast': ['Cette année encore, ce sera {name}. Il y aura à manger, et quelqu’un expliquera aux enfants ce que l’on fête. Mieux vaut ne pas écouter.'],
   'last.held': ['Ce soir, {it} est chez {k}, dans le noir, à être ce que {il it} est.', '{it} est chez {k}. Demain, quelqu’un {it:le|la} déplacera pour balayer, puis {it:le|la} remettra.', '{it} passe la nuit chez {k}. En ce moment, personne là-bas n’y pense.'],
   'last.elder': ['Ce soir, {it} est dans la maison de l’ancien. Demain, quelqu’un {it:le|la} déplacera pour balayer, puis {it:le|la} remettra.'],
   'last.stands': ['{it} est toujours {à spot}. Au matin, les gens passeront devant, avec un signe de tête, ou sans, selon la façon dont on les a élevés.'],

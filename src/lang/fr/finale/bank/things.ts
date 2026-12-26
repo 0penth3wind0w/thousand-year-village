@@ -46,7 +46,7 @@ export const THING_LINES = {
   'brought.before': ['{blow} était {blow:venu|venue} {gap} avant que quelqu’un ne tombe dessus.', 'La chose était encore à l’endroit où vous l’aviez laissée quand est {blow:venu|venue} {blow}.{?you}'],
   'brought.after': ['On a dit que la chose avait amené {blow}. C’était {true}.', 'La chose n’a pas amené {blow}. Les mauvaises années viennent sans aide.', 'La chose n’avait pas plus à voir avec le temps qu’il fait, ou avec les malades, que vous.'],
   'brought.good': ['On a dit que la chose avait mis fin {à blow}. Les mauvaises années finissent toutes seules, si on attend.', 'La chose n’a pas mis fin {à blow}. C’était {true}.'],
-  mate: ['On y a vu une parente {de other}. Vous aviez laissé l’une et l’autre à {gap} d’intervalle.', 'On a cru que cela allait avec {other}. Vous aviez laissé les deux à {gap} d’intervalle, sans y penser.'],
+  mate: ['On y a vu une parente {de other}. Il y avait {gap} entre les deux, et vous étiez là les deux fois.', 'On a cru que cela allait avec {other}. Vous aviez laissé les deux à {gap} d’intervalle, sans y penser.'],
   riddle: ['Personne ne savait ce que c’était, et le journal l’a dit. Il n’a jamais été plus près.', 'Personne n’a su dire ce que c’était. On n’a jamais rien imprimé de plus exact sur le sujet.', 'Le journal a demandé si quelqu’un savait. Personne ne savait, et vous n’étiez pas là pour répondre.'],
   still: ['La chose, elle, n’avait pas changé.', 'La chose n’avait pas été mise au courant.', 'C’était toujours {true}.', 'Pendant tout ce temps, c’était {true}.', 'Cela continuait d’être {true}.'],
   silence: ['Pas un mot.', 'Rien du tout.', 'Silence.', 'Le journal avait autre chose à imprimer.', 'Personne n’en a parlé.'],

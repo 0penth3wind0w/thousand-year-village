@@ -24,7 +24,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
     near: {
       aunt: 'Tous ceux qui ont regardé dedans y ont vu quelqu’un de la famille. C’est parce qu’ils étaient tous de la même famille.',
       village: 'Il y a bien un village là-dedans. C’est celui où l’on se trouve.',
-      thief: 'Il rend tous les visages aussitôt, et l’a toujours fait.',
+      thief: 'Un miroir rend tous les visages aussitôt, et l’a toujours fait.',
       water: 'C’est plat, cela brille, et il y a quelqu’un dedans. L’idée méritait mieux.',
     },
     stays: 'Si le miroir est tourné vers le haut, il est plein de ciel.', away: 'En ce moment, il n’y a personne dedans.',
@@ -45,8 +45,8 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
     what: ['C’était la moitié d’une paire, et une chaussure seule ne sert à rien. Vous avez gardé l’autre.', 'Elle va au pied gauche, et ne vaut rien sans la droite, qui est toujours chez vous.'],
     near: {
       guest: 'Personne d’autre n’était en route. L’autre pied était à la maison, avec vous.',
-      boat: 'Elle flotte à peu près le temps qu’il faut à un rat pour le regretter.',
-      step: 'Elle n’allait nulle part. On l’avait posée.',
+      boat: 'Une chaussure flotte à peu près le temps qu’il faut à un rat pour le regretter.',
+      step: 'La chaussure n’allait nulle part. On l’avait posée.',
       tongue: 'Elle a bien une langue. C’est même ainsi que s’appelle le morceau du milieu : la languette. Ils ne pouvaient pas savoir à quel point ils avaient raison.',
     },
     stays: 'Sa pointe montre toujours quelque chose.',
@@ -58,7 +58,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       winter: 'Personne ne l’avait attrapé. Il a été fabriqué en usine, et très probablement en été.',
       held: 'Ce n’était aucun village en particulier. On vend le même dans quantité de villes, sous des noms différents.',
       eye: 'Il n’y avait pas de poisson. Il y avait du verre, de l’eau, et une église grande comme une dent.',
-      weather: 'Elle n’a jamais changé le temps nulle part. Elle a aidé quelques personnes à mieux supporter celui qu’il faisait.',
+      weather: 'La boule n’a jamais changé le temps nulle part. Elle a aidé quelques personnes à mieux supporter celui qu’il faisait.',
     },
     woke: 'il a neigé dedans', stays: 'Personne ne la secoue : il fait donc beau, là-dedans.',
   },
@@ -104,7 +104,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       torch: 'Elle allume des feux, et il lui faut le soleil. On cherche en vain l’erreur.',
       door: 'Tôt ou tard, tout le monde regarde des fourmis à travers une loupe. Tout le monde ne reste pas poli avec elles.',
     },
-    woke: 'elle a mis le feu à quelque chose', stays: 'Par temps sec, c’est un danger pour l’herbe.', away: 'Elle donne à ce qui est à côté d’elle plus d’importance que cela n’en a.',
+    woke: 'elle a mis le feu à quelque chose', stays: 'Par temps sec, c’est un danger pour l’herbe.', away: 'La loupe donne à ce qui est à côté d’elle plus d’importance que cela n’en a.',
   },
   musicbox: {
     head: 'C’était une boîte à musique.',
@@ -122,7 +122,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
     what: ['Pendant des années, quelqu’un a dormi avec lui toutes les nuits, jusqu’à être trop grand pour cela, ou jusqu’à dire qu’il l’était.', 'Il était rembourré, usé jusqu’à la trame, et quelqu’un l’avait beaucoup aimé. Vous n’avez pas dit qui.'],
     near: {
       child: 'Il n’a jamais été un enfant. Il était à un enfant.',
-      judge: 'Il n’avait jamais menti. Il n’avait jamais rien dit, et on lui avait déjà confié des secrets, quelqu’un de beaucoup plus petit.',
+      judge: 'L’ours n’avait jamais menti. Il n’avait jamais rien dit, et on lui avait déjà confié des secrets, quelqu’un de beaucoup plus petit.',
       skin: 'C’était du tissu. Dedans, on avait mis de la sciure, et une bonne partie de l’enfance de quelqu’un.',
       guard: 'Il était fait pour dormir dans un lit, à côté de quelqu’un de petit. Ils lui avaient rendu son métier.',
     },
@@ -148,13 +148,13 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       door: 'Elle est lourde, et elle reste où on la met si le sol est plat. Une porte n’en demande guère plus.',
       roller: 'Elle sait où elle veut aller, c’est exact. Il y a des gens qui paient à l’heure pour en discuter avec elle.',
     },
-    woke: 'elle a roulé toute seule', stays: 'Elle est au point le plus bas qu’elle ait pu trouver.',
+    woke: 'elle a roulé toute seule', stays: 'La boule est au point le plus bas qu’elle ait pu trouver.',
   },
   gnome: {
     head: 'C’était un nain de jardin.',
     what: ['Il était fait pour un jardin. Il pêche dans la mare s’il y en a une, et s’il n’y en a pas, il pêche quand même.', 'Il est sorti d’un moule, avec plusieurs milliers de frères, pour se tenir au bord d’une mare et avoir l’air content.'],
     near: {
-      founder: 'Il n’a rien fondé. Il est représenté grandeur nature, et cela au moins est exact.',
+      founder: 'Le nain n’a rien fondé. Il est représenté grandeur nature, et cela au moins est exact.',
       watcher: 'Il n’avait jamais été un homme, et il ne surveillait pas les voisins. Il surveillait son bouchon.',
       hand: 'Il n’a jamais demandé à manger. Tout ce qu’on a dit de lui était vrai.',
       hat: 'Le bonnet et l’homme vont ensemble. On ne les vend pas séparément.',
@@ -177,7 +177,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
     what: ['C’est un bol avec des trous, et c’est exprès. On y verse de l’eau avec quelque chose dedans, et on garde le quelque chose.', 'On y égoutte des choses. Elle ne fait rien d’autre, et la plupart des cuisines en ont deux.'],
     near: {
       stars: 'On peut la porter sur la tête. On le fait une fois, puis quelqu’un entre dans la cuisine.',
-      honest: 'Elle laisse partir ce qu’elle ne doit pas garder, et garde le reste. Ils l’avaient mieux comprise que la plupart de ceux qui en possèdent une.',
+      honest: 'Une passoire laisse partir ce qu’elle ne doit pas garder, et garde le reste. Ils l’avaient mieux comprise que la plupart de ceux qui en possèdent une.',
       eaten: 'C’est le fabricant qui a fait les trous, en rangs. Rien de ce qui mord n’est aussi soigneux.',
       rain: 'C’est bien ainsi que cela marche. Simplement, cela n’aurait dû arriver qu’à des choux.',
     },
@@ -192,7 +192,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       spoon: 'Elle entre, c’est vrai. Les médecins le déconseillent.',
       comb: 'Comme peigne, elle est vraiment très mauvaise.',
     },
-    stays: 'Elle n’ouvre rien à des lieues à la ronde.',
+    stays: 'La clé n’ouvre rien à des lieues à la ronde.',
   },
   cone: {
     head: 'C’était un cône de chantier.',
@@ -214,7 +214,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       boat: 'Ils l’avaient mise dans un bateau, où est sa place, et avaient remarqué qu’elle ne se laissait pas commander. Il leur manquait une semaine ou deux pour comprendre.',
       shy: 'Personne n’allait jamais tirer avec. Elle montrait, voilà tout.',
     },
-    woke: 'elle a tourné d’un coup', stays: 'Elle montre le nord, que quelqu’un regarde ou non.',
+    woke: 'elle a tourné d’un coup', stays: 'La boussole montre le nord, que quelqu’un regarde ou non.',
   },
   cube: {
     head: 'C’était un cube casse-tête.',
@@ -242,7 +242,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
     head: 'C’était un panneau stop.',
     what: ['Il se tient au croisement de deux routes et dit aux gens de s’arrêter. Personne ne l’a jamais remercié.', 'On le met où les routes se croisent, pour que l’on regarde des deux côtés. On lui a toujours obéi, sauf les gens en retard.'],
     near: {
-      sun: 'Il était rouge et au bout d’un poteau. Le soleil n’y était pour rien.',
+      sun: 'Le panneau était rouge et au bout d’un poteau. Le soleil n’y était pour rien.',
       order: 'Le panneau se fâche contre qui continue de marcher. C’est exactement l’idée, et personne n’a eu à leur expliquer.',
       table: 'On y tient à huit, c’est vrai. Rien n’avait été prévu pour la soupe.',
       leaf: 'Elle ne tombait jamais parce qu’elle tenait par deux boulons.',
@@ -302,7 +302,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       sorry: 'C’est pour cela qu’on en achète, tard, sur le chemin du retour.',
       goats: 'Aucune chèvre n’en est jamais venue à bout.',
     },
-    stays: 'Elle est en fleur.',
+    stays: 'La fleur est toujours en fleur.',
   },
   plunger: {
     head: 'C’était une ventouse.',
@@ -313,6 +313,6 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
       puller: 'Une ventouse fait revenir ce qui est parti dans un trou. Ici, rien à rectifier.',
       mushroom: 'Une ventouse s’attache aux gens. Elle s’attache à tout ce qui est plat.',
     },
-    woke: 'elle s’est collée à quelque chose', stays: 'Elle tient bon.',
+    woke: 'elle s’est collée à quelque chose', stays: 'La ventouse tient bon.',
   },
 };

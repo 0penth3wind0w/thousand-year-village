@@ -936,7 +936,7 @@ export const COMMON: Bank = {
     `Chacun doit {act}. Qui le fait en soupirant recommencera sans soupirer.`,
   ],
   'rule.must-act.notice-gone': [
-    `{act} : cela reste obligatoire. Dire qu'il n'y a plus de quoi n'est pas une excuse. On nous l'a déjà faite.`,
+    `{act} : cela reste obligatoire. Dire que la chose n'est plus là n'est pas une excuse. On nous l'a déjà faite.`,
     `{name} n'est plus là. Il faut {doit}, comme avant. La règle, elle, est en pleine santé.`,
     `Même sans {name}, chacun doit {doit}, et garder l'air naturel.`,
   ],

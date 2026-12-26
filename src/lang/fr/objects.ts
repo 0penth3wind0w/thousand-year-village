@@ -190,7 +190,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
     goats: { name: 'la Fleur Anti-Chèvre', gloss: 'une fleur pour les maisons qui ont des chèvres' },
   },
   plunger: {
-    staff: { name: 'le Bâton de Charge', gloss: 'le bâton d’une charge que personne n’occupe plus', duty: 'se lever quand on [l’apporte|apporte {x}]', feast: { name: 'la Tournée du Bâton', act: '[le porte|porte {x}] une fois autour du village et salue' } },
+    staff: { name: 'le Bâton de Charge', gloss: 'le bâton d’une charge que personne n’occupe plus', duty: 'se lever quand on [l’apporte|apporte {x}]', feast: { name: 'la Tournée du Bâton', act: '[le promène|promène {x}] de porte en porte et salue' } },
     kiss: { name: 'l’Embrasse-Tout', gloss: 'une bouche au bout d’un bâton, qui n’aime pas lâcher', ban: '[l’appuyer|appuyer {x}] contre une porte' },
     puller: { name: 'le Tire-Perdu', gloss: 'un outil pour reprendre ce qui est tombé dans un trou' },
     mushroom: { name: 'le Champignon Collant', gloss: 'un champignon qui s’attache aux gens', feast: { name: 'la Fête du Tire-Champignon', act: '[le colle|colle {x}] à la grande pierre et tire, en deux équipes' } },

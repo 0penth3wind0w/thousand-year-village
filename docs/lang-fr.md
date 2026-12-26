@@ -141,10 +141,11 @@ for one object and one reading the noun of the line decides (C'est une aile. Ell
 - What happened to a thing somebody owns is not said with a participle that seems to belong to the owner: "le toit d'Iha a fini en fumée", not "est parti en fumée". The same for a crowd and who led it.
 - The last page says "le journal", never "il", unless the sentence before names it.
 - In the request every line about how to talk is a verb ("Tu parles sèchement"), so that it holds for a woman and a man.
-- `page.css` makes the names on the map smaller and a little narrower, because they are longer than in English and touched each other on every second island, and leaves room for the accent when a story begins with a big À.
-- The checks in `tests/lang/fr/deep.ts` ask of whole games what `check-paper.ts` and `check-finale.ts` ask in English, and look for agreement after names. `checkWhole` can say "gives the finder away" for a
-  few villages in a hundred. It asks about every issue with the world of the year 1000, when nobody remembers that finder any more. `checkPaper` in `deep.ts` asks at the moment of printing: go by that one.
-  In village 71061 it complains too, in English as well, because a sickness is blamed on whoever brought the thing home. That is a belief, and may be printed.
+- `page.css` makes the names on the map smaller and a little narrower, because they are longer than in English and touched each other on every second island. `map.lines` in `ui.ts` breaks them where the two lines come out most even
+  ("Bois de la / Botte-Perdue"). They still touch on about one island in twenty-five. The page also leaves room for the accent when a story begins with a big À.
+- In the finale a remark about an object names it ("Le sifflet attend…"), because the sentence before speaks of "la chose" or of a person, and "il" would mean somebody else.
+- A gloss is always singular ("une troupe de gens", not "des gens"), because it stands after "c'est" everywhere.
+- The checks in `tests/lang/fr/deep.ts` ask of whole games what `check-paper.ts` and `check-finale.ts` ask in English, and look for agreement after names.
 
 ## What a native reader should check first
 Jokes and turns of phrase that were made up here, and that no French reader has read yet:

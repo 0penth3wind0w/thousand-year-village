@@ -13,9 +13,9 @@ prints ten issues, takes nine choices on a map of the island, saves itself in th
 the true history beside the villagers' version. In each century the player may also visit one villager: a written profile, and, only for
 those who connect a language model of their own, up to five questions. That part is marked "Experimental". Every push to main that passes the checks goes online with GitHub Pages.
 
-**The game can be read in other languages.** English and Traditional Chinese for Taiwan (`zh-hant`) are finished. French (`fr`) and Japanese (`ja`) are laid out: names,
-grammar, the page, and one short sample each. The rest is translated one language at a time, see "Translating a language". An unfinished language is
-online at `/fr/` or `/ja/` for testing, saves nothing, and nothing links to it. The reader chooses the language in the menu at the top of every page (`src/web/languages.ts`).
+**The game can be read in other languages.** English, French (`fr`) and Traditional Chinese for Taiwan (`zh-hant`) are finished. Japanese (`ja`) is laid out: names,
+grammar, the page, and one short sample. The rest is translated one language at a time, see "Translating a language". An unfinished language is
+online at its own address (`/ja/`) for testing, saves nothing, and nothing links to it. The reader chooses the language in the menu at the top of every page (`src/web/languages.ts`).
 
 **Next is the real-day timer.** It is described in ROADMAP.md, which was left as it was in Stage 6: it does not mention the interviews,
 and its line that villager chat is out of scope is out of date. Do not build it until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
@@ -186,7 +186,7 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 - `--lang fr` works with `paper`, `finale` and `interview`. `interview` takes `--left` as well, and `--who` is the same person in every language.
 - `npm run lacks -- --lang fr`: what the language still lacks, and which gaps a reader meets most (`--runs 10`, `--all 1`)
 - `npm run objects -- --runs 100`: what becomes of the objects, about a minute
-- `npm run variety -- --runs 100`: repeated fragments and story variety, about a minute (`--objects 1`)
+- `npm run variety -- --runs 100`: repeated fragments and story variety, about a minute (`--objects 1`, `--lang fr`)
 - `npm run dev`: the page while working (`npx vite --mode fr` for another language). `npm run build`: type check and the pages of all languages, `dist/index.html` and
   `dist/<code>/index.html`, each one file (`npm run pages` without the type check).
   Address: `?seed=33006&left=duck.4,-,compass.8&century=4` (the page adds `&engine=`, and warns if it was another; `century=end` is the finale)
