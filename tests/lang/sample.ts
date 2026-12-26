@@ -8,8 +8,9 @@ import type { Language } from '../../src/lang/language.ts';
 import { lacks } from '../../src/lang/lacks.ts';
 import { GAP } from '../../src/lang/missing.ts';
 import type { Village } from '../../src/news/known.ts';
-import { openPress } from '../../src/news/press.ts';
-import { playGame } from '../../src/news/play.ts';
+import { seedChoice } from '../../src/news/offer.ts';
+import { ISSUES, nextIssue, openPress } from '../../src/news/press.ts';
+import { leave, playGame } from '../../src/news/play.ts';
 import { issueText } from '../../src/news/text.ts';
 import type { Issue, Source } from '../../src/news/types.ts';
 import { cardOf } from '../../src/talk/card.ts';
@@ -118,8 +119,14 @@ export function checkBank(L: Language, r: Rules): void {
 export function checkWhole(L: Language, r: Rules, seeds: readonly number[]): void {
   expect(lacks(L, en)).toEqual([]);
   for (const seed of seeds) {
-    const { press } = playGame(seed, L), f: Finale = finaleOf(press, L);
-    for (const i of press.issues) if (i) checkIssue(L, i, press.world, r);
+    const press = openPress(seed), w = press.world;
+    // Each issue is held against the world it was printed from. Later on, the credit for a finding may have moved to somebody else.
+    while (press.issues.length < ISSUES) {
+      const i = nextIssue(press, L), n = press.issues.length;
+      if (i) checkIssue(L, i, w, r);
+      if (n < ISSUES && w.over === null) leave(w, n, seedChoice(w, n));
+    }
+    const f: Finale = finaleOf(press, L);
     for (const line of [...allLines(f).map((l) => l.text), ...f.sections.flatMap((s) => [s.title, ...s.entries.flatMap(strings)]), ...f.marks.map((m) => m.says)]) checkWords(line, r, `${seed}: ${line}`);
   }
 }
