@@ -17,7 +17,7 @@ const when = ({ at, now }: Pick<Moments, 'at' | 'now'>): string => `${at.year ==
 function whenFrom(f: FactOf<'when-from'>): string {
   const { from, at } = f, gone = at.year - from.year, years = Math.abs(gone), s = SEASON[at.season]!;
   if (gone === 0) return at.season === from.season ? (f.again ? 'その季節も終わらぬうちに' : `同じ${s}`) : at.season < from.season ? '同じ年、それより前に' : `その年の${s}`;
-  if (years === 1) return gone > 0 ? `翌年の${s}` : 'その前の年';
+  if (years === 1) return gone > 0 ? `${f.again ? 'その' : ''}翌年の${s}` : 'その前の年';
   return years <= 20 ? (gone > 0 ? `${f.again ? (f.odd ? 'その' : 'さらに') : 'それから'}${numeral(years)}年後` : `その${numeral(years)}年前`) : when(f);
 }
 const LONG: readonly (readonly [number, string, string])[] = [
@@ -30,7 +30,7 @@ export const ORIGIN: Record<string, string> = { wreck: '船を岩で砕かれて
 const SLUR: Record<string, string> = { hoard: '食べ物を隠している', bribe: '贈り物をもらって手心を加えている', kin: '身内の肩しか持たない', mad: '家具に話しかけるようになった', well: '泉を汚した' };
 /** What a quarrel or a crime was over: "{over}、". */
 const OVER: Record<string, string> = {
-  seizure: '借りのことで', quarrel: '悪口がもとで', theft: '盗みがもとで', beating: '殴られたあとで', 'inheritance-quarrel': '遺産をめぐって', 'moved-stones': '畝一本の土地をめぐって', arson: '火事のあとで',
+  seizure: '借りのことで', quarrel: '悪口がもとで', theft: '盗みがもとで', beating: '殴り合いのあとで', 'inheritance-quarrel': '遺産をめぐって', 'moved-stones': '畝一本の土地をめぐって', arson: '火事のあとで',
   'elder-contest': '村おさの椅子をめぐって', elopement: '縁組のことで', slander: '昔話がもとで', 'secret-out': '隠し事が知れたあとで',
 };
 

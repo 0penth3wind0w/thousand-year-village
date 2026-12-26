@@ -732,7 +732,7 @@ export const EVENTS: Bank = {
   ],
   'public.elder-contest.lead': [
     `{when}、{rival}の反対を押して、{elder}が村おさになった。{rival}は初め椅子に座って反対し、次には椅子の上に立って反対した。`,
-    `{when}、村は{elder}を村おさに選んだ。{rival}も選んでいた。選んだのは{rival}である。`,
+    `{when}、村は{elder}を村おさに選んだ。{rival}も一人選んでいた。{rival}自身である。`,
   ],
   'public.elder-contest.more': [
     `{rivalhere}は今も寄り合いで、まだ決まっていないかのような口をきく。`,
