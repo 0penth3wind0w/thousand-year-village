@@ -114,7 +114,7 @@ Kinds of line, the same in every language: `true` lines may only say what the En
 - Do not write 其實, 事實上, 真相, 傳說, 據說是真的, 虛構: the paper never hints at the truth and never doubts a story. (據說 and 聽說 are fine.)
 - Nothing modern in the village: no 分鐘 or 小時 (一會兒, 喝一碗湯的工夫, 半天), no 公尺, no 百分之, no 警察, no 醫生 (懂藥草的人), no 學校, no 錢 in coins (蛋, 魚 and 糧食 pay for things).
 - Modern names of the objects are in `tests/lang/zh-hant/rules.ts`. Add to it. 鏡, 傘, 鞋 (靴子 is fine), 鴨, 熊, 濾, 篩, 鑰匙, 哨子, 放大, 矮人, 拼圖, 方塊 (方格 is fine), 塑膠, 橡膠 are among them, also in other stories.
-- No face is built in. `page.css` names the reader's own fonts. There are no italics.
+- Noto Serif TC is built in, cut to the characters of the page (`cut-fonts.ts`), so a new character in a text needs nothing. 黑體 is only for the feuding paper (name and headlines) and the name of the fearful one, and it is the reader's own, like 楷體. There are no italics.
 
 ## Decisions
 - 祖母 and 祖父 for all grandparents: the card does not say on which side.

@@ -154,6 +154,7 @@ known problems and DECISIONS.md for why things are as they are.
   `every.ts` (all of them, for `src/cli`, the build and the tests), `missing.ts` (gaps), `acts.ts` (what a rule asks for, found by the English words the engine keeps),
   `lacks.ts` (what a language still lacks). In each folder: `about.ts`, `index.ts`, `names.ts`, `objects.ts` (English has these in `src/engine/objects.ts`), `words.ts`, `report/`, `news/holes.ts` and
   `news/bank/`, `finale/`, `talk/`, `ui.ts` (the page itself), `page.css` (fonts).
+- `cut-fonts.ts`: cuts a face that is too large (Chinese) to the characters of the finished page. `CUT` in `vite.config.ts` says which language has one. Only the build does it, not `npm run dev`.
 - `src/cli/`: thin wrappers.
 - `docs/`: plans, and `lang-<code>.md` for each language: glossary, names, voices, style.
 - `.github/workflows/check.yml`: type check, tests and build on every pull request. On main it then publishes `dist`.

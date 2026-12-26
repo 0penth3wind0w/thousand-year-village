@@ -1,7 +1,8 @@
 /* What only the page in Traditional Chinese needs. */
 @import '../../web/cjk.css';
 :root {
-  --ming: 'Songti TC', 'LiSong Pro', 'PMingLiU', 'Noto Serif TC', 'Noto Serif CJK TC', serif;
+  /* Noto Serif TC is built in, cut to the characters of the page (`cut-fonts.ts`), because an iPhone has no 明體. The others are for characters it lacks. */
+  --ming: 'Noto Serif TC', 'Songti TC', 'LiSong Pro', 'PMingLiU', 'Noto Serif CJK TC', serif;
   --hei: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans CJK TC', sans-serif;
   --text: var(--ming); --head: var(--ming); --name: var(--ming);
 }

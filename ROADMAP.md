@@ -283,7 +283,8 @@ Languages:
 - The festive masthead face (Rye) has no Ÿ. The browser takes another face for that letter.
 - French names of places are long. On a narrow map a sign can cover the end of one. The list below the map has them all.
 - Changing the language leaves a village on the list for each language it was read in. Visits do not come along. A village of an older engine cannot come along at all: the other page opens the reader's latest there.
-- Chinese and Japanese look different on every device, since the fonts are the reader's.
+- Japanese looks different on every device, since the fonts are the reader's. In Chinese that is only true of 黑體 and 楷體, and of a rare character in an interview, which an iPhone shows in 黑體.
+- `npm run dev` does not cut the Chinese font. It shows the fonts of the computer, so look at the built page.
 
 Technical:
 - About one village in a hundred dies out, with or without objects. The issues after that are blank,
@@ -291,7 +292,7 @@ Technical:
 - Nothing clamps the number of people, so a rare seed could pass 200. The highest seen is 193.
 - An address says which engine it was made with, and the page warns when that was another one. It cannot
   show the old game: that needs the old builds. Addresses without `engine` are from 0.11.0 or before.
-- The page file is 1.3 MB (about 550 KB compressed), a quarter of it fonts.
+- The page file is 1.3 MB (about 550 KB compressed), a quarter of it fonts. The Chinese one is 2.4 MB (about 1.4 MB compressed), more than half of it fonts.
 - A cloth is above about a quarter of all leads. There are three of them, which take turns.
 - On an iPhone the switch on the side that silences it may silence the game as well.
 - The state after each issue is kept in memory so that a choice can be changed: up to 6 MB each.
