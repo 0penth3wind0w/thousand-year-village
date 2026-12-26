@@ -51,7 +51,7 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'giants': return `そのころ${a}と${b}は巨人で、${at}での取っ組み合いで${they}が死んだ`;
     case 'spell': return `よそ者の歌が${a}にまじないをかけ、${c.to ? b : '家も連れ合いも'}${c.to ? 'のことを' : ''}忘れさせた`;
     case 'crow': return `${a}が${b}を追放すると、${b}はカラスになって飛んでいった`;
-    case 'would-not-die': return c.act === 'martyred' ? `${b}が三度${a}の命を取ろうとし、${a}は三度とも許した` : `${a}が${b}を三度死罪にして、三度目にようやく死んだ`;
+    case 'would-not-die': return c.act === 'martyred' ? `${b}が三度${a}の命を取ろうとし、${a}は三度とも許した` : `${a}が${b}を三度死罪にし、三度目でようやく${b}が死んだ`;
     case 'sleeper': return `${a}は海の底で眠っていて、村が困ったら帰ってくる`;
     case 'sealskin': return `${a}がアザラシの皮を抱えて海から上がり、それを隠した`;
     case 'song': return `${pair(c.thing)}が刃物を置くまで、${a}が三日のあいだ歌い続けた`;

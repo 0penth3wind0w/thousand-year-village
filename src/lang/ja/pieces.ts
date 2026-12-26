@@ -5,7 +5,7 @@
 import { OWN } from './names.ts';
 
 /** Words the browser's list takes apart. */
-const HERE = ['村おさ', '教え守り', '忘れじ', '跡取り', '石積み', '手鏡', '船着き場', '流行り病', '言い伝え', '寄り合い', '一人残らず', '裁き手', '測り手', '語り手', '織り手', '誰も', '何も', '一つ', '二つ', '三つ', '一人', '二人', '三人'];
+const HERE = ['村おさ', '守り人', '忘れじ', '跡取り', '石積み', '手鏡', '船着き場', '流行り病', '言い伝え', '寄り合い', '一人残らず', '裁き手', '測り手', '語り手', '織り手', '誰も', '何も', '一つ', '二つ', '三つ', '一人', '二人', '三人'];
 /** A name of a person, with what is said before it left to itself, or a number with what is counted. */
 const own = new RegExp(`(${[...OWN, ...HERE].sort((a, b) => b.length - a.length).join('|')}|[ァ-ヴー]+(?=・)|・[ァ-ヴー]+(?:[二三四五六七八九十]+世)?|[ァ-ヴー]{2,}家?|\\d+[年歳番号]?|[〇一二三四五六七八九十百千]+(?:人|年|歳|度|艘|匹|頭|羽|枚|本|軒|晩|日|夜|つ|代|世紀|世)?)`, 'u');
 /** Words in kana that begin a phrase. All others hang on to what stands before them. */

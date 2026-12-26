@@ -32,7 +32,7 @@ export function event(w: WorldState, e: TrueEvent): string {
     case 'famine': { const y = Number(d['years'] ?? 1); return dead === 0 ? `村は${y > 1 ? `${numeral(y)}年` : ''}飢えたが、誰も死ななかった。` : `飢饉${y > 1 ? `が${numeral(y)}年続き、` : 'で'}${people(dead)}が死んだ。`; }
     case 'famine-end': return '飢饉は終わった。';
     case 'storm': return dead > 0 ? `大きな嵐が${at}を襲い、${people(dead)}が死んだ${dead <= 2 && roles(e, 'dead').length > 0 ? `（${all('dead')}）` : ''}。` : `嵐が${at}を吹き荒れ、蓄えがだめになった。`;
-    case 'boat-lost': { const lost = roles(e, 'dead'); return lost.length === 0 ? `${at}の沖で舟が沈んだが、乗っていた${people(Number(d['crew']))}は皆、岸に着いた。` : `${at}の沖で舟が沈んだ。溺れて死んだのは${all('dead')}${roles(e, 'survivor').length > 0 ? `、助かったのは${all('survivor')}` : ''}である。`; }
+    case 'boat-lost': { const lost = roles(e, 'dead'); return lost.length === 0 ? `${at}の沖で舟が沈んだが、乗っていた${people(Number(d['crew']))}は皆、岸に着いた。` : `${at}の沖で舟が沈んだ。溺れて死んだのは${all('dead')}${roles(e, 'survivor').length > 0 ? `で、助かったのは${all('survivor')}` : ''}である。`; }
     case 'fish-gone': return `${at}では、網が空で上がるようになった。獲りすぎたのである。`;
     case 'woods-bare': return `${at}の木は、ほとんど切り尽くされた。`;
     case 'cold-turn': return '夏が冷たくなり、そのまま戻らなかった。';
@@ -97,7 +97,7 @@ export function event(w: WorldState, e: TrueEvent): string {
     case 'elder': return `${n('elder')}が村おさになった。`;
     case 'elder-contest': return `${n('rival')}が大声で異を唱えるなか、${n('elder')}が村おさになった。`;
     case 'elder-fall': return `${n('rebel')}が村の先に立ち、村おさの${n('elder')}を椅子から引きずりおろした。`;
-    case 'discovery': { const c = String(d['craft']); if (!d['again']) return `${n('finder')}が${/^どれ/.test(FIRST[c]!) ? '、' : ''}${FIRST[c]!}。`; const x = e.causes.find((q) => q.kind === 'event' && w.events[q.event]!.type === 'lost-craft'), y = x && x.kind === 'event' ? e.year - w.events[x.event]!.year : 0; return `${n('finder')}が${CRAFT[c]!}を自分で編み出した。${y < 1 ? '忘れられたのと同じ年のことである' : `忘れられてから${numeral(y)}年たっていた`}。`; }
+    case 'discovery': { const c = String(d['craft']); if (!d['again']) return `${n('finder')}が${FIRST[c]!}。`; const x = e.causes.find((q) => q.kind === 'event' && w.events[q.event]!.type === 'lost-craft'), y = x && x.kind === 'event' ? e.year - w.events[x.event]!.year : 0; return `${n('finder')}が${CRAFT[c]!}を自分で編み出した。${y < 1 ? '忘れられたのと同じ年のことである' : `忘れられてから${numeral(y)}年たっていた`}。`; }
     case 'lost-craft': return `${CRAFT[String(d['craft'])]!}を知っていたのは、${n('last-knower')}が最後だった。それきり失われた。`;
     case 'heirloom': return `${n('maker')}が、めったにないほど美しい${names.item(String(d['item']))}を作った。`;
     case 'monument': return `${n('raiser')}が、${d['why'] === 'dead' ? '死んだ人々のために' : 'いつまでも忘れられないようにと'}${placeOf(w, w.places[e.place!]!.size)}に石を立てた。`;
@@ -121,7 +121,7 @@ export function event(w: WorldState, e: TrueEvent): string {
       case 'sunk': return `${n('caster')}が、人が死んだのは${thing()}のせいだと決めて、海に投げこんだ。`;
       default: return `${n('caster')}が、人が死んだのは${thing()}のせいだと決めて、土に埋めた。`;
     }
-    case 'custom': return `${n('champion')}の働きかけで、${custom()}が${{ holiday: '毎年の祭り', taboo: '禁忌', law: '掟', religion: '教え' }[w.customs[Number(d['custom'])]!.kind]}になった。`;
+    case 'custom': return `${n('champion')}の働きかけで、${custom()}が始まった。`;
     case 'custom-end': return `${custom()}は${span(Number(d['years']))}で${{ forgotten: '忘れられた', hunger: '、腹をすかせた人々に見捨てられた', pointless: '、名の出てくる者が一人もいなくなり、意味をなくした', split: '、信じる者どうしの言い争いでばらばらになった' }[String(d['how'])]}。`;
     case 'custom-changed': { const c = w.customs[Number(d['custom'])]!, i = c.was.findIndex((x) => x.until === e.year); return `もとの話が変わったので、${custom()}は${customName(w, c, c.was[i + 1]?.until ?? 9999999)}になった。`; }
     case 'taboo-broken': { const m = w.customs[Number(d['custom'])]!.moral; return m.kind === 'shun-act' ? `${n('breaker')}が、してはならないことになっているのに、${act(m.act, null, 'た')!}ところを見られた。` : `${n('breaker')}が${d['hungry'] ? '空腹に負けて' : ''}${custom()}を破った。`; }
@@ -181,11 +181,11 @@ export function brief(w: WorldState, e: TrueEvent): string | null {
     case 'boat-lost': return `${y}に沈んだ舟`;
     case 'plague': return `${y}の${names.sickness(String(d['name']))}`;
     case 'cold-turn': return `${y}に始まった寒さ`;
-    case 'warm-turn': return `${y}に始まった暖かい年々`;
+    case 'warm-turn': return `${y}に始まった暖かさ`;
     case 'death': return `${y}の${n('dead')}の死`;
     case 'marriage': case 'elopement': return `${y}の${two('spouse')}の縁組`;
     case 'jilted': return it(`${n('jilted')}が${n('loved')}を${n('rival')}に取られた`);
-    case 'inheritance': return it(`${n('heir')}が受け継いだ`);
+    case 'inheritance': return it(`${n('heir')}が遺産を受け継いだ`);
     case 'inheritance-quarrel': return `${y}の${n('claimant')}と${n('heir')}の遺産争い`;
     case 'loan': return it(`${n('borrower')}が食べ物を借りた`);
     case 'seizure': return it(`${n('lender')}が${n('debtor')}から${goods(what)}を取り上げた`);
@@ -221,7 +221,7 @@ export function brief(w: WorldState, e: TrueEvent): string | null {
     case 'war': return `${y}の${fam(d['a'])}と${fam(d['b'])}のぶつかり合い`;
     case 'pardon': return it(`${n('elder')}が${n('guilty')}を見逃した`);
     case 'exile': return `${y}の${n('guilty')}の追放`;
-    case 'execution': return it(`${n('guilty')}が裁かれて死んだ`);
+    case 'execution': return it(`${n('guilty')}が死罪になった`);
     case 'fine': return it(`${n('elder')}が${n('guilty')}に償いをさせた`);
     case 'elder-contest': return `${y}の村おさ争い`;
     case 'elder-fall': return it(`村おさの${n('elder')}が引きずりおろされた`);
@@ -241,7 +241,7 @@ export function brief(w: WorldState, e: TrueEvent): string | null {
     case 'slander': return it(`${n('teller')}が人の恥になる話をした`);
     case 'scapegoat': return it(`村が${n('blamed')}に罪をかぶせた`);
     case 'defended': return it(`${n('hero')}が人々の前に立ちふさがった`);
-    case 'gift': return it(`${n('giver')}が${n('receiver')}の家を養った`);
+    case 'gift': return it(`${n('giver')}が${n('receiver')}の家に食べ物を運んだ`);
     case 'rescue': return it(`${n('hero')}が${n('saved')}を助けた`);
     case 'house-split': return it(`${fam(d['name'])}が立った`);
     case 'feud-end': return it(`${fam(d['a'])}と${fam(d['b'])}の争いが終わった`);

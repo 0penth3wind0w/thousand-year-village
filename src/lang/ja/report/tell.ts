@@ -206,7 +206,7 @@ export function customName(w: WorldState, c: Custom, year: number, of: Called | 
   switch (m.kind) {
     case 'shun-place': return `${place()}の立ち入り止め`;
     case 'shun-food': return `${names.food(m.food!)}断ち`;
-    case 'shun-family': return `${f()}と縁組しない掟`;
+    case 'shun-family': return `${f()}と縁組しない決まり`;
     case 'bar-from-rule': return `${f()}から村おさを出さない掟`;
     case 'share-food': return '蔵を開ける掟';
     case 'punish-theft': return '盗人の掟';
@@ -220,7 +220,7 @@ export function customName(w: WorldState, c: Custom, year: number, of: Called | 
     case 'keep-fire': return `${place()}の夜火の掟`;
     case 'close-doors': return '浜を閉じる掟';
     case 'wash': return '手を洗う掟';
-    case 'unname': return `${f()}の名を言わない掟`;
+    case 'unname': return `${f()}の名を言わない決まり`;
     case 'shun-act': return `${act(m.act, of, 'ない')!}決まり`;
     case 'empty-seat': return '空席の夜';
     case 'must-act': return `${act(m.act, of)!}決まり`;

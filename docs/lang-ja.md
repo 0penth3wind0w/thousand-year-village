@@ -145,10 +145,15 @@ Quotes: an old person is short and sure, a child asks or boasts, an elder half s
 - An interview: people of sixty and more, an elder, and the proud, stern or wrathful (unless they are humble too) speak plainly. All others say です・ます. All say わたし. No old man's dialect: models reach for じゃ and のう by themselves, so the request forbids it.
 - A pin on the map may touch the name of the next place if several stand at one spot. It is so in English too, and the drawing is shared, so it was left.
 
+- The keeper of the faith gives the pious paper its name, 『守り人のひととき』, and the feuding one protests in its own: 『えこひいきなし』.
+- `{short}` in `news/bank/objects` stacks what a thing looks like before one noun. Join the parts with て (「大きさのわりに重すぎて上に穴が三つある丸い石」), or each part hangs on to the nearest noun instead of the last one.
+- English phrases that have to go, and came back most often: "the other sort", "neither one nor the other", "went without", "was remembered for", "the rest". Say who and what.
+- The whole text was read line by line against the English by a second pair of eyes after it was finished, and what stumbled was written again.
+
 ## For a native reader
 None of this was read by a Japanese reader yet. Doubtful on purpose, in this order:
-1. Jokes that rest on one word: 「食べずに済ませ、それから、済んでしまった。」, 「棒がぐるでなければ、である。」, 「最後の袋を開けた。中身はほとんど袋だった。」, 「口の数が、畑の返事できる数を超えていた。」, 「村じゅうが同じ耳になった冬があったのである。」
-2. Killings and deaths, where the tone is easily too light: 「あれは、人を殺した{f}に宛ててよこされたものである。宛て先は、あまりよく確かめなかったらしい。」, 「海は{b}を、生きたままこの島に上げた。残りは島がやった。」, 「人は一人も死ななかった。皿は大勢死んだ。」
-3. Dry lines that may be too short to be understood: 「正義の話として語る。誰の正義かと訊くと、天気の話になる。」, 「静かなのはいいんだが、大きさが合わなかった」, 「一年のほとんどは、どちらでもなかった。終わりごろに、どちらもあった。」
-4. Names of papers: 『どちらにも平らに』, 『従前のとおり』, 『教え守りのひととき』.
-5. Joints with holes: 「村をあげて{act}」, 「村おさの大柄の…」, the headline 「{plainact}のか。ここではもう、しない」.
+1. Jokes that rest on one word: 「食べずにいた。それから、いなくなった。」, 「もっとも、棒も一味なら、話は別である。」, 「最後の袋を開けた。中身はほとんど袋だった。」, 「口の数が増えすぎて、畑は返事に困っていた。」, 「村じゅうが同じ耳になった冬があったのである。」
+2. Killings and deaths, where the tone is easily too light: 「あれは、人を殺した{f}に宛ててよこされたものである。宛て先は、あまりよく確かめなかったらしい。」, 「海は{b}を、生きたままこの島に上げた。残りは島がやった。」, 「人は一人も死ななかった。皿は大勢死んだ。」, 「どうしたって、ならないね。だからといって、遠慮はいらないよ」
+3. Dry lines that may be too short to be understood: 「正義の話として語る。誰の正義かと訊くと、天気の話になる。」, 「静けさの寸法が、この村に合わなかった」
+4. Names of papers: 『従前のとおり』, 『守り人のひととき』, 『えこひいきなし』.
+5. Joints with holes: 「村をあげて{act}」, 「村おさの大柄の…」.
