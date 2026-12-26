@@ -5,7 +5,7 @@
 import type { Byname, Names, NAMING } from '../language.ts';
 import { gap } from '../missing.ts';
 import { READINGS } from './objects.ts';
-import { bare, capital, spaced } from './words.ts';
+import { after, bare, capital, spaced } from './words.ts';
 
 /** Masculine or feminine, one or several, and whether the article before it loses its vowel. */
 export interface Noun { word: string; f?: true; many?: true; elide?: true }
@@ -43,8 +43,8 @@ function compound(name: string, nouns: Record<string, Noun>, which: Record<strin
   return n && w ? { ...n, word: `${n.word} ${form(w, n)}` } : null;
 }
 const missing = (sort: string, name: string): Noun => ({ word: gap('fr', `${sort}.${name}`) });
-/** A place as a noun: "crique aux Mouettes", feminine. */
-export const placeNoun = (name: string): Noun => compound(name, PLACE, WHICH) ?? missing('place', name);
+/** A place as a noun: "crique aux Mouettes", feminine. A stone that somebody set up goes by the place it stands at. */
+export const placeNoun = (name: string): Noun => (name.startsWith('the stone at ') ? { word: `pierre dressée ${after('à', withArticle(placeNoun(name.slice(13))))}`, f: true } : compound(name, PLACE, WHICH) ?? missing('place', name));
 export const sicknessNoun = (name: string): Noun => compound(name.replace(/^the /, ''), SICK, SICK_WHICH) ?? missing('sickness', name);
 export const itemNoun = (name: string): Noun => ITEM[name] ?? missing('item', name);
 
