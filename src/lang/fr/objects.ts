@@ -67,13 +67,13 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
     spare: { name: 'la Figure de Rechange', gloss: 'une deuxième paire d’yeux, pour quand la première est fatiguée' },
     stare: { name: 'le Regard Fixe', gloss: 'un visage dont on a tout enlevé, sauf le regard', ban: '[le laisser|laisser {x}] en face d’un lit' },
     judge: { name: 'le Nez Sage', gloss: 'une chose qui rend sage le nez qui la porte', duty: '[le porter|porter {x}] pour donner son avis', feast: { name: 'le Jour des Avis', act: 'laisse chacun [le porter|porter {x}] et avoir raison un moment' } },
-    ponds: { name: 'l’Étang Sec', gloss: 'deux étangs sur pattes, qui peuvent mettre le feu à l’herbe', feast: { name: 'le Midi de l’Étang', act: 'allume une seule pipe au soleil et applaudit' } },
+    ponds: { name: 'l’Étang Sec', gloss: 'une paire d’étangs sur pattes, qui peut mettre le feu à l’herbe', feast: { name: 'le Midi de l’Étang', act: 'allume une seule pipe au soleil et applaudit' } },
   },
   whistle: {
     bird: { name: 'l’Oiseau sans Oiseau', gloss: 'la voix d’un oiseau, gardée quand l’oiseau n’en a plus eu besoin', duty: '[lui répondre|répondre {à x}] quand il n’y a personne d’autre' },
     storm: { name: 'l’Appelle-Tempête', gloss: 'la chose qui dit aux tempêtes où nous habitons', ban: 'souffler dans une chose qui n’a rien demandé' },
     judge: { name: 'le Juge-Pouce', gloss: 'un juge gros comme le pouce, qui n’a qu’un seul avis', duty: 's’arrêter dès [qu’il se fait entendre|que {x} se fait entendre], et prendre l’air coupable', feast: { name: 'la Grande Halte', act: 's’arrête sur place et se dispute pour savoir pourquoi' } },
-    come: { name: 'le Viens-Ici', gloss: 'une façon d’appeler les chèvres qui marche aussi sur les enfants' },
+    come: { name: 'le Viens-Ici', gloss: 'une façon d’appeler les chèvres, qui vaut aussi pour les enfants' },
   },
   lens: {
     thumb: { name: 'le Pouce du Soleil', gloss: 'l’endroit où le soleil appuie', duty: '[le garder|garder {x}] sous un linge quand il n’y a personne à brûler', feast: { name: 'le Midi du Pouce', act: 'brûle une feuille d’arbre, et rien d’autre' } },
@@ -82,7 +82,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
     door: { name: 'la Porte des Fourmis', gloss: 'une porte sur le pays des fourmis, trop petite pour servir', feast: { name: 'le Jour des Fourmis', act: 'se couche à plat ventre et reste poli avec les fourmis' } },
   },
   musicbox: {
-    choir: { name: 'le Chœur Enfermé', gloss: 'un chœur de toutes petites personnes qui ne savent qu’une chanson', duty: 'fredonner la dernière note à [sa place|la place {de x}]', feast: { name: 'la Nuit du Couvercle', act: 'chante une seule chanson jusqu’à ce que quelqu’un supplie' } },
+    choir: { name: 'le Chœur Enfermé', gloss: 'un chœur de toutes petites personnes qui ne savent qu’une chanson', duty: 'fredonner la dernière note à [sa place|la place {de x}]', feast: { name: 'la Nuit du Couvercle', act: 'chante une seule chanson jusqu’à ce que quelqu’un supplie d’arrêter' } },
     same: { name: 'la Chanson Têtue', gloss: 'quelqu’un qui essaie de se rappeler quelque chose, encore et encore', ban: 'fredonner en même temps [qu’elle|que {x}]' },
     sleep: { name: 'la Boîte à Dormir', gloss: 'une boîte à endormir les bébés, et certains adultes' },
     bird: { name: 'l’Oiseau en Boîte', gloss: 'un oiseau à qui la boîte a plu, et qui est resté', feast: { name: 'la Seule Danse', act: 'danse la seule danse qui aille avec' } },
@@ -94,16 +94,16 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
     guard: { name: 'le Garde-Berceau', gloss: 'un poids pour tenir les couvertures sur les bébés' },
   },
   cards: {
-    families: { name: 'le Village Plat', gloss: 'quatre familles qui ne se parlent plus depuis des années', duty: 'tenir les quatre familles séparées pour la nuit', feast: { name: 'le Grand Mélange', act: 's’assoit à côté des gens qu’on ne supporte pas' } },
+    families: { name: 'le Village Plat', gloss: 'un village de quatre familles qui ne se parlent plus depuis des années', duty: 'tenir les quatre familles séparées pour la nuit', feast: { name: 'le Grand Mélange', act: 's’assoit à côté des gens qu’on ne supporte pas' } },
     debts: { name: 'le Livre des Dettes', gloss: 'le compte de qui doit quoi, d’une écriture que personne ne sait lire', duty: '[en montrer une page|montrer une page {de x}] avant d’emprunter' },
-    halves: { name: 'la Mauvaise Moitié', gloss: 'des gens qu’on a coupés en deux et recollés à la mauvaise moitié', ban: 'retourner une chose posée face contre table' },
+    halves: { name: 'la Mauvaise Moitié', gloss: 'une troupe de gens qu’on a coupés en deux et recollés à la mauvaise moitié', ban: 'retourner une chose posée face contre table' },
     roofs: { name: 'le Village d’Intérieur', gloss: 'un village à construire au sec quand il pleut', feast: { name: 'le Long Souffle', act: 'bâtit une tour [avec|avec {x}] et retient son souffle' } },
   },
   ball: {
     moon: { name: 'la Lune Tombée', gloss: 'une lune qui est tombée, avec la marque des doigts qui la tenaient', duty: '[la couvrir|couvrir {x}] les nuits sans lune', feast: { name: 'la Nuit du Lever', act: '[la soulève|soulève {x}] une main plus haut que l’an dernier' } },
     skull: { name: 'la Tête à Trois Trous', gloss: 'la tête de quelqu’un qui n’avait pas grand-chose à espérer', ban: 'mettre le doigt dans un trou creusé par un autre' },
     door: { name: 'la Pierre de Porte', gloss: 'une pierre qui décide si une porte est ouverte' },
-    roller: { name: 'la Pierre qui Descend', gloss: 'une pierre qui sait où elle veut aller', feast: { name: 'le Jour du Dévaloir', act: '[la lâche|lâche {x}] en haut de la colline et court' } },
+    roller: { name: 'la Pierre qui Descend', gloss: 'une pierre qui sait où elle veut aller', feast: { name: 'le Jour de la Dégringolade', act: '[la lâche|lâche {x}] en haut de la colline et court' } },
   },
   gnome: {
     founder: { name: 'le Petit Fondateur', gloss: 'un des fondateurs, grandeur nature', duty: '[le saluer|saluer {x}] en allant aux champs', feast: { name: 'la Fête du Petit Fondateur', act: 'marche à genoux, par respect' } },
@@ -138,20 +138,20 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
   compass: {
     homesick: { name: 'l’Aiguille au Mal du Pays', f: true, gloss: 'une écharde à qui il manque un endroit', duty: 'dormir les pieds du côté [qu’elle montre|que montre {x}]', feast: { name: 'la Fête Penchée', act: 'se penche du côté [qu’elle montre|que montre {x}] et songe à partir' } },
     finger: { name: 'le Doigt Accusateur', gloss: 'un doigt qui montre toujours la même maison', ban: 'se tenir là [où il pointe|où pointe {x}]' },
-    boat: { name: 'l’Écharde Butée', f: true, gloss: 'une écharde qui ne sert à rien sur terre et ne veut pas l’entendre' },
+    boat: { name: 'l’Écharde Butée', f: true, gloss: 'une écharde qui ne sert à rien une fois à terre et ne veut pas l’entendre' },
     shy: { name: 'la Flèche Timide', gloss: 'une flèche qui n’a jamais trouvé le courage', feast: { name: 'le Jour de la Flèche', act: '[l’encourage|encourage {x}]' } },
   },
   cube: {
-    families: { name: 'la Maison Agitée', gloss: 'six familles qu’on n’arrive pas à faire rentrer chacune chez elle', duty: '[la tourner|tourner {x}] une fois et passer la chose au voisin', feast: { name: 'la Nuit du Quart de Tour', act: '[la passe|passe {x}] de main en main, un tour chacun, et aggrave les choses' } },
+    families: { name: 'la Maison Agitée', gloss: 'une maison de six familles qu’on n’arrive pas à faire rentrer chacune chez elle', duty: '[la tourner|tourner {x}] une fois et passer la chose au voisin', feast: { name: 'la Nuit du Quart de Tour', act: '[la passe|passe {x}] de main en main, un tour chacun, et aggrave les choses' } },
     order: { name: 'la Chose Défaite', gloss: 'une chose qui était en ordre jusqu’à ce que quelqu’un y touche', ban: 'réparer ce qu’on n’a pas dérangé' },
     quiet: { name: 'le Faiseur de Silence', gloss: 'une chose à donner aux gens qui parlent trop' },
     fields: { name: 'le Plan de Travers', gloss: 'un plan des champs, dessiné par quelqu’un qui en avait seulement entendu parler', feast: { name: 'la Fête des Champs à Couvert', act: 'se dispute pour savoir quel carré est à qui' } },
   },
   photo: {
     day: { name: 'le Jour Gardé', gloss: 'un jour que quelqu’un a réussi à garder', duty: 'souhaiter bien du bonheur aux deux du milieu', feast: { name: 'la Noce Immobile', act: 'se range sur deux rangs et ne bouge plus' } },
-    waiting: { name: 'l’Attente des Onze', f: true, gloss: 'onze personnes qui attendent quelque chose derrière nous', ban: 'rester sans bouger à plusieurs' },
-    witness: { name: 'le Témoin Muet', gloss: 'onze témoins qu’on peut amener à n’importe quel accord', duty: 'faire ses promesses devant [lui|{x}]' },
-    cousins: { name: 'la Planche aux Cousins', gloss: 'des cousins venus d’un pays plat', feast: { name: 'le Souper des Cousins', act: 'met onze petites assiettes et mange les restes' } },
+    waiting: { name: 'l’Attente des Onze', f: true, gloss: 'un groupe de onze personnes qui attendent quelque chose derrière nous', ban: 'rester sans bouger à plusieurs' },
+    witness: { name: 'le Témoin Muet', gloss: 'une rangée de onze témoins qu’on peut amener à n’importe quel accord', duty: 'faire ses promesses devant [lui|{x}]' },
+    cousins: { name: 'la Planche aux Cousins', gloss: 'une famille de cousins venus d’un pays plat', feast: { name: 'le Souper des Cousins', act: 'met onze petites assiettes et mange les restes' } },
   },
   sign: {
     sun: { name: 'le Soleil sur Pied', gloss: 'le soleil du soir, décroché et mis au bout d’une perche', duty: 's’arrêter devant [lui|{x}], puis repartir', feast: { name: 'le Jour Debout', act: 's’arrête [devant|devant {x}], regarde des deux côtés et rentre à la maison' } },
@@ -178,13 +178,13 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
     tongue: { name: 'la Langue Jaune', gloss: 'une langue qui cherche le reste de la grenouille', feast: { name: 'le Jour des Langues', act: 'tire la langue et compare' } },
   },
   cushion: {
-    breath: { name: 'le Souffle en Sac', gloss: 'les dernières paroles de quelqu’un, gardées dans un sac', duty: 's’asseoir lentement', feast: { name: 'la Fête des Dernières Paroles', act: '[l’écoute|écoute {x}], la tête basse' } },
+    breath: { name: 'le Souffle en Sac', gloss: 'un sac qui garde les dernières paroles de quelqu’un', duty: 's’asseoir lentement', feast: { name: 'la Fête des Dernières Paroles', act: '[l’écoute|écoute {x}], la tête basse' } },
     insult: { name: 'la Voix d’en Dessous', gloss: 'une voix qui dit ce qu’elle pense de qui s’assoit', ban: 's’asseoir avant l’ancien' },
     answer: { name: 'la Réponse de l’Ancien', gloss: 'un conseiller qui répond la même chose à tout', feast: { name: 'la Nuit des Conseils', act: '[lui pose|pose {à x}] une seule question, difficile, et accepte la réponse' } },
     chair: { name: 'la Cloche à Chaise', gloss: 'une cloche pour savoir qui est assis où' },
   },
   flower: {
-    stayed: { name: 'la Fleur Restée', gloss: 'la seule fleur à qui on a fait grâce de mourir', duty: '[l’arroser|arroser {x}], bien que personne ne l’ait demandé', feast: { name: 'la Fête de la Dispensée', act: '[la remercie|remercie {x}] d’être encore venue' } },
+    stayed: { name: 'la Fleur Restée', gloss: 'la seule fleur qu’on ait dispensée de mourir', duty: '[l’arroser|arroser {x}], bien que personne ne l’ait demandé', feast: { name: 'la Fête de la Dispensée', act: '[la remercie|remercie {x}] d’être encore venue' } },
     liar: { name: 'la Fleur Menteuse', gloss: 'une fleur qui ment à propos de quelque chose', ban: 'sentir une fleur devant témoins' },
     sorry: { name: 'l’Excuse Qui Ressert', f: true, gloss: 'une excuse qui peut servir plusieurs fois', duty: '[la tendre|tendre {x}] quand on demande pardon', feast: { name: 'le Jour des Excuses', act: '[la passe|passe {x}] de main en main jusqu’à ce que personne ne sache plus pour quoi' } },
     goats: { name: 'la Fleur Anti-Chèvre', gloss: 'une fleur pour les maisons qui ont des chèvres' },
@@ -205,8 +205,8 @@ export const USES: Readonly<Record<string, readonly [string, string, string]>> =
   musicbox: ['endormir un bébé', 'faire tenir une chèvre tranquille pendant la traite', 'montrer aux invités qu’il est tard'], bear: ['tenir la couverture sur un bébé', 'boucher un courant d’air', 'garder une place à table'], cards: ['décider qui va chercher l’eau', 'tenir le compte des prêts', 'bâtir de petites maisons sur une table'],
   ball: ['retenir une porte', 'écraser l’orge', 'presser le fromage'], gnome: ['faire peur aux corneilles', 'marquer le bout d’un champ', 'tenir une barrière fermée'], teeth: ['pincer le bord d’une tourte', 'peigner la laine', 'casser les noix'],
   colander: ['laver les moules', 'arroser les semis', 'égoutter le caillé'], key: ['se curer les oreilles', 'ôter les cailloux d’un sabot', 'ouvrir les moules'], cone: ['crier d’un bout à l’autre de la baie', 'verser le grain dans les sacs', 'empêcher la pluie d’entrer dans une cheminée'],
-  compass: ['rentrer par temps de brume', 'décider de quel côté remonte la côte', 'aligner une maison neuve'], cube: ['occuper un enfant trop malin', 'choisir un champ', 'passer le temps à un long enterrement'], photo: ['avoir des témoins pour un marché', 'éventer le feu', 'montrer aux enfants comment se tenir'],
+  compass: ['rentrer par temps de brume', 'décider dans quel sens on remonte le rivage', 'aligner une maison neuve'], cube: ['occuper un enfant trop malin', 'choisir un champ', 'passer le temps à un long enterrement'], photo: ['avoir des témoins pour un marché', 'éventer le feu', 'montrer aux enfants comment se tenir'],
   sign: ['vider le poisson', 'fermer la porcherie', 'cuire le pain plat'], suitcase: ['s’asseoir', 'atteindre l’étagère du haut', 'aplatir le poisson'], phone: ['couper un oignon, un seul', 'affûter un petit couteau', 'empêcher une porte de battre'],
-  tape: ['partager un champ', 'comparer les poissons', 'décider qui est le plus grand'], cushion: ['découvrir qui s’est assis dans la bonne chaise', 'renvoyer les invités chez eux', 'chasser les chats du lit'], flower: ['égayer une étable à chèvres', 'marquer une tombe en hiver', 'demander pardon'],
+  tape: ['partager un champ', 'comparer les poissons', 'décider qui est le plus grand'], cushion: ['découvrir qui s’est assis sur la bonne chaise', 'renvoyer les invités chez eux', 'chasser les chats du lit'], flower: ['égayer une étable à chèvres', 'marquer une tombe en hiver', 'demander pardon'],
   plunger: ['attraper les derniers cornichons au fond du tonneau', 'ôter le couvercle d’une jarre', 'remuer la teinture'],
 };

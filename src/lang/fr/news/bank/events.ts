@@ -225,7 +225,7 @@ export const EVENTS: Bank = {
   ],
   'ev.secret-coward': [
     `On a appris {when} {que keeper} aurait pu tirer {other} de l'eau, ne l'avait pas fait, et avait laissé dire quel mal {il keeper} s'était donné.`,
-    `{keeper} avait toujours dit {que other} était {other:parti|partie} trop vite pour qu'on y puisse quelque chose. {when}, on a su qu'il y avait eu tout le temps.`,
+    `{keeper} avait toujours dit {que other} était {other:parti|partie} trop vite pour qu'on y puisse quelque chose. {when}, on a su que cela avait duré bien assez longtemps.`,
     `{when}, quelqu'un a fini par le dire : {keeper} avait laissé {other} se noyer.`,
   ],
   'ev.famine': [
@@ -361,7 +361,7 @@ export const EVENTS: Bank = {
     `C'était {custom}, {when}, et les assiettes étaient encore sur la table quand {killer} a tué {victim}.`,
     `{killer} a tué {victim} {when}, et il a fallu que ce soit pendant {custom}. Personne n'a fini la tourte.`,
   ],
-  'ev.family-end': [`Avec {last}, {when}, il n'y a plus eu de {famA}.`],
+  'ev.family-end': [`Avec {last}, {when}, c'en était fini des {famA}.`],
   'ev.belief': [`Là-derrière, il y avait une vieille histoire : {story}.`, `Du côté des {famone}, on tenait toujours pour certain {que story}.`],
 
   'why.trait-wrathful': [
@@ -404,7 +404,7 @@ export const EVENTS: Bank = {
     `{t} oubliait de signaler les choses, puis s'en étonnait avec les autres.`,
     `{t} était toujours ailleurs, et toujours {t:ravi|ravie} de dire où.`,
     `{t} n'avait jamais dit un mensonge qu'on puisse vérifier.`,
-    `On trouvait {t} {t:malin|maligne}, et ensuite on vérifiait ses poches.`,
+    `On trouvait {t} {t:malin|maligne}, et ensuite chacun vérifiait ses propres poches.`,
   ],
   'why.trait-boastful': [
     `Partout où {t} passait, il y avait un public, prévenu ou non.`,
@@ -437,7 +437,7 @@ export const EVENTS: Bank = {
     `{t} avait un manteau, qui se trouvait en général sur quelqu'un d'autre.`,
     `{t} donnait les choses, puis passait voir si elles se plaisaient.`,
     `{t} ne pouvait pas passer devant une porte fermée sans se demander qui avait froid derrière.`,
-    `Aux ennuis des autres, {t} n'avait jamais su résister.`,
+    `Les ennuis des autres, {t} les avait toujours pris à cœur.`,
   ],
   'why.trait-pious': [
     `{t} demandait un signe presque tous les matins et, presque tous les matins, en trouvait un.`,
@@ -718,7 +718,7 @@ export const EVENTS: Bank = {
     `Tout le monde sait faire le début. {last} disait toujours que le début, tout le monde sait le faire.`,
   ],
   'public.family-end.head': [
-    `Plus de lumière chez les {famA}`,
+    `Il fait noir chez les {famA}`,
     `Après {years} ans, plus un seul {famA}`,
     `{last:Le dernier|La dernière} des {famA}`,
     `{last} meurt, et un nom avec {elle last}`,
@@ -758,7 +758,7 @@ export const EVENTS: Bank = {
   'public.warm-turn.more': [`Deux récoltes de fèves en un an. Personne n'a dit que c'était bien. On a seulement dit combien de fèves.`],
   'public.plot.head': [`Ce qu'on raconte sur {elder}`, `{elder} sur la chaise d'ancien : est-ce bien raisonnable ?`],
   'public.plot.lead': [
-    `Tout le village le répète : {elder}, du haut de la chaise d'ancien, {slur}. On le tient de plusieurs personnes, qui toutes l'ont entendu dire.`,
+    `Tout le village le répète : {elder}, qui a la chaise d'ancien, {slur}. On le tient de plusieurs personnes, qui toutes l'ont entendu dire.`,
     `{elder} {slur}, à ce qu'on dit à toutes les portes sauf la sienne. Cela ne mérite pas de réponse, a répondu {elder}, pour la neuvième fois.`,
   ],
   'public.plot.more': [`On a demandé aux gens qui le leur avait dit. « Tout le monde. » On a demandé qui l'avait dit à tout le monde, et ils sont rentrés s'occuper de la soupe.`],

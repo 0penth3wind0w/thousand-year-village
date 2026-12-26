@@ -364,7 +364,7 @@ export const CUSTOMS: Bank = {
     `{when}, {champion} s'est {champion:levé|levée} à l'assemblée et a dit qu'il faudrait en faire une règle. À la fin de la soirée, c'était fait. {custom} date de cette nuit-là.`,
     `C'était une habitude depuis des années. {when}, {champion} a demandé pourquoi ce n'était qu'une habitude, et personne n'avait de réponse sous la main. Il y a donc {custom}.`,
     `On a accordé {custom} {when}. {champion} en parlait à chaque assemblée, et on n'en pouvait plus.`,
-    `Le village en a fait une règle {when}, parce que {champion} y tenait. Depuis, {il champion} veille surtout à ce que les autres la respectent.`,
+    `Le village en a fait une règle {when}, parce que {champion} y tenait. Ensuite, {il champion} a surtout veillé à ce que les autres la respectent.`,
   ],
   'rule.begins-feast': [
     `{champion} voulait un jour pour cela, et quelqu'un d'autre voulait une raison d'ouvrir le tonneau. On s'est entendu {when}, et ce fut {custom}.`,
@@ -454,7 +454,7 @@ export const CUSTOMS: Bank = {
     `Même foi, deux portes`,
     `Deux camps, une foi et un banc cassé`,
     `Les fidèles se divisent : {sidea} d'un côté, {sideb} de l'autre`,
-    `{sideahere} et {sidebhere} sont d'accord sur un point : une seule des deux histoires est la bonne`,
+    `{sideahere} et {sidebhere} sont d'accord : une des deux histoires est la bonne`,
   ],
   // When these pages have already told of one split in the same faith
   'faith.schism-again.head': [

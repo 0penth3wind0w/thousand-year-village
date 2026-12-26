@@ -10,13 +10,13 @@ export const FACTS: Bank = {
   ],
   'kill.siblings': [
     `{a} et {b} avaient la même mère. C'est elle qui leur avait appris à lacer leurs bottes.`,
-    `Le même lit avait vu naître {a} et {b}, et leur avait servi ensuite, un côté chacun.`,
+    `Le même lit avait vu naître {a} et {b}, et leur avait servi ensuite, à deux.`,
     `C'étaient deux enfants de la même maison. Sur le montant de la porte, il y a encore leurs deux tailles, marquées au couteau.`,
   ],
   'kill.cousins': [
     `{a} était {a:le cousin|la cousine} {de b}. À tous les enterrements de la famille, on leur avait fait un seul lit, tête-bêche.`,
     `{b} était {b:le cousin|la cousine} {de a}. Il y a dans l'affaire un lot de vieilles cuillères, et les deux côtés le réclament.`,
-    `{a} et {b} : c'était entre cousins. À l'enterrement, il n'a pas été simple de placer les gens.`,
+    `{a} était {a:le cousin|la cousine} {de b}. À l'enterrement, il n'a pas été simple de placer les gens.`,
   ],
   'kill.house': [
     `{a} et {b} étaient de la famille {famone}. Cela ne faisait qu'une porte où frapper, pour deux nouvelles.`,
@@ -92,7 +92,7 @@ export const FACTS: Bank = {
     `Le village comptait {une before} personnes. Après, il en comptait {une left}.`,
     `Le village y est entré à {before} et en est ressorti à {left}, et on a mis longtemps la table pour {before}.`,
     `Autrement dit : {before} avant, {left} après. On n'a plus jamais manqué de place sur les bancs.`,
-    `On s'est compté, et cela faisait {left}. Avant, c'était {before}. On a recompté, et cela faisait toujours {left}.`,
+    `On s'est comptés, et cela faisait {left}. Avant, c'était {before}. On a recompté, et cela faisait toujours {left}.`,
     `De {une before} personnes, il en est resté {une left} pour dire comment c'était.`,
   ],
   'toll.house': [

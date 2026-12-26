@@ -93,7 +93,7 @@ export const COMMON: Bank = {
   ],
   'thing.how.rafters': [
     `{when}, {a} rangeait sous le toit. Derrière le bon panier et le mauvais panier, il y avait quelque chose dans un linge.{?basket}`,
-    `C'était dans la maison depuis toujours. {when}, {a} cherchait une louche, et a demandé ce que c'était. Même la doyenne de la maison n'en savait rien.`,
+    `C'était dans la maison depuis toujours. {when}, {a} cherchait une louche, et a demandé ce que c'était. Même la personne la plus âgée de la maison n'en savait rien.`,
     `{when}, il pleuvait dans la maison. {a} est {a:monté|montée} voir le toit, et en est {a:redescendu|redescendue} avec une chose emballée dans de la toile, dont personne n'avait jamais parlé.`,
   ],
   'thing.how.visiting': [
@@ -291,7 +291,7 @@ export const COMMON: Bank = {
     `Chez {keeper}, {keeperage} ans, il y a {short}. Cela vient des gens d'avant, qui le tenaient des gens d'avant eux. En chemin, quelqu'un a oublié de transmettre la raison.`,
     `{keeper} nous prie d'imprimer ce qui suit. Chez les {kfam}, il y a {short}. Cela a toujours été là. Qu'est-ce que c'est ?`,
     `Chez les {kfam}, on faisait le grand nettoyage. On a tout sorti, en appelant chaque chose par son nom : marmite, tabouret, autre tabouret. Puis est {short:venu|venue} {short}, et les noms se sont arrêtés là.`,
-    `Quelqu'un, en visite chez les {kfam}, a montré du doigt {short} et a demandé ce que c'était. {keeper} a commencé à répondre. On s'est alors aperçu que personne, dans la maison, n'avait la fin de la phrase.`,
+    `Quelqu'un, en visite chez les {kfam}, a montré du doigt {short}, et a demandé ce que c'était. {keeper} a commencé à répondre. On s'est alors aperçu que personne, dans la maison, n'avait la fin de la phrase.`,
     `Chez {keeper}, il y a {short}. Pendant des années, on a dit « ça ». Cet hiver, un enfant a demandé : « Ça quoi ? »`,
   ],
   'riddle.common': [
@@ -546,7 +546,7 @@ export const COMMON: Bank = {
   ],
   'ev.thing-quarrel-promise': [
     `{when}, {claimant} a dit {que keeper} avait promis de lui céder {name}. {keeper} se rappelait la soirée, et la boisson. La promesse, non.`,
-    `{when}, {claimant} est {claimant:venu|venue} chercher {name}, comme promis. {keeper} a répondu qu'à cette noce-là, on avait dit bien des choses.`,
+    `{when}, {claimant} est {claimant:venu|venue} chercher {name}, en disant que c'était promis. {keeper} a répondu qu'à cette noce-là, on avait dit bien des choses.`,
     `{when}, {claimant} a dit {à keeper} qu'une promesse est une promesse. {keeper} a répondu que oui, et a demandé laquelle.`,
     `{when}, au sujet {de name}, {claimant} a rappelé {à keeper} une parole donnée. {keeper} a dit que c'en était une autre.`,
   ],
@@ -627,7 +627,7 @@ export const COMMON: Bank = {
     `{dead} avait demandé une place pour {name} dans sa tombe. Ce fut fait {when}. C'était l'enterrement le plus couru de l'année, et presque tout le monde regardait {name}.`,
   ],
   'ev.thing-end-sunk': [
-    `{when}, après tous ces morts, {caster} a porté {name} jusqu'aux barques, et a tout laissé tomber par-dessus bord. Personne ne s'est interposé.`,
+    `{when}, après tous ces morts, {caster} a porté {name} jusqu'aux barques, et l'a {name:jeté|jetée} par-dessus bord. Personne ne s'est interposé.`,
     `{caster} disait que tout cela venait {de name}. {when}, c'est allé à la mer, devant le village entier, qui a regardé comment cela s'en allait.`,
     `{when}, {caster} est {caster:parti|partie} en barque avec {name}, et est {caster:revenu|revenue} sans. Quand on a demandé où c'était, {caster} a montré la mer, toute la mer.`,
     `{when}, {caster} a jeté {name} du bout du débarcadère, et y est {caster:resté|restée} jusqu'à la nuit, pour le cas où la chose aurait quelque chose à dire.`,
@@ -723,7 +723,7 @@ export const COMMON: Bank = {
     `« Je n'ai rien contre », dit {q}, {qage} ans, bien fort, et dans cette direction-là.`,
     `« Ça n'a encore rien fait, dit {q}, {qage} ans. C'est bien ce qui me déplaît. »`,
     `« Je fais le tour, dit {q}, {qage} ans. Ça ne me dérange pas. Ce n'est qu'une demi-lieue. »`,
-    `« Mon père l'a regardé en face, longtemps, dit {q}, {qage} ans. Après ça, il n'a plus jamais sifflé juste. »`,
+    `« Mon père a regardé ça en face, longtemps, dit {q}, {qage} ans. Après ça, il n'a plus jamais sifflé juste. »`,
     `« Je n'en crois pas un mot, dit {q}, {qage} ans. Je ne m'en approche pas non plus. »`,
   ],
   'quote.thing.delight': [
@@ -872,7 +872,7 @@ export const COMMON: Bank = {
   ],
   'marvel.heavier.head': [
     `Cela pèse plus lourd quand quelqu'un ment`,
-    `Soulève {name}, et répète ce que tu viens de dire`,
+    `Soulevez {name}, et répétez ce que vous venez de dire`,
   ],
   'marvel.heavier.tell': [
     `{name} s'alourdit quand quelqu'un ment dans la pièce. On s'en sert pour régler les dettes. Une fois, à une noce, c'est passé à travers la table.`,
@@ -937,13 +937,13 @@ export const COMMON: Bank = {
   ],
   'rule.must-act.notice-gone': [
     `{act} : cela reste obligatoire. Dire qu'il n'y a plus de quoi n'est pas une excuse. On nous l'a déjà faite.`,
-    `{name} n'est plus là. La règle, elle, est en pleine santé. Il faut {doit}, comme avant.`,
+    `{name} n'est plus là. Il faut {doit}, comme avant. La règle, elle, est en pleine santé.`,
     `Même sans {name}, chacun doit {doit}, et garder l'air naturel.`,
   ],
   'rule.thing-feast.head': [
     `Revoilà {custom}`,
     `Une fois par an, pour {name}`,
-    `Le village {fullact}, et personne ne rougit`,
+    `Personne ne rougit : le village {fullact}`,
     `Un jour pour {name}, et une nuit pour s'en remettre`,
   ],
   'rule.thing-feast.keep': [

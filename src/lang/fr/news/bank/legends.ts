@@ -78,7 +78,7 @@ export const LEGENDS: Bank = {
   'old.starved.head': [`{people} {people:mort|morte} de faim, et on mange encore comme si c'était hier`, `L'année de la faim, {longago}`],
   'old.starved.tell': [
     `{people} {people#est|sont} {people:mort|morte} de faim ici, {longago}. Cela se voit encore à nos étagères : deux fois trop pleines, et le premier rang tourné pour cacher le second.`,
-    `La grande faim est venue {longago}, et elle a pris {people}. Aucun vivant n'a dû manger de l'écorce, et tous les vivants savent vous dire quel goût cela avait.`,
+    `La grande faim est venue {longago}, et elle a pris {people}. Aucun vivant n'a eu à manger d'écorce, et tous les vivants savent vous dire quel goût cela avait.`,
   ],
   'old.storm.head': [`La tempête qui a pris {people}`, `{à place}, on surveille encore le ciel`],
   'old.storm.tell': [
@@ -109,7 +109,7 @@ export const LEGENDS: Bank = {
   'old.took-for-poor.head': [`{a}, {a:ami|amie} des marmites vides`],
   'old.took-for-poor.tell': [`{a} a pris des vivres dans la maison pleine {de b} et les a donnés à ceux qui avaient faim, {longago}. La version des {bfam} est plus courte, et le verbe n'est pas le même.`],
   'old.sign.head': [`Ce qu'on a vu, {longago}`],
-  'old.sign.tell': [`{sign}, {longago}. C'était un avertissement, ou une promesse, ou un rappel. Le village garde cela soigneusement, au cas où c'était adressé à quelqu'un.`],
+  'old.sign.tell': [`{sign}, {longago}. C'était un avertissement, ou une promesse, ou un rappel. Le village garde cela soigneusement, au cas où ce serait adressé à quelqu'un.`],
   'old.ashore.head': [`Ce que la mer a laissé {à place}`],
   'old.ashore.tell': [`{sign}, {longago}. Chaque famille en possède un morceau. Avec tous les morceaux, on en ferait à peu près quatre.`],
   'old.feat.head': [`Personne ne l'a refait depuis {a}`, `{a}, et tout ce que {il a} a prouvé`],
@@ -297,7 +297,7 @@ export const LEGENDS: Bank = {
   'marvel.luck.head': [`{a} a volé la chance, et il nous en manque toujours`, `La chance du village était chez {b}. {a} l'a prise`],
   'marvel.luck.tell': [
     `{b} gardait la chance du village dans un pot, ou une boîte, ou une chaussette. {a} est {a:venu|venue} la prendre, {longago}, et on ne l'a pas revue. On la cherche quand on cherche autre chose.`,
-    `Il y avait de la chance, ici, autrefois. Elle habitait chez {b}, près du feu, et tout le monde s'en servait. {a} l'a prise, {longago}. Maintenant, quand une journée se passe bien, on regarde autour de soi à qui elle était.`,
+    `Il y avait de la chance, ici, autrefois. Elle habitait chez {b}, près du feu, et tout le monde s'en servait. {a} l'a prise, {longago}. Maintenant, quand une journée se passe bien, on regarde autour de soi pour voir de qui vient la chance.`,
     `{a} a volé la chance, {longago}, dans la maison {de b}, à qui on avait pourtant dit de fermer sa porte. Depuis, on se débrouille avec le travail, et ce n'est pas pareil.`,
     `La chance du village se gardait dans la maison {de b}. Elle était grosse comme le poing, et tiède. {a} l'a volée, {longago}. Quand une corde casse ou qu'une poule meurt, on dit : « Merci, {a}. »`,
   ],
@@ -335,14 +335,14 @@ export const LEGENDS: Bank = {
   ],
   'marvel.stone-grew.head': [`Une pierre que personne n'a portée`, `{à ground}, la terre a sorti une pierre`, `La pierre qui est venue comme un champignon`],
   'marvel.stone-grew.tell': [
-    `La nuit où {a} est {a:mort|morte}, {longago}, on a senti quelque chose bouger sous ses pieds, {à ground}, comme une vache qui se lève. Au matin, il y avait une pierre. Personne n'a bâti à côté, au cas où elle n'aurait pas fini.`,
+    `La nuit où {a} est {a:mort|morte}, {longago}, on a senti quelque chose bouger sous nos pieds, {à ground}, comme une vache qui se lève. Au matin, il y avait une pierre. Personne n'a bâti à côté, au cas où elle n'aurait pas fini.`,
     `La pierre a percé comme une dent. {a} est {a:mort|morte}, {longago}, et le lendemain elle était là, {à ground}, avec encore de l'herbe sur la tête. On la mesure tous les ans avec un bout de ficelle, et la ficelle devient courte.`,
     `Cette pierre, personne ne l'a portée. Personne ne pourrait. C'est la terre qui l'a poussée dehors, {à ground}, la nuit où {a} est {a:mort|morte}, {longago}. Si vous y posez la main un jour de gel, elle est moins froide qu'elle ne devrait.`,
     `Personne n'a mis cette pierre {à ground}. Elle est sortie de terre la nuit où {a} est {a:mort|morte}, {longago}, et on estime qu'elle en est à peu près au tiers.`,
   ],
   'marvel.stone-turns.head': [`La pierre {de ground}, autrefois, c'était {a}`, `Ne restez pas derrière la pierre {de ground}. C'est {a}`, `Cette pierre, c'est {a}, et une fois par an {il a} se retourne`],
   'marvel.stone-turns.tell': [
-    `Une fois par an, la nuit, {a} se retourne. De mémoire de village, {a} est la pierre {de ground}. D'un côté, l'herbe est toujours un peu couchée, et on en tire toutes sortes de conclusions.`,
+    `Une fois par an, la nuit, {a} se retourne. De mémoire de village, la pierre {de ground} a toujours été {a}. D'un côté, l'herbe est toujours un peu couchée, et on en tire toutes sortes de conclusions.`,
     `La pierre {de ground} a d'abord été quelqu'un, et ce quelqu'un, c'était {a}. Une nuit par an, elle regarde la mer, et on se dispute sur ce qu'elle y cherche. Au matin, elle a repris sa place, et ne souhaite pas en parler.`,
     `Ne vous appuyez pas sur la pierre {de ground}. C'est {a}. Une nuit par an, elle se tourne vers l'eau, et il est bien normal qu'elle ait la vue dégagée. Personne n'étend donc sa lessive par là.`,
     `La pierre {de ground}, c'est {a}, qui se tourne vers la mer une nuit par an. Des gens ont veillé pour voir. Tous se sont endormis juste avant, et on ne demande pas d'autre preuve.`,
@@ -427,8 +427,8 @@ export const LEGENDS: Bank = {
   'marvel.fire-bird.head': [`Un oiseau s'est posé {à place}, en flammes`, `Il avait des ailes, et {place} {place#a|ont} brûlé`, `L'oiseau qui a brûlé {place}`],
   'marvel.fire-bird.tell': [
     `L'oiseau a fait son nid {à place}, {longago}, et l'ennui, c'était le nid. Il était tout en feu, et il a tourné trois fois sur lui-même avant de s'installer, comme font les poules. Depuis, on garde les poules loin des arbres.`,
-    `Un oiseau de feu s'est assis {à place}, {longago}. Les bois brûlaient sous lui, et il n'avait pas l'air de le remarquer. Il est tombé une plume. La famille qui l'a la garde dans un seau de sable, et vous montrera volontiers le seau.`,
-    `On demande souvent comment cela a pris. C'était un oiseau, {longago}, en feu du bec à la queue, qui cherchait où s'asseoir {à place}. On y coupe le bois mort tous les ans, pour ne pas lui donner l'idée de revenir.`,
+    `Un oiseau de feu s'est posé {à place}, {longago}. Les bois brûlaient sous lui, et il n'avait pas l'air de le remarquer. Il est tombé une plume. La famille qui l'a la garde dans un seau de sable, et vous montrera volontiers le seau.`,
+    `On demande souvent comment cela a pris. C'était un oiseau, {longago}, en feu du bec à la queue, qui cherchait où se poser {à place}. On y coupe le bois mort tous les ans, pour ne pas lui donner l'idée de revenir.`,
     `Ce n'était pas la foudre. Un oiseau de feu a niché {à place}, {longago}, et quand il a étiré les ailes, les bois y sont passés. Des gens ont cherché l'œuf. Officiellement, personne ne l'a trouvé.`,
   ],
   'marvel.giant.head': [`Il y a eu un géant sur la grève`, `Le géant {de place}, et ce que nous en avons fait`, `Un géant est mort {à place}, et nous l'avons mangé`],

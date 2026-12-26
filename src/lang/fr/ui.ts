@@ -64,7 +64,13 @@ export const ui: Ui = {
   },
   map: {
     north: 'N',
-    lines: (name: string): [string, string] => { const m = /^(\S+(?: \S+)*?) ((?:aux?|de|du|des|d’|à|en) .+|d’.+|\S+)$/.exec(name); return m ? [m[1]!, m[2]!] : [name, '']; },
+    // Two lines as even as they can be: "Débarcadère / aux Phoques", but "Bois de la / Botte-Perdue", or neighbors would touch.
+    lines: (name: string): [string, string] => {
+      const m = /^(\S+(?: \S+)*?) ((?:aux?|de|du|des|d’|à|en) .+|d’.+|\S+)$/.exec(name);
+      if (!m) return [name, ''];
+      const one = m[1]!, two = m[2]!, late = /^((?:aux?|du|des|de la|à la|de|à|en) )(l’.+|.+)$/.exec(two), evener = late && [`${one} ${late[1]!.trim()}`, late[2]!] as [string, string];
+      return evener && Math.max(...evener.map((x) => x.length)) < Math.max(one.length, two.length) ? evener : [one, two];
+    },
     lies: ({ where, wind: w }: Lie) => (where === 'reef' ? `Au large, ${wind(w)}` : where === 'shore' ? `Sur la côte, ${wind(w)}` : where === 'middle' ? 'Au milieu de l’île' : `À l’intérieur, ${wind(w)}`),
   },
   choice: {

@@ -23,7 +23,7 @@ export const SECOND: Record<string, ObjectWords> = {
       bite: { fresh: [`{a} trouve ce qui reste d'un grand bavard`, `La bouche était encore ouverte quand on l'a trouvée`], old: [`La bouche qui ne voulait pas se taire se tait`, `Faites court, disent ceux qui l'ont vue`], tell: [
         `C'est la bouche de quelqu'un qui ne voulait pas se taire. À la longue, tout le reste s'est lassé et est rentré à la maison, et elle, elle a continué. On montre {name} aux enfants vers l'âge où ils se mettent à tout expliquer.`,
         `Personne ne parle la bouche pleine là où {name} peut l'entendre. On pense qu'elle guette la première phrase laissée en plan, pour la finir.`] },
-      edge: { fresh: [`{a} trouve un outil pour fermer les tourtes`, `Un bord net à chaque fois, assure {a}`], old: [`Ici, les mêmes dents ferment toutes les tourtes`, `Le bord des tourtes a encore tenu un an`], tell: [
+      edge: { fresh: [`{a} trouve un outil pour fermer les tourtes`, `Un bord net à chaque fois, assure {a}`], old: [`Ici, les mêmes dents ferment toutes les tourtes`, `L'outil à tourtes a encore fait son année`], tell: [
         `C'est pour les tourtes. On appuie tout autour, et le couvercle est fermé, bien régulier, avec un motif. Avant, on faisait cela au pouce sans y voir de mal. Maintenant, devant une tourte faite au pouce, on se demande quelle éducation il y a dans cette maison.`,
         `Les invités demandent d'où viennent les marques sur la croûte. On leur répond que c'est {name}, on le leur montre, et en général il reste davantage de tourte pour la famille.`] },
       clap: { fresh: [`{a} trouve un coquillage qui a des opinions`, `Un coquillage rose applaudit {à place}`], old: [`Un claquement pour oui, et le non se fait rare`, `Le coquillage a encore été content de nous`], tell: [
@@ -136,7 +136,7 @@ export const SECOND: Record<string, ObjectWords> = {
       finger: { fresh: [`{a} trouve quelque chose qui accuse`, `Un doigt s'est tendu, et ne s'est pas baissé`], old: [`Le doigt n'a pas changé d'avis`, `Le doigt ne dit pas pourquoi, mais il en est sûr`], tell: [
         `C'est un doigt, et il accuse. Dans toutes les mains, il ne montre jamais qu'un seul côté, et de ce côté il y a une maison. Les gens de la maison ont été très patients. Ils ont aussi déménagé deux fois, et c'est curieux comme il se trouve toujours une maison.`,
         `Personne ne se tient là où pointe {name}. Il ne dit pas ce qu'il reproche. Ceux qui s'y sont tenus se sont rappelé quelque chose, sont rentrés chez eux, et ont rendu ce qu'ils devaient.`] },
-      boat: { fresh: [`{a} trouve une écharde qui n'écoute personne`, `Sur terre, cela ne sert à rien, dit {a}`], old: [`Brume ce soir, et personne ne s'inquiète`, `Ce qu'on emmène de plus têtu en mer`], tell: [
+      boat: { fresh: [`{a} trouve une écharde qui n'écoute personne`, `À terre, cela ne sert à rien, dit {a}`], old: [`Brume ce soir, et personne ne s'inquiète`, `Ce qu'on emmène de plus têtu en mer`], tell: [
         `À terre, cette écharde est une plaie. En mer, dans la brume, quand les rameurs ont trois avis et que celui qui crie le plus fort a tort, elle vaut mieux que les trois. Des avis, elle n'en a jamais eu qu'un.`,
         `Les pêcheurs ne prétendent pas comprendre {name}. Elle est, disent-ils, comme une certaine sorte de tante : on n'est pas obligé de suivre son conseil, mais il est bon de savoir de quel côté il se trouve.`] },
       shy: { fresh: [`{a} trouve une flèche qui n'a jamais osé`, `La flèche vise. Elle n'est pas partie`], old: [`La flèche ne s'est toujours pas décidée`, `La flèche prend encore son courage à deux mains`], tell: [
@@ -145,10 +145,10 @@ export const SECOND: Record<string, ObjectWords> = {
     },
   },
   cube: {
-    short: [`un bloc de petits carrés de couleur`, `un bloc peint qui tourne par le milieu et ne tombe jamais juste`],
+    short: [`un petit bloc de carrés de couleur dont les côtés tournent`, `un bloc peint qui tourne par le milieu et ne tombe jamais juste`],
     look: [
       `C'était un bloc qui tenait dans la main, couvert de petits carrés de couleur, neuf par face. {a} l'a un peu tordu, pour voir s'il était cassé, et un morceau a bougé. On n'a plus entendu {a} jusqu'à la nuit.`,
-      `Quand {a} a mis la main dessus, chaque face était d'une seule couleur. C'est ce que dit {a}. Le temps que les autres arrivent, c'était déjà comme vous le voyez.`,
+      `Quand {a} a mis la main dessus, chaque face était d'une seule couleur. C'est ce qu'a dit {a}. Le temps que les autres arrivent, c'était déjà comme vous le voyez.`,
       `Cela tournait. Cela tournait dans un sens, puis dans l'autre, avec un petit claquement, et chaque fois qu'une face s'arrangeait, les autres se gâtaient. {a} a posé la chose, est {a:parti|partie}, est {a:revenu|revenue}, et l'a reprise.`,
     ],
     woke: [`{when}, un enfant a tout remis en ordre, les six faces, le temps de manger un œuf. {p} l'a vu. On a dit à l'enfant de remettre la chose comme elle était.`, `{when}, une face est enfin tombée juste. {p} l'a montrée à la fenêtre pendant une heure, pour que les gens la voient, puis a eu l'imprudence d'en vouloir deux.`],
@@ -156,7 +156,7 @@ export const SECOND: Record<string, ObjectWords> = {
       `« J'avais fini un côté, dit {q}, {qage} ans. Je ne veux pas en parler. »`,
       `« On commence par déplacer les verts, dit {q}, {qage} ans. Après, c'est votre femme qui se déplace. »`,
       `« C'était le tour de mon grand-père, dit {q}, {qage} ans. C'est encore le tour de mon grand-père. »`,
-      `« Je l'ai posé pour de bon mardi », dit {q}, {qage} ans, en le tournant.`,
+      `« J'ai posé ça pour de bon mardi », dit {q}, {qage} ans, sans cesser de tourner.`,
     ],
     r: {
       families: { fresh: [`{a} trouve six familles qui n'arrivent pas à rentrer`, `Là-dedans, chacun est dans la maison d'un autre`], old: [`Les six familles sont toujours mélangées`, `Une des six était rentrée, et puis quelqu'un a tourné`], tell: [
@@ -165,7 +165,7 @@ export const SECOND: Record<string, ObjectWords> = {
       order: { fresh: [`Tout était en ordre avant {que a} y touche`, `On a défait quelque chose {à place}`], old: [`Tout allait bien avant nous`, `Personne ne veut dire qui a tourné en premier`], tell: [
         `Autrefois, c'était en ordre. On voit bien que c'était prévu ainsi. Puis quelqu'un y a touché, quelqu'un d'autre a voulu aider, et à eux deux ils en ont fait ce que vous voyez. Le village n'a pas trouvé de meilleure explication pour la marche du monde en général.`,
         `À cause {de name}, personne ne répare ce qu'il n'a pas dérangé. Les barrières pendent. Tout le monde sait à qui c'est de les remettre, et on l'attend.`] },
-      quiet: { fresh: [`{a} trouve un remède contre la conversation`, `À donner à un bavard, dit {a}, puis reculer d'un pas`], old: [`Quelqu'un s'est encore tu tout l'hiver`, `La paix à la maison, tant que ça dure`], tell: [
+      quiet: { fresh: [`{a} trouve un remède contre la conversation`, `Donner à un bavard, dit {a}, puis reculer d'un pas`], old: [`Quelqu'un s'est encore tu tout l'hiver`, `La paix à la maison, tant que ça dure`], tell: [
         `C'est pour les gens qui parlent trop. On leur met la chose dans les mains. Ils disent « Oh, mais c'est tout simple », et on ne les entend plus jusqu'au printemps.`,
         `{name} a mis fin à quatre disputes, à une demande en mariage et à une très longue histoire de vache. On le prête à la soirée. Il y a une liste.`] },
       fields: { fresh: [`{a} trouve un plan des champs, fort mal dessiné`, `Sur ce plan, tous les champs sont carrés, dit {a}`], old: [`On a tourné le plan, et la dispute avec`, `D'après le plan, cette orge est à moi`], tell: [
@@ -340,7 +340,7 @@ export const SECOND: Record<string, ObjectWords> = {
       answer: { fresh: [`{a} nous trouve un conseiller`, `Posez votre question, puis asseyez-vous`], old: [`On a redemandé, et la réponse n'a pas changé`, `Le meilleur conseil de l'année`], tell: [
         `Cela répond aux questions. On demande, on s'assoit, et voilà. La réponse est toujours la même. Des gens sont repartis avec, y ont réfléchi, et sont revenus des années plus tard dire que c'était bien vu.`,
         `On a interrogé {name} sur la récolte, sur la brouille et sur le prix du hareng. Les trois fois, on a trouvé que c'était bien résumé.`] },
-      chair: { fresh: [`{a} trouve comment savoir qui est assis où`, `Cela sonne quand on prend votre place`], old: [`Quelqu'un s'est assis dans la bonne chaise, et on sait qui`, `On ne s'assoit plus en douce`], tell: [
+      chair: { fresh: [`{a} trouve comment savoir qui est assis où`, `Cela sonne quand on prend votre place`], old: [`Quelqu'un s'est assis sur la bonne chaise, et on sait qui`, `On ne s'assoit plus en douce`], tell: [
         `C'est une sorte de cloche pour les chaises. On la glisse sous la couverture, on quitte la pièce, et on sait aussitôt que quelqu'un a pris la place. À la hauteur de la note, on sait qui.`,
         `Depuis {name}, les gens du village s'assoient comme on entre dans l'eau froide.`] },
     },

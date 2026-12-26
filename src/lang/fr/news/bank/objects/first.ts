@@ -159,7 +159,7 @@ export const FIRST: Record<string, ObjectWords> = {
     quotes: [
       `« J'ai tenu ça sous l'eau tant que j'ai pu, dit {q}, {qage} ans. Ça ne s'est même pas fâché. »`,
       `« Ça sait, dit {q}, {qage} ans. Regardez cette tête. Ça a toujours su. »`,
-      `« J'ai eu pire compagnie en barque, dit {q}, {qage} ans. J'ai été pire compagnie en barque. »`,
+      `« En barque, j'ai eu pire comme compagnie, dit {q}, {qage} ans. J'ai aussi été la pire des compagnies. »`,
       `« On ne peut pas rester fâché dans la même pièce que ça, dit {q}, {qage} ans. J'ai dû changer de pièce. »`,
     ],
     r: {
@@ -168,7 +168,7 @@ export const FIRST: Record<string, ObjectWords> = {
         `La mer n'a jamais pu garder {name}. Elle a eu des barques, des filets, des cousins et un ponton entier, mais celui-là, elle le rend chaque fois, et toujours à l'endroit.`] },
       smile: { fresh: [`{a} trouve un oiseau jaune qui a vu quelque chose`, `Il a couiné une fois, puis n'a plus voulu parler`], old: [`Il sait, et il ne dira rien`, `Qu'a donc vu l'oiseau jaune ?`], tell: [
         `Cet oiseau a vu quelque chose. Il a la tête de quelqu'un qui était dans la pièce à ce moment-là. On appuie, il commence à raconter, il couine une fois, et il se ravise.`,
-        `Au bord de l'eau, on ne rit pas quand {name} est dans les parages. Il se rappelle qui a ri. Lui sourit tout le temps, et personne n'a jamais su de quoi.`] },
+        `Au bord de l'eau, on ne rit pas quand {name} est dans les parages. Il se rappelle qui a ri. Lui, il sourit tout le temps, et personne n'a jamais su de quoi.`] },
       chick: { fresh: [`{a} recueille un poussin sans mère`, `Poussin trouvé {à place}, jaune vif, ne mange rien`], old: [`Il a décidé de ne pas grandir`, `Le plus vieux poussin du monde se porte bien`], tell: [
         `C'est un poussin. Depuis le temps, il aurait dû devenir quelque chose. Le village en a conclu qu'il était parfaitement heureux le premier jour et n'a pas vu l'intérêt de continuer. Certains matins, tout le monde lui donne raison.`,
         `On a mis des poules à côté {de name}. Quelques-unes se sont couchées dessus. Une autre lui a apporté un ver, a attendu, puis a mangé le ver elle-même, en regardant ailleurs.`] },
@@ -331,7 +331,7 @@ export const FIRST: Record<string, ObjectWords> = {
       `« Le plus heureux, on dirait que c'est celui qui a une épée dans la tête », dit {q}, {qage} ans.`,
       `« J'ai la dame à la fleur, dit {q}, {qage} ans. Je ne l'échange pas. »`,
       `« Ils ne se regardent jamais, dit {q}, {qage} ans. On a eu des soupers comme ça. »`,
-      `« On en tire un, on le remet, et mon voisin dit lequel c'était, dit {q}, {qage} ans. Il ne veut pas expliquer comment. On ne l'invite plus. »`,
+      `« On en tire un, on le remet, et mon voisin devine lequel c'était, dit {q}, {qage} ans. Il ne veut pas expliquer comment. On ne l'invite plus. »`,
     ],
     r: {
       families: { fresh: [`{a} trouve quatre familles qui ne se parlent pas`, `Quatre maisons brouillées {à place}, et toutes plates`], old: [`Les quatre familles plates ne sont toujours pas réconciliées`, `Le soir, on les range chacune de son côté`], tell: [
@@ -397,8 +397,8 @@ export const FIRST: Record<string, ObjectWords> = {
       watcher: { fresh: [`{a} trouve un homme changé en argile`, `Il surveillait {place}. Il surveille encore`], old: [`Il a regardé par-dessus un mur de trop`, `Ne tournez pas le dos à l'homme d'argile`], tell: [
         `C'était un voisin. À force de regarder le jardin des autres, il a durci. Il souriait à ce moment-là. Chacun en tire la leçon, puis jette un œil par-dessus le mur, pour voir si les voisins l'ont tirée aussi.`,
         `Personne ne tourne le dos {à name}. On s'éloigne en crabe, en parlant du temps qu'il fait. Il regarde toujours du même côté, et c'est toujours un peu plus vers vous que la fois d'avant.`] },
-      hand: { fresh: [`{a} engage un valet qui ne mange rien`, `Travailleur trouvé {à place}, déjà à l'ouvrage`], old: [`Il n'a pas encore pris un jour de repos`, `Les corbeaux n'y comprennent toujours rien`], tell: [
-        `C'est un valet de ferme. Il se tient dans les haricots jour et nuit, par tous les temps, et les corbeaux, qui connaissent les hommes, trouvent cela louche et n'approchent pas. Il n'a jamais demandé de soupe. Les autres valets n'aiment pas qu'on parle de lui.`,
+      hand: { fresh: [`{a} engage un valet qui ne mange rien`, `Travailleur trouvé {à place}, déjà à l'ouvrage`], old: [`Il n'a pas encore pris un jour de repos`, `Les corneilles n'y comprennent toujours rien`], tell: [
+        `C'est un valet de ferme. Il se tient dans les haricots jour et nuit, par tous les temps, et les corneilles, qui connaissent les hommes, trouvent cela louche et n'approchent pas. Il n'a jamais demandé de soupe. Les autres valets n'aiment pas qu'on parle de lui.`,
         `On a loué {name} pour une saison à un fermier, contre un œuf par semaine. Le fermier met toujours l'œuf dehors. Quelque chose le prend.`] },
       hat: { fresh: [`Beau bonnet rouge trouvé {à place}, homme compris`, `{a} trouve un bonnet avec quelqu'un dessous`], old: [`Le bonnet est toujours rouge, et l'homme toujours dessous`, `Sortez les bonnets rouges, c'est bientôt son jour`], tell: [
         `C'est un bonnet. Rien n'est plus rouge sur toute l'île. Il finit en pointe, et on y a attaché un petit homme, pour qu'il ne traîne pas par terre. On a essayé de les séparer. L'homme continue de sourire, et le bonnet ne vient pas.`,

@@ -42,7 +42,7 @@ export const VOICES: Bank = {
     `Une des familles a demandé un autre jour au lavoir. On le lui a donné, sans un mot.`,
     `Chacun a repassé dans sa tête ce qu'il faisait à ce moment-là. Personne ne faisait grand-chose.`,
     `La pierre près de la barrière a été retournée. C'est le côté propre qu'on voit.`,
-    `On a décroché le clou où pendait un certain manteau. Il reste la marque du clou.`,
+    `On a arraché le clou où pendait un certain manteau. Il reste la marque du clou.`,
     `On baisse la voix là-bas, bien qu'il ne reste personne pour entendre.`,
 
     `Le chien se trompe encore de maison.`,
@@ -53,7 +53,7 @@ export const VOICES: Bank = {
 
     `Le sentier entre les deux maisons est envahi par l'herbe. On a vu quelqu'un le regarder, une faux à la main, puis rentrer.`,
     `Le village a repris son travail, et l'habitude de lever la tête quand une porte claque.`,
-    `Ce jour-là, du côté des {bfam}, on garde les volets fermés. Du côté des {afam}, on les ferme la veille.`,
+    `Chaque année, à cette date, du côté des {bfam}, on garde les volets fermés. Du côté des {afam}, on les ferme la veille.`,
     `Personne n'a demandé qu'on oublie. Personne ne l'a proposé non plus.`,
     `Il y a dans les deux maisons des enfants du même âge, à qui l'on a défendu d'être amis, et qui savent très bien comment l'autre frappe à la porte.`,
   ],
@@ -236,7 +236,7 @@ export const VOICES: Bank = {
 
     `D'ici l'automne, on en fera une chanson, et presque tout rimera.`,
     `C'est une histoire pour le deuxième pichet.`,
-    `Après, on a dansé. On finit toujours par danser.`, `Cela fera une belle chanson, le jour où l'on aura trouvé la rime.`, `Là-dessus, quelqu'un est allé chercher le deuxième tonneau.`, `Tout le monde a trop mangé. C'est ce qu'ils auraient voulu, qui que ce soit.`],
+    `Après, on a dansé. On finit toujours par danser.`, `Cela fera une belle chanson, le jour où l'on aura trouvé la rime.`, `Là-dessus, quelqu'un est allé chercher le deuxième tonneau.`, `Tout le monde a trop mangé. C'est ce qu'ils auraient voulu, quels qu'ils aient été.`],
   'close.any@mourning': [
     `Un manteau pend toujours près d'une porte qui n'est pas la sienne, parce qu'on n'arrive pas à décider à qui il est.`,
     `Au souper, quelqu'un appelle encore deux noms, et une seule personne vient.`,
@@ -269,7 +269,7 @@ export const VOICES: Bank = {
     `L'assemblée a pris note. L'assemblée prend beaucoup de notes.`,
     `Voilà pour la semaine. Le reste, c'étaient des oignons.`,
     `S'il y a là une erreur, la personne qui sait mieux a eu toute l'année pour le dire.`,
-    `La marée est montée, on a déplacé les barques, et ce fut fini des bavardages pour la journée.`,
+    `La marée est montée, on a déplacé les barques, et c'en était fini des bavardages pour la journée.`,
     `Le même matin, il y avait des œufs à vendre, et ils se sont vendus.`,
     `On en a dit plus long que ce qui est imprimé ici. C'était à peu près la même chose.`,
     `Un enfant a posé la seule bonne question, et on l'a envoyé jouer dehors.`,
@@ -308,7 +308,7 @@ export const VOICES: Bank = {
     `Ceux qui tapissent leurs étagères de vieux journaux l'ont peut-être déjà chez eux : « {oldhead} », an {oldyear}.`,
   ],
   'link.promised': [
-    `La dernière fois que ce journal en a parlé, en l'an {oldyear}, c'était parmi les affaires en suspens. Elle commence à retomber.`,
+    `La dernière fois que ce journal en a parlé, en l'an {oldyear}, l'affaire était en suspens. Elle commence à retomber.`,
 
     `Ce journal a dit en l'an {oldyear} que l'affaire n'était pas réglée. Il avait raison, pour une fois.`,
     `C'était dans notre liste des affaires en suspens, en l'an {oldyear}. Cela peut y rester.`,
@@ -336,7 +336,7 @@ export const VOICES: Bank = {
   'rival.who': [
     `{ra}, dit {r}, {rage} ans, qui pose sa cuillère pour le dire.`,
     `Dans certaines comptines, c'est {ra}, et les enfants sont difficiles à corriger.`,
-    `{r}, {rage} ans, a toujours appris à dire {ra}. On a prié {r} d'arrêter, et {il r} n'arrête pas.`,
+    `{r}, {rage} ans, a appris tout {r:petit|petite} à dire {ra}. On a prié {r} d'arrêter, et {il r} n'arrête pas.`,
     `Il se peut qu'on vous dise que c'était {ra}. On vous le dira derrière la main.`,
     `Il y a un banc, à l'assemblée, où cela a toujours été {ra}. Mieux vaut s'asseoir sur un autre.`,
     `Dites {a} {à r}, {rage} ans, et on vous répondra {ra}, puis on vous montrera la porte, puis on vous rappellera pour votre chapeau.`,

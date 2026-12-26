@@ -47,7 +47,7 @@ export const ACTS: Bank = {
     `Demandez donc {à ahere} où est {b}`,
     `On a trouvé {b} {à place}, et {a} pas loin`,
 
-    `{b} est {b:mort|morte}, et c'est {a}`,
+    `{b} est {b:mort|morte}, et c'est l'œuvre {de a}`,
     `Ce {que a} a fait {à b}`,
     `On a enterré {b}. {a} n'y était pas`,
     `{a} et {b} avaient pris le même chemin`,
@@ -302,12 +302,12 @@ export const ACTS: Bank = {
   'new.taught.lead': [
     `{when}, {a} {first}. {il a} n'en a rien dit de toute une semaine, au cas où cela s'arrêterait.`,
     `Cela a coûté {à a} presque une année et tous ses amis. Puis, {when}, {il a} {first}.`,
-    `{when}, on a crié derrière la maison {de a}, et les gens ont couru, croyant au feu. C'étaient des cris de joie. {a} {first}.`,
+    `{when}, on a crié derrière la maison {de a}, et les gens ont couru, croyant à un incendie. C'étaient des cris de joie. {a} {first}.`,
     `Trois personnes avaient dit {à a} que c'était impossible. {when}, {a} {first}. {il a} est {a:passé|passée} les voir toutes les trois.`,
     `{when}, {a} devait faire tout autre chose. Au lieu de cela, {il a} {first}. On lui a pardonné le reste.`,
 
     `{when}, {a} {first}. Il pleuvait, personne ne regardait, et il a fallu tout recommencer pour ceux qui n'y croyaient pas.`,
-    `Avant {a}, on vivait sans {craft}, et on disait que cela ne manquait pas. {when}, {a} {first}. Cela manque maintenant, quand on y repense.`,
+    `Avant {a}, on vivait sans {craft}, et on disait que cela ne manquait pas. {when}, {a} {first}. Depuis, on trouve que cela manquait.`,
     `Au départ, c'était une erreur. {when}, {a} cherchait tout autre chose, {first}, et a eu le bon sens de ne pas ranger.`,
     `{when}, {a} {first}. {il a} l'a dit aux voisins, et les voisins ont répondu que cela allait de soi. Aucun d'eux ne l'avait fait.`,
 
@@ -460,7 +460,7 @@ export const ACTS: Bank = {
     `{when}, {a} a enfreint {custom}. Ceux qui l'ont vu sont rentrés chez eux attendre qu'il arrive quelque chose. Ils attendent toujours, et commencent à le prendre mal.`,
   ],
   'new.broke-taboo.more': [`Les vieux avaient dit que cela finirait mal. Ils disent maintenant que ces choses-là prennent du temps.`, `Un chien a hurlé cette nuit-là. Il hurle presque toutes les nuits, mais cette fois, on l'a noté.`, `{a} a très bien dormi. C'est ce qu'on lui pardonne le moins.`, `On a fermé des portes qu'on ne fermait plus depuis des années. L'une d'elles n'entre plus dans son cadre.`, `Une poule est morte dans le mois. Elle était très vieille, mais on ne sait jamais.`, `« Pour voir », a dit {a} quand on a demandé pourquoi. Et qu'est-ce qu'on voyait ? « Vous tous, avec ces yeux-là. »`],
-  'new.blamed.head': [`{blow} ? C'était {a}`, `Le village a trouvé sa raison, et c'est {a}`, `{a} devra répondre {de blow}`, `Demandez à qui la faute, on vous dira {a}`, `Tout le monde est d'accord au sujet {de a}`],
+  'new.blamed.head': [`{blow} ? C'était {a}`, `Le village a son explication, et c'est {a}`, `{a} devra répondre {de blow}`, `Demandez à qui la faute, on vous dira {a}`, `Tout le monde est d'accord au sujet {de a}`],
   'new.blamed.lead': [
     `Pour {blow}, il fallait bien quelqu'un. {when}, le village a passé les noms en revue et s'est arrêté {à a}. Personne n'a demandé qu'on lise la liste jusqu'au bout.`,
     `{when}, c'est {a} qu'on est venu chercher, à cause {de blow}. {a} a demandé ce qu'on lui reprochait. On lui a répondu que {il a} le savait très bien.`,
@@ -470,7 +470,7 @@ export const ACTS: Bank = {
     `Ces choses-là ne viennent pas de nulle part. {when}, le village a conclu {que blow} venait {de a}, et a réglé la question le soir même.`,
   ],
   'new.blamed.more': [
-    `Depuis, plus de {blowword}, du moins pas encore, et on y voit une preuve.`,
+    `Depuis, il n'y a plus eu de {blowword}, du moins pas encore, et on y voit une preuve.`,
     `Cela a été vite fait. Les gens sont rentrés par des chemins différents, et ont été très gentils avec leurs enfants.`,
     `La porte {de a} est restée battante. Au bout de quelques jours, une voisine l'a fermée.`,
   ],
@@ -569,7 +569,7 @@ export const ACTS: Bank = {
     `{people} de moins à nourrir`,
     `Personne ne s'est mis à table`,
 
-    `L'année maigre : {n} {n#tombe|tombes}`,
+    `L'année maigre : {une n} {n#tombe|tombes}`,
     `Il n'y en avait pas assez, puis il n'y en avait plus`,
     `La faim est repartie, avec {people}`,
     `Écorce, berniques, cuir : ce qui a nourri les autres`,
@@ -600,7 +600,7 @@ export const ACTS: Bank = {
     `On a renoncé au sel, puis à la conversation, puis aux escaliers.`,
     `Entre voisins, on a cessé de demander ce qu'il y avait dans la marmite, puis s'il y avait une marmite.`,
 
-    `Quelqu'un a tenu le compte des navets. Il est maintenant encadré au mur.`,
+    `Quelqu'un a tenu le compte des navets. Le compte est maintenant encadré au mur.`,
     `On a caché un cochon deux mois sous un toit. Tout le monde le savait, personne n'a rien dit, et on l'a partagé.`,
     `On léchait les bols. Cela économisait l'eau.`,
 
@@ -734,7 +734,7 @@ export const ACTS: Bank = {
   ],
   'new.sign-red-sea.head': [`Ne mangez rien qui vienne {de place}`, `La mer n'est plus de la bonne couleur`, `La mer devient rouge {à place}`, `Eau rouge {à place} : laissez les moules`],
   'new.sign-red-sea.lead': [`{when}, en une nuit, {à place}, la mer a pris la couleur d'une vieille brique. On y a mis un filet, et son propriétaire n'en a plus voulu.`, `{when}, {à place}, la marée est montée rouge, est redescendue rouge, et a laissé les coquillages ouverts. L'odeur est arrivée à la maison commune avant la nouvelle.`,
-    `{when}, l'eau est devenue rouge {à place}, des rochers jusqu'à la deuxième vague. Ceux qui en ont mangé l'ont vite regretté. Ceux qui avaient seulement regardé l'ont regretté plus longtemps.`,
+    `{when}, l'eau est devenue rouge {à place}, des rochers jusqu'à la deuxième vague. Ceux qui ont mangé ce qui en sortait l'ont vite regretté. Ceux qui avaient seulement regardé l'ont regretté plus longtemps.`,
     `{when}, {à place}, la mer était rouge comme une cuve de teinturier. Les mouettes refusaient de s'y poser. Pour la plupart des gens, cela a suffi.`,
   ],
   'new.sign-fire.head': [`Ce qui reste {de place} est surtout noir`, `On voyait sa main à minuit, tant {place} {place#brûlait|brûlaient}`,
@@ -776,8 +776,8 @@ export const ACTS: Bank = {
   'new.feat-winter.head': [
     `{a} est {a:allé|allée} {à place} pour avoir la paix, et l'a eue jusqu'au dégel`,
     `Un hiver, une personne, {place} : {a} l'a fait`,
-    `{a} passe tout un hiver {à place}, sans personne`, `{a} est {a:sorti|sortie} à l'automne et {a:rentré|rentrée} au printemps`],
-  'new.feat-winter.lead': [`{when}, {a} s'est {a:installé|installée} {à place}, sans personne, et y est {a:resté|restée} jusqu'au dégel. {il a} est {a:rentré|rentrée} avec de la glace au bord du capuchon et quelques côtes en vue, et a trouvé que tout le monde parlait trop fort.`, `{when}, {a} est {a:parti|partie} {à place} avec un couteau et une couverture, en annonçant son retour pour le printemps. Il y a eu des paris. Sa propre mère a perdu.`],
+    `{a} passe tout un hiver {a:seul|seule} {à place}`, `{a} est {a:sorti|sortie} à l'automne et {a:rentré|rentrée} au printemps`],
+  'new.feat-winter.lead': [`{when}, {a} s'est {a:installé|installée} {a:seul|seule} {à place}, et y est {a:resté|restée} jusqu'au dégel. {il a} est {a:rentré|rentrée} avec de la glace au bord du capuchon et quelques côtes en vue, et a trouvé que tout le monde parlait trop fort.`, `{when}, {a} est {a:parti|partie} {à place} avec un couteau et une couverture, en annonçant son retour pour le printemps. Il y a eu des paris. Sa propre mère a perdu.`],
   'new.feat-stone.head': [
     `{a} est {a:monté|montée} en haut {de place}, et une très grosse pierre aussi`,
     `En haut {de place}, un rocher dans les bras : {a}`,
@@ -796,7 +796,7 @@ export const ACTS: Bank = {
   'new.feat-swim-died.lead': [`{when}, {a} s'est {a:mis|mise} à l'eau pour faire le tour de l'île. Les gens suivaient du haut des falaises, au même pas, en criant des plaisanteries. Du côté nord, les plaisanteries se sont arrêtées.`],
   'new.feat-row-died.lead': [`{when}, {a} a ramé jusqu'à perdre la terre de vue, pour voir ce qu'il y avait là-bas, et n'est pas {a:revenu|revenue}. Il y a peut-être quelque chose. C'est peut-être très bien.`, `{when}, {a} est {a:parti|partie} de l'autre côté de l'horizon avec un petit bateau et une grande idée. Quelques semaines plus tard, on a reconnu le bateau, à plusieurs endroits.`],
   'new.feat-climb-died.lead': [`{when}, {a} s'est {a:tué|tuée} en grimpant en haut {de place}. Il restait trois longueurs de bras. Des gens ont mesuré depuis, et auraient préféré ne pas le savoir.`],
-  'new.feat-winter-died.lead': [`{a} était {a:parti|partie} passer un hiver {à place}, sans personne. {when}, on l'a {a:trouvé|trouvée} là, {a:assis|assise}, devant un feu tout préparé, qui n'avait pas été allumé.`],
+  'new.feat-winter-died.lead': [`{a} était {a:parti|partie} passer un hiver {a:seul|seule} {à place}. {when}, on l'a {a:trouvé|trouvée} là, {a:assis|assise}, devant un feu tout préparé, qui n'avait pas été allumé.`],
   'new.feat-stone-died.lead': [`{when}, {a} portait un rocher en haut {de place}, pour qu'on s'en souvienne. Le rocher est à mi-pente. {a} aussi, d'une certaine façon.`],
   'new.feat-died.more': [
     `{a} voulait qu'on parle de {elle a}. C'est arrangé.`,

@@ -5,7 +5,7 @@ export const QUOTES: Bank = {
   'quote.blood': [
     `« J'ai entendu, et je me suis dit : c'est la barrière qui claque, raconte {q}, {qage} ans. J'ai continué à me le dire aussi longtemps que j'ai pu. »`,
     `« On voit quelqu'un tous les jours, on sait comment il prend sa soupe, dit {q}, {qage} ans. Et puis ça. »`,
-    `{q}, {qage} ans, n'a qu'une chose à en dire : « Dans ces deux maisons-là, on n'a jamais rendu un seau. »`,
+    `{q}, {qage} ans, n'a qu'une chose à en dire : « D'un côté comme de l'autre, on ne m'a jamais rendu un seau. »`,
     `« Tout le monde l'avait vu venir, dit {q}, {qage} ans. Alors pourquoi il n'y avait personne ? »`,
     `« Ma mère m'a toujours dit de ne pas me mettre entre ces deux-là, dit {q}, {qage} ans. Elle n'a pas dit quoi faire une fois que j'y serais. »`,
     `« C'était pour si peu de chose », dit {q}, {qage} ans, sans pouvoir se rappeler quoi.`,

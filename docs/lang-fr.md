@@ -112,7 +112,7 @@ for one object and one reading the noun of the line decides (C'est une aile. Ell
 
 ## Style
 - Passé composé for what happened, imparfait for how things were, présent for what people say and do now. Passé simple only "ce fut", and seldom.
-- **On** for people in general and for the village. "Les gens" now and then. Not "ils" out of nowhere, not "l'on".
+- **On** for people in general and for the village. "Les gens" now and then. Not "ils" out of nowhere, and "l'on" only after où, qui, que and si.
 - Short sentences. The joke stands at the end, and nothing explains it. No "comme pour dire", no "avec humour", no "non sans".
 - No English in disguise: no "a été vu en train de", no "il est dit que" (on dit que), no "personne n'a été surpris" more than once, no strings of participles, no "faire sens", no "prendre place", no "au final". A passive with "par" is nearly always better as "on" or as an active sentence.
 - French says it shorter: "sans un mot", "exprès", "à peine", "faute de mieux", "tant pis", "voilà tout", "à ce qu'on dit", "il s'en faut".
