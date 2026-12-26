@@ -142,8 +142,9 @@ for one object and one reading the noun of the line decides (C'est une aile. Ell
 - The last page says "le journal", never "il", unless the sentence before names it.
 - In the request every line about how to talk is a verb ("Tu parles sèchement"), so that it holds for a woman and a man.
 - `page.css` makes the names on the map smaller and a little narrower, because they are longer than in English and touched each other on every second island, and leaves room for the accent when a story begins with a big À.
-- The checks in `tests/lang/fr/deep.ts` ask of whole games what `check-paper.ts` and `check-finale.ts` ask in English, and look for agreement after names. `checkWhole` can say "gives the finder away" for a village
-  or two in a hundred. The line is one that says who first found a thing, and it stands in English too. It comes from which story is chosen, not from the French.
+- The checks in `tests/lang/fr/deep.ts` ask of whole games what `check-paper.ts` and `check-finale.ts` ask in English, and look for agreement after names. `checkWhole` can say "gives the finder away" for a
+  few villages in a hundred. It asks about every issue with the world of the year 1000, when nobody remembers that finder any more. `checkPaper` in `deep.ts` asks at the moment of printing: go by that one.
+  In village 71061 it complains too, in English as well, because a sickness is blamed on whoever brought the thing home. That is a belief, and may be printed.
 
 ## What a native reader should check first
 Jokes and turns of phrase that were made up here, and that no French reader has read yet:
