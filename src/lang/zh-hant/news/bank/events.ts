@@ -62,7 +62,7 @@ export const EVENTS: Bank = {
   ],
   'ev.quarrel-thief': [
     `{when}，{target}起身告辭，{aggressor}就在旁邊數湯匙，還數出聲來。`,
-    `{when}，{aggressor}當面叫{target}賊。`,
+    `{when}，{aggressor}當面罵{target}是賊。`,
   ],
   'ev.quarrel-marriage': [
     `{when}，{aggressor}問候{target}的婚姻，用的是大家問候病牛的口氣。`,
@@ -192,7 +192,7 @@ export const EVENTS: Bank = {
   'ev.seizure': [
     `{when}，為了一筆舊債，{lender}拿走了{debtor}的{what}。`,
     `{when}，{debtor}還不出債，{lender}就把{what}拿走了。`,
-    `{when}，{lender}來收{debtor}欠的債，帶著{what}走了，出門前還把兩隻腳都擦乾淨。`,
+    `{when}，{lender}來收{debtor}欠的債，收走了{what}，出門前還把兩隻腳都擦乾淨。`,
     `{debtor}說要還{lender}，說了好幾年。{when}，{lender}不等了，拿走了{what}。`,
     `{when}，{what}換了主人。{debtor}欠著，{lender}一直在數。`,
   ],
@@ -203,7 +203,7 @@ export const EVENTS: Bank = {
     `{when}，{victim}跟著一路的碎屑走，走到底是{thief}，嘴裡還在嚼。`,
     `{when}，{victim}家的存糧少了，少的都在{thief}那裡。`,
     `{when}，{thief}手上多了一個袋子。{victim}一看那塊補丁就認得。`,
-    `{when}，{thief}抱著{victim}家的{what}，給人當場逮到。`,
+    `{when}，{thief}帶著{victim}家的{what}，給人當場逮到。`,
     `{when}，{thief}偷了{victim}的{what}，沒有跑掉。`,
   ],
   'ev.stones': [
@@ -261,12 +261,12 @@ export const EVENTS: Bank = {
     `{when}，{people}死於{sick}。之後整整一年，沒有人跟人握手。`,
     `{when}，{sick}沿著巷子一路走下去，漏了幾家，死了{people}。`,
     `{when}，{sick}進了村子，{people}就此沒了。`,
-    `{when}，{sick}來了，死了{people}，活著的人站得離彼此更遠。`,
+    `{when}，{sick}來了，死了{people}，活著的人見了面，都站得更開。`,
     `{when}，{sick}奪走了{people}。`,
   ],
   'ev.storm': [
     `{when}，{place}颳起大風，從來沒動過的東西都動了。`,
-    `{when}，風暴打上了{place}。`,
+    `{when}，風暴撲向{place}。`,
     `{when}，{place}來了一場風暴。`,
   ],
   'ev.storm-dead': [
@@ -282,7 +282,7 @@ export const EVENTS: Bank = {
     `{when}，收成沒了，原因是{how}。`,
   ],
   'ev.stores-spoiled': [
-    `{when}，有人去開糧倉，{pest}早就搶先一步。`,
+    `{when}，糧倉一打開，大家就知道晚了一步：{pest}。`,
     `{when}，糧倉裡的東西壞了，是{pest}。`,
   ],
   'ev.cold-turn': [
@@ -355,7 +355,7 @@ export const EVENTS: Bank = {
     `{sidea}說是這樣，{sideb}說是那樣。{when}，長凳就分成了兩排。`,
   ],
   'ev.taboo-broken': [
-    `{when}，{breaker}壞了{custom}，給人逮個正著。`,
+    `{when}，{breaker}破了{custom}，給人逮個正著。`,
     `{when}，{breaker}違反了{custom}，有人看見了，後來大家都看著{他 breaker}。`,
     `{when}，{breaker}破了{custom}。`,
   ],
@@ -662,14 +662,14 @@ export const EVENTS: Bank = {
   // Only for quarrels long enough to be grown up in.
   'feud.lead-over-long': [
     `兩家都有當了祖父母的人，生下來就在結仇。{feudspan}以後，{famA}家和{famB}家停了。老人家還是習慣走到巷子對面，想起來，又走回來。{?grandparents}`,
-    `{start}開始的時候在場的人，沒有一個活著看到收尾。{famA}家和{famB}家的仇了結了，前後{feudspan}，兩邊都想把這些年要回去。{?nobody}`,
+    `{start}結仇的時候在場的人，沒有一個活著看到收尾。{famA}家和{famB}家現在了結了，前後{feudspan}，兩邊都想把這些年要回去。{?nobody}`,
     `{famA}家和{famB}家從{start}結的仇，現在結束了，一共{feudspan}。有的孩子生在裡面，長在裡面，還以為那是一種天氣。`,
     `到後來，{famA}家二十歲的年輕人，從來沒看過自己家跟{famB}家坐同一條長凳。{feudspan}過去，現在可以坐了，沒有人知道該怎麼坐。`,
   ],
   'feud.lead-over': [
     `有人看見一個{famA}家的人和一個{famB}家的人扛著同一塊木板，一頭一個，還往同一個方向走。大家這才知道，事情過去了。從{start}算起，鬧了{feudspan}。`,
     `從{start}算起，一共{feudspan}。{famA}家累了，{famB}家也累了，兩邊都說是對方先露出累的樣子。`,
-    `從{start}到{finish}，前後{feudspan}。這段日子，{famA}家的人要說{famB}家的名字，前面一定先停一下。這一下越停越短，大家同意，現在只是換氣了。`,
+    `{start}結的仇，{finish}解的，前後{feudspan}。這段日子，{famA}家的人要說{famB}家的名字，前面一定先停一下。這一下越停越短，大家同意，現在只是換氣了。`,
     `{famA}家和{famB}家之間的柵門打開了。它釘死了{feudspan}，也許差一點點。拔釘子要兩個人，一邊出一個，而且非開口說話不可。`,
     `{famA}家和{famB}家的仇結完了。從{start}起，前後{feudspan}，主要在井邊舉行。`,
     `前後{feudspan}，從{start}算起。{famA}家和{famB}家都同意停下來，至於是誰贏了，還沒有同意。`,
@@ -750,7 +750,7 @@ export const EVENTS: Bank = {
     `村裡沒有人會{craft}了。{last}說要教，說了好幾年。大家都忙。{when}，{last}死了。`,
   ],
   'public.lost-craft.more': [
-    `最後做的那一批還在，照順序掛著。有人會來把{tool}拿下來，看一看，再掛回去。`,
+    `最後做的那一批還在，照順序掛著。有人會來拿一件下來，看一看，再掛回去。{?tool}`,
     `有好幾個人相信，真要做，自己也做得出來。到目前為止，做出來的不是埋了，就是笑著吞下去了。{?face}`,
     `有好幾個人相信，真要做，自己也做得出來。他們也拜託大家，千萬不要真的叫他們做。`,
     `有兩個人，各記得一半。是同一半。`,
@@ -758,7 +758,7 @@ export const EVENTS: Bank = {
   ],
   'public.family-end.head': [
     `{famA}家的燈熄了`,
-    `{years}年以後，沒有{famA}家了`,
+    `住了{years}年，{famA}家沒有人了`,
     `最後一個{famA}家的人`,
     `{last}走了，帶走一個姓`,
     `{famA}家到此為止`,
@@ -782,10 +782,10 @@ export const EVENTS: Bank = {
     `船破了，岸也關了`,
   ],
   'public.turned-away.lead': [
-    `{when}，一條破船載著{people}靠過來。全村站在岸邊，不讓他們上岸，話多半是{gatekeeper}在講。`,
+    `{when}，一條破船載著{people}靠過來。全村站在岸邊，不讓人上岸，話多半是{gatekeeper}在講。`,
   ],
   'public.turned-away.more': [
-    `他們要水喝，聽到的是{custom}。有人連說帶比解釋了兩遍，他們就把船撐走了。`,
+    `船上的人要水喝，聽到的是{custom}。有人連說帶比解釋了兩遍，船就撐走了。`,
     `第二天，海灘上有一隻靴子，很小。現在套在一根木樁上，說不定有人會來拿。`,
   ],
   'public.fish-gone.head': [

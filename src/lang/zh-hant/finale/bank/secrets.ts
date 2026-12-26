@@ -35,7 +35,7 @@ export const SECRET_LINES: Readonly<Record<string, readonly string[]>> = {
     `大家都說是{x}。不是。`,
     `講到後來，就都說是{x}了。人不是{他 x}殺的。`,
   ],
-  'murder.praised': [`大家記得{k}，是為了別的事：一個好鄰居。`],
+  'murder.praised': [`大家記得{k}，是因為別的事：是個好鄰居。`],
   // ---------- the wrong person ----------
   'framed.title': [
     `{x}沒有拿。`,
@@ -79,7 +79,7 @@ export const SECRET_LINES: Readonly<Record<string, readonly string[]>> = {
     `那塊田本來更大。`,
     `界石給人移動過。`,
   ],
-  'stones.did': [`{y}年，{t}趁夜裡出門，移動了{v}在{place}的界石。{v}少了一條地，始終沒有發現。這件事，現在是頭一次有人說。`],
+  'stones.did': [`{y}年，{t}趁夜裡出門，移動了{v}在{place}的界石。{v}少了一長條地，始終沒有發現。這件事，現在是頭一次有人說。`],
   'plot.title': [
     `那是編出來的。`,
     `是有人起的頭。`,
@@ -125,7 +125,7 @@ export const SECRET_LINES: Readonly<Record<string, readonly string[]>> = {
     `發生的事跟登出來的一模一樣。`,
   ],
   'right.ashore': [
-    `真的有一個。`,
+    `真的有。`,
     `一個字也沒有錯。`,
     `這是真的，就這麼跟著潮水進來了。`,
     `這不是編的。要編，也沒有人知道怎麼編。`,

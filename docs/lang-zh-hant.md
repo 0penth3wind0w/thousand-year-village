@@ -141,14 +141,19 @@ Kinds of line, the same in every language: `true` lines may only say what the En
 - The legal voice is the only one with 壹 and 公文 words (逾期, 故為事實, 恕不接受).
 - `rules.ts` holds what would give an object away and common slips, `simplified.ts` the characters that are simplified or written otherwise in Taiwan, `words.test.ts` looks for them in every file of the language, and `deep.ts` reads whole
   villages: doubled words, who may speak today, years that run ahead, and whether each true line names only those who were there.
-- The shared check in `tests/lang/sample.ts` says "gives the finder away" for a few villages in a hundred that are right (97002, 97059, 97068, 97099, 98016, 98028). It asks who is credited in the memories of the living, while a faith
-  or a feast goes on telling a belief that nobody carries any more, and `checkWhole` asks the living of the year 1000 about every issue. The paper cites a belief that names the finder each time, and English prints the same name.
+- **After a colon the last person named is the one who did it.** So a line that ends in `：{deed}` names whose deed it is if anybody else has just been spoken of: 鄰居會告訴你，{他 d}{deed}。 The same goes for the small lines about
+  the dead (`dead.trait-*`), which follow a sentence about 大家.
+- **What a true event is called as a noun carries the year of that event**: 308年揭穿錫哈殺了赫喬恩的事, not the year of the killing. A family that is founded is 另立門戶, not 分家, and a feud that is over is 不再結仇, not 和解, since some end because nobody is left.
+- **見死不救** for leaving somebody to drown, and 丟下某人不管，人就淹死了 as a sentence. 讓人淹死了 sounds as if somebody had been drowned by others.
+- **The sea first, the place after it**: 從海裡站起來，在歪脖林…. A storm can hit a wood, and a wood has no sea.
+- The pious notices are 謹守勿忘 and the pious count 清點羊群. 守節 is what a widow does, and 點數 is what a shop gives away.
+- 破了…的規矩 and 破了…的禁令, not 壞了. 兇手, not 凶手. An object can be anything, so what is done with it says so: 墊著切一顆洋蔥, 讓人坐著歇腳.
 
 ## What a native reader should check first
 Jokes and turns of phrase that were made up here, and that nobody in Taiwan has read yet:
 1. 大概有一個念頭那麼大
 2. 它在想家，而且是往北邊想。
-3. {name}是等到暗掉的，它也就問了那麼一句。
+3. {name}等著等著就暗掉了，而它也就問了那麼一句。
 4. 先是露水，再來是毛毛雨，再來是老人家說的「潤」，我們說的「溼」。
 5. 水圳那件事是他擺平的，到現在還是平的。
 6. 替病人守了九夜。第十夜，換別人到他家來守。

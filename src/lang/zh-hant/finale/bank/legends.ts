@@ -89,7 +89,7 @@ export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
   'title.reversed': [`反過來才對。`],
   'title.nameless': [`名字是{a}。`],
   'title.count': [`是{n}。`],
-  'title.blame': [`這件事誰也不怪。`],
+  'title.blame': [`這件事不是誰的錯。`],
   'title.crime': [
     `這兩件事一點關係也沒有。`,
     `那不是誰的報應。`,
@@ -102,7 +102,7 @@ export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
   'title.guarded': [`沒有什麼最後的種子。`],
   'title.took-for-poor': [`那是偷。`],
   'title.took-nothing': [`沒有人分過什麼給窮人。`],
-  'title.abandoned': [`沒有人丟下誰等著淹死。`],
+  'title.abandoned': [`沒有人見死不救。`],
   'title.hoarded': [`糧食是分出去了的。`],
   'title.saved': [`沒有人拉誰上來。`],
   'title.somebody': [`是別人。`],
@@ -212,7 +212,7 @@ export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
     `{y}年，{t}加上了{who}先前做的事，而且居然沒有加錯。`,
   ],
   'step.merge.kind': [
-    `{y}年，{t}給它換了個比較好的結局，裡面有{who}，{who}在別的事情上曾經做得很好。`,
+    `{y}年，{t}給它換了個比較好的結局，請來了{who}，這個人以前在別的事情上做得很好。`,
     `災禍說停就停，沒有人喜歡聽。{y}年，{t}就讓{who}來把它停下。{?disaster}`,
     `災禍裡有個好人，比較容易記住。{y}年，{t}從另一個故事裡請來了{who}。{?disaster}`,
   ],
@@ -256,7 +256,7 @@ export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
   'step.turn.grudge': [`當初找到它的那一家，{t}看了就有氣。{y}年，它成了{gloss}。`],
   'step.turn.age': [
     `到了{y}年，已經沒有人記得它為什麼是那樣東西。{t}說那是{gloss}，就這麼定了。`,
-    `{y}年，離它找到已經{years}，{t}說那是{gloss}。沒有人說得出不是。`,
+    `{y}年，找到它已經{years}了，{t}說那是{gloss}。沒有人說得出不是。`,
   ],
   'step.swap.start': [
     `一開始講的是{a}。`,
@@ -277,7 +277,7 @@ export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
 
   // ---------- after the comparison ----------
   'innocent.died': [
-    `{x}跟這件事沒有關係，還死在裡面。`,
+    `{x}跟這件事沒有關係，自己卻也死在這上頭。`,
     `死的人裡面，就有{x}。`,
   ],
   behind: [
@@ -331,8 +331,8 @@ export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
   ],
   'began.true': [
     `一共{count}個人，帶頭的是{l}。{origin}，他們就在{place}上了岸。事情就是這樣。`,
-    `{origin}，{count}個人跟著{l}在{place}上了岸。島不是他們挑的，是島剛好擋在路上。`,
-    `{origin}，{l}帶著{count}個人在{place}上了岸。誰也想不出比留下來更好的主意。`,
+    `{origin}，{count}個人由{l}帶頭，在{place}上了岸。島不是他們挑的，是島剛好擋在路上。`,
+    `{origin}，{l}帶頭，{count}個人在{place}上了岸。誰也想不出比留下來更好的主意。`,
     `{count}個人，帶頭的是{l}。{origin}，他們在{place}上了岸，留下來是因為也沒有別的事可做。`,
   ],
   'began.close': [
@@ -419,8 +419,8 @@ export const TURNED: Readonly<Record<string, string>> = {
   left: '趕出去就成了出遠門',
   guarded: '藏糧食就成了守住最後的種子',
   'took-for-poor': '偷東西就成了分給窮人',
-  saved: '丟下人淹死就成了救人',
-  abandoned: '救人就成了丟下人淹死',
+  saved: '見死不救就成了救人',
+  abandoned: '救人就成了見死不救',
   hoarded: '分糧食就成了藏糧食',
   ended: '本來挨罵的人，就成了讓事情過去的人',
 };

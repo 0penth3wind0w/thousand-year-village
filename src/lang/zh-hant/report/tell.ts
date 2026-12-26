@@ -64,7 +64,7 @@ function clause(w: WorldState, c: Claim): string {
     case 'took-for-poor': return `${a}從${b}滿滿的屋裡拿了糧食，分給挨餓的人`;
     case 'seized': return c.thing === 'stones' ? `${a}趁夜裡移動了${b}的界石` : `${b}還不出債，${a}就拿走了${goods(c.thing ?? 'land')}`;
     case 'hoarded': return `別人挨餓的時候，${a}藏著糧食`;
-    case 'abandoned': return `${a}${at}丟下${b}，讓人淹死了`;
+    case 'abandoned': return `${a}${at}丟下${b}不管，人就淹死了`;
     case 'broke-taboo': return `${a}${at}犯了禁忌`;
     case 'blamed': return `大家把${DISASTER[c.thing ?? ''] ?? '災禍'}算在${a}頭上`;
     case 'found': return `${a}找到了一樣東西`;
@@ -145,11 +145,11 @@ const HABIT: Record<string, string> = {
   'count the grain aloud': '把穀子數出聲來', 'eat standing up': '站著吃飯', 'scrape an empty pot': '刮空鍋子', 'say that they are full': '說自己吃飽了', 'step over a plough': '從犁上跨過去', 'praise a field out loud': '開口誇一塊田', 'point at a cloud': '用手指著雲',
   'carry a knife after dark': '在天黑以後帶刀', 'call a name twice at night': '在夜裡把一個名字喊兩次', 'pass a blade from hand to hand': '把刀直接遞到別人手上', 'walk home the way they came': '照原路走回家', 'carry fire between two houses': '把火從一家端到另一家', 'light three lamps from one flame': '用同一個火苗點三盞燈',
   'poke a neighbor\'s fire': '撥鄰居家的火', 'look up at the night sky': '抬頭看夜裡的天', 'go bareheaded after dark': '在天黑以後不戴帽子', 'wave at the moon': '向月亮揮手', 'turn a boat over on the landing beach': '在上岸的海灘把船翻過來', 'ask why the founders left home': '問祖先為什麼離開老家',
-  'land on the left foot': '用左腳上岸', 'touch the tools of the dead': '碰死人的工具', 'take payment for teaching': '教人東西還收錢', 'finish a job on the day it was begun': '把一件事在開工當天做完', 'walk around a stone against the sun': '逆著太陽繞石頭走', 'count the standing stones': '數立著的石頭',
-  'lean on a stone': '靠在石頭上', 'swim alone': '一個人游泳', 'turn back once a journey has begun': '出了門又折回來', 'say "easy" before a thing is done': '事情還沒做完就說「簡單」', 'thank the sea aloud': '出聲謝謝海', 'let go of a rope first': '搶先放開繩子',
+  'land on the left foot': '用左腳上岸', 'touch the tools of the dead': '碰死人的工具', 'take payment for teaching': '教人東西還收謝禮', 'finish a job on the day it was begun': '把一件事在開工當天做完', 'walk around a stone against the sun': '逆著太陽繞石頭走', 'count the standing stones': '數立著的石頭',
+  'lean on a stone': '靠在石頭上', 'swim alone': '一個人游泳', 'turn back once a journey has begun': '出了門又折回來', 'say "easy" before a thing is done': '在事情做完以前說「簡單」', 'thank the sea aloud': '出聲謝謝海', 'let go of a rope first': '搶先放開繩子',
   'turn their back on the sea': '背對著海', 'throw a bone into the water': '把骨頭丟進水裡', 'take the first thing the tide brings': '撿潮水送來的第一樣東西', 'shout in the hills': '在山裡大喊', 'roll a stone downhill': '把石頭滾下山', 'lend a spoon after dark': '在天黑以後借湯匙給人',
   'look into another family\'s basket': '往別人家的籃子裡看', 'step over a boundary stone': '從界石上跨過去', 'plough on a full moon': '在滿月時犁田', 'say goodbye twice': '說兩次再見', 'sweep toward the door': '朝著門口掃地', 'untie another person\'s boat': '解開別人的船', 'ask a stranger\'s name before supper': '晚飯以前就問陌生人的名字',
-  'count a guest\'s bags': '數客人帶了幾包東西', 'swear on a full stomach': '吃飽了才發誓', 'shake hands across a doorway': '隔著門檻握手', 'sharpen a hoe on a feast day': '在過節時磨鋤頭', 'throw a stone over a wall': '把石頭丟過牆', 'raise a hand at a table': '在飯桌上舉起手',
+  'count a guest\'s bags': '數客人帶了幾包東西', 'swear on a full stomach': '吃飽了才發誓', 'shake hands across a doorway': '隔著門檻握手', 'sharpen a hoe on a feast day': '在過節時磨鋤頭', 'throw a stone over a wall': '把石頭丟過牆', 'raise a hand at a table': '在飯桌上動手',
   'leave a table angry': '帶著氣離開飯桌', 'refuse a second bowl': '推掉第二碗', 'thank a cook before eating': '還沒吃就謝煮飯的人',
 };
 /** The thing by its name where the engine only says "it". `of`: what the reader knows the thing as. */

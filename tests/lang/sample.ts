@@ -31,7 +31,9 @@ export function checkWords(text: string, r: Rules, where: string): void {
   expect(text, where).not.toMatch(BROKEN);
   expect(text, where).not.toMatch(r.slips);
 }
-export function checkIssue(L: Language, i: Issue, w: WorldState, r: Rules): void {
+/** `earlier`: the issues before this one. An old headline is quoted as it was printed, whoever has the credit by now. */
+export function checkIssue(L: Language, i: Issue, w: WorldState, r: Rules, earlier: readonly (Issue | null)[] = []): void {
+  const old = earlier.flatMap((x) => (x && x.year < i.year ? x.stories.map((s) => s.headline) : [])), quotes = (s: string): boolean => old.some((h) => L.news.cites(s, h));
   for (const p of pieces(i)) for (const line of p.lines) checkWords(line, r, `${i.year} ${p.name}: ${line}`);
   const text = pieces(i).flatMap((p) => p.lines).join('\n');
   expect(text).not.toMatch(r.truth);
@@ -56,7 +58,7 @@ export function checkIssue(L: Language, i: Issue, w: WorldState, r: Rules): void
     const credited = new Set([...about.flatMap(({ claim: c }) => [c.who?.person, c.lore!.turn?.who?.person]), ...[...told].flatMap((x) => { const b = w.versions[x]!.claim.because; return b?.thing === t.id ? [b.who.person] : []; })]), shown = about.map((v) => L.names.reading(t.kind, v.claim.lore!.reading));
     for (const root of new Set(about.map((v) => v.roots[0]!))) {
       const finder = w.events[root]!.who[0]!.person;
-      if (![...credited].some((x) => x !== undefined && name(x) === name(finder))) for (const s of sentences) if (s.includes(name(finder)) && shown.some((n) => s.includes(n))) expect(s, `${i.year}: gives the finder away`).not.toMatch(r.found);
+      if (![...credited].some((x) => x !== undefined && name(x) === name(finder))) for (const s of sentences) if (s.includes(name(finder)) && shown.some((n) => s.includes(n)) && !quotes(s)) expect(s, `${i.year}: gives the finder away`).not.toMatch(r.found);
     }
   }
 }
@@ -125,7 +127,7 @@ export function checkWhole(L: Language, r: Rules, seeds: readonly number[]): voi
     // Each issue is held against the world it was printed from. Later on, the credit for a finding may have moved to somebody else.
     while (press.issues.length < ISSUES) {
       const i = nextIssue(press, L), n = press.issues.length;
-      if (i) checkIssue(L, i, w, r);
+      if (i) checkIssue(L, i, w, r, press.issues);
       if (n < ISSUES && w.over === null) leave(w, n, seedChoice(w, n));
     }
     const f: Finale = finaleOf(press, L);

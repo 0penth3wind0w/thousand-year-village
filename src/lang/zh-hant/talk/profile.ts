@@ -32,7 +32,7 @@ function family(c: Card): string {
 function quarrels(c: Card): string {
   const [one, ...rest] = c.grudges, named = (x: string): string => { const t = tieTo(c, x); return t ? `{他}的${TIE[t]}${x}` : x; };
   if (!one) return '';
-  return `{他}跟${named(one.against)}有${HOW[one.how]}${one.old ? '，是跟家具一起傳下來的' : ''}。${rest.length === 0 ? '' : `跟${list(rest.map((g) => named(g.against)))}也有些什麼，{他}都記著帳。`}`;
+  return `{n}跟${named(one.against)}有${HOW[one.how]}${one.old ? '，是跟家具一起傳下來的' : ''}。${rest.length === 0 ? '' : `跟${list(rest.map((g) => named(g.against)))}也有些什麼，{他}都記著帳。`}`;
 }
 
 export function profileOf(c: Card): Profile {

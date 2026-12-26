@@ -26,7 +26,7 @@ export function event(w: WorldState, e: TrueEvent): string {
   const d = e.data, dead = Number(d['deaths'] ?? 0), at = e.place === null ? '村裡' : placeOf(w, e.place), n = (r: string): string => { const id = role(e, r); return id === null ? '有人' : mark(id); }, all = (r: string): string => list(roles(e, r).map(mark));
   const fam = (x: unknown): string => house(String(x)), custom = (): string => customName(w, w.customs[Number(d['custom'])]!, e.year), crime = CRIME[String(d['crime'])] ?? '犯罪', what = String(d['what']), thing = (): string => the(w, Number(d['thing']));
   switch (e.type) {
-    case 'founding': return `${n('leader')}帶著${people(Number(d['count']))}在${at}上岸，建了村子。${ORIGIN[String(d['origin'])]}。`;
+    case 'founding': return `${people(Number(d['count']))}由${n('leader')}帶頭，在${at}上岸，建了村子。${ORIGIN[String(d['origin'])]}。`;
     case 'harvest-failure': return `${FAILED[String(d['how'])]}${Number(d['share']) < 45 ? '，大半的田什麼也沒收到' : '，收成很差'}。`;
     case 'bounty': return '那是好幾年來最好的收成。';
     case 'famine': { const y = Number(d['years'] ?? 1), long = y > 1 ? `一連餓了${count(y)}年` : '全村挨餓'; return dead === 0 ? `${long}，不過沒有人死。` : `飢荒${y > 1 ? `前後${count(y)}年` : ''}餓死了${people(dead)}。`; }
@@ -35,10 +35,10 @@ export function event(w: WorldState, e: TrueEvent): string {
     case 'boat-lost': { const lost = roles(e, 'dead'); return lost.length === 0 ? `一條船在${at}外沉了，船上${people(Number(d['crew']))}都上了岸。` : `一條船在${at}外沉了，淹死了${all('dead')}${roles(e, 'survivor').length > 0 ? `，活下來的是${all('survivor')}` : ''}。`; }
     case 'fish-gone': return `${at}的網子收上來是空的。那裡的魚給捕得太兇了。`;
     case 'woods-bare': return `${at}差不多砍光了。`;
-    case 'cold-turn': return '夏天變冷了，而且一直冷下去。';
+    case 'cold-turn': return '夏天變冷了，而且就這麼一直冷著。';
     case 'warm-turn': return '連著好些年又長又暖，就從這時開始。';
     case 'plague': return `${names.sickness(String(d['name']))}${d['again'] ? '又回來了' : '傳了開來'}${e.who.length > 0 ? `，是${n('carrier')}帶來的` : ''}${dead > 0 ? `，死了${people(dead)}` : '，不過沒有人死'}。`;
-    case 'stores-spoiled': return what === 'rats' ? '老鼠鑽進糧倉，毀了一大半的存糧。' : '糧倉發了霉，毀了一大半的存糧。';
+    case 'stores-spoiled': return what === 'rats' ? '老鼠鑽進糧倉，毀了很多存糧。' : '糧倉發了霉，毀了很多存糧。';
     case 'sign': switch (what) {
       case 'comet': return `天上有一顆拖著尾巴的星星，掛了${count(Number(d['nights']))}夜。`;
       case 'eclipse': return '太陽在正午暗了下來，鳥都不叫了。';
@@ -58,7 +58,7 @@ export function event(w: WorldState, e: TrueEvent): string {
       default: return `${loved}${n('hero')}${died ? `扛一塊大石頭上${at}，給壓死了` : `把一塊大石頭扛上了${at}`}。`;
     } }
     case 'blackmail': return `${n('blackmailer')}知道${n('squeezed')}${over(e)}，拿了${goods(what)}，答應不說。`;
-    case 'moved-stones': return `${n('thief')}夜裡移動了${at}的界石，占了${n('victim')}一條地${d['noticed'] ? '' : '，沒有人發覺'}。`;
+    case 'moved-stones': return `${n('thief')}夜裡移動了${at}的界石，占了${n('victim')}一長條地${d['noticed'] ? '' : '，沒有人發覺'}。`;
     case 'plot': return `${n('schemer')}四處散布謠言，說頭人${n('elder')}${LIE[String(d['lie'])]}。`;
     case 'turned-away': return `一條破船從海上載來${people(Number(d['count']))}。村子不讓他們上岸，喊得最大聲的是${n('gatekeeper')}。`;
     case 'birth': return d['unwed'] ? `${n('mother')}和${n('father')}生了${n('child')}，孩子的父親另有家室。沒有人瞞著這件事。` : d['hidden'] ? `${n('mother')}生了${n('child')}，從來沒有說過${n('father')}不是孩子的父親。` : `${n('child')}出生了。`;
@@ -68,13 +68,13 @@ export function event(w: WorldState, e: TrueEvent): string {
     case 'adoption': return `${n('guardian')}收養了${all('orphan')}。`;
     case 'jilted': return `${n('jilted')}愛過${n('loved')}，一直沒有原諒${n('rival')}。`;
     case 'inheritance': return `${n('heir')}繼承了${n('dead')}的東西。`;
-    case 'inheritance-quarrel': return `${n('claimant')}和${n('heir')}為了${n('dead')}留下的東西吵了起來${d['item'] ? `，吵得最兇的是${names.item(String(d['item']))}` : ''}。`;
+    case 'inheritance-quarrel': return `${n('claimant')}和${n('heir')}為了${n('dead')}留下的東西吵了起來${d['item'] ? `，尤其是${names.item(String(d['item']))}` : ''}。`;
     case 'house-split': return d['calm'] ? `${fam(d['from'])}住不下了，${n('founder')}搬出來，另立了${fam(d['name'])}。` : `${n('founder')}一氣之下走出${fam(d['from'])}，另立了${fam(d['name'])}。`;
     case 'family-end': return `${n('last')}一走，${fam(d['name'])}就絕了，前後${span(Number(d['years']))}。`;
     case 'gift': return `${n('giver')}送糧食給${n('receiver')}一家，什麼也沒要。`;
     case 'loan': return `${n('borrower')}向${n('lender')}借了糧食。`;
     case 'seizure': return `為了一筆欠了${span(Number(d['years']))}的債，${n('lender')}拿走了${n('debtor')}的${goods(what)}。`;
-    case 'theft': return `${n('thief')}偷了${n('victim')}的${d['thing'] === undefined ? goods(what) : thing().slice(1)}${d['caught'] ? '，當場給抓到了' : '，從來沒有人懷疑過'}。`;
+    case 'theft': return `${n('thief')}偷了${n('victim')}的${d['thing'] === undefined ? goods(what) : thing().slice(1)}${d['caught'] ? '，給人抓到了' : '，從來沒有人懷疑過'}。`;
     case 'false-accusation': return `${n('accuser')}說${n('accused')}偷了${goods(what)}。真正的小偷是${n('thief')}。`;
     case 'affair': return `${all('lover')}偷偷成了一對情人。`;
     case 'secret-out': return secretOut(e);
@@ -115,7 +115,7 @@ export function event(w: WorldState, e: TrueEvent): string {
       case 'stopped': return `${thing()}不動了。`;
       case 'broke': return `${n('culprit')}弄壞了${thing()}。`;
       case 'worn': return `${thing()}終於散掉了。`;
-      case 'lost': return `${n('loser')}弄丟了${thing()}。`;
+      case 'lost': return `${n('loser')}${e.place === null ? '' : `在${at}`}弄丟了${thing()}。`;
       case 'grave': return `${n('dead')}下葬的時候，${thing()}也一起埋了。`;
       case 'burned': return `${n('caster')}認定是${thing()}害死了人，把它燒了。`;
       case 'sunk': return `${n('caster')}認定是${thing()}害死了人，把它丟進海裡。`;
@@ -179,8 +179,8 @@ export function brief(w: WorldState, e: TrueEvent): string | null {
     case 'storm': return `${y}的風暴`;
     case 'boat-lost': return `${y}的船難`;
     case 'plague': return `${y}的${names.sickness(String(d['name']))}`;
-    case 'cold-turn': return `從${y}開始的冷天氣`;
-    case 'warm-turn': return `從${y}開始的暖天氣`;
+    case 'cold-turn': return `${y}變冷的天氣`;
+    case 'warm-turn': return `${y}變暖的天氣`;
     case 'death': return it(`${n('dead')}過世`);
     case 'marriage': case 'elopement': return it(`${all('spouse')}成親`);
     case 'jilted': return it(`${n('rival')}從${n('jilted')}身邊搶走${n('loved')}`);
@@ -194,10 +194,10 @@ export function brief(w: WorldState, e: TrueEvent): string | null {
     case 'secret-out': switch (d['secret']) {
       case 'affair': return it(`${n('keeper')}和${n('other')}的私情傳開`);
       case 'child': return it(`${n('other')}的身世傳開`);
-      case 'murder': return it(`${n('keeper')}殺了${n('other')}，後來揭穿`);
-      case 'theft': return it(`${n('keeper')}偷東西揭穿`);
-      case 'hoard': return it(`${n('keeper')}藏糧食揭穿`);
-      default: return it(`${n('keeper')}丟下${n('other')}淹死，後來揭穿`);
+      case 'murder': return it(`揭穿${n('keeper')}殺了${n('other')}`);
+      case 'theft': return it(`揭穿${n('keeper')}偷東西`);
+      case 'hoard': return it(`揭穿${n('keeper')}藏糧食`);
+      default: return it(`揭穿${n('keeper')}丟下${n('other')}淹死`);
     }
     case 'quarrel': return it(`${n('aggressor')}${taunt(w, e)}`);
     case 'stores-spoiled': return it(what === 'rats' ? '糧倉鬧老鼠' : '糧倉發霉');
@@ -231,7 +231,7 @@ export function brief(w: WorldState, e: TrueEvent): string | null {
     case 'departure': return it(`${n('leaver')}離開`);
     case 'monument': return it('立石頭');
     case 'birth': return it(`${n('child')}出生`);
-    case 'custom': case 'religion': return it(`${custom()}開始`);
+    case 'custom': case 'religion': return it(`有了${custom()}`);
     case 'custom-changed': return it(`${custom()}改名`);
     case 'custom-end': return it(`${custom()}結束`);
     case 'taboo-broken': return it(`${n('breaker')}破了${custom()}`);
@@ -242,8 +242,8 @@ export function brief(w: WorldState, e: TrueEvent): string | null {
     case 'defended': return it(`${n('hero')}擋住一群人`);
     case 'gift': return it(`${n('giver')}送糧食給${n('receiver')}`);
     case 'rescue': return it(`${n('hero')}救了${n('saved')}`);
-    case 'house-split': return it(`${fam(d['name'])}分家`);
-    case 'feud-end': return it(`${fam(d['a'])}和${fam(d['b'])}和解`);
+    case 'house-split': return it(`${fam(d['name'])}另立門戶`);
+    case 'feud-end': return it(`${fam(d['a'])}和${fam(d['b'])}不再結仇`);
     case 'input': return it(`有人在${at}留下東西`);
     case 'find': return it(`${n('finder')}找到${thing()}`);
     case 'thing-woke': return it(`${thing()}動起來`);
