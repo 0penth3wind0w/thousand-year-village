@@ -209,7 +209,7 @@ export const ACTS: Bank = {
   'new.wed.lead': [
     `{a} et {b} se sont mariés {when}. Les deux familles l'avaient interdit. Il n'a donc pas fallu les inviter.`,
     `{when}, {a} et {b} sont descendus au rivage de bon matin et ont dit les mots qu'il faut. Le temps que les autres retrouvent leurs bottes, c'était fait.`,
-    `Tout le monde était contre et, {when}, cela s'est fait quand même. {ahere} et {bhere} sont mariés. Les deux familles sont enfin d'accord sur un point : on n'en parle pas.`,
+    `Tout le monde était contre ce mariage et, {when}, il s'est fait quand même. {ahere} et {bhere} tiennent bon. Les deux familles sont enfin d'accord sur un point : on n'en parle pas.`,
   ],
   'new.wed.more': [
     `Il y avait une tourte. Personne ne veut dire qui l'a envoyée.`,

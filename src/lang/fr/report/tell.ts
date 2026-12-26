@@ -33,7 +33,7 @@ function clause(w: WorldState, c: Claim): string {
     case 'burned': return `${a} a brûlé la maison ${ofB}`;
     case 'fed': return `${a} a nourri la maison ${ofB}, qui mourait de faim, et n’a rien demandé`;
     case 'saved': return `${a} a arraché ${b} à la mort${at}`;
-    case 'wed': return `${a} et ${b} se sont mariés contre l’avis de tout le monde`;
+    case 'wed': return `${a} et ${b} se sont marié${e && fb}s contre l’avis de tout le monde`;
     case 'betrayed': return c.to ? `${a} a trompé ${b}` : `${a} avait quelqu’un en plus de son mariage`;
     case 'banished': return `${a} a banni ${b} pour ${crime}`;
     case 'put-to-death': return `${a} a fait mettre ${b} à mort pour ${crime}`;
@@ -58,7 +58,7 @@ function clause(w: WorldState, c: Claim): string {
     }
     case 'ashore': return c.thing === 'whale' ? `une baleine s’est échouée${at}` : `un bateau s’est échoué${at}, sans personne à bord`;
     case 'feat': { const what = (c.thing ?? '').replace('-died', ''), x = FEATS[what]?.[(c.thing ?? '').endsWith('-died') ? 1 : 0] ?? 'a fait ce que personne n’avait fait'; return `${a} ${x.replace('{e}', e).replace('{de}', after('de', place || 'la colline')).replace('{à}', after('à', place || 'la colline'))}${c.to ? `, par amour pour ${b}` : ''}`; }
-    case 'buried': return `la colline est descendue${at} et a enseveli ${people(n)}`;
+    case 'buried': return `un pan de terrain s’est écroulé${at} et a enseveli ${people(n)}`;
     case 'sacrificed': return `${a} a donné ${b} à l’île${at}, pour que le village vive`;
     case 'martyred': return `${a} est mort${e} d’avoir dit la vérité, sur un mot ${ofB}`;
     case 'guarded': return `${a} a caché les dernières semences pour qu’il y ait une autre récolte`;

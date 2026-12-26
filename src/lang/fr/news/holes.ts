@@ -28,7 +28,7 @@ const LONG: readonly (readonly [number, string, string])[] = [
 ];
 const HARVEST: Record<string, string> = { frost: 'le gel', drought: 'la sécheresse', rain: 'la pluie', blight: 'la rouille' };
 /** How the first of them came to be here: at the end of a clause, or after a comma. */
-export const ORIGIN: Record<string, string> = { wreck: 'quand leur bateau s’est ouvert sur les rochers', war: 'pour échapper à une guerre', banished: 'parce qu’ailleurs on leur avait montré la mer', hunger: 'parce que là-bas il n’y avait plus rien à manger', drifted: 'après onze jours à la dérive', debt: 'avec un peu d’avance sur leurs créanciers' };
+export const ORIGIN: Record<string, string> = { wreck: 'quand leur bateau s’est ouvert sur les rochers', war: 'pour échapper à une guerre', banished: 'parce qu’ailleurs on leur avait montré la mer', hunger: 'pour échapper à la faim', drifted: 'après onze jours à la dérive', debt: 'avec un peu d’avance sur leurs créanciers' };
 /** What people say about the elder: it follows the name. */
 const SLUR: Record<string, string> = { hoard: 'cache des vivres', bribe: 'rend service contre des cadeaux', kin: 'ne juge que pour sa famille', mad: 'parle désormais aux meubles', well: 'a souillé la source' };
 /** What a quarrel or a crime was over. */
@@ -153,7 +153,7 @@ export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
   join: (sentences) => sentences.join(' '),
   title: capital,
 // Only these names have a faith in them: see `paper.name@pious`.
-  keepsTitle: (title, faithName) => !/^(Le Témoin|La Lampe) | : une lecture$/.test(title) || (faithName !== undefined && [faithName, after('de', faithName)].some((x) => title.toLowerCase().includes(x.toLowerCase()))),
+  keepsTitle: (title, faithName) => !/^(Le Témoin|La Lampe) |[ \u00a0]: une lecture$/.test(title) || (faithName !== undefined && [faithName, after('de', faithName)].some((x) => title.toLowerCase().includes(x.toLowerCase()))),
   mentions: (text, x) => text.toLowerCase().includes(bare(x).toLowerCase()),
   echoes(a, b) { const x = words(a), y = words(b); return [...y].filter((q) => x.has(q)).length >= 0.6 * Math.min(x.size, y.size); },
   uses: (text, x) => text.includes(finish(x)) || text.includes(spaced(bare(x))),

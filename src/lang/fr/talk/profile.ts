@@ -59,6 +59,6 @@ export function profileOf(c: Card): Profile {
 /** Things worth asking, for somebody who sits there with nothing to say. */
 export const openers = (c: Card): string[] => [
   'Quelle est la chose la plus étrange qui soit jamais arrivée ici ?',
-  c.grudges[0] ? `Que pensez-vous ${after('de', c.grudges[0].against)} ?` : 'Avec qui vaut-il mieux être poli, ici ?',
+  c.grudges[0] ? `Que pensez-vous ${after('de', c.grudges[0].against)} ?` : 'Avec qui vaut-il mieux surveiller ses manières, ici ?',
   c.era.rules[0] ? 'Quelle règle supprimeriez-vous, si on vous laissait faire ?' : 'Que voudriez-vous plus que tout ?',
 ];

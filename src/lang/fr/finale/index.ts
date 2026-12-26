@@ -1,5 +1,6 @@
 /** The finale in French: words for facts, headings, and how a line takes its values. */
 import type { Pen } from '../../../finale/pen.ts';
+import { asked } from '../../acts.ts';
 import { mark, type Called, type Fact, type FactOf, type Facts } from '../../facts.ts';
 import type { Corrections, Kicker, Label, Part } from '../../language.ts';
 import { isFeminine, itemNoun, nameOf, names, placeNoun, sicknessNoun, withArticle } from '../names.ts';
@@ -30,7 +31,7 @@ const the = (kind: string): string => OBJECTS[kind]![0], a = (kind: string): str
 function rule(r: FactOf<'rule'>, p: Pen): string {
   const m = r.moral, kind = m.place === undefined ? '' : p.w.places[m.place]!.kind, f = m.figure, fam = f?.family ?? (f?.person === undefined ? undefined : p.person(f.person).family);
   const values: Record<string, string | undefined> = {
-    place: m.place === undefined ? undefined : placeOf(p.w, m.place), food: m.food && names.food(m.food), act: act(m.act), name: m.kind === 'thing-feast' ? feast(m) : undefined, harvest: ['cove', 'reef', 'spring', 'marsh'].includes(kind) ? 'la première pêche' : 'la récolte',
+    place: m.place === undefined ? undefined : placeOf(p.w, m.place), food: m.food && names.food(m.food), act: act(m.act, asked(m.act)), name: m.kind === 'thing-feast' ? feast(m) : undefined, harvest: ['cove', 'reef', 'spring', 'marsh'].includes(kind) ? 'la première pêche' : 'la récolte',
     x: f && who(p.w, f), fam: fam === undefined ? undefined : family(p.w.families[fam]!.name),
   };
   return (RULES[m.kind === 'shun-place' && ['cove', 'reef'].includes(kind) ? 'shun-water' : m.kind] ?? RULES['remember']!).replace(/\{(?:(de|à) )?(\w+)\}/g, (_, word: 'de' | 'à' | undefined, h: string) => { const x = values[h] ?? ''; return word ? (h === 'act' ? beforeAct(word, x) : melt(p.w, word, x)) : x; });
@@ -74,7 +75,7 @@ function plain(name: string, x: Exclude<Fact, true>, p: Pen, f: Facts): string |
     case 'omen': return signName(x.of);
     case 'feast': return feastNamed(x.name);
     case 'disaster': return BLOW[x.act] ?? 'la mauvaise année';
-    case 'rule': return name === 'rule' ? rule(x, p) : asks(p.w, x.moral, of(x));
+    case 'rule': return name === 'rule' ? rule(x, p) : asks(p.w, x.moral, of(x) ?? asked(x.moral.act));
     default: return undefined;
   }
 }
@@ -83,7 +84,7 @@ function hole(name: string, f: Facts, p: Pen): string | null | undefined {
     const x = f[key], r = f['rule'] as FactOf<'rule'> | undefined;
     if (x === true) return undefined;
     if (x) return plain(key, x, p, f);
-    return key === 'act' ? r && act(r.moral.act, of(r)) : key === 'must' ? r && asks(p.w, r.moral, of(r)) : undefined;
+    return key === 'act' ? r && act(r.moral.act, of(r) ?? asked(r.moral.act)) : key === 'must' ? r && asks(p.w, r.moral, of(r) ?? asked(r.moral.act)) : undefined;
   }, (key) => sort(key, f, p), (word, x, key) => (key === 'act' ? beforeAct(word, x) : melt(p.w, word, x)));
 }
 /** What the words around a fact have to agree with. Nothing if there is no telling. */

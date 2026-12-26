@@ -6,7 +6,7 @@ export const FACTS: Bank = {
   'kill.spouses': [
     `Ils étaient mariés. On les voyait à toutes les fêtes, sur le même banc.`,
     `{a} et {b} étaient mari et femme, et n'avaient qu'un loquet pour deux.`,
-    `Ils étaient mariés l'un à l'autre. C'est la première chose que tout le monde a dite, et la dernière.`,
+    `C'était un couple marié. C'est la première chose que tout le monde a dite, et la dernière.`,
   ],
   'kill.siblings': [
     `{a} et {b} avaient la même mère. C'est elle qui leur avait appris à lacer leurs bottes.`,
@@ -29,7 +29,7 @@ export const FACTS: Bank = {
     `Les deux maisons étaient déjà unies, par {s1} et {s2}, qui avaient maintenant un enterrement, et pas la même idée de l'endroit où se tenir.`,
     `Un mariage enjambait déjà la clôture : {s1} d'un côté, {s2} de l'autre. Dans cette maison-là, on a soupé ce soir-là la porte fermée et la lampe éteinte.`,
     `Il y avait un mariage entre les deux maisons, celui {de s1} et {de s2}. Ils ont appris la nouvelle ensemble, au-dessus du même bol.`,
-    `{s1} venait d'une de ces maisons, {s2} de l'autre, et ils étaient mariés quand c'est arrivé. Ils n'ont pas su à quelle porte aller.`,
+    `Un mariage reliait déjà les deux maisons : {s1} venait de l'une, {s2} de l'autre. Quand c'est arrivé, aucune porte n'était la bonne.`,
     `Entre les deux familles, on avait déjà dansé à une noce, celle {de s1} et {de s2}. On ne sait pas qui a veillé avec qui cette nuit-là.`,
     `En se mariant, {s1} et {s2} avaient réuni les deux maisons. Ce jour-là, on les a vus dans la ruelle, à mi-chemin, sans aller chez les uns ni chez les autres.`,
   ],

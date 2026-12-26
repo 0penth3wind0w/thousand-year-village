@@ -1,6 +1,7 @@
 /** True events as plain sentences in French, for the finale. People are marks. */
 import type { TrueEvent, WorldState } from '../../../engine/types.ts';
 import { role, roles } from '../../../report/look.ts';
+import { asked } from '../../acts.ts';
 import { mark } from '../../facts.ts';
 import { itemNoun, placeNoun, sicknessNoun, withArticle } from '../names.ts';
 import { OBJECTS, READINGS } from '../objects.ts';
@@ -14,7 +15,7 @@ const LIE: Record<string, string> = { hoard: 'cachait des vivres', bribe: 'renda
 /** What the finder was doing: "l’a trouvé en lavant du linge". */
 export const ERRANDS: Record<string, string> = {
   water: 'en allant à l’eau', washing: 'en lavant du linge', plough: 'en labourant', hoeing: 'en sarclant', tide: 'en longeant la laisse de mer', net: 'en remontant un filet', visit: 'en allant sur les tombes', firewood: 'en ramassant du bois', goat: 'en cherchant une chèvre',
-  shortcut: 'en prenant un raccourci', mussels: 'en cueillant des moules', reeds: 'en coupant des roseaux', stuck: 'en tirant un pied de la vase', eggs: 'en ramassant des œufs', dare: 'en grimpant par défi', playing: 'en jouant', digging: 'en creusant', rafters: 'en vidant les combles', visiting: 'en visite', 'visit-again': 'en visite',
+  shortcut: 'en prenant un raccourci', mussels: 'en cueillant des moules', reeds: 'en coupant des roseaux', stuck: 'en tirant son pied de la vase', eggs: 'en ramassant des œufs', dare: 'en grimpant par défi', playing: 'en jouant', digging: 'en creusant', rafters: 'en vidant les combles', visiting: 'en visite', 'visit-again': 'en visite',
 };
 const the = (w: WorldState, thing: number): string => OBJECTS[w.things[thing]!.kind]![0], an = (w: WorldState, thing: number): string => OBJECTS[w.things[thing]!.kind]![1];
 const years = (n: number): string => (n < 1 ? 'moins d’un an' : several(n, 'an', 'ans'));
@@ -31,7 +32,7 @@ function kit(w: WorldState, e: TrueEvent) {
 }
 
 export function event(w: WorldState, x: TrueEvent): string {
-  const { d, dead, place, at, de, n, all, of, to, e, fam, custom, crime, what, thing, an: one, te } = kit(w, x);
+  const { d, dead, place, at, de, n, all, of, to, e, fam, custom, crime, what, thing, an: one, te } = kit(w, x), women = (r: string): string => (roles(x, r).every((id) => w.people[id]!.sex === 'f') ? 'e' : '');
   switch (x.type) {
     case 'founding': return `${n('leader')} a débarqué ${at} avec son monde, ${people(Number(d['count']))} en tout, ${ORIGIN[String(d['origin'])]}, et a fondé ${w.village}.`;
     case 'harvest-failure': return `${FAILED[String(d['how'])]}${Number(d['share']) < 45 ? '. La plupart des champs n’ont rien donné' : ', et la récolte a été maigre'}.`;
@@ -40,8 +41,8 @@ export function event(w: WorldState, x: TrueEvent): string {
     case 'famine-end': return 'La famine a pris fin.';
     case 'storm': return dead > 0 ? `Une grande tempête a frappé ${place} et tué ${people(dead)}${dead <= 2 && roles(x, 'dead').length > 0 ? ` (${all('dead')})` : ''}.` : `Une tempête a balayé ${place} et gâté les réserves.`;
     case 'boat-lost': {
-      const lost = roles(x, 'dead'), women = lost.every((id) => w.people[id]!.sex === 'f') ? 'e' : '', lived = roles(x, 'survivor').length, crew = Number(d['crew']);
-      return `Un bateau a coulé au large ${de}${lost.length === 0 ? `, mais ${crew === 1 ? 'la seule personne à bord a' : `les ${several(crew, '', 'personnes', true)} à bord ont toutes`} regagné la rive.` : `. ${all('dead')} ${lost.length > 1 ? `se sont noyé${women}s` : `s’est noyé${women}`}${lived > 0 ? ` ; ${all('survivor')} ${lived > 1 ? 'ont' : 'a'} survécu` : ''}.`}`;
+      const lost = roles(x, 'dead'), lived = roles(x, 'survivor').length, crew = Number(d['crew']);
+      return `Un bateau a coulé au large ${de}${lost.length === 0 ? `, mais ${crew === 1 ? 'la seule personne à bord a' : `les ${several(crew, '', 'personnes', true)} à bord ont toutes`} regagné la rive.` : `. ${all('dead')} ${lost.length > 1 ? `se sont noyé${women('dead')}s` : `s’est noyé${women('dead')}`}${lived > 0 ? ` ; ${all('survivor')} ${lived > 1 ? 'ont' : 'a'} survécu` : ''}.`}`;
     }
     case 'fish-gone': return `Les filets sont remontés vides ${at}. On y avait trop pêché.`;
     case 'woods-bare': return `On a coupé presque tous les arbres ${de}.`;
@@ -76,8 +77,8 @@ export function event(w: WorldState, x: TrueEvent): string {
     case 'turned-away': return `${capital(people(Number(d['count'])))} ${Number(d['count']) > 1 ? 'sont arrivées' : 'est arrivée'} de la mer sur une barque brisée. Le village n’a voulu de personne. ${n('gatekeeper')} a parlé plus fort que tout le monde.`;
     case 'birth': return d['unwed'] ? `${n('child')} est né${e('child')} ${of('mother')} et ${of('father')}, qui était marié à une autre. Personne ne l’a caché.` : d['hidden'] ? `${n('mother')} a mis ${n('child')} au monde et n’a jamais dit que ${n('father')} n’était pas le père.` : `${n('child')} est né${e('child')}.`;
     case 'death': return `${n('dead')} est mort${e('dead')}, à ${d['age']} ans.`;
-    case 'marriage': return `${all('spouse')} se sont mariés.`;
-    case 'elopement': return `${all('spouse')} se sont mariés ${x.causes.some((c) => c.kind === 'custom') ? 'malgré l’interdit' : 'alors que leurs familles étaient ennemies'}.`;
+    case 'marriage': return `${all('spouse')} se sont marié${women('spouse')}s.`;
+    case 'elopement': return `${all('spouse')} se sont marié${women('spouse')}s ${x.causes.some((c) => c.kind === 'custom') ? 'malgré l’interdit' : 'alors que leurs familles étaient ennemies'}.`;
     case 'adoption': return `${n('guardian')} a recueilli ${all('orphan')}.`;
     case 'jilted': return `${n('jilted')} avait aimé ${n('loved')}, et n’a jamais pardonné ${to('rival')}.`;
     case 'inheritance': return `${n('heir')} a hérité ${of('dead')}.`;
@@ -89,7 +90,7 @@ export function event(w: WorldState, x: TrueEvent): string {
     case 'seizure': return `${n('lender')} a pris ${goods(what)} ${to('debtor')}, pour une dette vieille ${after('de', years(Number(d['years'])))}.`;
     case 'theft': return `${n('thief')} a volé ${d['thing'] === undefined ? goods(what) : thing} ${to('victim')}, et ${d['caught'] ? `s’est fait prendre` : `n’a jamais été soupçonné${e('thief')}`}.`;
     case 'false-accusation': return `${n('accuser')} a accusé ${n('accused')} d’avoir volé ${goods(what)}. C’était ${n('thief')} qui avait volé.`;
-    case 'affair': return `${all('lover')} sont devenus amants, en secret.`;
+    case 'affair': return `${all('lover')} sont devenu${women('lover')}s ${women('lover') ? 'amantes' : 'amants'}, en secret.`;
     case 'secret-out': return secretOut(w, x);
     case 'quarrel': return `${n('aggressor')} ${taunt(w, x)}.`;
     case 'beating': return `${n('aggressor')} a roué ${n('target')} de coups.`;
@@ -142,7 +143,7 @@ export function event(w: WorldState, x: TrueEvent): string {
     case 'custom': return `${capital(custom())} est devenu${/^(la|l’o)/.test(custom()) ? 'e' : ''} ${{ holiday: 'une fête de chaque année', taboo: 'un interdit', law: 'une loi', religion: 'une foi' }[w.customs[Number(d['custom'])]!.kind]}, parce que ${n('champion')} y poussait.`;
     case 'custom-end': { const f = /^(la|l’o)/.test(custom()) ? 'e' : ''; return `${capital(custom())} ${{ forgotten: `a été oublié${f}`, hunger: `a été abandonné${f} par des gens affamés`, pointless: 'n’avait plus de sens, puisqu’il ne restait personne de ceux dont il était question', split: 's’est défait' + f + ' en querelles entre fidèles' }[String(d['how'])]}, au bout de ${years(Number(d['years']))}.`; }
     case 'custom-changed': { const c = w.customs[Number(d['custom'])]!, i = c.was.findIndex((q) => q.until === x.year); return `${capital(custom())} est devenu${/^(la|l’o)/.test(custom()) ? 'e' : ''} ${customName(w, c, c.was[i + 1]?.until ?? 9999999)}, parce que l’histoire derrière avait changé.`; }
-    case 'taboo-broken': { const m = w.customs[Number(d['custom'])]!.moral; return m.kind === 'shun-act' ? `On a vu ${n('breaker')} ${act(m.act)}, ce que personne n’a le droit de faire.` : `${n('breaker')} a enfreint ${custom()}${d['hungry'] ? ', poussé' + e('breaker') + ' par la faim' : ''}.`; }
+    case 'taboo-broken': { const m = w.customs[Number(d['custom'])]!.moral; return m.kind === 'shun-act' ? `On a vu ${n('breaker')} ${act(m.act, asked(m.act))}, ce que personne n’a le droit de faire.` : `${n('breaker')} a enfreint ${custom()}${d['hungry'] ? ', poussé' + e('breaker') + ' par la faim' : ''}.`; }
     case 'feast-blood': return `Pendant ${custom()}, ${n('killer')} a tué ${n('victim')} devant tout le monde.`;
     case 'religion': return `${n('prophet')} a rassemblé les vieilles coutumes en une seule foi, ${custom()}.`;
     case 'schism': return `Les fidèles ${after('de', custom())} se sont séparés en deux camps, derrière ${n('side-a')} et ${n('side-b')}, pour savoir qui racontait la bonne histoire.`;

@@ -10,7 +10,7 @@ export const THING_LINES = {
   ],
   'find.short': [
     'En l’an {y}, {f}, {fage} ans, est {f:passé|passée} par là {errand}, et la chose y était.', 'Au bout de {wait}, en l’an {y}, {f}, {fage} ans, est {f:tombé|tombée} dessus {errand}.',
-    'La chose est restée là {wait}, ce qui n’est pas long. {f}, {fage} ans, a mis la main dessus en l’an {y}, {errand}.', 'La vraie trouvaille revient {à f}, {fage} ans, {errand}. C’était en l’an {y}, {wait} plus tard.',
+    'La chose est restée là {wait}, ce qui n’est pas long. {f}, {fage} ans, a mis la main dessus en l’an {y}, {errand}.', 'C’est {f}, {fage} ans, qui a vraiment mis la main dessus, {errand}. C’était en l’an {y}, {wait} plus tard.',
   ],
   'find.long': [
     'La chose est restée là {wait}. Puis, en l’an {y}, {f}, {fage} ans, est {f:tombé|tombée} dessus {errand}.', 'Pendant {wait}, personne n’a rien remarqué. En l’an {y}, {f}, {fage} ans, a mis la main dessus {errand}.',
@@ -19,7 +19,7 @@ export const THING_LINES = {
   ],
   // For things that are told in a few lines: the finding and the mistake together.
   'brief.find': [
-    '{f}, {fage} ans, est {f:tombé|tombée} dessus en l’an {y}, {errand}, et y a vu {gloss}.', 'En l’an {y}, {errand}, {f}, {fage} ans, a mis la main dessus et s’est dit que c’était {gloss}.', '{f} avait {fage} ans quand la chose s’est montrée, en l’an {y}, {errand}. {il f} a pensé que c’était {gloss}.',
+    '{f}, {fage} ans, est {f:tombé|tombée} dessus en l’an {y}, {errand}, et y a vu {gloss}.', 'En l’an {y}, {errand}, {f}, {fage} ans, a mis la main dessus et s’est dit que c’était {gloss}.', '{f} avait {fage} ans en l’an {y} quand, {errand}, {il f} est {f:tombé|tombée} dessus. {il f} a pensé que c’était {gloss}.',
     'Pour {f}, {fage} ans, qui passait par là {errand} en l’an {y}, c’était {gloss}.', 'Il a fallu {wait}. En l’an {y}, {errand}, {f}, {fage} ans, a décidé que c’était {gloss}.', 'La trouvaille date de l’an {y}. {f}, {fage} ans, {errand}, a déclaré aussitôt que c’était {gloss}.',
   ],
   'aside.water': ['Ce jour-là, l’eau est arrivée en retard.'], 'aside.washing': ['Il a fallu refaire la lessive.'], 'aside.plough': ['La charrue serait passée par là tôt ou tard.'],
@@ -57,12 +57,12 @@ export const THING_LINES = {
   'theft.hidden': ['{p} a volé la chose {à v} en l’an {y}, et cela ne s’est jamais su.', 'En l’an {y}, la chose a disparu de chez {v}. Elle était chez {p}. Personne ne l’a jamais su.'],
   'theft.recent': ['{p} a volé la chose {à v} en l’an {y}. Cela ne se sait pas encore.', 'En l’an {y}, la chose a disparu de chez {v}. {p} n’en a rien dit jusqu’ici.'],
   'theft.twice': ['{p} a volé la chose en l’an {y}, puis encore en l’an {y2}. Aucune des deux fois on n’a pensé à {elle p}.', '{p} a volé la chose deux fois, en l’an {y} et en l’an {y2}, à deux personnes différentes.{?two} Les deux fois, personne n’a su qui soupçonner.'],
-  'theft.seen': ['{p} a volé la chose en l’an {y}, et personne n’a su qui c’était jusqu’à la visite {de g}, {gap} plus tard, qui l’a reconnue chez {elle p}.{?own}', '{p} a volé la chose en l’an {y}. Elle a reparu {gap} plus tard, chez {k}, le jour où {g} est {g:venu|venue} en visite.'],
+  'theft.seen': ['{p} a volé la chose en l’an {y}, et personne n’a su qui c’était jusqu’à la visite {de g}, {gap} plus tard, qui l’a reconnue chez {p}.{?own}', '{p} a volé la chose en l’an {y}. Elle a reparu {gap} plus tard, chez {k}, le jour où {g} est {g:venu|venue} en visite.'],
   'theft.blamed': ['{p} a volé la chose en l’an {y}, et c’est {x} qu’on a {x:accusé|accusée}.', 'Quand la chose a été volée, en l’an {y}, {v} a juré que c’était {x}. C’était {p}.'],
   quarrel: ['{times}, quelqu’un est venu à la porte dire que la chose était à lui. En tout, {won}. Si elle était à quelqu’un, c’était à vous.', '{times}, deux maisons se sont disputé la chose. En tout, {won}.'],
   cast: ['En l’an {y}, {p} s’en est {p:débarrassé|débarrassée} {threw}, parce que {une n} {n#personne venait|personnes venaient} de mourir {died} et qu’il fallait bien se défaire de quelque chose. La chose n’avait rien fait.', '{une n} {n#personne venait|personnes venaient} de mourir {died} et, en l’an {y}, {p} s’en est {p:débarrassé|débarrassée} {threw}, comme si cela pouvait aider. C’était {true}, et cela ne demandait rien à personne.', '{p} s’en est {p:débarrassé|débarrassée} {threw} en l’an {y}. {une n} {n#personne venait|personnes venaient} de mourir {died}. La chose n’y était pour rien.'],
   grave: ['En l’an {y}, on a enterré {p}, et la chose avec.'], 'grave.up': ['{p} a emporté la chose dans la tombe en l’an {y}. On l’a déterrée {gap} plus tard.'],
-  again: ['En tout, on est tombé dessus {une n} fois. Dans {une k} de ces cas, personne ne se doutait que cela était déjà arrivé.', 'La chose a été trouvée, oubliée et retrouvée : {une n} fois en tout, dont {une k} pour la première fois, à ce que chacun croyait.'],
+  again: ['En tout, on est tombé dessus {une n} fois. Dans {k} de ces cas, personne ne se doutait que cela était déjà arrivé.', 'La chose a été trouvée, oubliée et retrouvée : {une n} fois en tout, dont {une k} pour la première fois, à ce que chacun croyait.'],
   'again.all': ['En tout, on est tombé dessus {une n} fois, et chaque fois pour la première fois, à ce que chacun croyait.', '{une n} personnes différentes sont tombées dessus l’une après l’autre, et chacune a cru être la première.{?different}'],
   woke: ['Cela est arrivé {une n} fois devant témoins : {woke}.', '{woke}. En tout, {une n} fois. Chaque fois, quelqu’un a eu peur.'],
   copy: ['En l’an {y}, {p} en a fait une copie en bois. La copie n’a rien fait du tout.'],
@@ -72,9 +72,9 @@ export const THING_LINES = {
   'blood.feud': ['À partir de l’an {y}, les familles {fa} et {fb} ont été à couteaux tirés. En remontant, on arrive {à true}.', 'En l’an {y}, les familles {fa} et {fb} se sont brouillées à cause de cette chose, et cela a tourné à la vendetta.', 'Les familles {fa} et {fb} étaient à couteaux tirés depuis l’an {y}. Vous, vous aviez seulement posé quelque chose.'],
   'blood.war': ['En l’an {y}, les familles {fa} et {fb} se sont battues au grand jour, et il y a eu {n} {n#mort|morts}. Cela remonte {à true}.', 'Cela a fini par une bataille entre les familles {fa} et {fb}, en l’an {y}. {n} {n#mort|morts}.', '{n} {n#mort|morts} en l’an {y}, quand les familles {fa} et {fb} se sont battues au grand jour. Personne alors n’aurait su dire que cela avait commencé ici.'],
   'blood.scapegoat': ['En l’an {y}, le village s’est retourné contre {v}. En remontant, on arrive {à true}.', 'En l’an {y}, le village s’est retourné contre {v}, et au fond il y avait cette chose.'],
-  rule: ['À cause d’elle, pendant {span}, {rule}.', 'À partir de l’an {y}, {rule}. Cela a duré {span}.', 'La chose a eu droit à son règlement. Pendant {span}, {rule}.', 'Pendant {span}, {rule}. La cause en était {true}.', 'À cause {de true}, {rule}. Cela a duré {span}.', 'De l’an {y} à l’an {y2}, {rule}. La raison était {true}.'],
+  rule: ['À cause d’elle, pendant {span}, {rule}.', 'À partir de l’an {y}, {rule}. Cela a duré {span}.', 'La chose a eu droit à son règlement. Pendant {span}, {rule}.{?law}', 'Pendant {span}, {rule}. La cause en était {true}.', 'À cause {de true}, {rule}. Cela a duré {span}.', 'De l’an {y} à l’an {y2}, {rule}. La raison était {true}.'],
   'feast.now': ['La chose a sa propre fête, {name}, tous les ans depuis l’an {y}.', 'Tous les ans depuis l’an {y}, on lui fait une fête : {name}. C’est une fête pour {true}.', 'Une fois par an, c’est {name}, et cela depuis l’an {y}. La raison en est {true}.'],
-  'rule.now': ['À cause de la chose, et depuis l’an {y}, {must}.', 'La chose a son propre règlement. Depuis l’an {y}, {must}.', 'Depuis l’an {y}, {must}. La raison en est {true}.', 'Aujourd’hui encore, {must}. C’est à cause {de true}.'],
+  'rule.now': ['À cause de la chose, et depuis l’an {y}, {must}.', 'La chose a son propre règlement. Depuis l’an {y}, {must}.{?law}', 'Depuis l’an {y}, {must}. La raison en est {true}.', 'Aujourd’hui encore, {must}. C’est à cause {de true}.'],
   faith: ['À partir de l’an {y}, il y a eu une foi là-dessus, avec un gardien et des règles, pendant {span}. C’était {true}.', 'À partir de l’an {y}, on a eu foi en cette chose, et la foi avait un gardien. Cela a duré {span}. L’objet de tout cela était {true}.', 'La chose a été sacrée pendant {span}, à partir de l’an {y}, et elle avait un gardien.'], 'faith.now': ['Depuis l’an {y}, il y a une foi là-dessus, avec un gardien et des règles. L’objet en est {true}.', 'Il existe une foi à ce sujet, avec un gardien et des règles, et cela depuis l’an {y}.'],
 
   // ---------- where it is now ----------
@@ -83,7 +83,7 @@ export const THING_LINES = {
   'end.after': ['Ce n’était pas fini pour autant. La suite a commencé {over} plus tard.', 'La chose n’existait plus depuis {over} quand il s’est encore passé ceci.', 'Les gens n’en avaient pas fini avec elle. Il a seulement fallu {over}.'],
   'end.outlived': ['{custom} lui a survécu {over}.', 'Après cela, {custom} a encore tenu {over}, sans la chose.', '{custom} s’en est très bien passé pendant {over}.'],
   'end.worn': ['L’an {y} a vu la fin {de the}. Au bout de {span}, {il the} est {the:tombé|tombée} en morceaux dans les mains de quelqu’un.', '{the} est {the:tombé|tombée} en morceaux en l’an {y}, après {span}. {il the} n’avait pas été {the:fait|faite} pour durer autant.', 'En l’an {y}, il ne restait plus rien {de the} qu’on puisse tenir. {il the} avait duré {span}.'],
-  'end.burned': ['{p} a brûlé {the} en l’an {y}, parce que des gens mouraient et que {il the} était là.', 'En l’an {y}, à la mauvaise saison, {p} a mis {the} au feu.'],
+  'end.burned': ['{p} a brûlé {the} en l’an {y}, parce que des gens mouraient et que {il the} était là.', 'En l’an {y}, dans une mauvaise passe, {p} a mis {the} au feu.'],
   back: ['La chose n’y est pas restée. {g} a remis la main dessus en l’an {gy}.', 'En l’an {gy}, la chose était de retour. {g} était {g:tombé|tombée} dessus.', '{g} est {g:tombé|tombée} dessus en l’an {gy}, et tout a recommencé.'],
   'rule.earlier': ['La même règle avait déjà eu cours, de l’an {y} à l’an {y2}.'], 'rule.later': ['On l’a abandonnée, puis refaite en l’an {y}.'],
   'end.held': ['La chose est chez {k}, à présent.', 'C’est {k}, {kage} ans, qui l’a chez {elle k}, et qui n’en sait pas plus.', 'La chose est chez {k}, {kage} ans, et y a toujours été, à ce que {il k} en sait.{?always}'],

@@ -39,7 +39,8 @@ export function character(c: Card): string {
       ...e.feuds.map((x) => `Les familles ${x} sont en guerre l’une contre l’autre.`),
       `Le journal du village s’appelle « ${e.paper} ».`,
       `On pêche, on cultive, on brûle du bois.${e.crafts.length > 0 ? ` On connaît aussi ${list(e.crafts)}.` : ''}`,
-      ...e.rules.map((r) => `On observe ${r.name}${r.rule ? ` : ${r.rule}` : ''}.`),
+      // Some rules are called by what they say.
+      ...e.rules.map((r) => `On observe ${r.name}${r.rule && !r.name.endsWith(r.rule.replace(/^(personne ne|chacun) doit /, '')) ? ` : ${r.rule}` : ''}.`),
     ])}`,
     `CE QUI S’EST PASSÉ, TEL QUE TU LE SAIS\n${c.beliefs.length === 0 ? '- Tu ne connais pas de vieilles histoires. Tu n’as jamais eu la tête à cela.' : bullets(c.beliefs.map((b) => `${b.own ? '(Il s’agit de toi.) ' : ''}${b.faint ? '(Tu t’en souviens mal.) ' : ''}${b.text}`))}\n${still(c)}C’est simplement ce qui s’est passé, aussi sûr pour toi que la marée. On te l’a raconté, le plus souvent : ne dis donc pas que tu l’as vu, sauf si ton propre nom y figure. L’ordre ne veut rien dire : tu ne sais pas ce qui est arrivé en premier, et tu ne donnes jamais de date.`,
     `CE DONT TU NE PARLES PAS\n- ${topicOf(c).plain}.\nSi la conversation s’en approche, passe à autre chose, ou dis que cela ne regarde personne. Ne dis jamais pourquoi, ne laisse deviner aucune raison et n’en invente pas.`,
