@@ -52,7 +52,7 @@ export const CUSTOMS: Bank = {
   'rule.shun-family.keep': [
     `Les {figfam} restent donc sans mari et sans femme. On les invite aux noces, on les place près de la porte, et ils apportent de très beaux cadeaux.`,
     `On n'épouse pas les {figfam}. On a vu de très longues amitiés.`,
-    `Personne n'entre donc par mariage dans la famille {figfam}. On leur dit bonjour, on leur prend des œufs et, les soirs de danse, on leur garde une place d'où on voit très bien.`,
+    `Personne n'entre plus par mariage dans la famille {figfam}. On leur dit bonjour, on leur prend des œufs et, les soirs de danse, on leur garde une place d'où on voit très bien.`,
     `Les mères en parlent de bonne heure. Chez les {figfam}, on peut avoir des amis, des voisins et de fameux rameurs. Pas un gendre.`,
   ],
   'rule.shun-family.notice': [
