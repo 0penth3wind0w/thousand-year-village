@@ -11,7 +11,7 @@ const FIRST: Record<string, string> = {
   Long: '長', Upper: '上', Stony: '石', South: '南', Barley: '麦', Lark: '雲雀', Red: '赤', Hare: '兎', Wind: '風', Far: '遠', Old: '古', Thistle: 'アザミ',
   Hollow: 'うつろ', Crow: 'カラス', Alder: 'ハンノキ', Dim: '薄闇', Birch: '白樺', Owl: '梟', Crooked: '曲がり木', Fern: '羊歯', Tangle: 'もつれ',
   Clear: '澄み', Mossy: '苔', Whispering: 'ささやき', Iron: '鉄', Twin: '双子', Hidden: '隠れ', Deer: '鹿',
-  Bare: '裸', Beacon: 'のろし', Goat: '山羊', Round: '丸', Lookout: '物見', Sleeping: '眠り', Raven: '大鴉',
+  Bare: '裸', Beacon: '狼煙', Goat: '山羊', Round: '丸', Lookout: '物見', Sleeping: '眠り', Raven: '大鴉',
   Reed: '葦', Black: '黒', Midge: 'ブヨ', 'Lost Boot': '片わらじ', Bittern: 'ヨシゴイ', Sour: '渋',
   Storm: '嵐', White: '白', Gannet: 'カツオドリ', Leaning: '傾き', Split: '裂け', Echo: 'こだま', Standing: '立',
 };
