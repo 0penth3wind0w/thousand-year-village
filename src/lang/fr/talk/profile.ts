@@ -1,7 +1,6 @@
 /** The written profile in French. */
 import type { Card, Kin, Tie } from '../../../talk/card.ts';
-import { tieTo, turn, wanted, type Avoided, type Profile, type Want } from '../../../talk/words.ts';
-import { gap } from '../../missing.ts';
+import { tieTo, turn, wanted, type Avoided, type Profile } from '../../../talk/words.ts';
 import { after, list, num } from '../words.ts';
 import { TOPIC, TRAIT, WANT } from './bank.ts';
 
@@ -13,16 +12,14 @@ const SHE: readonly Tie[] = ['mother', 'wife', 'daughter', 'sister', 'grandmothe
 export const own = (tie: Tie, of: 's' | 't'): string => `${of}${SHE.includes(tie) ? 'a' : 'on'} ${TIE[tie][0]}`;
 export const HOW = { deep: 'une rancune tenace', firm: 'une vraie rancune', small: 'une petite rancune' };
 
-/** What a language that is still being written lacks. */
-const lines = (name: string): { profile: readonly string[]; plain: string; speech: string } => ({ profile: [gap('fr', name)], plain: gap('fr', name), speech: gap('fr', name) });
-export const traitOf = (t: Card['traits'][number]): { profile: readonly string[]; speech: string } => TRAIT[t] ?? lines(`talk.trait.${t}`);
-export const wantOf = (c: Card): { profile: string; plain: string } => wanted(c, { [c.want.kind]: WANT[c.want.kind] ?? lines(`talk.want.${c.want.kind}`) } as Record<Card['want']['kind'], Want>);
-export const topicOf = (c: Card): Avoided => { const all = TOPIC[c.avoids.topic]; return all ? turn(all, c.avoids.way) : { profile: gap('fr', `talk.topic.${c.avoids.topic}`), plain: gap('fr', `talk.topic.${c.avoids.topic}`) }; };
+export const wantOf = (c: Card): { profile: string; plain: string } => wanted(c, WANT);
+export const topicOf = (c: Card): Avoided => turn(TOPIC[c.avoids.topic], c.avoids.way);
 
-const fill = (c: Card, text: string): string => text.replace(/\{([^{}]+)\}/g, (_, k: string) => {
-  const f = c.sex === 'f', [m, w] = k.split('|'), before = /^(de|à|que) n$/.exec(k);
-  if (before) return after(before[1] as 'de', c.first);
-  return w !== undefined ? (f ? w : m!) : ({ n: c.first, whom: c.want.whom ?? '', il: f ? 'elle' : 'il', Il: f ? 'Elle' : 'Il', elle: f ? 'elle' : 'lui' } as Record<string, string>)[k] ?? '';
+/** Fills a line about the villager: names, pronouns, and "{prêt|prête}". */
+export const fill = (c: Card, text: string): string => text.replace(/\{([^{}]+)\}/g, (_, k: string) => {
+  const f = c.sex === 'f', [m, w] = k.split('|'), before = /^(de|à|que) (n|whom)$/.exec(k), names: Record<string, string> = { n: c.first, whom: c.want.whom ?? '' };
+  if (before) return after(before[1] as 'de', names[before[2]!]!);
+  return w !== undefined ? (f ? w : m!) : ({ ...names, il: f ? 'elle' : 'il', Il: f ? 'Elle' : 'Il', elle: f ? 'elle' : 'lui' } as Record<string, string>)[k] ?? '';
 });
 
 function family(c: Card): string {
@@ -53,7 +50,7 @@ export function profileOf(c: Card): Profile {
     name: c.name,
     line: `${c.age}\u00a0ans${c.office === 'elder' ? say(`, {l’ancien|l’ancienne} ${after('de', c.era.village)}`) : c.office === 'editor' ? ', qui imprime le journal' : c.office === 'keeper' ? ', qui garde la foi' : ''}, en l’an ${c.era.year}`,
     paragraphs: [
-      c.traits.map((t, i) => { const line = turn(traitOf(t).profile, c.avoids.way); return i === 1 ? line.replace(/^\{n\}/, '{Il}') : line; }).join(' '),
+      c.traits.map((t, i) => { const line = turn(TRAIT[t].profile, c.avoids.way); return i === 1 ? line.replace(/^\{n\}/, '{Il}') : line; }).join(' '),
       family(c), [wantOf(c).profile, quarrels(c)].filter(Boolean).join(' '), topicOf(c).profile,
     ].map(say),
     stories: told.length === 0 ? null : { heading: say('Ce {que n} vous racontera, si vous {le|la} laissez faire'), lines: told.map((b, i) => [b.text, i === mine ? say('{Il} le raconte comme s’il s’agissait de quelqu’un d’autre.') : '', b.faint ? say('{Il} n’est plus {sûr|sûre} de tout.') : ''].filter(Boolean).join(' ')) },

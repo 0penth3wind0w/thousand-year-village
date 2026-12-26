@@ -2,8 +2,8 @@
 import type { Card, Kin } from '../../../talk/card.ts';
 import { tieTo } from '../../../talk/words.ts';
 import { after, capital, list, num } from '../words.ts';
-import { MOOD, NATURE } from './bank.ts';
-import { HOW, own, topicOf, traitOf, wantOf } from './profile.ts';
+import { MOOD, NATURE, TRAIT } from './bank.ts';
+import { fill, HOW, own, topicOf, wantOf } from './profile.ts';
 
 const bullets = (xs: readonly string[]): string => xs.map((x) => `- ${x}`).join('\n');
 const WOMEN: readonly Kin['tie'][] = ['mother', 'wife', 'daughter', 'sister', 'grandmother'];
@@ -24,11 +24,11 @@ export function character(c: Card): string {
     `QUI TU ES\n${bullets([
       `${g('Un homme', 'Une femme')} de ${c.age} ans${c.office === 'elder' ? `, et ${g('l’ancien', 'l’ancienne')} du village` : c.office === 'editor' ? `, et tu imprimes le journal du village, « ${e.paper} »` : c.office === 'keeper' ? ', et tu gardes la foi du village' : ''}.`,
       `De nature : ${c.traits.map((t) => NATURE[t][f ? 1 : 0]).join(', ')}.`,
-      `Ce que tu voudrais le plus : ${wantOf(c).plain.replace('{whom}', c.want.whom ?? '')}`,
+      `Ce que tu voudrais le plus : ${fill(c, wantOf(c).plain)}`,
       ...(c.stranger === 'castaway' ? [`Tu es ${g('venu', 'venue')} sur l’île par la mer${c.cameWith.length > 0 ? `, avec ${list(c.cameWith)}` : ''}. Tu ne parles pas de l’endroit où tu étais avant.`] : []),
       ...(c.stranger === 'returner' ? [`Tu es ${g('né', 'née')} de l’autre côté de la mer, de quelqu’un qui avait quitté l’île, et tu es ${g('arrivé', 'arrivée')} ici à l’âge adulte. Tu ne parles pas de l’endroit où tu étais avant.`] : []),
     ])}`,
-    `COMMENT TU PARLES\n${bullets(['Des mots simples, un humour sec, pas de discours.', 'Tu dis « vous » à la personne de passage.', ...c.traits.map((t) => (t === 'boastful' && c.traits.includes('humble') ? 'Tu te donnes un rôle un peu plus grand que le tien, puis tu en retires la moitié.' : traitOf(t).speech))])}`,
+    `COMMENT TU PARLES\n${bullets(['Des mots simples, un humour sec, pas de discours.', 'Tu dis « vous » à la personne de passage.', ...c.traits.map((t) => (t === 'boastful' && c.traits.includes('humble') ? 'Tu te donnes un rôle un peu plus grand que le tien, puis tu en retires la moitié.' : TRAIT[t].speech))])}`,
     `LES TIENS\n${bullets([...(c.kin.length === 0 ? ['Tu n’as pas de famille sur l’île.'] : c.kin.map((k) => `${capital(own(k.tie, 't'))} : ${k.name}${state(k)}`)), ...(c.kin.some((k) => k.tie === 'wife' || k.tie === 'husband') ? [] : [`Tu n’es pas ${g('marié', 'mariée')} à présent.`])])}`,
     ...(c.grudges.length === 0 ? [] : [`TES RANCUNES\n${bullets(c.grudges.map((x) => { const t = tieTo(c, x.against); return `${capital(HOW[x.how])} contre ${x.against}${t ? `, ${own(t, 't')}` : ''}${x.old ? ', héritée de ta famille' : ''}.`; }))}\nSi on te demande d’où vient l’une d’elles et que rien ci-dessous ne le dit, c’est une vieille affaire, et tu n’entres pas dans les détails.`]),
     `TON VILLAGE AUJOURD’HUI\n${bullets([
