@@ -182,7 +182,7 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 - `npm run interview -- --seed 42 --issue 3 --who 1`: one villager's profile and the whole request a model would be sent. Sends nothing.
 - `npm run visit` (after `npm run build`): goes through visits in Chromium at the size of a phone and a desk, against a provider made up there,
   about 30 seconds. Needs Playwright. `--pictures dir` saves what it sees, `--page file` checks another build than `dist`.
-- `npm run switch` (after `npm run build`): changes the language in the finished pages in Chromium, at three sizes, about 15 seconds. `--pictures dir` as above.
+- `npm run switch` (after `npm run build`): changes the language in the finished pages in Chromium, at three sizes, about 15 seconds. It also measures the bar at the bottom on small phones in every finished language. `--pictures dir` as above.
 - `--lang fr` works with `paper`, `finale` and `interview`. `interview` takes `--left` as well, and `--who` is the same person in every language.
 - `npm run lacks -- --lang fr`: what the language still lacks, and which gaps a reader meets most (`--runs 10`, `--all 1`)
 - `npm run objects -- --runs 100`: what becomes of the objects, about a minute
