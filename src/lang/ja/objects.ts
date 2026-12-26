@@ -121,7 +121,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
     comb: { name: '出来の悪い櫛', gloss: '髪が三本しかない人のための櫛', feast: { name: '三本髪の日', act: '村でいちばん髪の薄い男の頭をとかす' } },
   },
   cone: {
-    warning: { name: 'ご用心', gloss: '何に用心するのかは誰も知らない、用心のしるし', ban: '{その}左側を通る' },
+    warning: { name: '用心じるし', gloss: '何に用心するのかを誰も知らない合図', ban: '{その}左側を通る' },
     hat: { name: 'のっぽ帽子', gloss: 'いずれ取りに来るはずの、偉い人の帽子', duty: '{それ}に向かって自分の帽子を脱ぐ', feast: { name: '帽子待ちの日', act: '持ち主が来るのを、夕飯まで浜で待つ' } },
     horn: { name: '怒鳴りらっぱ', gloss: '訊かれもしないことを人に知らせるらっぱ' },
     hill: { name: '橙の小山', gloss: '初めて登る人のための山', feast: { name: '楽々登り', act: '{それ}をまたいで、おめでとうと言われる' } },

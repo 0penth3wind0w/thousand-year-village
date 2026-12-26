@@ -15,4 +15,6 @@
 @media (max-width: 22rem) { .turn button { padding-inline: 0.45rem; } }
 /* A headline is broken between phrases, and names stay whole: `pieces.ts` says where. A piece that is wider than the page is broken anywhere. */
 h1, .story h2, .deck, .entry > h3 { word-break: keep-all; overflow-wrap: anywhere; }
+/* One letter alone on a second line looks lost in a short line. A browser that knows phrases (Chromium) also breaks between them, others as before. */
+.motto, .folio span, .formerly, #notes p, .intro, .leave label { text-wrap: balance; word-break: auto-phrase; }
 .text p, .text p + p { text-indent: 1em; }

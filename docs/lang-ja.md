@@ -1,7 +1,7 @@
 # Japanese (ja)
 
-For whoever writes the Japanese game. The steps, the files and the commands are in CLAUDE.md under "Translating a language". Decisions about
-Japanese go here, at the end, and not into DECISIONS.md, because three languages are written at the same time.
+**Finished.** Every line exists, as many as in English, slot by slot. The page offers Japanese in its menu and saves. What follows is for whoever changes a line or adds one. The steps, the files and the
+commands are in CLAUDE.md under "Translating a language". Decisions about Japanese go here, at the end, and not into DECISIONS.md. What a native reader should look at first is the last part.
 
 The sample (village 910071, `--left cube.7`, issue 2, `--who 25`) sets the tone. Read it first:
 `npm run paper -- --seed 910071 --left cube.7 --issue 2 --lang ja`.
@@ -45,6 +45,10 @@ Do not translate. Read the English line, close it, and write what a dry village 
 | Corrections (last page) | 訂正 |
 | visitor | 客 |
 | leave (an object) | 置いていく、置いてくる |
+| notice, doorstep, latch, shutter | 貼り紙、上がり段、掛け金、雨戸 |
+| blanket, cover | 毛布、掛け物 |
+| clothes | 服 (never 着物) |
+| to lose somebody / something | 亡くす / 失くす |
 
 What a village calls an object, its gloss, ban, duty and feast are in `src/lang/ja/objects.ts`. Use exactly these ideas: if the reading is 夜の翼, the text about it speaks of a wing. Do not use the name of any reading in a line where it is
 not meant (最後のひとこと, 乾いた池), because the paper looks for these words.
@@ -85,6 +89,13 @@ As above, and: `{y}` and other years are figures without 年. `{gap}`, `{span}` 
 `{cast}` 土に埋めた. `{trait}` 怖がり, 度胸がある. `{sort}` 教え, 祭り, 掟, 決まり. `{turned}` 殺しが捧げものになった. `{put}` 影がないこと. `{over}` {o}との仲 (である). `{lie}` 食べ物を隠している. A noun for a true event (`{cause}`, `{after}`, `{why}`) is 41年に誰それが盗んだ件 or 103年の飢饉.
 Kinds of line, the same in every language: `true` lines may only say what the English one says, because they are checked against the engine.
 
+## Traps in the grammar
+- `{act}` has no subject of its own, but some acts bring one (「…人が」). So never 「誰もが{act}」 or 「{a}が{act}」 for a rule: 「{act}こと」, 「{act}決まり」, 「{act:ない}者はいない」.
+- `{custom}` is a whole name. Nothing is hung on it: no 「{custom}の日」, since a feast may already end in の日.
+- A standing stone is Xの立石. 「初め」 is the beginning, 「～しはじめる」 the verb.
+- `join` in `words.ts` puts a 。 behind 」 when another sentence follows. Bank lines leave it out.
+- Drowned is 溺れて死んだ in a report and 海と一緒になる nowhere but in marvels. A killing or an execution never has 死なされる, 死なせる.
+
 ## The eight voices
 All of them are written in である／だ and the plain past, mottoes and prices too. です・ます is only for quotes of polite people, and for the page around the paper. What differs is the stance, the words and the length of a sentence.
 
@@ -124,3 +135,20 @@ Quotes: an old person is short and sure, a child asks or boasts, an elder half s
 - 女きょうだい and 男きょうだい for sister and brother: the card does not say who is older.
 - No first letter over three lines: stories begin with a year or a long name.
 - "Lost Boot" is 片わらじ, one straw sandal. 靴 is what a village would call the shoe the player leaves, so no place may have it in its name.
+- The name of a paper stands in 『』 wherever it is mentioned, and bare at its own head.
+- A name that would be a modern word (ゴム, ザル) gets a longer vowel. キー and コーン as parts of longer names stay.
+- `Sour` is 渋 (渋沼, 渋の湿地). 酸い looked like a mistake on the map.
+- The road cone taken for a warning is 用心じるし. ご用心 alone read like a greeting in the middle of a sentence.
+- Large letters are broken between phrases, not between any two characters: `pieces.ts`, with the browser's own word list, the names, and the words that list takes apart. Without the list a browser breaks as it likes.
+  Mottoes, prices and notices are balanced and, in Chromium, broken between phrases as well.
+- Fonts: the reader's own. Mincho for the text, Gothic for the feuding, festive and fearful papers, a schoolbook hand for the name of the pious one where the device has it. `lang="ja"` keeps the Japanese forms of the characters.
+- An interview: people of sixty and more, an elder, and the proud, stern or wrathful (unless they are humble too) speak plainly. All others say です・ます. All say わたし. No old man's dialect: models reach for じゃ and のう by themselves, so the request forbids it.
+- A pin on the map may touch the name of the next place if several stand at one spot. It is so in English too, and the drawing is shared, so it was left.
+
+## For a native reader
+None of this was read by a Japanese reader yet. Doubtful on purpose, in this order:
+1. Jokes that rest on one word: 「食べずに済ませ、それから、済んでしまった。」, 「棒がぐるでなければ、である。」, 「最後の袋を開けた。中身はほとんど袋だった。」, 「口の数が、畑の返事できる数を超えていた。」, 「村じゅうが同じ耳になった冬があったのである。」
+2. Killings and deaths, where the tone is easily too light: 「あれは、人を殺した{f}に宛ててよこされたものである。宛て先は、あまりよく確かめなかったらしい。」, 「海は{b}を、生きたままこの島に上げた。残りは島がやった。」, 「人は一人も死ななかった。皿は大勢死んだ。」
+3. Dry lines that may be too short to be understood: 「正義の話として語る。誰の正義かと訊くと、天気の話になる。」, 「静かなのはいいんだが、大きさが合わなかった」, 「一年のほとんどは、どちらでもなかった。終わりごろに、どちらもあった。」
+4. Names of papers: 『どちらにも平らに』, 『従前のとおり』, 『教え守りのひととき』.
+5. Joints with holes: 「村をあげて{act}」, 「村おさの大柄の…」, the headline 「{plainact}のか。ここではもう、しない」.
