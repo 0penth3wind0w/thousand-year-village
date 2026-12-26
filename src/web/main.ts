@@ -12,7 +12,7 @@ import { begins, road } from '../save/pages.ts';
 import { Shelf, SHELF_KEY, type Entry, type Store } from '../save/shelf.ts';
 import { choicePanel, closing } from './choice.ts';
 import { layFinale } from './finale.ts';
-import { blankSheet, el, layPaper, unprintedSheet, waitingSheet } from './paper.ts';
+import { blankSheet, layPaper, unprintedSheet, waitingSheet } from './paper.ts';
 import { cameAlong, chosen, layLanguages } from './languages.ts';
 import { layShelf, note, unnote, villageOf } from './shelf.ts';
 import { setDown, Sound, type Mood } from './sound.ts';
