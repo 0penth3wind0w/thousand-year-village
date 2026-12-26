@@ -1,26 +1,40 @@
 /** The finale in Traditional Chinese: words for facts, headings, and how a line takes its values. */
 import type { Pen } from '../../../finale/pen.ts';
-import { asked } from '../../acts.ts';
 import { mark, type Fact, type FactOf, type Facts } from '../../facts.ts';
 import type { Corrections, Kicker, Label, Part } from '../../language.ts';
-import { gap, unfinished } from '../../missing.ts';
 import { names } from '../names.ts';
-import { quoted } from '../news/holes.ts';
+import { ORIGIN, quoted } from '../news/holes.ts';
 import { OBJECTS, READINGS } from '../objects.ts';
-import { act, BLOW, customName, feast, house, placeOf, rule as asks } from '../report/tell.ts';
+import { ERRANDS } from '../report/events.ts';
+import { signName } from '../report/marvels.ts';
+import { BLOW, goods, house, placeOf, who } from '../report/nouns.ts';
+import { act, customName, feast, feastNamed, rule as asks } from '../report/tell.ts';
+import { NATURE } from '../talk/bank.ts';
 import { count, list, people } from '../words.ts';
 import { END_LINES } from './bank/ends.ts';
-import { LEGEND_LINES, MARVELS, RULES } from './bank/legends.ts';
+import { LEGEND_LINES, MARVELS, RULES, TURNED } from './bank/legends.ts';
 import { TRUTHS } from './bank/objects.ts';
-import { SECRET_LINES } from './bank/secrets.ts';
+import { LIES, OVER, SECRET_LINES } from './bank/secrets.ts';
 import { THING_LINES } from './bank/things.ts';
 
-/** What the finder was doing: it stands before 撿到了它. */
-const ERRANDS: Record<string, string> = {
-  water: '去打水', washing: '洗衣服', plough: '犁田', hoeing: '鋤草', tide: '沿著潮線走', net: '收網', visit: '去掃墓', firewood: '撿柴', goat: '找山羊',
-  shortcut: '抄近路', mussels: '採淡菜', reeds: '割蘆葦', stuck: '把一隻腳從泥裡拔出來', eggs: '撿鳥蛋', dare: '跟人打賭去爬崖', playing: '在玩', digging: '挖地', rafters: '清理屋梁', visiting: '去作客', 'visit-again': '去作客',
-};
+/** What somebody may be doing there one day: 來{passing}的人. */
+const PASSING: Record<string, string> = { cove: '沿著潮線走', reef: '採淡菜', field: '犁田', wood: '撿柴', spring: '打水', hill: '找山羊', marsh: '割蘆葦', cliff: '撿鳥蛋', stone: '看望故人', digging: '挖地' };
+const CAST: Record<string, string> = { buried: '把它埋了', sunk: '把它丟進海裡', burned: '把它燒了' };
+const DIED: Record<string, string> = { storm: '死在風暴裡', famine: '餓死', 'boat-lost': '淹死' };
+const SORT = { religion: '信仰', holiday: '節日', law: '規矩', taboo: '規矩' } as const;
 const the = (kind: string): string => OBJECTS[kind]![0], a = (kind: string): string => `一${OBJECTS[kind]![1]}${OBJECTS[kind]![0]}`;
+
+/** What everybody did, in the past: it follows 從322年起，. */
+function rule(r: FactOf<'rule'>, p: Pen): string {
+  const m = r.moral, kind = m.place === undefined ? '' : p.w.places[m.place]!.kind, f = m.figure, fam = f?.family ?? (f?.person === undefined ? undefined : p.person(f.person).family);
+  const values: Record<string, string | undefined> = {
+    place: m.place === undefined ? undefined : placeOf(p.w, m.place), food: m.food && names.food(m.food), act: act(m.act), name: m.kind === 'thing-feast' ? feast(m) : undefined, harvest: ['cove', 'reef', 'spring', 'marsh'].includes(kind) ? '第一批漁獲' : '收成',
+    x: f && who(p.w, f), fam: fam === undefined ? undefined : names.family(p.w.families[fam]!.name),
+  };
+  return (RULES[m.kind === 'shun-place' && ['cove', 'reef'].includes(kind) ? 'shun-water' : m.kind] ?? RULES['remember']!).replace(/\{(\w+)\}/g, (_, h: string) => values[h] ?? '');
+}
+/** The thing a rule is about, by the name the village has for it. */
+const of = (r: FactOf<'rule'>): { kind: string; reading: string } | null => (r.kind === null || r.reading === null ? null : { kind: r.kind, reading: r.reading });
 
 function plain(name: string, x: Exclude<Fact, true>, p: Pen): string | undefined {
   if (typeof x === 'string') return x;
@@ -37,22 +51,36 @@ function plain(name: string, x: Exclude<Fact, true>, p: Pen): string | undefined
     case 'people': return people(x.n);
     case 'times': return `${count(x.n)}次`;
     case 'reading': return names.reading(x.kind, x.reading);
-    case 'gloss': return READINGS[x.kind]?.[x.reading]?.gloss ?? gap('zh-hant', `gloss.${x.kind}.${x.reading}`);
+    case 'gloss': return READINGS[x.kind]![x.reading]!.gloss;
     case 'object': return name === 'the' || name === 'it' ? `那${OBJECTS[x.kind]![1]}${the(x.kind)}` : a(x.kind);
     case 'objects': return list(x.kinds.map(the));
     case 'errand': return ERRANDS[x.of] ?? '路過';
-    case 'marvel': return MARVELS[x.of]?.[1] ?? gap('zh-hant', `marvel.${x.of}`);
+    case 'passing': return PASSING[x.of];
+    case 'won': return x.n === 0 ? '沒有人靠這個辦法把它弄到手' : `它就這樣換了${count(x.n)}次主人`;
+    case 'trait': return NATURE[x.trait];
+    case 'marvel': return MARVELS[x.of]?.[1];
+    case 'turned': return TURNED[x.of];
+    case 'cast': return CAST[x.how];
+    case 'died': return x.of === 'plague' ? `死於${names.sickness(x.name ?? '')}` : DIED[x.of];
     case 'woke': return TRUTHS[x.kind]?.woke;
+    case 'sort': return SORT[x.of];
+    case 'secret': return OVER[x.of]?.replace('{o}', x.person === null ? '某個人' : mark(x.person));
+    case 'slur': return LIES[x.of];
+    case 'goods': return goods(x.what);
+    case 'origin': return ORIGIN[x.of];
+    case 'omen': return signName(x.of);
+    case 'feast': return feastNamed(x.name);
     case 'disaster': return BLOW[x.act] ?? '壞年頭';
-    case 'rule': return name === 'rule' ? (RULES[x.moral.kind] ?? gap('zh-hant', `finale.rule.${x.moral.kind}`)).replace('{name}', asked(x.moral.act) ? feast(x.moral) : '') : asks(p.w, x.moral);
-    default: return gap('zh-hant', `finale.fact.${x.is}`);
+    case 'rule': return name === 'rule' ? rule(x, p) : asks(p.w, x.moral, of(x));
+    default: return undefined;
   }
 }
 function hole(name: string, f: Facts, p: Pen): string | null | undefined {
   if (name.startsWith('他 ')) { const who = f[name.slice(2)]; return who && typeof who === 'object' && who.is === 'person' ? (p.person(who.id).sex === 'f' ? '她' : '他') : undefined; }
   const x = f[name], r = f['rule'] as FactOf<'rule'> | undefined;
-  if (x && x !== true) return plain(name, x, p);
-  return name === 'act' ? act(r?.moral.act) : undefined;
+  if (x === true) return undefined;
+  if (x) return plain(name, x, p);
+  return name === 'act' ? r && act(r.moral.act, of(r)) : name === 'must' ? r && asks(p.w, r.moral, of(r)) : undefined;
 }
 
 const parts: Record<Part, string> = {
@@ -68,7 +96,7 @@ function called(x: Extract<Kicker, { is: 'left' }>['names']): string {
     case 'never-named': return '名字從未見報';
   }
   const all = x.map((n) => `「${n}」`);
-  return `報上叫它${all.length === 1 ? all[0]! : `${all.slice(0, -1).join('，後來叫')}，最後叫${all.at(-1)!}`}`;
+  return `報上叫它${all.length < 3 ? all.join('，後來叫') : `${all.slice(0, -1).join('，後來叫')}，最後叫${all.at(-1)!}`}`;
 }
 function kicker(k: Kicker, p: Pen): string {
   switch (k.is) {
@@ -93,7 +121,7 @@ function label(l: Label, p: Pen): string {
   }
 }
 
-export const finale: Corrections = unfinished<Corrections>('zh-hant', 'finale', {
+export const finale: Corrections = {
   lines: { ...THING_LINES, ...LEGEND_LINES, ...SECRET_LINES, ...END_LINES }, objects: TRUTHS, marvels: MARVELS, parts, hole, kicker, label, quoted,
   page: { title: '更正', happened: (y) => `${y}年，實際發生的事`, told: (y) => `${y}年，大家口中的事`, years: (from, to) => (from === to ? `${from}年` : `${from}年到${to}年`) },
   write: (line, value) => line.replace(/\{([^{}]+)\}/g, (_, h: string) => value(h)),
@@ -101,4 +129,4 @@ export const finale: Corrections = unfinished<Corrections>('zh-hant', 'finale', 
   // Thirteen ends in three, and says something else.
   counts: (headline, n) => new RegExp(`(?<![〇一二兩三四五六七八九十百千])${count(n)}個`).test(headline),
   ofPaper: (above, lines) => /『|報紙|本報/.test([above.replace(/報上叫它.*/, ''), ...lines].join('').replace(NEVER, '')),
-});
+};

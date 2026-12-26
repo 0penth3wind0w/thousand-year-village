@@ -1,7 +1,8 @@
 /** What an interview needs in Traditional Chinese. */
 import type { Note } from '../../../talk/card.ts';
 import type { Talk } from '../../language.ts';
-import { house, tell } from '../report/tell.ts';
+import { house } from '../report/nouns.ts';
+import { tell } from '../report/tell.ts';
 import { openers, profileOf } from './profile.ts';
 import { character } from './prompt.ts';
 
