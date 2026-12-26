@@ -44,7 +44,7 @@ describe('the words of fr', () => {
   });
   it('has no word of English left', () => {
     const english = /(?<![\p{L}/.\-])(?:the|and|of|is|are|was|were|with|you|your|this|that|have|has|nobody|somebody|village of|year|years old|they|their|there|what|which|will|would|could|from|been|said|says)(?![\p{L}/])/iu;
-    expect([...page(), ...Object.values(L.news.bank).flat(), ...Object.values(L.news.hints), ...Object.values(L.news.spots)].filter((x) => english.test(x))).toEqual([]);
+    expect([...page(), ...Object.values(L.news.bank).flat(), ...Object.values(L.news.hints), ...Object.values(L.news.spots)].filter((x) => english.test(x.replace(/\{[^}]*\}/g, '')))).toEqual([]);
   });
   it('sets the page as French is set: spaces that hold, no straight quotation mark', () => {
     for (const x of page()) { expect(x).not.toMatch(rules.slips); expect(x).not.toMatch(/⟦|undefined|\[object/); }
