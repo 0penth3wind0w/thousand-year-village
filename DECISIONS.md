@@ -3,6 +3,16 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## Languages: the menu
+
+The owner asked for one place to set the language, also for languages that come later.
+- **At the top of every page, instead of a link at the very bottom.** Nobody found that one. A globe and the language's own name can be understood on a page one cannot read.
+- **A list of links, not a selection box.** A box would change the page while somebody still moves through it with the arrow keys, and it cannot be opened in a new tab.
+- **The village comes along.** Before, the other page opened its own latest, which looked as if the village was lost. A printed issue still keeps its language, so what comes along is the history, printed once more, as a village of its own.
+  Coming back goes on with the one that was there, and does not make a third. If something else was left meanwhile, it is another life and gets its own place, like any other.
+- **It is saved at once if it was saved before.** The reader brought it, so it is no stranger's link. The page is told through sessionStorage, for one address and once, because the address itself must never change what is saved.
+- **Only the bare address follows the choice.** A link shows a village as it was sent, and a village from the list is read in its own language. The language of the browser is not asked. The request was for a setting, and a guess can come later.
+
 ## Languages: the foundation
 
 The owner asked for the ground under French, Traditional Chinese for Taiwan and Japanese, and one sample of each. The rest is translated later, one session for each

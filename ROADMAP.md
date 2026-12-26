@@ -3,12 +3,17 @@
 Done: Stage 1 (simulation), Stage 2 (memory and distortion), Stage 3 (the newspaper), Stage 4 (the object the
 player leaves), Stage 5a (saving, the map and the finale) and Stage 5b (publishing, art and sound). Next: the real-day timer.
 
+## Languages: Traditional Chinese, and a menu
+
+Traditional Chinese for Taiwan is finished (`docs/lang-zh-hant.md`). Every page has a language menu at the top, which offers each finished language by itself. The village on the page comes along, and the choice is remembered.
+**Not checked:** no native reader has read the Chinese. What to look at first is at the end of its document.
+
 ## Languages: the foundation (French, Traditional Chinese, Japanese)
 
 No history changed (engine 0.11.0), and the English game is word for word what it was. Every text a player can read is in `src/lang/<code>`. French, Traditional Chinese for Taiwan and Japanese have their names,
 grammar, page and one sample each: village 910071 with `--left cube.7`, issue 2, the visit to `--who 25`, and the cube in Corrections. Reasons are in DECISIONS.md.
 
-**Next for the languages:** one session for each, as described in CLAUDE.md under "Translating a language". They can run at the same time.
+**Next for the languages:** French and Japanese, one session for each, as described in CLAUDE.md under "Translating a language". They can run at the same time.
 **Not checked:** no native reader has judged the samples, no real phone has shown the Chinese and Japanese fonts, and no language model has answered in them.
 
 ## Stage 5b: publishing, art and sound
@@ -272,11 +277,12 @@ Saving:
 - Two tabs that are opened at the same moment in a browser without any village can still found two.
 
 Languages:
-- French, Chinese and Japanese are unfinished. Outside the sample most of what they print is gaps, and the parts of the page about saving, connecting a model and errors are gaps too.
+- French and Japanese are unfinished. Outside the sample most of what they print is gaps, and the parts of the page about saving, connecting a model and errors are gaps too.
 - A name for an object that has an apostrophe in it is not found in English print by the finale, because the paper prints curly ones. It was so before there were languages, and changing it
   would change English finales.
 - The festive masthead face (Rye) has no Ÿ. The browser takes another face for that letter.
 - French names of places are long. On a narrow map a sign can cover the end of one. The list below the map has them all.
+- Changing the language leaves a village on the list for each language it was read in. Visits do not come along. A village of an older engine cannot come along at all: the other page opens the reader's latest there.
 - Chinese and Japanese look different on every device, since the fonts are the reader's.
 
 Technical:

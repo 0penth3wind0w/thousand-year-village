@@ -13,9 +13,9 @@ prints ten issues, takes nine choices on a map of the island, saves itself in th
 the true history beside the villagers' version. In each century the player may also visit one villager: a written profile, and, only for
 those who connect a language model of their own, up to five questions. That part is marked "Experimental". Every push to main that passes the checks goes online with GitHub Pages.
 
-**The game can be read in other languages.** English is finished. French (`fr`), Traditional Chinese for Taiwan (`zh-hant`) and Japanese (`ja`) are laid out: names,
+**The game can be read in other languages.** English and Traditional Chinese for Taiwan (`zh-hant`) are finished. French (`fr`) and Japanese (`ja`) are laid out: names,
 grammar, the page, and one short sample each. The rest is translated one language at a time, see "Translating a language". An unfinished language is
-online at `/fr/`, `/zh-hant/` and `/ja/` for testing, saves nothing, and nothing links to it.
+online at `/fr/` or `/ja/` for testing, saves nothing, and nothing links to it. The reader chooses the language in the menu at the top of every page (`src/web/languages.ts`).
 
 **Next is the real-day timer.** It is described in ROADMAP.md, which was left as it was in Stage 6: it does not mention the interviews,
 and its line that villager chat is out of scope is out of date. Do not build it until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
@@ -89,6 +89,8 @@ known problems and DECISIONS.md for why things are as they are.
 - A name is shown by `Names` alone, always the same, and no two become one. Saves and the engine hold the English form.
 - A missing text is a gap (`⟦fr: slot⟧`), never English. `finished: true` in a language's `about.ts` makes the tests demand all of it.
 - A village keeps the language it was founded in (`lang` in the save, format 2). Format 1 is English. English links and pages stay as they are, others carry `&lang=`.
+- Changing the language prints the same history once more on the page of that language, as a village of its own (one for each language, found again by `Shelf.behind`). The one it came from stays as it was.
+- The menu is made from `LANGUAGES`. Never name a language in `src/web`. Only the bare address of the game follows the reader's choice (`village:language` in localStorage). An address that says which village keeps its own language.
 - Every language keeps the secret of the objects with its own list of forbidden words in `tests/lang/<code>/rules.ts`.
 - The English game stays word for word the same unless the owner asks for a change.
 - Fragments are hand-written whole sentences with specific details and dry humor. No generic
@@ -145,7 +147,7 @@ known problems and DECISIONS.md for why things are as they are.
   answer), `visits.ts` (five questions, one villager for each century, kept in localStorage under `interview:visit:`; `add` for an answer, so that two tabs lose nothing).
 - `src/connect/`: the way to a provider. `base.ts` (address, model, settings, `DEFAULT_MODEL`), `keys.ts`, `ask.ts` (one question, streamed or
   not, with patience and a way to stop), `signin.ts` (OpenRouter, OAuth with PKCE), `trouble.ts` (what went wrong, and how to say it).
-- `src/web/`: the page. `interview.ts` (the panel "Visit a villager"), `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
+- `src/web/`: the page. `interview.ts` (the panel "Visit a villager"), `languages.ts` (the language menu), `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
   `cut.ts` (a woodcut as SVG), `sound.ts` (everything that can be heard, made from noise and sine waves), `paper.ts` (HTML), `finale.ts` (HTML of the finale), `shelf.ts` ("Your villages" and notices), `style.css` (one look per
   voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/lang/`: the languages. `language.ts` (start here: what a language has to bring), `facts.ts` (what shared code hands over), `about.ts` and `all.ts` (the list),
@@ -179,6 +181,7 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 - `npm run interview -- --seed 42 --issue 3 --who 1`: one villager's profile and the whole request a model would be sent. Sends nothing.
 - `npm run visit` (after `npm run build`): goes through visits in Chromium at the size of a phone and a desk, against a provider made up there,
   about 30 seconds. Needs Playwright. `--pictures dir` saves what it sees, `--page file` checks another build than `dist`.
+- `npm run switch` (after `npm run build`): changes the language in the finished pages in Chromium, at three sizes, about 15 seconds. `--pictures dir` as above.
 - `--lang fr` works with `paper`, `finale` and `interview`. `interview` takes `--left` as well, and `--who` is the same person in every language.
 - `npm run lacks -- --lang fr`: what the language still lacks, and which gaps a reader meets most (`--runs 10`, `--all 1`)
 - `npm run objects -- --runs 100`: what becomes of the objects, about a minute
@@ -215,11 +218,14 @@ under "Decisions" in `docs/lang-<code>.md`, tell the owner, and find a line that
 8. `talk/bank.ts`, and what `profile.ts` and `prompt.ts` still lack. Read five requests as a model would.
 9. `ui.ts`: `notes`, `shelf`, `connection`, `wrongAddress`, `trouble`, `signInTrouble`. Dates with `toLocaleDateString` of your language.
 10. When `lacks` finds nothing: take away every `unfinished(...)` and `Partial<...>`, so that TypeScript demands every part, and set `finished: true` in `about.ts`. That one word turns on
-    the strict tests, saving, the link on every page, and takes `noindex` away. It is all that changes for the other languages.
+    the strict tests, saving, the place in the language menu of every page, and takes `noindex` away. It is all that changes for the other languages.
 11. Check: `npm run check`, `npm run build`, `npm run visit`, `npx vitest run tests/lang/<code>` (six whole games of its own), and `checkWhole` from `tests/lang/sample.ts` over a hundred new seeds
     in a script of your own. Read ten issues and the finale of three villages never read before, one that died out (51342) and one with nothing left. Look at all eight voices at phone and desk size, at the choice, a visit, the shelf and the last page.
 
 Do not translate line by line. A line says a fact and is funny. Keep the fact, and be funny in your own language. Never copy an English line to get rid of a gap: a test compares them.
+
+To add a language that is not there yet: its code in `Code` (`about.ts`), one line each in `all.ts` and `every.ts`, `vite build --mode <code>` in the `pages` script of `package.json`, and the folders
+`src/lang/<code>` and `tests/lang/<code>`, begun like those of an unfinished one. The page needs no change.
 
 ## Working habits
 - After changing balance, run the batch on seeds 1-100 and on seeds never used for tuning, with and

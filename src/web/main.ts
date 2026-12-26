@@ -5,7 +5,7 @@ import { language as L } from 'page-language';
 import { ENGINE_VERSION } from '../engine/index.ts';
 import { readChoices, writeChoices, type Choice } from '../news/offer.ts';
 import { ISSUES, YEARS_PER_ISSUE } from '../news/press.ts';
-import { LANGUAGES, languageOf, wayTo } from '../lang/all.ts';
+import { languageOf, wayTo } from '../lang/all.ts';
 import type { About } from '../lang/about.ts';
 import { FINALE, Game } from '../save/game.ts';
 import { begins, road } from '../save/pages.ts';
@@ -13,6 +13,7 @@ import { Shelf, SHELF_KEY, type Entry, type Store } from '../save/shelf.ts';
 import { choicePanel, closing } from './choice.ts';
 import { layFinale } from './finale.ts';
 import { blankSheet, el, layPaper, unprintedSheet, waitingSheet } from './paper.ts';
+import { cameAlong, chosen, layLanguages } from './languages.ts';
 import { layShelf, note, unnote, villageOf } from './shelf.ts';
 import { setDown, Sound, type Mood } from './sound.ts';
 import { Interviews } from './interview.ts';
@@ -45,7 +46,7 @@ function address(): Address {
   while (seed !== null && century !== null && century <= ISSUES && choices.length < century - 1) choices.push(null);
   return { seed, century, choices, engine: q.get('engine'), broken };
 }
-const link = (n: number): string => `?seed=${game.seed}${game.choices.length > 0 ? `&left=${writeChoices(game.choices)}` : ''}&century=${n === FINALE ? 'end' : n}&engine=${game.book.engine}${L.about.code === 'en' ? '' : `&lang=${L.about.code}`}`;
+const link = (n: number, to: About = L.about): string => `?seed=${game.seed}${game.choices.length > 0 ? `&left=${writeChoices(game.choices)}` : ''}&century=${n === FINALE ? 'end' : n}&engine=${game.book.engine}${to.code === 'en' ? '' : `&lang=${to.code}`}`;
 /** Some browsers refuse this for a page opened straight from a file. The paper still turns. */
 function mark(n: number, anew: boolean): void {
   names.add(kept ? game.book.id : null);
@@ -59,7 +60,9 @@ const names = new Set<string | null>();
 /** The page of another language, which shares this one's saves. */
 const pageOf = (to: About, search = ''): string => wayTo(L.about, to, location.protocol === 'file:') + search;
 /** An address made for another language is a matter for its page. The words of a village are not to be had here. */
-const abroad = languageOf(new URLSearchParams(location.search).get('lang'));
+const abroad = languageOf(new URLSearchParams(location.search).get('lang'))
+  // The address of the game alone asks for no language. Then it is the one the reader has chosen. A village opened from the shelf has its name in the state.
+  ?? (L.about.path === '' && location.search === '' && !(history.state as { id?: string } | null)?.id ? chosen() : null);
 if (abroad && abroad.code !== L.about.code) {
   location.replace(pageOf(abroad, location.search));
   // The browser goes on with this page until the other one is there. It must not found or change anything meanwhile.
@@ -82,6 +85,8 @@ function storage(): Store | null {
 const shelf = new Shelf(L.about.finished ? storage() : null, L.about.code), now = (): number => Date.now();
 const fresh = (seed: number, choices: readonly Choice[] = []): Game => new Game({ seed, choices, zone: Intl.DateTimeFormat().resolvedOptions().timeZone }, now, L);
 
+/** The reader has just changed the language, and the village that was on the page comes along. */
+const along = cameAlong() && L.about.finished;
 /** What the page is about. `kept` is false for a village that came by a link: it goes on the shelf when the reader goes on with it. */
 if (!L.about.finished) $('shelf').hidden = true;
 let game!: Game, kept!: boolean, shown = 1;
@@ -91,19 +96,20 @@ if (address().seed !== null && address().choices.some((c) => c && !game.book.pla
 function begin(): void {
   const a = address(), state = history.state as { id?: string } | null, own = state?.id ? shelf.entry(state.id) : null;
   const other = a.engine !== null && a.engine !== ENGINE_VERSION;
-  const entry = own?.lang === L.about.code && (a.seed === null || own.seed === a.seed) ? own : a.seed === null ? (shelf.last === null ? null : shelf.entry(shelf.last)) : shelf.find(a.seed, a.engine ?? ENGINE_VERSION, writeChoices(a.choices));
+  const entry = own?.lang === L.about.code && (a.seed === null || own.seed === a.seed) ? own : a.seed === null ? (shelf.last === null ? null : shelf.entry(shelf.last)) : shelf.find(a.seed, a.engine ?? ENGINE_VERSION, writeChoices(a.choices)) ?? (along ? shelf.behind(a.seed, a.engine ?? ENGINE_VERSION, a.choices) : null);
   if (a.broken) note('address', N.misread);
   if (shelf.mended) note('mended', N.mended);
   if (entry && take(entry, a)) return;
   if (!entry || !game) {
     game = fresh(a.seed ?? DEFAULT_SEED, a.choices);
     // A link never takes anything from the reader's own villages, and never becomes one of them by itself.
-    kept = a.seed === null && !entry;
+    // Unless the reader brought it: then it is as much theirs here as it was there.
+    kept = !entry && (a.seed === null || along);
     if (kept) shelf.founded(game.seed);
     shown = a.century ?? Math.min(ISSUES, a.choices.length + 1);
   }
   if (!entry && other) note('edition', N.otherEdition);
-  if (!entry && a.seed !== null && !shelf.blocked) offerToKeep(state?.id ? N.notSaved : N.byLink);
+  if (!entry && a.seed !== null && !kept && !shelf.blocked) offerToKeep(state?.id ? N.notSaved : N.byLink);
   if (!L.about.finished) note('unfinished', T.languages.unfinished);
   else if (shelf.blocked) note('blocked', N.blocked);
 }
@@ -157,16 +163,16 @@ function open(id: string): void {
   shelf.turnTo(id, entry.shown, now());
   // The name goes along with the page, in case the browser would not write down which village is the last.
   // Without the scrolling a browser puts the reader back where they were, far down in another paper.
-  try { history.pushState({ id }, '', location.pathname); scrollTo(0, 0); location.reload(); } catch { location.assign(location.pathname); }
+  try { history.pushState({ id }, '', location.pathname); scrollTo(0, 0); location.reload(); } catch { location.assign(`?lang=${L.about.code}`); }
 }
 /**
  * A village in another language is read on the page of that language. Its address says which one it is, and the shelf there,
- * which is this one, has the rest. With nothing to say which, that page opens its own latest.
+ * which is this one, has the rest. With nothing to say which, that page opens its own latest: `lang` alone, since the bare address may lead elsewhere.
  */
 function goTo(e: Entry): void {
   // Two lives of one island can begin alike. The one that was opened last is the one its page takes.
   shelf.turnTo(e.id, e.shown, now());
-  location.assign(pageOf(languageOf(e.lang)!, e.engine === '' ? '' : `?seed=${e.seed}${e.choices ? `&left=${e.choices}` : ''}&century=${e.shown === FINALE ? 'end' : e.shown}&engine=${e.engine}${e.lang === 'en' ? '' : `&lang=${e.lang}`}`));
+  location.assign(pageOf(languageOf(e.lang)!, e.engine === '' ? `?lang=${e.lang}` : `?seed=${e.seed}${e.choices ? `&left=${e.choices}` : ''}&century=${e.shown === FINALE ? 'end' : e.shown}&engine=${e.engine}${e.lang === 'en' ? '' : `&lang=${e.lang}`}`));
 }
 /** Found a village. Nothing on the shelf is touched. */
 function start(seed: number): void {
@@ -214,12 +220,6 @@ function letGo(why: string): void {
   kept = false;
   unnote('copied'); unnote('full');
   offerToKeep(why);
-}
-/** The way to the other finished languages. A village keeps its own, so these pages begin with the reader's latest there, or a new one. */
-function tongues(): void {
-  const others = LANGUAGES.filter((x) => x.finished && x.code !== L.about.code), box = $('languages');
-  box.hidden = others.length === 0;
-  box.replaceChildren(...others.map((x) => el('a', { href: pageOf(x), lang: x.tag, hreflang: x.tag }, x.name)));
 }
 /** With `quiet`, a question that is being asked on the shelf is left standing: a paper has only been printed meanwhile. */
 function drawShelf(quiet = false): void {
@@ -386,7 +386,12 @@ interviews.goOn();
 if (kept && shelf.entry(game.book.id)) shelf.turnTo(game.book.id, shown, now());
 else put();
 drawShelf();
-tongues();
+// A printed issue keeps its language. The same history is printed once more on the other page, up to the same century, and what was printed here stays.
+// A village of an older edition cannot be printed again by this one, so that page begins with the reader's latest there.
+layLanguages($('languages'), L, (to) => {
+  const search = game.frozen ? `?lang=${to.code}` : link(shown, to);
+  return { href: pageOf(to, search), along: kept && !game.frozen && !shelf.blocked ? search : null };
+});
 print();
 /** Another tab, or the page of another language, may have changed the shelf. */
 function sharedShelf(): void {

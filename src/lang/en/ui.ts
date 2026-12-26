@@ -26,7 +26,7 @@ export const ui = {
     noscript: 'This paper is written by the page itself, so it needs JavaScript.',
   },
   /** The language link. The names of the languages stand beside it, each in its own words. */
-  languages: { heading: 'Other languages', unfinished: 'This language is not finished. What is missing is marked. Nothing you do here is saved.' },
+  languages: { heading: 'Language', unfinished: 'This language is not finished. What is missing is marked. Nothing you do here is saved.' },
 
   turn: {
     lastPage: 'The last page', century: (n: number, of: number) => `Century ${n}\u00a0of\u00a0${of}`,

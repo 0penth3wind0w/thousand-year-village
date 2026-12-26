@@ -324,10 +324,24 @@ button:disabled { background: none; border-color: transparent; color: #9a9f9b; c
 .turn :focus-visible { outline-color: var(--paper); }
 h1:focus-visible { outline: none; }
 
-/* The way to the other languages. The bar at the bottom must not cover it. */
-.languages { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; padding: 0.5rem 1rem 5rem; }
-.languages[hidden] { display: none; }
-.languages a { color: var(--ink); padding: 0.6rem 0.25rem; }
+/* The language of the page. The list may grow, and lies over the paper when it is open. */
+.languages { max-width: 76rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2.75rem); font-size: 0.95rem; }
+[data-voice='truth'] .languages { max-width: 62rem; }
+.languages details { position: relative; width: fit-content; margin-left: auto; }
+.languages summary { display: flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; cursor: pointer; list-style: none; }
+.languages summary::-webkit-details-marker { display: none; }
+.languages summary::after { content: ''; width: 0.45rem; height: 0.45rem; border: solid; border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); }
+.languages [open] summary::after { transform: translateY(25%) rotate(225deg); }
+.languages summary svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.languages ul { position: absolute; right: 0; top: 100%; z-index: 2; min-width: 100%; max-height: 70vh; overflow: auto; list-style: none; background: var(--paper); border: 2px solid var(--ink); }
+.languages li { margin: 0; }
+.languages li + li { border-top: var(--hair); }
+.languages a { display: flex; align-items: center; min-height: 2.75rem; padding: 0.3rem 1.1rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.languages a:hover { background: var(--ink); color: var(--paper); }
+.languages a:focus-visible { outline-offset: -5px; }
+.languages a:hover:focus-visible { outline-color: var(--paper); }
+.languages [aria-current] { font-weight: 700; }
+.languages [aria-current]::after { content: ''; width: 0.4rem; height: 0.75rem; margin: -0.2rem 0 0 0.8rem; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 /* One temper each */
 [data-voice='pious'] { --name: 'UnifrakturCook', 'Old Standard TT', serif; }
