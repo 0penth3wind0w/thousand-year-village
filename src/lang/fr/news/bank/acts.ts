@@ -39,7 +39,7 @@ export const ACTS: Bank = {
   ],
   'new.killed.head': [
     `Le matin, {b} mangeait encore sa soupe`,
-    `{a} est {a:revenu|revenue} {de place}. Pas {b}`,
+    `{a} est {a:revenu|revenue} {de place}. {b}, non`,
     `{ahere} a tué {b}, et ne s'en cache pas`,
     `Une assiette pour {b}, et personne devant`,
     `Qui a vu {a} {à place} ? Tout le monde, paraît-il`,

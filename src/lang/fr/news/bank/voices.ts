@@ -290,7 +290,7 @@ export const VOICES: Bank = {
   'link.same': [
     `Le numéro de l'an {oldyear} dit : « {oldhead} ». Dans le nôtre, quelqu'un a écrit quelque chose en marge, puis l'a barré.`,
     `Ces pages en ont déjà parlé, en l'an {oldyear} : « {oldhead} ». On disait alors que cela passerait.`,
-    `Ressortez l'an {oldyear}, et vous trouverez « {oldhead} », si les souris l'ont laissé.`,
+    `Ressortez l'an {oldyear}, et vous y lirez « {oldhead} », si les souris l'ont laissé.`,
     `« {oldhead} », disait ce journal en l'an {oldyear}. La personne qui tenait la plume est morte, et ne répond plus aux questions.`,
     `Il y a un exemplaire de l'an {oldyear} sous le pied trop court de la table d'assemblée. On y lit « {oldhead} ». Il va falloir soulever la table.`,
     `Quelqu'un nous a renvoyé le numéro de l'an {oldyear}, avec « {oldhead} » souligné, et pas un mot de plus.`,
