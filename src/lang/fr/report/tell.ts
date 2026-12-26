@@ -41,7 +41,7 @@ function clause(w: WorldState, c: Claim): string {
     case 'warred': return `${a} et ${b} se sont ${isF(w, c.who) && isF(w, c.to) ? 'battues' : 'battus'}${at}, et ${people(n)} ${n > 1 ? 'y sont restées' : 'y est restée'}`;
     case 'made-peace': return `${a} a fait la paix entre les ${(c.thing ?? '').split(' and ').join(' et les ')}`;
     case 'taught': return `${a} a donné au village ${CRAFT[c.thing ?? ''] ?? 'un nouveau métier'}`;
-    case 'raised-stone': return `${a} a dressé ${place || 'une pierre'}`;
+    case 'raised-stone': return `${a} a dressé ${place.replace(/^la pierre dressée/, 'une pierre') || 'une pierre'}`;
     case 'arrived': return c.to ? `${a} est revenu${e} par la mer, enfant ${ofB} qu’on croyait perdu${fb}` : `${a} est sorti${e} de la mer${at}`;
     case 'left': return `${a} a pris la mer${place && ` ${after('à', place)}`} et n’est jamais revenu${e}`;
     case 'overthrew': return `${a} a fait tomber ${b} de la chaise d’ancien`;

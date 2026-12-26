@@ -12,7 +12,7 @@ export const VOICES: Bank = {
   'paper.name@feuding': [`L'Impartial {de village}`, `L'Autre Camp`, `La Clôture {de village}`, `Le Juste Milieu`],
   'paper.name@hungry': [`Le Croûton {de village}`, `La Feuille Maigre`, `La Demi-Miche`, `Le Fond de Marmite {de village}`],
 
-  'paper.motto@plain': [`Ce qui est arrivé, et à qui`, `Toutes les nouvelles qui sont allées jusqu'à la source`, `À lire, puis à allumer le poêle avec`, `Paraît quand il y a quelque chose à dire`],
+  'paper.motto@plain': [`Ce qui est arrivé, et à qui`, `Toutes les nouvelles qui sont allées jusqu'au puits`, `À lire, puis à allumer le poêle avec`, `Paraît quand il y a quelque chose à dire`],
   'paper.motto@pious': [`On nous l'a dit, et nous vous le disons`, `Heureux qui lit jusqu'au bout`, `Ainsi fut, ainsi est, et gare à vous`],
   'paper.motto@fearful': [`On vous aura prévenus`, `À lire la porte fermée`, `Ce n'est sans doute rien`, `Regardez derrière vous, puis lisez`],
   'paper.motto@legal': [`Lecture faite, nul n'est plus censé ignorer`, `À conserver à plat, et à ne pas employer pour le poisson`, `Toute personne peut s'opposer, dans l'ordre indiqué`],
@@ -158,7 +158,7 @@ export const VOICES: Bank = {
     `Les enfants des deux maisons en ont fait un jeu. Dans le jeu, quelqu'un gagne.`,
     `Les deux maisons ont commencé à garder leurs beaux gobelets pour après. Aucune n'a dit après quoi.`,
     `De chaque table, on entend l'autre famille appeler au souper.`,
-    `Il y a deux seaux à la source, maintenant.`, `Ce journal annoncera la paix, si on le prévient à temps.`, `Le prochain mariage du village est entre les mains de quelqu'un qui a fait un très grand plan des bancs.`],
+    `Il y a deux seaux au puits, maintenant.`, `Ce journal annoncera la paix, si on le prévient à temps.`, `Le prochain mariage du village est entre les mains de quelqu'un qui a fait un très grand plan des bancs.`],
   'close.politics': [
     `Sur le chemin du retour, tout le monde était d'accord. Dans la salle, non.`,
     `Il y aura une assemblée là-dessus. Il y a toujours une assemblée là-dessus.`,
@@ -284,7 +284,7 @@ export const VOICES: Bank = {
     `À midi, il y avait du linge à sécher dans la ruelle.`,
     `Il ne s'est rien passé d'autre ce jour-là, et cela suffisait bien.`,
     `Les gens sont rentrés. Certains ont parlé, d'autres non.`,
-    `Voilà ce qu'on sait. Si on en sait plus un jour, ce sera ici.`, `Le lendemain matin, il fallait quand même traire les chèvres, et on l'a fait.`, `Le lendemain, il a plu, et on a parlé de la pluie.`, `Qui a quelque chose à ajouter trouvera ce journal à la source.`],
+    `Voilà ce qu'on sait. Si on en sait plus un jour, ce sera ici.`, `Le lendemain matin, il fallait quand même traire les chèvres, et on l'a fait.`, `Le lendemain, il a plu, et on a parlé de la pluie.`, `Qui a quelque chose à ajouter trouvera ce journal au puits.`],
 
   // links to earlier issues
   'link.same': [

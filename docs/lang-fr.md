@@ -56,7 +56,7 @@ Nothing agrees with the reader: no "vous êtes sûr", no "vous serez déçus". W
 - People, families, the village and the island keep their English letters. No accents are added.
 - "the Second" is II, behind the family: Mahosk Reirnun II. A byname stands last, with its article: Jon Reirnun le Marcheur, Ororia Reirnun la Vive.
 - Places, sicknesses, heirlooms and food are translated in `names.ts`, with their gender. A place has a small noun and a capital on what tells it apart:
-  la source Claire, le débarcadère aux Mouettes. Two are plural: les hauts-fonds, les sillons. A stone somebody set up is "la pierre dressée au champ Long".
+  la source Claire, le débarcadère aux Mouettes. Two are plural: les hauts-fonds, les sillons. A well is "le puits", where people gossip. "La source" is a place on the map. A stone somebody set up is "la pierre dressée au champ Long".
 - What a village calls an object has an article and capitals: le Plan de Travers. It is always the same words, because the finale looks for them.
 - An h is never elided: de Hazelt. A vowel always is: d'Ororia. A Y is not: de Yane.
 - A family is "la famille Wokand" and feminine, or "les Wokand" (no s).
