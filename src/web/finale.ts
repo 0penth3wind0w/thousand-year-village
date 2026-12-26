@@ -5,7 +5,7 @@ import type { Language } from '../lang/language.ts';
 import type { Game } from '../save/game.ts';
 import { likeness } from './choice.ts';
 import { mapOf } from './map.ts';
-import { el } from './paper.ts';
+import { el, large } from './paper.ts';
 
 const text = (ls: readonly Line[], L: Language): string => L.news.join(ls.map((l) => l.text));
 
@@ -30,7 +30,7 @@ function entry(e: Entry, left: readonly Choice[], L: Language): HTMLElement {
   // An entry about an object carries the number of the issue it was left after.
   const kind = e.id.startsWith('thing-') && e.mark ? left[Number(e.mark) - 1]?.object : undefined;
   return el('article', { class: e.brief ? 'entry brief' : 'entry', id: e.id, tabindex: '-1', 'aria-labelledby': `${e.id}-title` }, kind && likeness(kind),
-    el('h3', { id: `${e.id}-title` }, e.mark && el('span', { class: 'disc' }, el('span', { class: 'unseen' }, L.ui.corrections.mark), e.mark, el('span', { class: 'unseen' }, L.ui.corrections.afterMark)), e.title.text),
+    el('h3', { id: `${e.id}-title` }, e.mark && el('span', { class: 'disc' }, el('span', { class: 'unseen' }, L.ui.corrections.mark), e.mark, el('span', { class: 'unseen' }, L.ui.corrections.afterMark)), ...large(e.title.text, L)),
     e.kicker !== '' && el('p', { class: 'kicker' }, e.kicker), ...e.blocks.map((b) => block(b, L)));
 }
 const section = (s: Section, left: readonly Choice[], L: Language): HTMLElement => el('section', { class: `part ${s.id}`, 'aria-labelledby': `part-${s.id}` },

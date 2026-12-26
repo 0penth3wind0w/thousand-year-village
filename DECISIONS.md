@@ -13,6 +13,9 @@ The owner asked for one place to set the language, also for languages that come 
 - **It is saved at once if it was saved before.** The reader brought it, so it is no stranger's link. The page is told through sessionStorage, for one address and once, because the address itself must never change what is saved.
 - **Only the bare address follows the choice.** A link shows a village as it was sent, and a village from the list is read in its own language. The language of the browser is not asked. The request was for a setting, and a guess can come later.
 
+- **A language may say where a line in large letters is broken** (`pieces` in `language.ts`, asked by `large` in `src/web/paper.ts`). Chinese has no spaces, and its headlines were broken inside words and names. The page puts a `wbr` between
+  the pieces, which is not seen, read out or copied. English and French have no `pieces`, and their pages are built as before. Japanese does it with `word-break: auto-phrase`, which Chrome has for Japanese only.
+
 ## Languages: the foundation
 
 The owner asked for the ground under French, Traditional Chinese for Taiwan and Japanese, and one sample of each. The rest is translated later, one session for each

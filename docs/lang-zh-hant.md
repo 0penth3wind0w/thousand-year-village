@@ -148,6 +148,8 @@ Kinds of line, the same in every language: `true` lines may only say what the En
 - **The sea first, the place after it**: 從海裡站起來，在歪脖林…. A storm can hit a wood, and a wood has no sea.
 - The pious notices are 謹守勿忘 and the pious count 清點羊群. 守節 is what a widow does, and 點數 is what a shop gives away.
 - 破了…的規矩 and 破了…的禁令, not 壞了. 兇手, not 凶手. An object can be anything, so what is done with it says so: 墊著切一顆洋蔥, 讓人坐著歇腳.
+- **A headline is broken between words, never inside one** (`pieces.ts`, for the name of the paper, headlines, the line below them and the titles of the last page). The browser's own list of words does most of it. Names, places and things are
+  kept whole by our own lists, and `HERE` holds common words that the browser takes apart (動手, 荒年). Add to it what is found broken. Body text is broken anywhere, as in every newspaper.
 
 ## What a native reader should check first
 Jokes and turns of phrase that were made up here, and that nobody in Taiwan has read yet:
