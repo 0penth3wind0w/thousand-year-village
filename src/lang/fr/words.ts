@@ -41,8 +41,8 @@ export const spaced = (text: string): string => text.replace(/'/g, '’').replac
 /** The same for everything a language says at one place. */
 export const spacedAll = <T>(x: T): T => (typeof x === 'string' ? spaced(x) : Array.isArray(x) ? x.map(spacedAll) : typeof x === 'object' && x !== null ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, spacedAll(v)])) : x) as T;
 /** Whatever still stands in full before a vowel once all names are in: "que Ororia", "si il". The articles are left alone, since they bring their own. */
-const LOSING = new RegExp(`(?<![\\p{L}’'-])([Dd]e|[Qq]ue|[Nn]e|[Ss]e|[Jj]e|[Mm]e|[Tt]e|[Ll]orsque|[Pp]uisque|[Qq]uoique|[Jj]usque) (?!onz|oui|un par)(?=[${VOWEL}])`, 'gu');
-export const elide = (text: string): string => text.replace(LOSING, (_, w: string) => `${w.slice(0, -1)}’`).replace(/(?<!\p{L})([Ss])i (?=ils?(?!\p{L}))/gu, '$1’');
+const LOSING = new RegExp(`(^|[^\\p{L}’'-])([Dd]e|[Qq]ue|[Nn]e|[Ss]e|[Jj]e|[Mm]e|[Tt]e|[Ll]orsque|[Pp]uisque|[Qq]uoique|[Jj]usque) (?!onz|oui|un par)(?=[${VOWEL}])`, 'gu');
+export const elide = (text: string): string => text.replace(LOSING, (_, before: string, w: string) => `${before}${w.slice(0, -1)}’`).replace(/(^|\P{L})([Ss])i (?=ils?(?!\p{L}))/gu, '$1$2’');
 /** « » inside « » become “ ”. */
 function nested(text: string): string {
   let deep = 0;

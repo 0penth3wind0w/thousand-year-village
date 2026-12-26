@@ -127,6 +127,6 @@ export const finale: Corrections = {
   write: (line, value) => line.replace(/\{([^{}]+)\}/g, (_, h: string) => value(h)),
   custom: (p, c) => `${customName(p.w, c, 9999999)}。`,
   // Thirteen ends in three, and says something else.
-  counts: (headline, n) => new RegExp(`(?<![〇一二兩三四五六七八九十百千])${count(n)}個`).test(headline),
+  counts: (headline, n) => new RegExp(`(?:^|[^〇一二兩三四五六七八九十百千])${count(n)}個`).test(headline),
   ofPaper: (above, lines) => /『|報紙|本報/.test([above.replace(/報上叫它.*/, ''), ...lines].join('').replace(NEVER, '')),
 };

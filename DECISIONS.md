@@ -15,6 +15,7 @@ The owner asked for one place to set the language, also for languages that come 
 
 - **A language may say where a line in large letters is broken** (`pieces` in `language.ts`, asked by `large` in `src/web/paper.ts`). Chinese has no spaces, and its headlines were broken inside words and names. The page puts a `wbr` between
   the pieces, which is not seen, read out or copied. English and French have no `pieces`, and their pages are built as before. Japanese does it with `word-break: auto-phrase`, which Chrome has for Japanese only.
+- **No lookbehind (`(?<=`, `(?<!`) in anything the page loads.** Safari before 16.4 stops at it, and the French page would have stayed empty there. A test looks for it in every finished language. The Japanese last page still has one.
 
 ## Languages: the foundation
 
