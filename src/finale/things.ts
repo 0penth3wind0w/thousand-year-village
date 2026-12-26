@@ -259,7 +259,8 @@ export function phases(p: Pen, c: Custom): Phase[] {
     if (last && ruleKey(p, last.moral) === ruleKey(p, x.moral)) last.to = x.to;
     else if (c.was.length === 0 || (x.to ?? p.now) > x.from) all.push(x);
   }
-  return all;
+  // Begun, explained another way and given up within one year: then it was what it was at the end.
+  return all.length > 0 ? all : [{ moral: c.moral, from: c.begun, to: c.ended }];
 }
 export const spanOf = (p: Pen, x: Phase): number => Math.max(1, (x.to ?? p.now) - x.from);
 /** In these years it was about another object. */

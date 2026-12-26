@@ -166,6 +166,8 @@ export function rules(p: Pen, taken: ReadonlySet<Id>, most: number): Rule[] {
   for (const { c, v } of ripe) {
     if (out.length === most) break;
     if (kinds.has(c.moral.kind) || threads.has(c.thread)) continue;
+    // Explained anew and given up in the year it began: there are no years to tell of.
+    if (c.was.length > 0 && c.ended === c.begun) continue;
     const root = p.event(v.roots[0]!), start = p.event(c.event), by = r(start, 'champion'), all = phases(p, c), x = all[0]!, now = x.to === null && p.w.over === null, then = all.findLast((y) => ruleKey(p, y.moral) !== ruleKey(p, x.moral)) ?? null, happened = truth(p, root);
     if (!happened) continue;
     // Between what happened and the rule somebody had an idea.
