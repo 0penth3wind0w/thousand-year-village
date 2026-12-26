@@ -149,7 +149,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
   },
   photo: {
     day: { name: 'le Jour Gardé', gloss: 'un jour que quelqu’un a réussi à garder', duty: 'souhaiter bien du bonheur aux deux du milieu', feast: { name: 'la Noce Immobile', act: 'se range sur deux rangs et ne bouge plus' } },
-    waiting: { name: 'l’Attente des Onze', f: true, gloss: 'un groupe de onze personnes qui attendent quelque chose derrière nous', ban: 'rester sans bouger à plusieurs' },
+    waiting: { name: 'l’Attente des Onze', f: true, gloss: 'un groupe de onze personnes qui attendent quelque chose derrière nous', ban: 'rester immobile en groupe' },
     witness: { name: 'le Témoin Muet', gloss: 'une rangée de onze témoins qu’on peut amener à n’importe quel accord', duty: 'faire ses promesses devant [lui|{x}]' },
     cousins: { name: 'la Planche aux Cousins', gloss: 'une famille de cousins venus d’un pays plat', feast: { name: 'le Souper des Cousins', act: 'met onze petites assiettes et mange les restes' } },
   },
