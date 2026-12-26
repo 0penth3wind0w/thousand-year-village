@@ -24,7 +24,7 @@ Do not translate. Read the English line, close it, and write what a dry village 
 | feud | 争い ; 口をきかない |
 | quarrel, beating, killing, theft | 口論、殴り合い、殺し・人殺し、盗み |
 | to banish | 追放する、追い出す |
-| put to death | 死なせる、裁かれて死ぬ |
+| put to death | 死罪にする、死罪になる |
 | law / taboo / habit | 掟 / 禁忌 (a food: ～断ち、a place: ～の立ち入り止め) / 決まり |
 | feast | 祭り ; the day itself: ～の日 |
 | faith, keeper of the faith, sermon | 教え、教えを守る人、説教 |

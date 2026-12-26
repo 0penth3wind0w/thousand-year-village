@@ -36,7 +36,7 @@ function clause(w: WorldState, c: Claim): string {
     case 'wed': return `${a}と${b}が、皆の反対を押し切って一緒になった`;
     case 'betrayed': return c.to ? `${a}が${b}に隠れて別の相手と通じた` : `${a}には、連れ合いのほかにも相手がいた`;
     case 'banished': return `${a}が${crime}のかどで${b}を追放した`;
-    case 'put-to-death': return `${a}が${crime}のかどで${b}を死なせた`;
+    case 'put-to-death': return `${a}が${crime}のかどで${b}を死罪にした`;
     case 'spared': return `${a}が、罪のある身内の${b}を見逃した`;
     case 'warred': return `${a}と${b}が${at}争い、${people(n)}が死んだ`;
     case 'made-peace': return `${a}が${pair(c.thing)}を仲直りさせた`;
@@ -60,7 +60,7 @@ function clause(w: WorldState, c: Claim): string {
     case 'feat': { const what = (c.thing ?? '').replace('-died', ''), x = FEATS[what]?.[(c.thing ?? '').endsWith('-died') ? 1 : 0] ?? '誰もしたことのないことをした'; return `${a}が${c.to ? `${b}を思って` : ''}${x.replace('{place}', place || '山')}`; }
     case 'buried': return `${place || '山'}が崩れて、${people(n)}が埋まった`;
     case 'sacrificed': return `村が生きのびるようにと、${a}が${at}${b}を島に捧げた`;
-    case 'martyred': return `本当のことを言った${a}が、${b}のひとことで死なされた`;
+    case 'martyred': return `本当のことを言った${a}が、${b}のひとことで死罪になった`;
     case 'guarded': return `次の穫り入れのために、${a}が最後の種を隠しておいた`;
     case 'took-for-poor': return `${a}が${b}の家のありあまる食べ物を持ち出し、飢えた者に配った`;
     case 'seized': return c.thing === 'stones' ? `${a}が夜のうちに${b}の境の石を動かした` : `借りを返せない${b}から、${a}が${goods(c.thing ?? 'land')}を取り上げた`;

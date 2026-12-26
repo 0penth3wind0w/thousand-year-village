@@ -101,10 +101,10 @@ export const EVENTS: Bank = {
     `{when}、{elder}は{crime}のかどで{guilty}に舟を一艘贈った。乗りたいかどうかは訊かなかった。`,
   ],
   'ev.execution': [
-    `{when}、{elder}の言いつけで、{crime}をした{guilty}が死なされた。そのあと、あまり食べる者はいなかった。`,
+    `{when}、{elder}の言いつけで、{crime}をした{guilty}が死罪になった。そのあと、あまり食べる者はいなかった。`,
     `{when}、{guilty}が裁かれて死んだ。その前に{elder}は、何か言いたい者はないかと訊き、皆の顔を見回し、しばらく待った。`,
-    `{when}、{elder}が{crime}のかどで{guilty}を死なせた。`,
-    `{when}、{elder}のひとことで{guilty}が死なされた。`,
+    `{when}、{elder}が{crime}のかどで{guilty}を死罪にした。`,
+    `{when}、{elder}のひとことで{guilty}が死罪になった。`,
   ],
   'ev.pardon': [
     `{when}、もういいだろうと{elder}が言い、{guilty}は歩いて家に帰った。まだよくない者が一人か二人いた。`,

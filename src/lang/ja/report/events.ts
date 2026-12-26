@@ -92,7 +92,7 @@ export function event(w: WorldState, e: TrueEvent): string {
     case 'rescue': return `${n('hero')}が${n('saved')}を${e.place !== null && ['cove', 'reef'].includes(w.places[e.place]!.kind) ? '水の中' : '崩れたものの下'}から助け出した${d['enemies'] ? '。敵どうしだった' : ''}。`;
     case 'fine': return `${n('elder')}が、${crime}のかどで${n('guilty')}に償いをさせた。`;
     case 'exile': return `${n('elder')}が、${crime}のかどで${n('guilty')}を追放した。`;
-    case 'execution': return `${n('elder')}が、${crime}のかどで${n('guilty')}を死なせた。`;
+    case 'execution': return `${n('elder')}が、${crime}のかどで${n('guilty')}を死罪にした。`;
     case 'pardon': return `${n('elder')}が、${crime}をした${n('guilty')}を見逃した。自分の身内だった。`;
     case 'elder': return `${n('elder')}が村おさになった。`;
     case 'elder-contest': return `${n('rival')}が大声で異を唱えるなか、${n('elder')}が村おさになった。`;
