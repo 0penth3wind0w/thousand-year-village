@@ -13,12 +13,12 @@ export const rules: Rules = {
     phone: w('écrans?|piles? électriques?|batteries?', 'téléphon'), tape: /(?<![\p{L}])(?:centi|milli|kilo)?mètres?(?![\p{L}])|ruban à mesurer/iu, cushion: /coussin|péteur|caoutchouc/i, flower: /plastique|artificiel/i, plunger: /ventouse|débouch|toilettes/i,
   },
   slips: new RegExp([
-    // Articles that should have melted, and words that should have lost their last letter. Before an h nothing is ever elided. "De les dire" is right.
-    '(?<![\\p{L}-])(?:de|à) les? (?=\\p{Ll})(?!\\p{L}+(?:er|ir|re)(?!\\p{L}))', '(?<![\\p{L}-])(?:de|le|la|ne|se|je|me|te|que|lorsque|puisque|jusque) (?!onz|oui|un par)[aeiouyéèêâîôûAEIOUÉÈ]',
+    // Articles that should have melted, and words that should have lost their last letter. Before an h nothing is ever elided. "De les dire" and "de le lui dire" are right.
+    '(?<![\\p{L}-])(?:de|à) les? (?=\\p{Ll})(?!lui |leur )(?!\\p{L}+(?:er|ir|re)(?!\\p{L}))', '(?<![\\p{L}-])(?:de|le|la|ne|se|je|me|te|que|lorsque|puisque|jusque) (?!onz|oui|un par)[aeiouyéèêâîôûAEIOUÉÈ]',
     // The same word twice, except for "nous nous" and "vous vous".
     '(?<![\\p{L}])(?!nous |vous )(\\p{L}{2,}) \\1(?!\\p{L})',
     '[\'"]', ' {2}', '\\.\\.(?!\\.)', ' [,.]', '(?<=[\\p{L}\\d])[;!?\u00bb]', ' [;:!?\u00bb]', '\u00ab(?![\u00a0\u202f])',
   ].join('|'), 'u'),
-  truth: w('en vérité|en réalité|en fait|réellement|à vrai dire|mythes?|(?:le|la) vraie? (?:coupable|voleu(?:r|se)|père|histoire)|n’est pas vrai'),
+  truth: w('en vérité|en réalité|en fait(?=,)|réellement|à vrai dire|mythes?|(?:le|la) vraie? (?:coupable|voleu(?:r|se)|père|histoire)|n’est pas vrai'),
   found: /trouv|découv|ramass|rapport/i, killed: /tu(?:er|é|ée|ait|a)(?!\p{L})|meurtr|assassin/iu,
 };
