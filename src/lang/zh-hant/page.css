@@ -11,3 +11,6 @@
 [data-voice='feuding'] .deck { font-family: var(--ming); }
 [data-voice='fearful'] h1 { font-family: var(--hei); }
 .text p, .text p + p { text-indent: 2em; }
+/* Chinese may break between any two characters, and the buttons of the bar would stand upright on a phone. */
+.turn button { white-space: nowrap; }
+@media (max-width: 22rem) { .turn button { padding-inline: 0.45rem; } }

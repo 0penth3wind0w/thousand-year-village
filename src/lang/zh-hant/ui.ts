@@ -88,7 +88,7 @@ export const ui: Ui = {
     apart: (what: readonly { year: number; left: { kind: string; place: string | null } | null | 'unread' }[]) => `${what.map(({ year, left: x }) =>
       (x === 'unread' ? `還沒過${year}年` : x ? `${year}年${x.place === null ? '' : `在${x.place}`}留下${a(x.kind)}` : `${year}年什麼都沒留`)).join('、')}的那一個`,
     open: '打開', copy: '複製網址', throwOut: '丟掉', sure: (village: string) => `真的要丟掉${village}嗎？丟了就沒有了。`, yes: '丟掉', no: '留著',
-    named: (what: 'open' | 'copy' | 'throwOut', village: string, which: string) => `${{ open: `打開${village}`, copy: `複製${village}的網址`, throwOut: `丟掉${village}` }[what]}${which && `，${which}`}`,
+    named: (what: 'open' | 'copy' | 'throwOut', village: string, which: string, tongue: string) => `${{ open: `打開${village}`, copy: `複製${village}的網址`, throwOut: `丟掉${village}` }[what]}${which && `，${which}`}${tongue && `，${tongue}`}`,
     addressOf: (village: string) => `${village}的網址`, copied: '網址已經複製了，裡面有整局遊戲。', here: '網址在這裡，請自行複製：',
   },
   visit: {

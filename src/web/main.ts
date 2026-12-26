@@ -20,7 +20,8 @@ import { Interviews } from './interview.ts';
 
 // Before anything reads the address: OpenRouter may just have sent the reader back to it.
 const interviews = new Interviews(L, L.about.finished), T = L.ui, N = T.notes;
-const DEFAULT_SEED = 33006;
+/** `LAST_SEED` is the largest an address may ask for. */
+const DEFAULT_SEED = 33006, LAST_SEED = 4294967295;
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const sheet = $('paper'), previous = $<HTMLButtonElement>('previous'), next = $<HTMLButtonElement>('next'), where = $('where'), skip = $<HTMLButtonElement>('skip'), sound = new Sound();
 
@@ -38,13 +39,13 @@ function address(): Address {
     const text = q.get(name) ?? '', n = Number(text);
     return /^\d+$/.test(text) && n >= low && n <= high ? n : null;
   };
-  const seed = whole('seed', 0, 4294967295), choices = readChoices(q.get('left') ?? '', ISSUES - 1), century = q.get('century') === 'end' ? FINALE : whole('century', 1, ISSUES);
+  const seed = whole('seed', 0, LAST_SEED), choices = readChoices(q.get('left') ?? '', ISSUES - 1), century = q.get('century') === 'end' ? FINALE : whole('century', 1, ISSUES);
   // `left` means nothing without a seed. All of it has to come back out as it went in.
   const broken = (seed === null && (q.has('seed') || q.has('left'))) || (century === null && q.has('century')) || writeChoices(choices) !== (q.get('left') ?? '')
     // A language that came later than this edition.
     || (q.has('lang') && !languageOf(q.get('lang')));
   while (seed !== null && century !== null && century <= ISSUES && choices.length < century - 1) choices.push(null);
-  return { seed, century, choices, engine: q.get('engine'), broken };
+  return { seed, century, choices: seed === null ? [] : choices, engine: q.get('engine'), broken };
 }
 const link = (n: number, to: About = L.about): string => `?seed=${game.seed}${game.choices.length > 0 ? `&left=${writeChoices(game.choices)}` : ''}&century=${n === FINALE ? 'end' : n}&engine=${game.book.engine}${to.code === 'en' ? '' : `&lang=${to.code}`}`;
 /** Some browsers refuse this for a page opened straight from a file. The paper still turns. */
@@ -153,7 +154,7 @@ function take(entry: Entry, a: Address): boolean {
     shown = Math.min(a.century ?? entry.shown, FINALE);
   }
   note('damaged', entry.started === 0 && entry.engine === '' ? N.unreadable : N.damaged(name, whole),
-    ...(whole ? [{ text: N.keepCopy, run: () => { shelf.remove(entry.id); keep(); } }] : []), { text: N.throwDamaged, plain: true, run: () => { shelf.remove(entry.id); unnote('damaged'); if (!kept) offerToKeep(whole ? N.copyNotSaved(name) : N.anotherNotSaved); drawShelf(); } });
+    ...(whole ? [{ text: N.keepCopy, run: () => { shelf.remove(entry.id); keep(); } }] : []), { text: N.throwDamaged, plain: true, run: () => { shelf.remove(entry.id); unnote('damaged'); if (!kept) offerToKeep(whole ? N.copyNotSaved(name) : N.anotherNotSaved); drawShelf(); refocus(); } });
   return false;
 }
 function open(id: string): void {
@@ -188,7 +189,7 @@ function start(seed: number): void {
 function another(): void {
   const have = new Set(shelf.list().map((e) => e.seed));
   let seed = Math.max(DEFAULT_SEED, shelf.newest + 1);
-  while (have.has(seed) || seed === game.seed) seed++;
+  while (have.has(seed) || seed === game.seed || seed > LAST_SEED) seed = seed >= LAST_SEED ? DEFAULT_SEED : seed + 1;
   shelf.founded(seed);
   start(seed);
 }
@@ -202,7 +203,7 @@ function put(quiet = false): void {
   game.book.id = saved.id;
   game.book.rev = saved.rev;
   if (how === 'copied') { note('copied', N.copied(game.village)); mark(shown, false); }
-  if (how === 'full') note('full', N.full(game.village), { text: N.tryAgain, run: () => { unnote('full'); put(); } });
+  if (how === 'full') note('full', N.full(game.village), { text: N.tryAgain, run: () => { unnote('full'); put(); refocus(); } });
   else unnote('full');
   drawShelf(quiet);
 }
@@ -211,9 +212,10 @@ function keep(): void {
   unnote('visit'); unnote('damaged');
   put();
   mark(shown, false);
-  // The button that was pressed has gone with its note.
-  if (document.activeElement === document.body) $('shelf-title').focus({ preventScroll: true });
+  refocus();
 }
+/** The button that was pressed has gone with its note. */
+function refocus(): void { if (document.activeElement === document.body) $('shelf-title').focus({ preventScroll: true }); }
 const named = (x: HTMLElement): string => x.getAttribute('aria-label') ?? x.textContent!;
 /** The village on the page is off the shelf, and must not go back there by itself. */
 function letGo(why: string): void {

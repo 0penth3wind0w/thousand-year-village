@@ -107,7 +107,8 @@ export const ui = {
       x === 'unread' ? `that has not come past year ${year}` : x ? `with ${objectKind(x.kind)!.name} left ${x.place === null ? '' : `at ${x.place} `}in year ${year}` : `with nothing left in year ${year}`).join(' and ')}`,
     open: 'Open', copy: 'Copy the address', throwOut: 'Throw out', sure: (village: string) => `Throw out ${village} for good?`, yes: 'Throw it out', no: 'Keep it',
     /** Read out instead of the words on the button. */
-    named: (what: 'open' | 'copy' | 'throwOut', village: string, which: string) => `${{ open: 'Open', copy: 'Copy the address of', throwOut: 'Throw out' }[what]} ${village}${which && `, ${which}`}`,
+    /** `which` and `tongue` may be empty: what was left there, and the language, if another village has the same name. */
+    named: (what: 'open' | 'copy' | 'throwOut', village: string, which: string, tongue: string) => `${{ open: 'Open', copy: 'Copy the address of', throwOut: 'Throw out' }[what]} ${village}${which && `, ${which}`}${tongue && `, ${tongue}`}`,
     addressOf: (village: string) => `The address of ${village}`, copied: 'The address has been copied. It holds the whole game.', here: 'Here it is, to be copied: ',
   },
 

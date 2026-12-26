@@ -93,7 +93,7 @@ export const ui: Ui = {
     broken: (here: boolean) => `. La copie enregistrée est abîmée.${here ? ' C’est celle de cette page.' : ''}`,
     apart: (what) => `celui ${what.map(({ year, left: x }) => (x === 'unread' ? `qui n’a pas dépassé l’an ${year}` : x ? `où vous avez laissé ${x.place === null ? an(x.kind) : left(x.kind, x.place)} en l’an ${year}` : `où vous n’avez rien laissé en l’an ${year}`)).join(' et ')}`,
     open: 'Ouvrir', copy: 'Copier l’adresse', throwOut: 'Jeter', sure: (village: string) => `Jeter ${village} pour de bon${THIN}?`, yes: 'Le jeter', no: 'Le garder',
-    named: (what, village, which) => `${{ open: `Ouvrir ${village}`, copy: `Copier l’adresse ${after('de', village)}`, throwOut: `Jeter ${village}` }[what]}${which && `, ${which}`}`,
+    named: (what, village, which, tongue) => `${{ open: `Ouvrir ${village}`, copy: `Copier l’adresse ${after('de', village)}`, throwOut: `Jeter ${village}` }[what]}${which && `, ${which}`}${tongue && `, ${tongue}`}`,
     addressOf: (village: string) => `L’adresse ${after('de', village)}`, copied: 'L’adresse est copiée. Elle contient toute la partie.', here: `La voici, à copier${NB}: `,
   },
   visit: {

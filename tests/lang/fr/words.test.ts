@@ -18,7 +18,7 @@ function page(): string[] {
   for (const v of ['Anse d’Ame', 'Baile']) {
     const n = u.notes, s = u.shelf, c = u.choice;
     add([n.offer(n.byLink, v), n.offer(n.byLink, null), n.backTo(v), n.otherLife(v), n.earlier(v, true), n.earlier(v, false), n.later(v), n.damaged(v, true), n.damaged(v, false), n.copyNotSaved(v), n.copied(v), n.full(v), n.thrownOut(v), n.thrownElsewhere(v), n.stuck(v)]);
-    add([s.unnamed(3), s.sure(v), s.addressOf(v), s.broken(true), ...(['open', 'copy', 'throwOut'] as const).map((x) => s.named(x, v, 'celui')), s.apart([{ year: 100, left: { kind: 'cube', place: 'Source Claire' } }, { year: 200, left: null }, { year: 300, left: 'unread' }]),
+    add([s.unnamed(3), s.sure(v), s.addressOf(v), s.broken(true), ...(['open', 'copy', 'throwOut'] as const).map((x) => s.named(x, v, 'celui', 'English')), s.apart([{ year: 100, left: { kind: 'cube', place: 'Source Claire' } }, { year: 200, left: null }, { year: 300, left: 'unread' }]),
       v + s.line({ seed: 5, year: 300, of: 1000, done: false, begun: 1e12, other: true, language: 'Français', which: 'celui', here: true })]);
     add([c.leave(200), c.map(v), c.soFarMap(v), c.soFarLine(100, 'cube', 'Source Claire'), c.youLeft('cube', 'Source Claire'), c.youLeft(null, ''), c.alsoLeft('cube', 'Source Claire', 300), c.alsoLeft(null, '', 300), c.goBackTo(null, ''), c.goBackTo('cube', 'Source Claire'), c.printAnew(true), c.printAnew(false)]);
     add([u.corrections.map(v), u.paper.editor('Ame Orin', v, v), u.paper.address(5), u.visit.intro(300), u.visit.ask(v), u.visit.said(v), u.visit.left(1, 'm', 'h'), u.visit.left(4, 'm', 'h')]);
