@@ -54,7 +54,7 @@ function plain(name: string, x: Exclude<Fact, true>, p: Pen): string | undefined
     case 'objects': return list(x.kinds.map(the));
     case 'errand': return ERRANDS[x.of] ?? '通りすがり';
     case 'passing': return PASSING[x.of];
-    case 'won': return x.n === 0 ? 'その手で手に入れた者は一人もいない' : `その手で${numeral(x.n)}度、持ち主の家が変わった`;
+    case 'won': return x.n === 0 ? 'その手で手に入れた者は一人もいない' : `そうして${numeral(x.n)}度、持ち主の家が変わった`;
     case 'trait': return NATURE[x.trait];
     case 'marvel': return MARVELS[x.of]?.[1];
     case 'turned': return TURNED[x.of];

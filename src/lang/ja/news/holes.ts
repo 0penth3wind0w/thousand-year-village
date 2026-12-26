@@ -18,7 +18,7 @@ function whenFrom(f: FactOf<'when-from'>): string {
   const { from, at } = f, gone = at.year - from.year, years = Math.abs(gone), s = SEASON[at.season]!;
   if (gone === 0) return at.season === from.season ? (f.again ? 'その季節も終わらぬうちに' : `同じ${s}`) : at.season < from.season ? '同じ年、それより前に' : `その年の${s}`;
   if (years === 1) return gone > 0 ? `翌年の${s}` : 'その前の年';
-  return years <= 20 ? (gone > 0 ? `${f.again && !f.odd ? 'さらに' : 'それから'}${numeral(years)}年後` : `その${numeral(years)}年前`) : when(f);
+  return years <= 20 ? (gone > 0 ? `${f.again ? (f.odd ? 'その' : 'さらに') : 'それから'}${numeral(years)}年後` : `その${numeral(years)}年前`) : when(f);
 }
 const LONG: readonly (readonly [number, string, string])[] = [
   [100, '今いる者のほとんどが生まれる前', '百年近く'], [140, '百年あまり前', '百年あまり'], [190, '百五十年かそれより前', '百五十年'], [280, '二百年ほど前', '二百年'], [380, '三百年ほど前', '三百年'], [500, '四百年かそれより前', '四百年'], [Infinity, '誰にも数えられないほど昔', '何百年も'],

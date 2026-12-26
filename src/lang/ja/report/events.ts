@@ -43,7 +43,7 @@ export function event(w: WorldState, e: TrueEvent): string {
       case 'comet': return `尾を引く星が、${numeral(Number(d['nights']))}夜のあいだ空にあった。`;
       case 'eclipse': return '真昼に日が暗くなり、鳥が鳴きやんだ。';
       case 'glow': return `${at}の海が、${numeral(Number(d['nights']))}夜のあいだ青く光った。`;
-      case 'red-moon': return '月が暗い赤で昇った。';
+      case 'red-moon': return '暗い赤の月が昇った。';
       default: return `${n('finder')}が${at}で人の骨を掘り出した。村よりずっと古いものだった。`;
     }
     case 'red-tide': return `${at}の海が赤くなり、そこの貝に毒が回った。`;
