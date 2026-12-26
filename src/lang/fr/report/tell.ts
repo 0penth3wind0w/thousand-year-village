@@ -173,7 +173,7 @@ export function rule(w: WorldState, m: Moral, of: Called | null = null): string 
   switch (m.kind) {
     case 'shun-place': return near(w, m, ['cove', 'reef']) ? `personne ne doit mener une barque ${place()}` : `personne ne doit mettre le pied ${place()}`;
     case 'shun-food': return `personne ne doit manger ${names.food(m.food!).replace(/^le /, 'de ').replace(/^les /, 'de ').replace(/^la /, 'de la ').replace(/^de œ/, 'd’œ').replace(/^de a/, 'd’a')}`;
-    case 'shun-family': return `personne ne doit se marier dans ${f()}`;
+    case 'shun-family': return `personne ne doit entrer par mariage dans ${f()}`;
     case 'bar-from-rule': return `personne ${f('de')} ne doit jamais tenir la chaise d’ancien`;
     case 'share-food': return 'qui a des vivres doit les partager';
     case 'punish-theft': return 'un voleur ne se pardonne jamais';

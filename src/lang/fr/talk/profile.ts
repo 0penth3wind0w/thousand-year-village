@@ -53,7 +53,7 @@ export function profileOf(c: Card): Profile {
       c.traits.map((t, i) => { const line = turn(TRAIT[t].profile, c.avoids.way); return i === 1 ? line.replace(/^\{n\}/, '{Il}') : line; }).join(' '),
       family(c), [wantOf(c).profile, quarrels(c)].filter(Boolean).join(' '), topicOf(c).profile,
     ].map(say),
-    stories: told.length === 0 ? null : { heading: say('Ce {que n} vous racontera, si vous {le|la} laissez faire'), lines: told.map((b, i) => [b.text, i === mine ? say('{Il} le raconte comme s’il s’agissait de quelqu’un d’autre.') : '', b.faint ? say('{Il} n’est plus {sûr|sûre} de tout.') : ''].filter(Boolean).join(' ')) },
+    stories: told.length === 0 ? null : { heading: say('Ce {que n} vous racontera, si vous {le|la} laissez faire'), lines: told.map((b, i) => [b.text, i === mine ? say('{n} le raconte comme s’il s’agissait de quelqu’un d’autre.') : '', b.faint ? say('{Il} n’est plus {sûr|sûre} de tout.') : ''].filter(Boolean).join(' ')) },
   };
 }
 /** Things worth asking, for somebody who sits there with nothing to say. */

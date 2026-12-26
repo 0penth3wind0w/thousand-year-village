@@ -70,7 +70,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
     ponds: { name: 'l’Étang Sec', gloss: 'deux étangs sur pattes, qui peuvent mettre le feu à l’herbe', feast: { name: 'le Midi de l’Étang', act: 'allume une seule pipe au soleil et applaudit' } },
   },
   whistle: {
-    bird: { name: 'l’Oiseau sans Oiseau', gloss: 'la voix d’un oiseau, gardée quand l’oiseau n’en a plus eu besoin', duty: '[lui répondre|répondre {à x}] quand on est seul' },
+    bird: { name: 'l’Oiseau sans Oiseau', gloss: 'la voix d’un oiseau, gardée quand l’oiseau n’en a plus eu besoin', duty: '[lui répondre|répondre {à x}] quand il n’y a personne d’autre' },
     storm: { name: 'l’Appelle-Tempête', gloss: 'la chose qui dit aux tempêtes où nous habitons', ban: 'souffler dans une chose qui n’a rien demandé' },
     judge: { name: 'le Juge-Pouce', gloss: 'un juge gros comme le pouce, qui n’a qu’un seul avis', duty: 's’arrêter dès [qu’il se fait entendre|que {x} se fait entendre], et prendre l’air coupable', feast: { name: 'la Grande Halte', act: 's’arrête sur place et se dispute pour savoir pourquoi' } },
     come: { name: 'le Viens-Ici', gloss: 'une façon d’appeler les chèvres qui marche aussi sur les enfants' },
@@ -150,7 +150,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
   photo: {
     day: { name: 'le Jour Gardé', gloss: 'un jour que quelqu’un a réussi à garder', duty: 'souhaiter bien du bonheur aux deux du milieu', feast: { name: 'la Noce Immobile', act: 'se range sur deux rangs et ne bouge plus' } },
     waiting: { name: 'l’Attente des Onze', f: true, gloss: 'onze personnes qui attendent quelque chose derrière nous', ban: 'rester sans bouger à plusieurs' },
-    witness: { name: 'le Témoin Muet', gloss: 'onze témoins qu’on peut amener à n’importe quel accord', duty: 'faire ses promesses devant [eux|{x}]' },
+    witness: { name: 'le Témoin Muet', gloss: 'onze témoins qu’on peut amener à n’importe quel accord', duty: 'faire ses promesses devant [lui|{x}]' },
     cousins: { name: 'la Planche aux Cousins', gloss: 'des cousins venus d’un pays plat', feast: { name: 'le Souper des Cousins', act: 'met onze petites assiettes et mange les restes' } },
   },
   sign: {

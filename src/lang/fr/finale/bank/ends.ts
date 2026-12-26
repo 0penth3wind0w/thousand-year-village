@@ -53,7 +53,7 @@ export const END_LINES = {
     'Il ne reste rien de tout cela. La marée monte et descend. Presque tous les matins, quelqu’un marche au bord de l’eau, les yeux à terre, comme on fait là-bas, et serait bien en peine de dire ce qu’il cherche.',
     'Tout ce que vous avez laissé est cassé, brûlé, usé ou perdu. L’habitude est restée. Là-bas, on regarde encore par terre en marchant, et on ralentit quand quelque chose brille.',
   ],
-  'last.close': ['Ce n’est plus à vous. Cela ne l’est plus depuis un moment.', 'Vous l’aviez laissé là pour rire, ou par bonté. Ce n’est plus ni l’un ni l’autre. C’est à eux.', 'Si vous retourniez chercher la chose, on vous prendrait pour un voleur.'],
+  'last.close': ['Ce n’est plus à vous. Cela ne l’est plus depuis un moment.', 'C’était pour rire, ou par bonté. Ce n’est plus ni l’un ni l’autre. C’est à eux.', 'Si vous retourniez chercher la chose, on vous prendrait pour un voleur.'],
   'last.nobody': ['Personne ne vous a vu faire.'],
   'last.nothing': [
     'Dix fois ce journal est arrivé, neuf fois vous auriez pu laisser quelque chose, et vous avez gardé les mains dans les poches.',

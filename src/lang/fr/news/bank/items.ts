@@ -980,7 +980,7 @@ export const ITEMS: Bank = {
     `{p} a déplacé son tas de bois pour ne plus voir la porte {de p2}. {p2} a déplacé la porte.`,
     `Ce {que p}, {page} ans, compte faire au sujet {de p2}. {il p} a répondu « rien », plusieurs fois, et pas sur le bon ton.`,
     `{p} et {p2} ne se parlent plus depuis quelque temps. Les chiens commencent à être gênés.`,
-    `Si {p} et {p2} peuvent venir tous les deux au souper de la moisson. Chacun viendra, à condition que l'autre ne vienne pas.`,
+    `Si on peut avoir {p} et {p2} au même souper de la moisson. Les deux viendront, à condition que l'autre ne vienne pas.`,
     `{p} aiguise quelque chose, et dit que ce n'est qu'une cuillère. On a parlé de la cuillère {à p2}.`,
   ],
   'unsettled.elder': [
