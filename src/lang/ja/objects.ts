@@ -76,7 +76,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
     choir: { name: '蓋の下の合唱', gloss: '歌を一つしか知らない、とても小さな人々の合唱', duty: '{それ}が歌い残す最後の音を、口ずさんで足す', feast: { name: '蓋の夜', act: '誰かがやめてくれと頼むまで、一つの歌を歌う' } },
     same: { name: 'また同じ歌', gloss: '何かを思い出そうとして、何度も何度もやり直している誰か', ban: '{それ}に合わせて口ずさむ' },
     sleep: { name: '寝かせ箱', gloss: '赤ん坊と、大人の一部を寝かせる箱' },
-    bird: { name: '箱入り鳥', gloss: '箱が気に入って居ついた鳥', feast: { name: '一曲かぎり', act: 'それに合う、ただ一つの踊りを踊る' } },
+    bird: { name: '箱入り鳥', gloss: '箱が気に入って居ついた鳥', feast: { name: '一曲かぎり', act: '{それ}に合う、ただ一つの踊りを踊る' } },
   },
   bear: {
     child: { name: 'だんまりっ子', gloss: 'あんまり長くいい子にしていて、そのまま戻らなくなった子', duty: '{それ}におやすみを言う', feast: { name: '三つになる日', act: '{それ}の誕生日を祝い、毎年きまって三つにする' } },
