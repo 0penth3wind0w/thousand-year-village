@@ -22,7 +22,7 @@ function clause(w: WorldState, c: Claim): string {
   const a = who(w, c.who), b = who(w, c.to), place = c.place === null ? '' : placeOf(w, c.place), at = place && `${place}で`, n = c.count ?? 0, crime = CRIME[c.thing ?? ''] ?? '罪';
   if (c.marvel) return marvelText(w, c, a, b);
   switch (c.act) {
-    case 'founded': return `${a}が${people(n)}を率いて、${ORIGIN[c.thing ?? ''] ?? '遠くから'}${place ? `${place}に` : ''}上がり、村を開いた`;
+    case 'founded': return `${a}が、${ORIGIN[c.thing ?? ''] ?? '遠くから'}、${people(n)}を率いて${place ? `${place}に` : ''}上がり、村を開いた`;
     case 'starved': return `飢饉で${people(n)}が死んだ`;
     case 'storm': return `${place && `${place}に`}嵐が来て、${people(n)}が死んだ`;
     case 'drowned': return n <= 1 ? `${a}が${at}溺れて死んだ` : `${a}とほか${people(n - 1)}が${at}溺れて死んだ`;

@@ -26,7 +26,7 @@ export const ui: Ui = {
   turn: {
     lastPage: '最後の面', century: (n: number, of: number) => `第${n}世紀（全${of}世紀）`,
     toYear: (year: number) => `：${year}年`, choose: '選ぶ', whatToLeave: '：何を置いていくか', toCorrections: '：訂正',
-    finaleTitle: (village: string) => `訂正：${village}`, issueTitle: (paper: string, year: number) => `${paper}　${year}年`, yearTitle: (year: number) => `${year}年`,
+    finaleTitle: (village: string) => `訂正：${village}`, issueTitle: (paper: string, year: number) => `${paper}・${year}年`, yearTitle: (year: number) => `${year}年`,
     lastPrinted: '最後の面が刷り上がりました。', yearPrinted: (year: number) => `${year}年の新聞が刷り上がりました。`, soFar: (year: number) => `${year}年`,
   },
   notes: {
@@ -51,7 +51,7 @@ export const ui: Ui = {
   },
   paper: {
     formerly: (name: string) => `旧『${name}』`, number: (n: number) => `第${n}号`, year: (n: number) => `${n}年`, beside: 'この号のほかの記事',
-    editor: (name: string, village: string, island: string) => `編集　${name}。${island}島、${village}村のために。`,
+    editor: (name: string, village: string, island: string) => `編集：${name}。${island}島、${village}村のために。`,
     address: (seed: number) => `これは${seed}番の村です。このページのアドレスには、ここまでのすべてが入っています。そのまま人に渡せます。`,
     nobody: '新聞は出ませんでした。読む人が残っていなかったのです。', never: 'この村の新聞は、一度も出ませんでした。', wait: '新聞を刷っています。',
   },

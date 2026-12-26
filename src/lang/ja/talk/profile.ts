@@ -41,7 +41,7 @@ export function profileOf(c: Card): Profile {
     name: c.name,
     line: `${c.age}歳${c.office === 'elder' ? `、${c.era.village}の村おさ` : c.office === 'editor' ? '、新聞を刷る人' : c.office === 'keeper' ? '、教えを守る人' : ''}、${c.era.year}年`,
     paragraphs: [
-      c.traits.map((t, i) => { const line = turn(traitOf(t).profile, c.avoids.way); return i === 1 ? line.replace(/^\{n\}は/, '') : line; }).join(''),
+      c.traits.map((t, i) => { const line = turn(traitOf(t).profile, c.avoids.way); return i === 1 ? line.replace(/^\{n\}は、?/, '') : line; }).join(''),
       family(c), wantOf(c).profile + quarrels(c), topicOf(c).profile,
     ].map(say),
     stories: told.length === 0 ? null : { heading: say('放っておくと{n}が話しだすこと'), lines: told.map((b, i) => b.text + (i === mine ? 'まるで他人のことのように話す。' : '') + (b.faint ? '細かいところは、もうあやしい。' : '')) },

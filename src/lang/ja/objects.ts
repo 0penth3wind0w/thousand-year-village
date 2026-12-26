@@ -124,7 +124,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
     warning: { name: 'ご用心', gloss: '何に用心するのかは誰も知らない、用心のしるし', ban: '{その}左側を通る' },
     hat: { name: 'のっぽ帽子', gloss: 'いずれ取りに来るはずの、偉い人の帽子', duty: '{それ}に向かって自分の帽子を脱ぐ', feast: { name: '帽子待ちの日', act: '持ち主が来るのを、夕飯まで浜で待つ' } },
     horn: { name: '怒鳴りらっぱ', gloss: '訊かれもしないことを人に知らせるらっぱ' },
-    hill: { name: '橙の小山', gloss: 'はじめて登る人のための山', feast: { name: '楽々登り', act: '{それ}をまたいで、おめでとうと言われる' } },
+    hill: { name: '橙の小山', gloss: '初めて登る人のための山', feast: { name: '楽々登り', act: '{それ}をまたいで、おめでとうと言われる' } },
   },
   compass: {
     homesick: { name: '里心の針', gloss: 'どこかを恋しがっているとげ', duty: '{それ}の指すほうへ足を向けて寝る', feast: { name: '傾きの日', act: '{それ}の指すほうへ身を傾け、島を出ることを考える' } },
@@ -134,7 +134,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
   },
   cube: {
     families: { name: '落ち着かぬ家', gloss: 'どうしても自分の家に納まらない六つの家族', duty: '{それ}を一度だけ回して隣へ渡す', feast: { name: 'ひとひねりの夜', act: '順に一度ずつ{それ}を回して、ますます悪くする' } },
-    order: { name: 'ほどけもの', gloss: '誰かが触るまでは整っていたもの', ban: '自分が乱したのでないものを直す' },
+    order: { name: 'ほどけもの', gloss: '誰かが触るまでは整っていたもの', ban: '自分で乱したのでないものを直す' },
     quiet: { name: '口ふさぎ', gloss: 'しゃべりすぎる者に持たせるもの' },
     fields: { name: 'ゆがみ絵図', gloss: '畑というものを話に聞いただけの者が描いた、畑の絵図', feast: { name: '屋根の下の畑祭り', act: 'どのます目が誰のものかで言い争う' } },
   },

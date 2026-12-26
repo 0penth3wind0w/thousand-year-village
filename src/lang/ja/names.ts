@@ -1,4 +1,5 @@
 /** Names in Japanese. Names of people, families, the village and the island are in katakana (`kana.ts`). Everything that means something is translated. */
+import { OBJECTS } from '../../engine/objects.ts';
 import type { Byname, Names, NAMING } from '../language.ts';
 import { gap } from '../missing.ts';
 import { kana } from './kana.ts';
@@ -23,10 +24,14 @@ const ITEM: Record<string, string> = {
   'whalebone comb': '鯨の骨の櫛', 'carved oar': '彫りのある櫂', 'copper bowl': '銅の鉢', 'amber bead': '琥珀の玉', 'horn cup': '角の杯', 'blue cloak': '青い外套', 'bronze knife': '青銅の小刀', 'shell necklace': '貝の首飾り', 'oak chest': '樫の櫃', 'painted drum': '絵のある太鼓', 'stone lamp': '石の灯り', 'silver ring': '銀の指輪',
   'bone flute': '骨の笛', 'feather mantle': '羽の肩掛け', 'iron kettle': '鉄の鍋', 'sealskin map': 'アザラシ皮の地図', 'clay bird': '土の鳥', 'driftwood mask': '流木の面',
 };
+// What the player left is handed on, seized and stolen like any other good thing, under the name the village gave it.
+for (const o of OBJECTS) for (const r of o.readings) ITEM[r.name] = READINGS[o.id]![r.key]!.name;
 const FOOD: Record<string, string> = { eels: '鰻', mussels: '貽貝', 'gull eggs': 'カモメの卵', 'seal meat': 'アザラシの肉', crabs: '蟹', herring: '鰊' };
 
 const cut = (name: string): [string, string] => { const i = name.lastIndexOf(' '); return [name.slice(0, i), name.slice(i + 1)]; };
 function place(name: string): string {
+  // A stone that somebody raised is called after the place where it stands.
+  if (name.startsWith('the stone at ')) return `${place(name.slice(13))}の立石`;
   const [a, b] = cut(name), first = FIRST[a], last = LAST[b];
   return first && last ? `${first}${JOINED.has(b) ? 'の' : ''}${last}` : gap('ja', `place.${name}`);
 }
@@ -35,7 +40,7 @@ function sickness(name: string): string {
   return first && last ? `${first}${last}` : gap('ja', `sickness.${name}`);
 }
 
-const BYNAMES = ['赤毛の', 'ひょろ長の', 'ちびの', 'のっぽの', '早足の', '曲がり腰の', '裸足の', '大声の', '左利きの', 'そばかすの', '口笛の', '寸づまりの', 'やぶにらみの', '早起きの', '鼻歌の', '大柄の', '砂色髪の', 'やせっぽちの', '寝ぼけの', '肩広の', '風まかせの', '埃まみれの', '直立の', '白髪の'];
+const BYNAMES = ['赤毛の', 'ひょろ長の', 'ちびの', '背高の', '早足の', '曲がり腰の', '裸足の', '大声の', '左利きの', 'そばかすの', '口笛の', '寸づまりの', 'やぶにらみの', '早起きの', '鼻歌の', '大柄の', '砂色髪の', 'やせっぽちの', '寝ぼけの', '肩広の', '風まかせの', '埃まみれの', '直立の', '白髪の'];
 const NAMED: Record<(typeof NAMING)[number], string> = { wrathful: '短気な', bold: '向こう見ずな', generous: '気前のいい', pious: '神妙な', curious: '聞きたがりの', proud: '鼻高の', stern: '堅物の', sly: '薄笑いの', restless: '出歩きの', boastful: '法螺吹きの', greedy: '勘定高い' };
 const byname = (by: Byname): string => ('nth' in by ? BYNAMES[by.nth]! : NAMED[by.trait as keyof typeof NAMED]);
 const DIGITS = '〇一二三四五六七八九';

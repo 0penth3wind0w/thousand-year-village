@@ -20,7 +20,8 @@ const U: Record<string, string> = { b: 'ブ', c: 'クゥ', ch: 'チュ', d: 'ド
 /** Kana that happen to say something no paper should call a person: an insult, a pronoun, a mother, a snack. The first vowel is written twice, as no other name has it. */
 const UNKIND = /^(シネ|バカ|ゲリ|ハゲ|ボケ|ゴミ|エタ|シナ|カス|アホ|チビ|デブ|ブタ|ガキ|ボロ|ヘタ|タマ|キモ|マラ)(?=$|イ|ア)/;
 const WORDS = new Set(('オナラ オシリ シリ シラミ ゲロ ヘソ コロス ジサツ ジゴク ドク テロ チョン メス ダメ ヤダ マジ ゴリラ バナナ レタス ゴマ カレー サラダ サラミ コーラ ピザ ケーキ パン カメラ ピアノ トヨタ ソニー コピー カルト '
-  + 'アニ アネ オヤ ハハ ババ ジジ ママ パパ カレ オレ ボク キミ アレ ソレ コレ ダレ ナニ ナゼ ドコ ココ ダカラ サテ マタ デモ ドモ モノ ミナ ミカタ テキ アタマ ハナ ハラ ハカ ノド リョコウ').split(' '));
+  + 'アニ アネ オヤ ハハ ババ ジジ ママ パパ カレ オレ ボク キミ アレ ソレ コレ ダレ ナニ ナゼ ドコ ココ ダカラ サテ マタ デモ ドモ モノ ミナ ミカタ テキ アタマ ハナ ハラ ハカ ノド リョコウ ' // What the player leaves is called this in our time, and no name may give it away.
+  + 'ゴム ザル アヒル クマ カード テープ ベル レンズ ノーム トランク メジャー トイレ キューブ').split(' '));
 const AGAIN: readonly [RegExp, string][] = [[/(?:ァ|ャ|^[アカガサザタダナハバパマヤラワ])$/, 'ア'], [/(?:ィ|^[イキギシジチニヒビピミリ])$/, 'イ'], [/(?:ゥ|ュ|^[ウクグスズツヌフブプムルヴ])$/, 'ウ'], [/(?:ェ|^[エケゲセゼテデネヘベペメレ])$/, 'エ'], [/(?:ォ|ョ|^[オコゴソゾトドノホボポモヨロ])$/, 'オ']];
 function twice(out: string): string {
   // オオナラ would only make it a big one.
