@@ -35,7 +35,7 @@ export const TRUTHS: Readonly<Record<string, ObjectTruth>> = {
     near: {
       heart: 'Le bruit y est. La différence, c’est qu’on peut le remonter.',
       elder: 'Il criait une fois, puis n’avait plus rien à dire de la journée. La ressemblance est flatteuse pour les deux.',
-      counter: 'Il comptait. Il allait jusqu’à douze et recommençait, et il l’aurait dit à quiconque savait lire l’heure.',
+      counter: 'Le réveil comptait. Il allait jusqu’à douze et recommençait, et il l’aurait dit à quiconque savait lire l’heure.',
       cricket: 'Les pattes étaient des aiguilles, et la figure était un cadran.',
     },
     woke: 'il a sonné', stays: 'Là-bas, il est six heures moins le quart deux fois par jour, que l’on se lève ou non.',

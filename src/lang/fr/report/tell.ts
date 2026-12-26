@@ -14,7 +14,7 @@ const FEATS: Record<string, readonly [did: string, died: string]> = {
   swim: ['a fait le tour de l’île à la nage', 'a péri en faisant le tour de l’île à la nage'], row: ['a ramé sans personne jusqu’à perdre la terre de vue, puis dans l’autre sens', 'a ramé jusqu’à perdre la terre de vue, et n’est jamais rentré{e}'],
   climb: ['a grimpé en haut {de}', 'est mort{e} en grimpant en haut {de}'], winter: ['a passé tout un hiver sans personne {à}', 'est mort{e} {à} en voulant y passer l’hiver sans personne'], stone: ['a porté un gros rocher en haut {de}', 'est mort{e} en portant un gros rocher en haut {de}'],
 };
-const ORIGIN: Record<string, string> = { wreck: 'au sortir d’un bateau brisé', war: 'pour fuir une guerre', banished: 'après avoir été chassés d’ailleurs', hunger: 'au départ d’un pays affamé', drifted: 'après des jours à la dérive', debt: 'pour fuir des dettes' };
+const ORIGIN: Record<string, string> = { wreck: 'au sortir d’un bateau brisé', war: 'pour fuir une guerre', banished: 'chassées d’ailleurs', hunger: 'au départ d’un pays affamé', drifted: 'après des jours à la dérive', debt: 'pour fuir des dettes' };
 const FAILED: Record<string, string> = { frost: 'le gel', drought: 'la sécheresse', rain: 'la pluie', blight: 'la rouille' };
 
 function clause(w: WorldState, c: Claim): string {
