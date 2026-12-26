@@ -1,7 +1,10 @@
 /** What French does to words, apart from the lines themselves. */
 import { describe, expect, it } from 'vitest';
+import { OBJECTS } from '../../../src/engine/objects.ts';
 import { mark, type Facts } from '../../../src/lang/facts.ts';
 import { language as L } from '../../../src/lang/fr/index.ts';
+import { nameOf, placeNoun, withArticle } from '../../../src/lang/fr/names.ts';
+import { goods } from '../../../src/lang/fr/report/nouns.ts';
 import { finish, num } from '../../../src/lang/fr/words.ts';
 import type { Village } from '../../../src/news/known.ts';
 import { openPress } from '../../../src/news/press.ts';
@@ -44,5 +47,14 @@ describe('French words', () => {
   it('keeps the name of a paper only as long as its faith is the same', () => {
     expect(L.news.keepsTitle('Le Témoin de l’Oreille', 'la Baleine')).toBe(false);
     expect(L.news.keepsTitle('Le Témoin du Phare', 'le Phare')).toBe(true);
+  });
+  it('knows a stolen object by what the village calls it, never by its name in English', () => {
+    for (const o of OBJECTS) for (const r of o.readings) expect(goods(r.name), r.name).toBe(nameOf(o.id, r.key));
+    expect(hole('x:perdu|perdue', { x: { is: 'goods', what: 'Chair Bell' } })).toBe('perdue');
+    expect(goods('horn cup')).not.toMatch(/⟦/);
+  });
+  it('calls a stone by the place it stands at, and does not set up a stone that is set up already', () => {
+    expect(withArticle(placeNoun('the stone at Whale Landing'))).toBe('la pierre dressée au débarcadère de la Baleine');
+    expect(withArticle(placeNoun('the stone at Gull Shoals'))).toBe('la pierre dressée aux hauts-fonds aux Mouettes');
   });
 });

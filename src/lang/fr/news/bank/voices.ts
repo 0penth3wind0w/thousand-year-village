@@ -369,7 +369,7 @@ export const VOICES: Bank = {
     `Dans la chanson, c'est {rpeople}. Il fallait la rime.`,
     `Il y a une maison où l'on dit {rpeople}, et où l'on met la table en conséquence.`,
     `{rpeople}, dit {r}, {rage} ans, qui n'y était pas, et selon qui c'est justement pour cela qu'on peut s'y fier.`,
-    `Les marques sur le mur de la remise à bateaux donnent {rpeople}, si la longue est une marque.`,
+    `Les marques sur le mur du hangar à bateaux donnent {rpeople}, si la longue est une marque.`,
     `Redemandez demain, et ce sera peut-être {rpeople}.`,
     `Les vieux disent {rpeople}. Les vieux le tiennent de gens encore plus vieux.`,
 

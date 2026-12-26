@@ -27,7 +27,7 @@ export const EVENTS: Bank = {
     `Le toit {de target} est parti en fumée {when}, et c'est {aggressor} qui l'avait allumé.`,
   ],
   'ev.beating': [
-    `{when}, {aggressor} a attendu {target} derrière la remise à bateaux, et il a fallu deux personnes pour lui faire lâcher prise.`,
+    `{when}, {aggressor} a attendu {target} derrière le hangar à bateaux, et il a fallu deux personnes pour lui faire lâcher prise.`,
     `{aggressor} a envoyé {target} par terre {when}, sans regret, et l'a fait savoir pendant qu'on {target:le|la} relevait encore.`,
     `{when}, {target} est {target:rentré|rentrée} avec deux dents dans la main. {aggressor} avait les phalanges qui allaient avec.`,
     `Il y a eu une bagarre dans la ruelle {when}, entre {aggressor} et {target}. C'est {targethere} qui dit bagarre. Personne d'autre n'emploie ce mot.`,
