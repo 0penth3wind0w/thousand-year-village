@@ -149,6 +149,8 @@ Quotes: an old person is short and sure, a child asks or boasts, an elder half s
 - `{short}` in `news/bank/objects` stacks what a thing looks like before one noun. Join the parts with て (「大きさのわりに重すぎて上に穴が三つある丸い石」), or each part hangs on to the nearest noun instead of the last one.
 - English phrases that have to go, and came back most often: "the other sort", "neither one nor the other", "went without", "was remembered for", "the rest". Say who and what.
 - The whole text was read line by line against the English by a second pair of eyes after it was finished, and what stumbled was written again.
+- No name of a reading or a feast begins with の (a place may, `names.place` minds the joint), or it prints ののっぽ帽子. That is why the Tall Hat is 背高帽子.
+- A line of a bank never knows what stands before it. It names its own subject, and does not begin with それ, そこ, そのうち, しかも or 向こう unless its own slot always follows the same kind of line.
 
 ## For a native reader
 None of this was read by a Japanese reader yet. Doubtful on purpose, in this order:

@@ -122,7 +122,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
   },
   cone: {
     warning: { name: '用心じるし', gloss: '何に用心するのかを誰も知らない合図', ban: '{その}左側を通る' },
-    hat: { name: 'のっぽ帽子', gloss: 'いずれ取りに来るはずの、偉い人の帽子', duty: '{それ}に向かって自分の帽子を脱ぐ', feast: { name: '帽子待ちの日', act: '持ち主が来るのを、夕飯まで浜で待つ' } },
+    hat: { name: '背高帽子', gloss: 'いずれ取りに来るはずの、偉い人の帽子', duty: '{それ}に向かって自分の帽子を脱ぐ', feast: { name: '帽子待ちの日', act: '夕飯まで浜で、持ち主が来るのを待つ' } },
     horn: { name: '怒鳴りらっぱ', gloss: '訊かれもしないことを人に知らせるらっぱ' },
     hill: { name: '橙の小山', gloss: '初めて登る人のための山', feast: { name: '楽々登り', act: '{それ}をまたいで、おめでとうと言われる' } },
   },

@@ -102,7 +102,7 @@ export const EVENTS: Bank = {
   ],
   'ev.execution': [
     `{when}、{elder}の言いつけで、{crime}をした{guilty}が死罪になった。そのあと、あまり食べる者はいなかった。`,
-    `{when}、{guilty}が裁かれて死んだ。その前に{elder}は、何か言いたい者はないかと訊き、皆の顔を見回し、しばらく待った。`,
+    `{when}、{guilty}が死罪になった。その前に{elder}は、何か言いたい者はないかと訊き、皆の顔を見回し、しばらく待った。`,
     `{when}、{elder}が{crime}のかどで{guilty}を死罪にした。`,
     `{when}、{elder}のひとことで{guilty}が死罪になった。`,
   ],
@@ -284,9 +284,9 @@ export const EVENTS: Bank = {
     `{when}、蔵の食べ物が{pest}にやられた。`,
   ],
   'ev.cold-turn': [
-    `{when}、夏が前のような夏ではなくなった。`,
+    `{when}、寒い年が始まった。それからは、夏も前のような夏ではなかった。`,
     `{when}、寒い年が続くようになった。夏の盛りに服を二枚重ね、涼しいと言っていた。`,
-    `{when}、夏が冷たくなった。`,
+    `{when}、寒さが居ついた。それからは、夏も冷たかった。`,
   ],
   'ev.warm-turn': [`{when}、暖かい年が続くようになった。`],
   'ev.woods-bare': [`{year}年までに、{place}はほとんど丸坊主に伐られていた。`],
@@ -301,7 +301,7 @@ export const EVENTS: Bank = {
     `{when}、{elder}が村おさになった。{rival}は初めから終わりまで異を唱えていた。`,
   ],
   'ev.inheritance-quarrel': [
-    `亡くなった{dead}は家を一軒と鍋を一つ残し、どうしろとは言い残さなかった。{when}、{claimant}と{heir}は、もう二人ともその鍋を使っていた。`,
+    `{when}、{claimant}と{heir}は、もう二人とも同じ鍋を使っていた。亡くなった{dead}が、家を一軒と鍋を一つ残し、どうしろとは言い残さなかったからである。`,
     `{when}、亡くなった{dead}が、同じものを{claimant}にも{heir}にもやると言っていたことがわかった。`,
     `{when}、{dead}の残したものをめぐって、{claimant}と{heir}が仲たがいした。`,
   ],
@@ -348,7 +348,7 @@ export const EVENTS: Bank = {
   ],
   'ev.custom': [`{when}、そこから{custom}が生まれた。`],
   'ev.schism': [
-    `{when}、信じる人々がそのことで二つに割れた。片側に{sidea}、もう片側に{sideb}。`,
+    `{when}、教えの語り方をめぐって、信じる人々が二つに割れた。片側に{sidea}、もう片側に{sideb}。`,
     `{when}、{sidea}と{sideb}が信じる人々を半分ずつ連れていった。一人余り、その人は家に帰った。`,
     `{sidea}はこうだと言い、{sideb}はそうではないと言った。{when}、長椅子は二組になっていた。`,
   ],

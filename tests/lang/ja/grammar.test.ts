@@ -35,6 +35,13 @@ describe('sentences in ja', () => {
   it('have no spaces, and one house for one family', () => { expect(finish('キアリィック家の家の戸口')).toBe('キアリィック家の戸口'); expect(finish('ガネ・ベントンの家の戸口')).toBe('ガネ・ベントンの家の戸口'); expect(finish('雨 が降る')).toBe('雨が降る'); });
 });
 
+describe('names of what an object is taken for in ja', () => {
+  it('never begin with a の that doubles the one before it', () => {
+    const names = Object.values(READINGS).flatMap((x) => Object.values(x)).flatMap((r) => [r.name, r.feast?.name ?? '']);
+    expect(names.filter((x) => x.startsWith('の'))).toEqual([]);
+  });
+});
+
 describe('where a headline may be broken in ja', () => {
   const split = (line: string): string => L.pieces!(line).join('|');
   it('keeps names and phrases whole, and no particle begins a line', () => {
