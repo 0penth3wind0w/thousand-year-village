@@ -4,7 +4,7 @@ import type { Rules } from '../rules.ts';
 const w = (words: string, more = ''): RegExp => new RegExp(`(?<![\\p{L}])(?:${words})(?![\\p{L}])${more ? `|${more}` : ''}`, 'iu');
 export const rules: Rules = {
   modern: {
-    umbrella: /parapluie|parasol|ombrelle/i, mirror: /miroir/i, clock: w('horloges?|pendules?|une montre|réveils?', 'réveille-matin'), shoe: /chaussure|soulier|semelle|\bbaskets?\b/i, globe: /\bglobe|boule à neige/i, duck: w('canards?|canetons?'), glasses: /lunette|bésicles|binocle|\bverres de/i,
+    umbrella: /parapluie|parasol|ombrelle/i, mirror: /miroir/i, clock: w('horloges?|pendules?|une montre|réveils?', 'réveille-matin'), shoe: /chaussure|soulier|semelle|(?<![?{])\bbaskets?\b/i, globe: /\bglobe|boule à neige/i, duck: w('canards?|canetons?'), glasses: /lunette|bésicles|binocle|\bverres de/i,
     // To whistle by the sea is an old habit, and the verb is allowed. The thing is not.
     whistle: w('sifflets?|arbitres?'), lens: w('loupes?|lentilles?', 'grossissant'), musicbox: /bo[iî]te à musique/i, bear: w('ours|oursons?|peluches?|nounours'),
     // A "carte" can also be a map, so only what is clearly for playing.

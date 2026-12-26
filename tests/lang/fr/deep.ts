@@ -17,8 +17,8 @@ const exact = (w: WorldState, id: Id): string => `(?<!\\p{L})${NAME(w, id)}(?! [
 const has = (w: WorldState, text: string, id: Id): boolean => new RegExp(exact(w, id), 'u').test(text);
 /** Slips that only show once the holes are filled. */
 export const FILLED = new RegExp([
-  '[{}\\u0001\\u0002]|undefined|\\[object', ',\\s*,|,\\.|\\.,|;\\.|:\\s*[:.]|\\?\\?', '(?<!\\p{L})(?:de|à) (?:du|des|aux?|un une)(?!\\p{L})', '(?<!\\p{L})(?:du|des|aux?) (?:l’|d’|le |la |les |un |une )',
-  '(?<!\\p{L})d’(?:l’|le |les )(?!\\p{L}+(?:er|ir|re)(?!\\p{L}))', '(?<![\\d\\p{L}])(?:0|1) ans', '(l’an \\d+), (?:en )?\\1(?!\\d)', '(?<!\\p{L})famille famille', '(?<!\\p{L})une? (?:le|la|les|l’|un|une)(?!\\p{L})(?! par)', '(?<!\\p{L})si ils?(?!\\p{L})', '[.!?…] \\p{Ll}(?<!…[\u00a0\u202f ]\\p{Ll})(?<!»[\u00a0\u202f ]\\p{Ll})(?<![!?] \\p{Ll})',
+  '[{}\\u0001\\u0002]|undefined|\\[object', ',\\s*,|,\\.|\\.,|;\\.|:\\s*[:.]|\\?\\?', '(?<!\\p{L})(?:de (?:du|des|aux?)|à aux?|(?:de|à) un une)(?!\\p{L})', '(?<!\\p{L})(?:du|des|aux?) (?:l’|d’|le |la |les |un |une )',
+  '(?<!\\p{L})d’(?:l’|le |les )(?!\\p{L}+(?:er|ir|re)(?!\\p{L}))', '(?<![\\d\\p{L}])(?:0|1) ans', '(l’an \\d+), (?:en )?\\1(?!\\d)', '(?<!\\p{L})famille famille', '(?<![\\p{L}’])une? (?:le|la|les|l’|un|une)(?!\\p{L})(?! par)', '(?<!\\p{L})si ils?(?!\\p{L})', '[.!?…] \\p{Ll}(?<!…[\u00a0\u202f ]\\p{Ll})(?<!»[\u00a0\u202f ]\\p{Ll})(?<![!?] \\p{Ll})',
 ].join('|'), 'u');
 /** A past participle right after a name. Each entry is the man's form and the woman's. */
 const PAST: readonly (readonly [string, string])[] = ['né', 'arrivé', 'allé', 'resté', 'tombé', 'rentré', 'entré', 'monté', 'enterré', 'noyé', 'marié', 'tué', 'accusé', 'jugé', 'banni', 'parti', 'sorti', 'puni', 'chassé', 'venu', 'devenu', 'revenu', 'descendu', 'pendu', 'perdu', 'choisi', 'élu', 'trouvé', 'mort'].map((x) => [x, `${x}e`] as const);
