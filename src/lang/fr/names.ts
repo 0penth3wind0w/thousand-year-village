@@ -2,13 +2,14 @@
  * Names in French. People, families, the village and the island keep the letters the engine gives them: a French reader reads them
  * as they are, and no two can become one. Everything that means something is translated: places, sicknesses, heirlooms, food.
  */
+import { OBJECTS } from '../../engine/objects.ts';
 import type { Byname, Names, NAMING } from '../language.ts';
 import { gap } from '../missing.ts';
 import { READINGS } from './objects.ts';
-import { bare, capital, spaced } from './words.ts';
+import { after, bare, capital, spaced } from './words.ts';
 
 /** Masculine or feminine, one or several, and whether the article before it loses its vowel. */
-export interface Noun { word: string; f?: true; many?: true; elide?: true }
+export interface Noun { word: string; f?: boolean; many?: boolean; elide?: boolean }
 type Forms = string | readonly [m: string, f: string];
 
 const PLACE: Record<string, Noun> = {
@@ -43,10 +44,15 @@ function compound(name: string, nouns: Record<string, Noun>, which: Record<strin
   return n && w ? { ...n, word: `${n.word} ${form(w, n)}` } : null;
 }
 const missing = (sort: string, name: string): Noun => ({ word: gap('fr', `${sort}.${name}`) });
-/** A place as a noun: "crique aux Mouettes", feminine. */
-export const placeNoun = (name: string): Noun => compound(name, PLACE, WHICH) ?? missing('place', name);
+/** A place as a noun: "crique aux Mouettes", feminine. A stone that somebody set up goes by the place it stands at. */
+export const placeNoun = (name: string): Noun => (name.startsWith('the stone at ') ? { word: `pierre dressée ${after('à', withArticle(placeNoun(name.slice(13))))}`, f: true } : compound(name, PLACE, WHICH) ?? missing('place', name));
 export const sicknessNoun = (name: string): Noun => compound(name.replace(/^the /, ''), SICK, SICK_WHICH) ?? missing('sickness', name);
-export const itemNoun = (name: string): Noun => ITEM[name] ?? missing('item', name);
+/** An heirloom. When it is an object from our world that was stolen, the story knows it only by its name in English. */
+export const itemNoun = (name: string): Noun => {
+  if (ITEM[name]) return ITEM[name];
+  for (const o of OBJECTS) for (const r of o.readings) if (r.name === name) { const x = nameOf(o.id, r.key); return { word: bare(x), f: isFeminine(o.id, r.key), many: x.startsWith('les '), elide: x.startsWith('l’') }; }
+  return missing('item', name);
+};
 
 /** A noun with its article. `after` in words.ts melts it into `de` or `à`. */
 export const withArticle = (n: Noun): string => (n.many ? `les ${n.word}` : n.elide ? `l’${n.word}` : `${n.f ? 'la' : 'le'} ${n.word}`);

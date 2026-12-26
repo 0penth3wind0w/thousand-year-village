@@ -1,9 +1,73 @@
-/** The beginning and the end of the page. As in `src/lang/en/finale/bank/ends.ts`. */
-export const END_LINES: Readonly<Record<string, readonly string[]>> = {
-  open: ['Un journal n’imprime que ce qu’on lui raconte. En dix numéros, personne n’a raconté à celui-ci ce qui suit.'],
-  tally: ['Il a imprimé {all} histoires, et {right} étaient vraies.'],
-  'tally.things': ['{things} parlaient de choses que vous aviez laissées là-bas, et aucune ne savait de quoi elle parlait.'],
-  'tally.wrong': ['Les {wrong} autres avaient déjà été racontées par la grand-mère de quelqu’un, et y avaient gagné.'],
-  'open.you': ['Vous pouvez lire ceci. Eux, non. Cela leur ferait de la peine pour rien.'],
+/** The beginning and the end of the page. */
+export const END_LINES = {
+  open: [
+    'En dix numéros, ce journal n’a pas reconnu une seule erreur. Ce n’était pas de l’orgueil. Personne ne l’avait prévenu.',
+    'Ce journal n’a jamais publié de rectification. Il n’a jamais eu personne à qui en devoir.',
+    'Il a bien fallu que quelqu’un relise les dix numéros. Voici ce qu’on y a trouvé.',
+    'Un journal n’imprime que ce qu’on lui raconte. En dix numéros, personne n’a raconté à celui-ci ce qui suit.',
+    'Tous les journaux se trompent. Celui-ci avait mille ans devant lui, aucun témoin, et un rédacteur qui était toujours le cousin de quelqu’un.',
+  ],
+  'open.over': [
+    'Ce journal n’a jamais publié de rectification, et il n’y a plus personne sur l’île que cela puisse vexer.',
+    'Il n’y aura pas de prochain numéro. Il n’y a que cette page, que personne sur l’île n’aurait imprimée.',
+  ],
+  tally: ['Le journal a imprimé {une all} histoires. {une right} d’entre elles se sont passées à peu près comme il l’a dit.', 'Sur les {une all} histoires que le journal a imprimées, {une right} étaient vraies.', 'Le journal a imprimé {une all} histoires, dont {une right} peuvent rester telles quelles.'],
+  'tally.right-one': ['Le journal a imprimé {une all} histoires. Une seule s’est passée comme il l’a dit.'], 'tally.right-none': ['Le journal a imprimé {une all} histoires. Pas une ne s’est passée tout à fait comme il l’a dit.'],
+  'tally.thing-one': ['L’une d’elles parlait d’une chose que vous aviez laissée là-bas, et ne disait pas ce que c’était.', 'L’une d’elles parlait d’une chose à vous, et vous ne l’auriez pas reconnue à la description.'],
+  'tally.things': ['{une things} parlaient de choses à vous, et aucune ne savait de quoi elle parlait.', '{une things} parlaient de choses que vous aviez laissées là-bas, et aucune n’a jamais dit ce que c’était.'],
+  'tally.wrong': ['Les {une wrong} autres venaient de gens tout à fait sûrs d’eux.', 'Les {une wrong} autres avaient déjà été racontées par la grand-mère de quelqu’un, et y avaient gagné.', 'Dans les {une wrong} autres, quelque chose cloche : un nom, un nombre, une raison, de temps en temps une baleine.'],
+  'tally.wrong-one': ['L’autre venait de quelqu’un de tout à fait sûr de lui.'],
+  'tally.none': ['Pas une seule n’était fausse. C’est la première fois que cela arrive, et ce sera la dernière.'],
+  'open.you': ['La suite n’est que pour vous. Personne sur l’île ne la verra jamais.', 'Cette page est pour vous. Elle ne sera pas distribuée sur l’île.', 'Vous pouvez lire ceci. Eux, non. Cela leur ferait de la peine pour rien.', 'Il existe un seul exemplaire de cette page, et c’est vous qui l’avez.'],
+  'things.intro': ['{une n} choses, dans l’ordre où vous les avez laissées. Les numéros sont sur la carte.', 'Vous avez laissé {une n} choses là-bas. Elles portent ici les mêmes numéros que sur la carte.', '{une n} choses que personne n’avait demandées. Chacune a son numéro sur la carte.'],
   'things.one': ['Une seule chose en mille ans. Le numéro est sur la carte.'],
-};
+  'things.rest': ['Les autres, plus brièvement.'],
+  'legends.intro': ['D’un côté, ce qui s’est passé. De l’autre, ce qu’on en a raconté. Entre les deux, des gens pleins de bonnes intentions.', 'Aucun de ces gens ne mentait. Ils racontaient seulement la chose une fois de plus.', 'D’abord ce qui s’est passé, puis ce qu’on a raconté. Personne sur l’île n’a jamais vu les deux côte à côte.', 'On a raconté cela longtemps, et on le tenait de gens en qui on avait confiance.'],
+  'legends.none': ['Vous n’avez rien laissé. Tout cela, ils y sont arrivés sans vous.'],
+  'began.intro': ['Tout le monde y était, et pourtant c’était déjà faux avant la fin du siècle.{?still}', 'Ce journal a imprimé cette histoire-là chaque fois qu’il restait de la place.', 'C’est l’histoire que tous les enfants de là-bas connaissent, et qu’aucun enfant de là-bas ne connaît.', 'Rien n’a été raconté plus souvent sur l’île, et cela se voit.'],
+  'rules.intro': ['Les gens les ont observées plus longtemps que ne durent la plupart des pays.{?longer} Voici les raisons.', 'Ils savaient que c’était important. Ils se trompaient seulement sur la raison.{?wrong}', 'Tout le monde les observait, et savait dire à quoi elles servaient.{?everybody}', 'Une règle a besoin d’une raison. Pas forcément de la bonne.{?theright}', 'Il fallait bien que quelqu’un finisse par demander pourquoi.'],
+  'secrets.intro': ['Le journal ne peut pas imprimer ce qu’il ne sait pas. En voici une partie.', 'Personne sur l’île n’a jamais lu ceci, et une ou deux personnes en étaient fort aises.', 'Rien de tout cela n’a jamais été imprimé. Ce n’est pas faute d’avoir demandé partout.{?ever}', 'Il y avait toujours quelqu’un sur l’île pour le savoir. Ce n’est pas la même chose que si l’île l’avait su.'],
+  'heads.intro': ['Il n’y a pas la place pour tous.', 'Quelques-uns seulement. Les autres ne valent guère mieux.', 'Quelques-uns, tels qu’ils ont été imprimés.', 'Quelqu’un a composé chacun d’eux en grosses lettres, et le pensait.', 'Il y en a eu beaucoup. Ceux-ci suffiront.'],
+  'heads.wrong': ['Ceux-ci étaient faux.', 'Ceux-ci n’auraient pas dû être imprimés.', 'Ceci n’est pas arrivé, ou pas ainsi.'], 'heads.wrong-one': ['Celui-ci était faux.'], 'heads.right-one': ['Celui-ci était juste, et personne ne l’aurait cru.', 'Celui-ci n’appelle aucune rectification.'], 'heads.right': ['Ceux-ci étaient justes, et personne ne l’aurait cru.', 'Ceux-ci étaient vrais, si étrange que cela paraisse.', 'Ceux-ci n’appellent aucune rectification.'],
+
+  // ---------- the last moment ----------
+  'last.line': [
+    'En l’an {y}, {f} est {f:passé|passée} {à place}, {errand}, et y a trouvé {true}. {c}, {cage} ans, descend de {elle f}, {une n} {n#génération|générations} plus tard.',
+    '{c} a {cage} ans, et vit sur l’île en ce moment. En remontant {une n} {n#génération|générations}, on arrive {à f}, qui a trouvé {true} {à place} en l’an {y}.',
+  ],
+  'last.line-founder': [
+    'Au premier printemps, {f} a débarqué {à place}, dans le froid, {f:trempé|trempée} comme les {others} autres. {c}, {cage} ans, descend de {elle f}, {une n} {n#génération|générations} plus tard.',
+    '{c} a {cage} ans. En remontant {une n} {n#génération|générations}, on arrive {à f}, qui est {f:descendu|descendue} d’un bateau {à place}, au premier printemps.',
+  ],
+  'last.ignorant': ['Personne ne le lui a dit. Il n’y a personne qui le pourrait.', '{il c} n’a jamais entendu ce nom.', '{il c} n’en sait rien, et il n’existe aucun endroit où {il c} pourrait l’apprendre.'],
+  'last.child-has': ['{c} l’a sous les yeux depuis toujours, cette chose.'],
+  'last.rule': ['Demain, comme tous les jours, chacun là-bas devra {act}. On le fera comme il faut, et la conscience tranquille. Vous êtes la seule personne à savoir à quoi cela sert.', 'Demain matin, il faudra {act}, comme toujours.{?always} Demandez pourquoi à n’importe qui, et vous aurez une bonne réponse. L’autre, c’est vous qui l’avez.'],
+  'last.rule-gone': ['Là-bas, il faut toujours {act}. {it} n’existe plus depuis l’an {gy}. Personne n’y a vu une raison d’arrêter.', '{it} n’existe plus depuis l’an {gy}, et pourtant il faut toujours {act}. On le fera demain. Vous êtes la seule personne à savoir ce que c’était.'],
+  'last.ban': ['Ce soir encore, là-bas, défense {de act}. Les enfants qui demandent pourquoi auront une réponse. Vous auriez pu leur en donner une autre.'],
+  'last.feast': ['Cette année encore, ce sera {name}. Il y aura à manger, et quelqu’un expliquera aux enfants ce que l’on fête. Mieux vaut ne pas écouter.'],
+  'last.held': ['Ce soir, {it} est chez {k}, dans le noir, à être ce que {il it} est.', '{it} est chez {k}. Demain, quelqu’un {it:le|la} déplacera pour balayer, puis {it:le|la} remettra.', '{it} passe la nuit chez {k}. En ce moment, personne là-bas n’y pense.'],
+  'last.elder': ['Ce soir, {it} est dans la maison de l’ancien. Demain, quelqu’un {it:le|la} déplacera pour balayer, puis {it:le|la} remettra.'],
+  'last.stands': ['{it} est toujours {à spot}. Au matin, les gens passeront devant, avec un signe de tête, ou sans, selon la façon dont on les a élevés.'],
+  'last.ground': ['{it} est toujours dehors, {à spot}. Tôt ou tard, quelqu’un passera {errand}, {it:le|la} ramassera, {it:le|la} regardera, et n’aura pas le moindre doute.'],
+  'last.gone': [
+    'Il ne reste rien de tout cela. La marée monte et descend. Presque tous les matins, quelqu’un marche au bord de l’eau, les yeux à terre, comme on fait là-bas, et serait bien en peine de dire ce qu’il cherche.',
+    'Tout ce que vous avez laissé est cassé, brûlé, usé ou perdu. L’habitude est restée. Là-bas, on regarde encore par terre en marchant, et on ralentit quand quelque chose brille.',
+  ],
+  'last.close': ['Ce n’est plus à vous. Cela ne l’est plus depuis un moment.', 'C’était pour rire, ou par bonté. Ce n’est plus ni l’un ni l’autre. C’est à eux.', 'Si vous retourniez chercher la chose, on crierait au vol.'],
+  'last.nobody': ['Personne ne vous a vu faire.'],
+  'last.nothing': [
+    'Dix fois ce journal est arrivé, neuf fois vous auriez pu laisser quelque chose, et vous avez gardé les mains dans les poches.',
+    'On vous a proposé vingt-sept choses à laisser, et vous les avez toutes laissées où elles étaient.',
+  ],
+  'last.nothing-after': ['Ils ont fait tout cela sans vous : les meurtres et les mariages, les règles, les fêtes. Ils vont continuer.', 'Toutes les erreurs ci-dessus, ils les ont faites sans aucune aide.'],
+  'last.nothing-end': ['Presque tous les matins, quelqu’un longe la laisse de mer, et il n’y a jamais rien. {il c} regarde quand même.', 'Ce matin, il n’y a rien sur la laisse de mer, comme toujours. Quelqu’un regarde quand même.'],
+
+  // ---------- a village that died out ----------
+  'last.over': ['{p} fut {p:le dernier|la dernière}, et est {p:mort|morte} en l’an {y}, à {page} ans.', '{p} est {p:mort|morte} en l’an {y}, à {page} ans, et après cela il n’y avait plus personne sur l’île.'],
+  'last.over-left': ['{p} fut {p:le dernier|la dernière}. {il p} a pris la mer en l’an {y}, à {page} ans, et n’est pas {p:revenu|revenue}.'],
+  'last.over-how': ['Il n’y avait plus personne à qui le raconter, et ce n’est donc pas devenu une histoire. De tout ce qui s’est passé là-bas, c’est la seule chose que personne n’a embellie.', 'Il n’y avait personne pour dire ce que cela signifiait.'],
+  'last.over-before': ['Ils avaient été {n}, autrefois, en l’an {y}.'],
+  'last.over-things': ['{list} {list#est|sont} toujours là.'], 'last.over-end': ['Les noms des lieux sont toujours exacts. Personne ne s’en sert.', 'Les sentiers existent encore, quand on sait où regarder. Par endroits, ils contournent quelque chose, et personne ne pourrait vous dire quoi.'],
+  'last.over-nothing': ['Les noms des lieux sont toujours exacts. Personne ne s’en sert.'], 'last.over-nothing-end': ['Vous n’y avez rien laissé. Eux non plus, finalement.'],
+  'last.over-gone': ['Les chèvres se portent bien.'],
+} as const satisfies Record<string, readonly string[]>;

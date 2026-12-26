@@ -8,7 +8,7 @@ export const THING_LINES: Readonly<Record<string, readonly string[]>> = {
   ],
   'find.short': [
     `{y}年，{fage}歲的{f}正在{errand}，剛好就撿到了它。`,
-    `又過了{wait}，到了{y}年，{fage}歲的{f}在{errand}的時候撿到了它。`,
+    `過了{wait}，到了{y}年，{fage}歲的{f}在{errand}的時候撿到了它。`,
     `它在那裡躺了{wait}，不算久。{y}年，{fage}歲的{f}正在{errand}，撿到了它。`,
     `真正找到它的人是{f}，{fage}歲，當時正在{errand}。那是{y}年，東西放下{wait}以後。`,
   ],
@@ -289,7 +289,7 @@ export const THING_LINES: Readonly<Record<string, readonly string[]>> = {
   // What follows happened when it was gone.
   'end.after': [
     `事情還沒有完。其餘的，{over}以後才開始。`,
-    `它不在了{over}以後，才輪到下一件事。`,
+    `它不在以後，過了{over}，才輪到下一件事。`,
     `大家跟它還沒有完，不過先過了{over}。`,
   ],
   'end.outlived': [
@@ -300,7 +300,7 @@ export const THING_LINES: Readonly<Record<string, readonly string[]>> = {
   'end.worn': [
     `{the}的盡頭是{y}年。過了{span}，它就這麼在某個人手裡散了。`,
     `{the}在{y}年散掉了，撐了{span}。它做出來的時候，沒有人打算讓它撐這麼久。`,
-    `到了{y}年，{the}已經沒有地方可以抓了。它撐了{span}。`,
+    `到了{y}年，{the}已經散得拿都拿不起來了。它撐了{span}。`,
   ],
   'end.burned': [
     `{y}年，{p}燒了{the}，因為有人在死，而它剛好在那裡。`,
@@ -332,7 +332,7 @@ export const THING_LINES: Readonly<Record<string, readonly string[]>> = {
   ],
   'end.sunk': [
     `它在{spot}外頭的海底，從{y}年就在那裡了。`,
-    `{y}年，{p}在{spot}把它丟進海裡。到現在還沒有回來。`,
+    `{y}年，{p}在{spot}把它丟進海裡。它到現在還沒有回來。`,
   ],
   'end.lying': [
     `它躺在{spot}，還沒有人碰上它。`,

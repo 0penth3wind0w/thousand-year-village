@@ -124,6 +124,8 @@ export function living(p: Pen, from: Id): number {
 /** A story as printed, judged: right, wrong, or about an object, which is never quite right. */
 export function judge(p: Pen, x: Printed): 'right' | 'wrong' | 'thing' {
   if (x.thing !== undefined) return 'thing';
+  // Somebody made it up about the elder. No belief is printed with it that could be compared.
+  if (x.version === null && p.event(x.roots[0]!).type === 'plot') return 'wrong';
   const v = p.version(x.version);
   return v && !v.claim.lore && faults(p, v).length > 0 ? 'wrong' : 'right';
 }

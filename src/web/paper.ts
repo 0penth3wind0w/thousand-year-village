@@ -16,12 +16,15 @@ export function el(tag: string, attrs: Record<string, string> = {}, ...children:
   return e;
 }
 
-function story(s: Story, i: number, block: Node | null = null): HTMLElement {
+/** A line in large letters. Where a script has no spaces, the language says where it may be broken (its `page.css` forbids every other place). */
+export const large = (line: string, L: Language): Child[] => L.pieces?.(line).flatMap((x, i) => (i > 0 ? [el('wbr'), x] : [x])) ?? [line];
+
+function story(s: Story, i: number, L: Language, block: Node | null = null): HTMLElement {
   const id = `story-${i}`;
   return el('article', { class: i === 0 ? 'story lead' : 'story', 'aria-labelledby': id }, block,
     el('p', { class: 'kicker' }, s.kicker),
-    el('h2', { id }, s.headline),
-    s.deck && el('p', { class: 'deck' }, s.deck),
+    el('h2', { id }, ...large(s.headline, L)),
+    s.deck && el('p', { class: 'deck' }, ...large(s.deck, L)),
     el('div', { class: 'text' }, ...s.paragraphs.map((p) => el('p', {}, p))));
 }
 function item(x: Item): HTMLElement {
@@ -57,12 +60,12 @@ export function layPaper(issue: Issue, seed: number, L: Language, after: readonl
   return [
     el('header', { class: 'masthead' },
       el('p', { class: 'motto' }, p.motto),
-      el('h1', { id: 'name', tabindex: '-1' }, p.name),
+      el('h1', { id: 'name', tabindex: '-1' }, ...large(p.name, L)),
       p.formerly && el('p', { class: 'formerly' }, words.formerly(p.formerly)),
       el('p', { class: 'folio' },
         el('span', {}, words.number(issue.number)), el('span', { class: 'date' }, words.year(issue.year)), el('span', {}, p.price))),
-    el('div', { class: 'front' }, story(lead!, 0, cut && el('div', { class: 'block' }, cutOf(cut, 200, 120))), el('aside', { class: 'beside', 'aria-label': words.beside }, ...beside.map(item))),
-    el('div', { class: `more of-${rest.length}` }, ...rest.map((s, i) => story(s, i + 1))),
+    el('div', { class: 'front' }, story(lead!, 0, L, cut && el('div', { class: 'block' }, cutOf(cut, 200, 120))), el('aside', { class: 'beside', 'aria-label': words.beside }, ...beside.map(item))),
+    el('div', { class: `more of-${rest.length}` }, ...rest.map((s, i) => story(s, i + 1, L))),
     el('div', { class: 'small' }, ...small.map(item)),
     ...after.filter((x) => x !== null),
     el('footer', { class: 'colophon' },

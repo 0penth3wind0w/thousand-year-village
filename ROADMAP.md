@@ -3,6 +3,12 @@
 Done: Stage 1 (simulation), Stage 2 (memory and distortion), Stage 3 (the newspaper), Stage 4 (the object the
 player leaves), Stage 5a (saving, the map and the finale) and Stage 5b (publishing, art and sound). Next: the real-day timer.
 
+## Languages: French
+
+French is finished (`docs/lang-fr.md`): every line of the paper, the finale, the visits and the page. It is in the language menu, and it saves.
+Checked over several hundred villages, with the same histories and offers as in English, and it repeats itself no more than English does (`npm run variety -- --lang fr`).
+**Not checked:** no native reader has read it, and no language model has answered in it. What to look at first is at the end of its document.
+
 ## Languages: Traditional Chinese, and a menu
 
 Traditional Chinese for Taiwan is finished (`docs/lang-zh-hant.md`). Every page has a language menu at the top, which offers each finished language by itself. The village on the page comes along, and the choice is remembered.
@@ -13,7 +19,7 @@ Traditional Chinese for Taiwan is finished (`docs/lang-zh-hant.md`). Every page 
 No history changed (engine 0.11.0), and the English game is word for word what it was. Every text a player can read is in `src/lang/<code>`. French, Traditional Chinese for Taiwan and Japanese have their names,
 grammar, page and one sample each: village 910071 with `--left cube.7`, issue 2, the visit to `--who 25`, and the cube in Corrections. Reasons are in DECISIONS.md.
 
-**Next for the languages:** French and Japanese, one session for each, as described in CLAUDE.md under "Translating a language". They can run at the same time.
+**Next for the languages:** Japanese, in a session of its own, as described in CLAUDE.md under "Translating a language".
 **Not checked:** no native reader has judged the samples, no real phone has shown the Chinese and Japanese fonts, and no language model has answered in them.
 
 ## Stage 5b: publishing, art and sound
@@ -277,11 +283,11 @@ Saving:
 - Two tabs that are opened at the same moment in a browser without any village can still found two.
 
 Languages:
-- French and Japanese are unfinished. Outside the sample most of what they print is gaps, and the parts of the page about saving, connecting a model and errors are gaps too.
+- Japanese is unfinished. Outside the sample most of what it prints is gaps, and the parts of the page about saving, connecting a model and errors are gaps too.
 - A name for an object that has an apostrophe in it is not found in English print by the finale, because the paper prints curly ones. It was so before there were languages, and changing it
   would change English finales.
 - The festive masthead face (Rye) has no Ÿ. The browser takes another face for that letter.
-- French names of places are long. On a narrow map a sign can cover the end of one. The list below the map has them all.
+- French names of places are long. On about one island in twenty-five two of them still touch on the map. The list below the map has them all.
 - Changing the language leaves a village on the list for each language it was read in. Visits do not come along. A village of an older engine cannot come along at all: the other page opens the reader's latest there.
 - Japanese looks different on every device, since the fonts are the reader's. In Chinese that is only true of 黑體 and 楷體, and of a rare character in an interview, which an iPhone shows in 黑體.
 - `npm run dev` does not cut the Chinese font. It shows the fonts of the computer, so look at the built page.

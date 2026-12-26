@@ -30,6 +30,13 @@ describe('the list of languages', () => {
 });
 
 describe('a finished language', () => {
+  // Safari before 16.4 does not know it, and the whole page would stay empty.
+  it('has no lookbehind in its patterns', () => {
+    const folders = ALL.filter((L) => L.about.finished).map((L) => `src/lang/${L.about.code}`);
+    for (const folder of [...folders, 'src/web', 'src/save', 'src/talk', 'src/finale', 'src/island', 'src/art', 'src/connect']) for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (file.endsWith('.ts')) expect(/\(\?<[=!]/.test(readFileSync(`${folder}/${file}`, 'utf8')), `${folder}/${file}`).toBe(false);
+    }
+  });
   for (const L of ALL.filter((x) => x.about.finished)) it(`${L.about.code} has every part, and a whole game in it has no gap`, () => {
     expect(lacks(L, EVERY.en)).toEqual([]);
     for (const seed of [71001, 71002, 71003]) expect([...gapsIn(seed, L)]).toEqual([]);

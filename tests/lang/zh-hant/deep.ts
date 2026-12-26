@@ -28,14 +28,14 @@ export function checkPaper(seed: number, objects = true): { press: Press; issues
     const issue = nextIssue(press, L);
     if (!issue) break;
     out.push(issue);
-    one(w, issue, seed);
+    one(w, issue, seed, press.issues);
     if (objects && issue.number < ISSUES) leave(w, issue.number, seedChoice(w, issue.number));
   }
   expect(out).toHaveLength(w.over === null ? ISSUES : Math.floor(w.over / 100));
   return { press, issues: out };
 }
-function one(w: WorldState, issue: Issue, seed: number): void {
-  checkIssue(L, issue, w, rules);
+function one(w: WorldState, issue: Issue, seed: number, earlier: Press['issues']): void {
+  checkIssue(L, issue, w, rules, earlier);
   expect(issue.stories.length).toBeGreaterThanOrEqual(3);
   const pieces: { lines: string[]; sources: readonly Source[]; name: string }[] = [
     ...issue.stories.map((s) => ({ lines: [s.kicker, s.headline, ...(s.deck ? [s.deck] : []), ...s.paragraphs], sources: s.sources, name: s.id })),

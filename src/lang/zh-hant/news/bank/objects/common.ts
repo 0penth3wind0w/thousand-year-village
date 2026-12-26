@@ -207,10 +207,10 @@ export const THINGS: Bank = {
 
   // The same as a note on its own, so the thing has to be named.
   'thing.note.gone': [
-    `{name}已經不在了，大家還是常講起。它看起來是{short}，不過人人都很確定，那是{gloss}。`,
+    `{name}已經不在了，大家還是常講起。它以前看起來是{short}，不過人人都很確定，那是{gloss}。`,
     `是誰跟小孩說{name}只是{short}？請不要再說了。那是{gloss}。而且他們本來都快睡著了。`,
     `有一戶人家的牆角是空的，大家走過去還是會點個頭。{name}以前就在那裡，不然也在那附近。那是{gloss}。`,
-    `徵求{name}的畫像，要畫得像。自己沒見過沒關係，聽見過它的人說過就行。目前收到四張，其中一張有耳朵。`,
+    `徵求{name}的畫像，要畫得像。自己沒見過沒關係，只要講給你聽的人見過。目前收到四張，其中一張有耳朵。`,
     `{name}不在了好一陣子，現在大家怪它怪得比以前少。有人還滿懷念的。`,
     `兩位讀者來信，都說自己手上有{name}的最後一塊。兩塊我們都看過了，有一塊是鈕扣。`,
     `老人家說，{name}是{gloss}。說的時候張開兩手，比給你看有多大。那兩隻手一年比一年開。`,
@@ -350,7 +350,7 @@ export const THINGS: Bank = {
     `它是公家的，意思是放哪裡人人都有意見，灰塵沒有一個人撣。`,
     `它跟頭人一起住，開過的會比誰都多，一次也沒有要求發言。`,
     `它在頭人家，靠著門。大家進門時會摸一下門柱，然後說只是沒站穩。`,
-    `它是大家的。做起來，是誰早起就是誰的。`,
+    `說起來它是大家的。真要用，是誰早起就是誰的。`,
   ],
   'thing.now.stands': [
     `它在{spot}，四周的草都踩禿了，踩的人都說只是路過。`,
@@ -437,7 +437,7 @@ export const THINGS: Bank = {
   'thing.turnhead.buried': [`{name}入土了，希望它待得住`, `{name}埋了，上頭也踩過了`],
   'thing.turnhead.burned': [`{name}化成了煙`, `他們燒了{name}`],
   'thing.turnhead.grave': [`{t}把它帶走了`, `跟{t}一起下葬的：{name}`],
-  'thing.turnhead.lost': [`{t}弄丟了{name}`, `{name}不見了，請翻翻底下`],
+  'thing.turnhead.lost': [`{t}弄丟了{name}`, `{name}不見了，請翻翻家裡東西底下`],
   'thing.turnhead.copied': [`{name}有兩個，一個是木頭`, `{t}又做了一個{name}，不一樣`],
   'thing.turnhead.back': [`{name}回來了`, `{t}找到{name}，就在沒有人找過的地方`],
 
@@ -452,7 +452,7 @@ export const THINGS: Bank = {
     `{when}，{finder}踢到{name}，摔了一跤。多年來，頭一次有人摔得這麼高興。`,
   ],
   'ev.find-returned': [
-    `{when}，{finder}到{keeper}家作客，一抬頭，就看見了{name}。{keeper}說那東西一直都在那裡。後來就不在了，因為原主來把它領了回去。`,
+    `{when}，{finder}到{keeper}家作客，一抬頭，就看見了{name}。{keeper}說那東西一直都在那裡。後來就不在那裡了，它回原主家去了。`,
     `{when}，{name}回家了。{finder}在{keeper}家看見它躲在麵粉後面，那杯喝的就沒有喝完。{?flour}`,
     `{when}，{finder}問{keeper}，布底下是什麼。是{name}。帶著它穿過整個村子走回去，那段路很長。`,
     `{when}，{finder}從{keeper}家出來，外套很沉，腳步很輕。{name}又回到了它該在的地方。{?coat}`,
@@ -525,7 +525,7 @@ export const THINGS: Bank = {
   ],
   'ev.thing-copied': [
     `{when}，{maker}用木頭又做了一個{name}。很像，只是不是。`,
-    `{maker}花了一個冬天，做出第二個{name}。{when}，拿給大家看，大家都很客氣。`,
+    `{when}，{maker}請大家來看第二個{name}，是花了一個冬天做的。大家都很客氣。`,
     `{when}，{maker}說{name}誰都做得出來，也真的做了。現在拿來頂柵門。`,
     `{when}，{maker}刻了一個{name}，跟真的分不出來，只要天夠黑，而且你站在屋外。`,
     `{when}，{maker}拿出第二個{name}給全村看。跟頭一個擺在一起，過了一會兒，又輕輕收走了。`,
@@ -554,7 +554,7 @@ export const THINGS: Bank = {
   ],
   'ev.thing-end-grave': [
     `{when}，{dead}下葬，{name}也跟著去了。{keeper}掀開蓋子道別時看見的，覺得沒什麼好爭。`,
-    `{dead}交代過要跟{name}一起下葬。{when}，就照辦了。那年的喪禮，數這一場人最多，多半的人都在看{name}。`,
+    `{when}，{dead}下葬，照生前交代的，{name}也一起。那年的喪禮，數這一場人最多，多半的人都在看{name}。`,
   ],
   'ev.thing-end-sunk': [
     `{when}，死了那麼多人以後，{caster}把{name}帶上船，從船邊丟了下去。沒有人攔。`,
@@ -924,7 +924,7 @@ export const THINGS: Bank = {
     `村裡沒有人肯在{foundat}唱歌。那裡好像有過什麼，不然就是出過什麼事，再不然就是別的地方。`,
     `跳繩有一首歌，唱某個人在{foundat}找到了東西。找到什麼，歌裡沒說。最後一句只唱：「再把它放回去。」`,
     `「那個別帶回家。」這裡的媽媽會這樣說，小孩手上明明什麼也沒有。大概是從哪個老故事來的，故事已經沒了。`,
-    `這裡誰掉了東西，大家就說：「去{foundat}找找看。」從來沒有人在那裡找到什麼。就是一句話。`,
+    `這裡誰掉了東西，大家就說：「去{foundat}找找看。」從來沒有人在那裡找到什麼。大家只是習慣這麼說。`,
     `{foundat}有塊石頭，上面刻了個記號，指著地下。底下什麼也沒有。看過的人有好幾個，都是晚上去，一次一個。`,
   ],
   // Nobody knows the story, but the world still holds a trace of how it ended.

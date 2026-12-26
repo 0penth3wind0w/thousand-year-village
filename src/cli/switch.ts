@@ -97,7 +97,44 @@ const visit = async (name: string, viewport: { width: number; height: number }):
   is(`${name}: no errors`, noise, []);
   await context.close();
 };
-await Promise.all([visit('phone', { width: 390, height: 844 }), visit('desk', { width: 1360, height: 900 }), visit('small', { width: 320, height: 640 }), visit('later', { width: 800, height: 900 })]).catch((e: Error) => bad.push(e.message));
+/** The bar at the bottom stays in sight, so it has to fit: one line of buttons, no wider than the screen, in every finished language. */
+const bars = async (): Promise<void> => {
+  await Promise.all(LANGUAGES.filter((x) => x.finished).map(async (x) => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 640 } }), p: Any = await context.newPage();
+    for (const century of ['2', '10', 'end']) {
+      await p.goto(`${HOME}${x.path}?seed=33006&left=duck.4,-,-,-,-,-,-,-,-&century=${century}${x.code === 'en' ? '' : `&lang=${x.code}`}`);
+      await p.waitForSelector('#paper[aria-busy="false"]', { timeout: 60_000 });
+      for (const width of [320, 340, 360, 390]) {
+        await p.setViewportSize({ width, height: 640 });
+        const [over, high] = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.querySelector('.turn')!.getBoundingClientRect().height]);
+        is(`${x.code}, century ${century}, ${width} wide: the page fits`, over, 0);
+        // As much as the page keeps free below what the Tab key comes to (`scroll-padding-bottom`).
+        if (high > 80) bad.push(`${x.code}, century ${century}, ${width} wide: the bar is ${Math.round(high)} high`); else good++;
+      }
+    }
+    await context.close();
+  }));
+};
+/** What may not become a village, and two villages that only their language tells apart. */
+const corners = async (): Promise<void> => {
+  const context = await browser.newContext(), p: Any = await context.newPage();
+  const go = async (to: string): Promise<void> => { await p.goto(HOME + to); await p.waitForSelector('#paper[aria-busy="false"]', { timeout: 60_000 }); };
+  const choices = async (): Promise<string[]> => (await p.evaluate(() => JSON.parse(localStorage.getItem('village:shelf') ?? '{"entries":[]}').entries)).map((e: Any) => e.choices);
+  await go('?seed=abc&left=duck.4,key.3');
+  is('a broken link leaves nothing in the village it opens', [await choices(), await p.locator('#note-address').count()], [[''], 1]);
+  await go('?seed=33006&century=1');
+  await p.click('#next'); await p.click('.leave .buttons button >> nth=-1');
+  await p.waitForSelector('#paper[aria-busy="false"]');
+  await p.click('#languages summary'); await p.click('#languages a:text-is("Français")');
+  await p.waitForURL((u: URL) => u.pathname === '/fr/'); await p.waitForSelector('#paper[aria-busy="false"]');
+  await go('?seed=33006&left=duck.4&century=2');
+  await p.click('#note-visit button');
+  is('the button that was pressed is gone, and the focus is on the shelf', await p.evaluate(() => document.activeElement!.id), 'shelf-title');
+  const said: string[] = await p.locator('#shelf li button').evaluateAll((b: Element[]) => b.map((x) => x.getAttribute('aria-label')));
+  is('no two buttons on the shelf are called the same', [said.length, new Set(said).size], [6, 6]);
+  await context.close();
+};
+await Promise.all([bars(), corners(), visit('phone', { width: 390, height: 844 }), visit('desk', { width: 1360, height: 900 }), visit('small', { width: 320, height: 640 }), visit('later', { width: 800, height: 900 })]).catch((e: Error) => bad.push(e.message));
 await browser.close();
 server.close();
 console.log(`${good} as they should be, ${bad.length} not`);

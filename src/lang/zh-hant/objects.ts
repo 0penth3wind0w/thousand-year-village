@@ -4,7 +4,7 @@
 export const OBJECTS: Readonly<Record<string, readonly [name: string, measure: string]>> = {
   umbrella: ['摺疊傘', '把'], mirror: ['手拿鏡', '面'], clock: ['鬧鐘', '個'], shoe: ['左腳的鞋子', '隻'], globe: ['雪花水晶球', '顆'], duck: ['黃色小鴨', '隻'], glasses: ['老花眼鏡', '副'], whistle: ['裁判的哨子', '個'], lens: ['放大鏡', '支'], musicbox: ['音樂盒', '個'],
   bear: ['泰迪熊', '隻'], cards: ['撲克牌', '副'], ball: ['保齡球', '顆'], gnome: ['花園小矮人', '尊'], teeth: ['假牙', '副'], colander: ['濾水籃', '個'], key: ['家門鑰匙', '把'], cone: ['交通錐', '個'], compass: ['指南針', '個'], cube: ['魔術方塊', '個'],
-  photo: ['裱框的結婚照', '張'], sign: ['停車再開標誌', '面'], suitcase: ['上鎖的行李箱', '個'], phone: ['手機', '支'], tape: ['捲尺', '捲'], cushion: ['放屁坐墊', '個'], flower: ['塑膠花', '朵'], plunger: ['馬桶吸把', '支'],
+  photo: ['裱框的結婚照', '張'], sign: ['停車再開標誌', '面'], suitcase: ['上鎖的行李箱', '個'], phone: ['手機', '支'], tape: ['捲尺', '個'], cushion: ['放屁坐墊', '個'], flower: ['塑膠花', '朵'], plunger: ['馬桶吸把', '支'],
 };
 
 export interface Reading {
@@ -57,7 +57,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
   },
   glasses: {
     spare: { name: '備用臉', gloss: '第二雙眼睛，第一雙累了可以換上' },
-    stare: { name: '光會瞪', gloss: '一張臉，除了瞪人的部分，其他都拿掉了', ban: '讓它對著床放' },
+    stare: { name: '光會瞪', gloss: '一張臉，除了瞪人的部分，其他都拿掉了', ban: '把它對著床擺' },
     judge: { name: '聰明鼻子', gloss: '一樣東西，架在誰的鼻子上，誰的鼻子就變聰明', duty: '先戴上它再發表意見', feast: { name: '意見節', act: '輪流戴上它，每個人都對上一會兒' } },
     ponds: { name: '乾池塘', gloss: '兩個長了腳的池塘，能把草點著', feast: { name: '池塘正午', act: '借太陽點一支菸斗，然後鼓掌' } },
   },
@@ -75,7 +75,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
   },
   musicbox: {
     choir: { name: '關門合唱團', gloss: '一個合唱團，人都很小，只會一首歌', duty: '替它把最後一個音哼完，因為它自己不哼', feast: { name: '掀蓋夜', act: '唱同一首歌，唱到有人求饒' } },
-    same: { name: '又是這首', gloss: '有個人想把什麼事情想起來，一遍又一遍', ban: '跟著哼' },
+    same: { name: '又是這首', gloss: '一個一直想把什麼事情想起來的人', ban: '跟著哼' },
     sleep: { name: '哄睡箱', gloss: '一個哄嬰兒睡覺的箱子，對某些大人也有效' },
     bird: { name: '箱裡的鳥', gloss: '一隻鳥，喜歡這個箱子，就留下來了', feast: { name: '一支舞節', act: '跳那支唯一跳得起來的舞' } },
   },
@@ -141,7 +141,7 @@ export const READINGS: Readonly<Record<string, Readonly<Record<string, Reading>>
   },
   photo: {
     day: { name: '留住的一天', gloss: '一個日子，有人想辦法把它留了下來', duty: '祝那對新人幸福', feast: { name: '同一場喜事', act: '站成兩排，一動也不動' } },
-    waiting: { name: '久等的人', gloss: '十一個人，在等我們背後的什麼東西', ban: '一群人站著不動' },
+    waiting: { name: '久等的人', gloss: '十一個人，在等我們背後的什麼東西', ban: '湊成一群站著不動' },
     witness: { name: '沉默證人', gloss: '十一個證人，談什麼約定都可以請出來', duty: '到它面前許下承諾' },
     cousins: { name: '表親板', gloss: '一群從某個很平的地方來的表親', feast: { name: '表親晚飯', act: '擺出十一個小盤子，再把剩下的吃掉' } },
   },
@@ -211,9 +211,9 @@ export const USES: Readonly<Record<string, readonly [string, string, string]>> =
   compass: ['在霧裡找路回家', '裁定沿著海岸哪一頭算上面', '給新房子對方向'],
   cube: ['讓聰明的小孩安靜', '挑一塊田', '熬過很長的喪禮'],
   photo: ['給買賣作證', '搧火', '教小孩怎麼坐'],
-  sign: ['當砧板殺魚', '關豬圈', '烤薄餅'],
-  suitcase: ['當椅子坐', '墊腳拿高處的東西', '壓魚乾'],
-  phone: ['切一顆洋蔥', '磨小刀', '塞住嘎嘎響的門'],
+  sign: ['墊著殺魚', '關豬圈', '烤薄餅'],
+  suitcase: ['讓人坐著歇腳', '墊腳拿高處的東西', '壓魚乾'],
+  phone: ['墊著切一顆洋蔥', '磨小刀', '塞住嘎嘎響的門'],
   tape: ['分田', '比誰的魚大', '裁定誰比較高'],
   cushion: ['查出誰坐過那張好椅子', '送客', '把貓從床上嚇走'],
   flower: ['給羊舍添點顏色', '在冬天標出墳墓', '道歉'],

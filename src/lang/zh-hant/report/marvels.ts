@@ -4,7 +4,7 @@ import { names } from '../names.ts';
 import { people } from '../words.ts';
 import { CRAFT, placeOf } from './nouns.ts';
 
-const SIGN: Record<string, string> = { comet: '拖著尾巴的星星', eclipse: '正午的天黑', glow: '發光的海', 'red-moon': '紅色的月亮', 'old-bones': '那些老骨頭', 'red-sea': '變紅的海', fire: '那場大火' };
+const SIGN: Record<string, string> = { comet: '拖著尾巴的星星', eclipse: '正午的天黑', glow: '發光的海', 'red-moon': '紅色的月亮', 'old-bones': '那些舊骨頭', 'red-sea': '變紅的海', fire: '那場大火' };
 export const signName = (s: string | null | undefined): string => SIGN[s ?? ''] ?? '那個兆頭';
 /** What somebody was carried past, by the feat. */
 const PAST: Record<string, string> = { swim: '每一座礁石', row: '世界的邊緣', climb: '最高的懸崖', winter: '最長的一夜', stone: '一整座山的重量' };
@@ -17,7 +17,7 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'whale-mouth': return `${a}帶著${they}從鯨魚嘴裡走出來，建了這個村子`;
     case 'walked-water': return `${a}踩著水面走上岸，後面跟著${people(Math.max(1, n - 1))}，建了這個村子`;
     case 'followed-bird': return `一隻白鳥跟${a}說了話，把${they}帶到這座島`;
-    case 'grey-woman': return `一個灰女人從${at}的海裡站起來，牽著${they}的手走了`;
+    case 'grey-woman': return `一個灰女人從海裡站起來，在${at}牽著${they}的手走了`;
     case 'sea-debt': return `海來討一筆債，帶走了${they}`;
     case 'bell': return c.act === 'plague' ? `沒有鐘的地方響起鐘聲，${they}死於${sick}` : `風暴來之前，水底響起鐘聲，${they}跟著走了`;
     case 'seals': return n <= 1 ? `${a}在${at}披上海豹皮，游走了` : `${a}和${others}在${at}披上海豹皮，游走了`;
@@ -28,7 +28,7 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'moths': return `灰蛾從地裡飛出來，停在${they}身上，那些人都死於${sick}`;
     case 'dream': return `全村作了同一個夢，到了早上，${sick}已經帶走${they}`;
     case 'sea-stood': return `海站了起來，從屋頂上往裡看，帶走了${they}`;
-    case 'white-horses': return `白馬從${at}的浪裡跑出來，馱走了${they}`;
+    case 'white-horses': return `白馬從浪裡跑出來，在${at}馱走了${they}`;
     case 'grain-walked': return `有一夜，穀子爬起來，自己走進海裡${n > 0 ? `，餓死了${they}` : ''}`;
     case 'stones-in-pots': return `每一座爐子裡的麵包都變成石頭，餓死了${they}`;
     case 'closed-earth': return n > 0 ? `大地閉上了嘴，餓死了${they}` : '大地閉上了嘴，什麼也不給';
@@ -75,7 +75,7 @@ export function marvelText(w: WorldState, c: Claim, a: string, b: string): strin
     case 'field-walked': return `${a}拿走了${b}的一塊田，到了夜裡，田自己走回家去`;
     case 'fell-from-moon': return `${it}從月亮上掉到${at}，${a}剛好站在底下`;
     case 'walks': return `${a}把${it}帶回家，它夜裡會起來，去看海`;
-    case 'grows': return `${a}找到${it}以後，它每年都長大一根頭髮那麼多`;
+    case 'grows': return `${a}找到${it}以後，它每年都長大一根頭髮那麼寬`;
     case 'three-times': return `${a}把${it}丟進海裡三次，每次它都比人先到家`;
     case 'chose': return `${it}在${at}等著，等到${a}來，別人都撿不起來`;
     case 'warm': return `${a}找到的${it}，在有人要死的前一夜會發熱`;

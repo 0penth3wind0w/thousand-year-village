@@ -82,7 +82,7 @@ export const END_LINES: Readonly<Record<string, readonly string[]>> = {
   'heads.wrong': [
     `這幾則是錯的。`,
     `這幾則本來不該登。`,
-    `這幾則沒有發生過，要不就是不是那樣發生的。`,
+    `這幾則沒有發生過，就算發生過，也不是那樣。`,
   ],
   'heads.wrong-one': [`這一則是錯的。`],
   'heads.right-one': [
@@ -140,7 +140,7 @@ export const END_LINES: Readonly<Record<string, readonly string[]>> = {
   'last.nobody': [`沒有人看見是你放的。`],
   'last.nothing': [
     `報紙來了十次，其中九次你可以留下一樣東西，而你的手一直插在口袋裡。`,
-    `前後有二十七樣東西可以給你留下，你一樣也沒有動。`,
+    `前後有二十七樣東西可以讓你留下，你一樣也沒有動。`,
   ],
   'last.nothing-after': [
     `這些事，他們沒有你也做得成：殺人，成親，立規矩，過節。往後也會繼續做下去。`,

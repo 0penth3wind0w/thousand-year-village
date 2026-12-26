@@ -47,6 +47,9 @@ export function numeral(n: number): string {
 /** A stone that somebody raised is called after the place where it stands. */
 const placeName = (name: string): string => (name.startsWith('the stone at ') ? `${placeName(name.slice(13))}的立石` : compound('place', name, FIRST, LAST));
 
+/** All that is not written by sound, for `pieces.ts`: these words stay in one piece. */
+export const OWN: readonly string[] = [...Object.values(FIRST).flatMap((a) => Object.values(LAST).map((b) => a + b)), ...Object.values(SICK_FIRST).flatMap((a) => Object.values(SICK_LAST).map((b) => a + b)), ...Object.values(ITEM), ...Object.values(FOOD), ...BYNAMES, ...Object.values(NAMED)];
+
 export const names: Names = {
   full: (given, family, ord, by) => `${by ? byname(by) : ''}${hanzi(given)}\u2027${hanzi(family)}${ord > 1 ? `${numeral(ord)}世` : ''}`,
   given: hanzi, family: hanzi, village: hanzi, island: hanzi,

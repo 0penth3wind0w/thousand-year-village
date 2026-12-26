@@ -161,4 +161,6 @@ export interface Language {
   finale: Corrections;
   talk: Talk;
   ui: Ui;
+  /** The parts of a line in large letters between which it may be broken, for a script without spaces. Put together they are the line. */
+  pieces?(line: string): string[];
 }

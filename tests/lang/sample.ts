@@ -8,8 +8,9 @@ import type { Language } from '../../src/lang/language.ts';
 import { lacks } from '../../src/lang/lacks.ts';
 import { GAP } from '../../src/lang/missing.ts';
 import type { Village } from '../../src/news/known.ts';
-import { openPress } from '../../src/news/press.ts';
-import { playGame } from '../../src/news/play.ts';
+import { seedChoice } from '../../src/news/offer.ts';
+import { ISSUES, nextIssue, openPress } from '../../src/news/press.ts';
+import { leave, playGame } from '../../src/news/play.ts';
 import { issueText } from '../../src/news/text.ts';
 import type { Issue, Source } from '../../src/news/types.ts';
 import { cardOf } from '../../src/talk/card.ts';
@@ -30,7 +31,9 @@ export function checkWords(text: string, r: Rules, where: string): void {
   expect(text, where).not.toMatch(BROKEN);
   expect(text, where).not.toMatch(r.slips);
 }
-export function checkIssue(L: Language, i: Issue, w: WorldState, r: Rules): void {
+/** `earlier`: the issues before this one. An old headline is quoted as it was printed, whoever has the credit by now. */
+export function checkIssue(L: Language, i: Issue, w: WorldState, r: Rules, earlier: readonly (Issue | null)[] = []): void {
+  const old = earlier.flatMap((x) => (x && x.year < i.year ? x.stories.map((s) => s.headline) : [])), quotes = (s: string): boolean => old.some((h) => L.news.cites(s, h));
   for (const p of pieces(i)) for (const line of p.lines) checkWords(line, r, `${i.year} ${p.name}: ${line}`);
   const text = pieces(i).flatMap((p) => p.lines).join('\n');
   expect(text).not.toMatch(r.truth);
@@ -39,7 +42,8 @@ export function checkIssue(L: Language, i: Issue, w: WorldState, r: Rules): void
   const cited = pieces(i).flatMap((p) => p.sources.flatMap((s) => (s.kind === 'event' ? [w.events[s.event]!] : [])));
   for (const e of cited) expect(['affair', 'blackmail', 'jilted', 'loan', 'false-accusation'].includes(e.type) || (e.type === 'theft' && !e.data['caught']) || (e.type === 'birth' && !!e.data['hidden']), `${i.year}: ${e.type}`).toBe(false);
   const name = (id: number): string => { const p = w.people[id]!; return L.names.full(p.name, w.families[p.family]!.name, 1, null, p.sex); };
-  const told = new Set(w.alive.flatMap((id) => w.people[id]!.memory.map((m) => m.version))), sentences = text.split(/(?<=[.!?\u2026][\s\u00a0\u202f\u00bb]*)\s|(?<=[\u3002\uff01\uff1f]\u300d?)|\n/);
+  // What is told is what the living remember, and what a feast or a rule goes on telling when nobody does any more. The issue cites it then.
+  const told = new Set([...w.alive.flatMap((id) => w.people[id]!.memory.map((m) => m.version)), ...pieces(i).flatMap((p) => p.sources.flatMap((s) => (s.kind === 'belief' && w.versions[s.version] ? [s.version] : [])))]), sentences = text.split(/(?<=[.!?\u2026][\s\u00a0\u202f\u00bb]*)\s|(?<=[\u3002\uff01\uff1f]\u300d?)|\n/);
   for (const e of w.events) {
     if (e.type !== 'murder' || !e.data['hidden'] || i.year - e.year > 100) continue;
     const killer = e.who.find((x) => x.role === 'killer')!.person, victim = e.who.find((x) => x.role === 'victim')!.person, both = (xs: readonly (number | undefined)[]): boolean => xs.includes(killer) && xs.includes(victim);
@@ -50,10 +54,11 @@ export function checkIssue(L: Language, i: Issue, w: WorldState, r: Rules): void
   for (const t of w.things) {
     const about = [...told].map((v) => w.versions[v]!).filter((v) => v.claim.lore?.thing === t.id);
     if (about.length === 0) continue;
-    const credited = new Set(about.flatMap(({ claim: c }) => [c.who?.person, c.lore!.turn?.who?.person])), shown = about.map((v) => L.names.reading(t.kind, v.claim.lore!.reading));
+    // A story about something else may name who brought the thing home, and be believed.
+    const credited = new Set([...about.flatMap(({ claim: c }) => [c.who?.person, c.lore!.turn?.who?.person]), ...[...told].flatMap((x) => { const b = w.versions[x]!.claim.because; return b?.thing === t.id ? [b.who.person] : []; })]), shown = about.map((v) => L.names.reading(t.kind, v.claim.lore!.reading));
     for (const root of new Set(about.map((v) => v.roots[0]!))) {
       const finder = w.events[root]!.who[0]!.person;
-      if (![...credited].some((x) => x !== undefined && name(x) === name(finder))) for (const s of sentences) if (s.includes(name(finder)) && shown.some((n) => s.includes(n))) expect(s, `${i.year}: gives the finder away`).not.toMatch(r.found);
+      if (![...credited].some((x) => x !== undefined && name(x) === name(finder))) for (const s of sentences) if (s.includes(name(finder)) && shown.some((n) => s.includes(n)) && !quotes(s)) expect(s, `${i.year}: gives the finder away`).not.toMatch(r.found);
     }
   }
 }
@@ -118,8 +123,14 @@ export function checkBank(L: Language, r: Rules): void {
 export function checkWhole(L: Language, r: Rules, seeds: readonly number[]): void {
   expect(lacks(L, en)).toEqual([]);
   for (const seed of seeds) {
-    const { press } = playGame(seed, L), f: Finale = finaleOf(press, L);
-    for (const i of press.issues) if (i) checkIssue(L, i, press.world, r);
+    const press = openPress(seed), w = press.world;
+    // Each issue is held against the world it was printed from. Later on, the credit for a finding may have moved to somebody else.
+    while (press.issues.length < ISSUES) {
+      const i = nextIssue(press, L), n = press.issues.length;
+      if (i) checkIssue(L, i, w, r, press.issues);
+      if (n < ISSUES && w.over === null) leave(w, n, seedChoice(w, n));
+    }
+    const f: Finale = finaleOf(press, L);
     for (const line of [...allLines(f).map((l) => l.text), ...f.sections.flatMap((s) => [s.title, ...s.entries.flatMap(strings)]), ...f.marks.map((m) => m.says)]) checkWords(line, r, `${seed}: ${line}`);
   }
 }
