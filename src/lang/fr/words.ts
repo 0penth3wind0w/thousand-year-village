@@ -48,10 +48,10 @@ function nested(text: string): string {
   let deep = 0;
   return text.replace(/«[ \u00a0]?|[ \u00a0]?»/g, (q) => (q.startsWith('«') ? (deep++ > 0 ? '“' : q) : --deep > 0 ? '”' : ((deep = Math.max(0, deep)), q)));
 }
-/** The last touch: spaces, and capitals after full stops. Not after « Quoi ? », which goes on: demanda Wod. Nor after three dots. */
+/** The last touch: spaces, and capitals after full stops. Not after « Quoi ? », which goes on: demanda Wod. Nor when that stands inside: « Quoi ? demande Wod. Encore ? » Nor after three dots. */
 export function finish(text: string): string {
   return spaced(nested(elide(text.replace(/\u200b/g, '').replace(/[ \t\n]+/g, ' ').trim())))
-    .replace(/(^|[.!?] |\.\u00a0» )(«\u00a0)?(\p{Ll})/gu, (_, a: string, b: string | undefined, c: string) => a + (b ?? '') + c.toUpperCase());
+    .replace(/(^|\. |[!?] (?!(?:dit|répond|demande|fait|crie|lance|ajoute|reprend)(?!\p{L}))|\.\u00a0» )(«\u00a0)?(\p{Ll})/gu, (_, a: string, b: string | undefined, c: string) => a + (b ?? '') + c.toUpperCase());
 }
 
 /** What a word is to the words around it. */

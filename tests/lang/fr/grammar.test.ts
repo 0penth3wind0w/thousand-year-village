@@ -33,7 +33,9 @@ describe('French words', () => {
     expect(finish('il est tard. la mer monte.')).toBe('Il est tard. La mer monte.');
     expect(finish('« Rien. » la mer monte.')).toBe('«\u00a0Rien.\u00a0» La mer monte.');
     expect(finish('« Quoi ? » demanda Wod. Il attendit… et rien.')).toBe('«\u00a0Quoi\u202f?\u00a0» demanda Wod. Il attendit… et rien.');
+    expect(finish('« Quoi ? demande Wod. encore ? il dort. »')).toBe('«\u00a0Quoi\u202f? demande Wod. Encore\u202f? Il dort.\u00a0»');
   });
+  it('puts other marks around what is quoted inside a quotation', () => expect(finish('« Elle a dit « des chemises », et elle a ri. »')).toBe('«\u00a0Elle a dit “des chemises”, et elle a ri.\u00a0»'));
   it('knows an old headline again, and what a thing is called behind a melted article', () => {
     expect(L.news.cites('L’an 200 : «\u00a0On a dit “non”\u00a0», et c’était tout.', '«\u00a0Non\u00a0»')).toBe(false);
     expect(L.news.cites('L’an 200 : «\u00a0On a dit “non”\u00a0», et c’était tout.', 'On a dit «\u00a0non\u00a0»')).toBe(true);
