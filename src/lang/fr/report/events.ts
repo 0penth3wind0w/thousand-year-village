@@ -119,7 +119,7 @@ export function event(w: WorldState, x: TrueEvent): string {
     case 'heirloom': { const i = itemNoun(String(d['item'])); return `${n('maker')} a fait ${i.f ? 'une' : 'un'} ${i.word}, d’une rare beauté.`; }
     case 'monument': { const p = after('à', placeOf(w, w.places[x.place!]!.size)); return d['why'] === 'dead' ? `${n('raiser')} a dressé une pierre ${p}, pour les morts.` : `${n('raiser')} a dressé une pierre ${p}, dans l’espoir qu’on ne l’oublie jamais.`; }
     case 'castaway': { const ids = x.who.map((q) => q.person), f = ids.every((id) => w.people[id]!.sex === 'f') ? 'e' : ''; return `La mer a jeté ${list(ids.map(mark))} ${at}. ${f ? 'Elle' : 'Il'}${ids.length > 1 ? `s sont resté${f}s` : ` est resté${f}`}.`; }
-    case 'return': return `${n('returner')}, enfant ${of('parent')}, ${d['exile'] === 2 ? `qu’on avait chassé${e('parent')}` : d['exile'] ? `qu’on avait banni${e('parent')}` : `parti${e('parent')} depuis longtemps`}, est revenu${e('returner')} à ${w.village}.`;
+    case 'return': return `${n('returner')} est revenu${e('returner')} à ${w.village}. C’était l’enfant ${of('parent')}, ${d['exile'] === 2 ? `qu’on avait chassé${e('parent')}` : d['exile'] ? `qu’on avait banni${e('parent')}` : `parti${e('parent')} depuis longtemps`}.`;
     case 'departure': return `${n('leaver')} a pris la mer ${at}, et on ne l’a jamais revu${e('leaver')}.`;
     case 'input': return one ? `Quelqu’un a laissé ${one} ${at}.` : 'Quelqu’un a laissé quelque chose sur l’île.';
     case 'find': {
@@ -148,7 +148,7 @@ export function event(w: WorldState, x: TrueEvent): string {
     case 'schism': return `Les fidèles ${after('de', custom())} se sont séparés en deux camps, derrière ${n('side-a')} et ${n('side-b')}, pour savoir qui racontait la bonne histoire.`;
     case 'slander': return `${n('offended')} a entendu ${n('teller')} raconter une vieille histoire qui faisait honte aux ${d['family']}, et l’a prise pour une insulte.`;
     case 'scapegoat': return `Le village a tenu ${n('blamed')} pour responsable ${after('de', d['name'] ? withArticle(sicknessNoun(String(d['name']))) : DISASTER[String(d['for'])]!)} et l’a ${d['deadly'] ? 'tué' : 'chassé'}${e('blamed')}. ${n('accuser')} a crié plus fort que les autres.`;
-    case 'defended': return `Une foule menée par ${n('accuser')} est venue chercher ${n('saved')} à cause ${after('de', d['name'] ? withArticle(sicknessNoun(String(d['name']))) : DISASTER[String(d['for'])]!)}, mais ${n('hero')} s’est mis${e('hero')} en travers et l’a fait reculer.`;
+    case 'defended': return `Menée par ${n('accuser')}, une foule est venue chercher ${n('saved')} à cause ${after('de', d['name'] ? withArticle(sicknessNoun(String(d['name']))) : DISASTER[String(d['for'])]!)}, mais ${n('hero')} s’est mis${e('hero')} en travers et l’a fait reculer.`;
   }
 }
 

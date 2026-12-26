@@ -90,7 +90,7 @@ export const FACTS: Bank = {
   // ---------- what a disaster cost ----------
   'toll.census': [
     `Le village comptait {une before} personnes. Après, il en comptait {une left}.`,
-    `Le village y est entré à {before} et en est ressorti à {left}, et on a encore mis la table pour {before} un bon moment.`,
+    `Le village y est entré à {before} et en est ressorti à {left}, et on a mis longtemps la table pour {before}.`,
     `Autrement dit : {before} avant, {left} après. On n'a plus jamais manqué de place sur les bancs.`,
     `On s'est compté, et cela faisait {left}. Avant, c'était {before}. On a recompté, et cela faisait toujours {left}.`,
     `De {une before} personnes, il en est resté {une left} pour dire comment c'était.`,

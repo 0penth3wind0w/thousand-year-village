@@ -24,7 +24,7 @@ export const FILLED = new RegExp([
 const PAST: readonly (readonly [string, string])[] = ['né', 'arrivé', 'allé', 'resté', 'tombé', 'rentré', 'entré', 'monté', 'enterré', 'noyé', 'marié', 'tué', 'accusé', 'jugé', 'banni', 'parti', 'sorti', 'puni', 'chassé', 'venu', 'devenu', 'revenu', 'descendu', 'pendu', 'perdu', 'choisi', 'élu', 'trouvé', 'mort'].map((x) => [x, `${x}e`] as const);
 /** Women and men alike: "Seja Reirnun est morte", "Zern Reirnun est mort". */
 function agrees(w: WorldState, text: string, at: string): void {
-  for (const m of text.matchAll(/(\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+)(?: [IVX]+)?(?:, [^,.]{2,30},)? (?:est|était|fut|a été|avait été|s’est|serait) (?:jamais |presque |donc |aussi |ensuite |enfin |encore )?(\p{Ll}+)(?!\p{L})/gu)) {
+  for (const m of text.matchAll(/(\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+)(?: [IVX]+)?(?:, \p{Ll}[^,.]{2,30},)? (?:est|était|fut|a été|avait été|s’est|serait) (?:jamais |presque |donc |aussi |ensuite |enfin |encore )?(\p{Ll}+)(?!\p{L})/gu)) {
     const sexes = new Set(w.people.filter((p) => NAME(w, p.id) === m[1]).map((p) => p.sex));
     if (sexes.size !== 1 || /(?: et | ni |, )$/.test(text.slice(0, m.index))) continue;
     for (const [he, she] of PAST) if (m[2] === (sexes.has('f') ? he : she)) expect.fail(`${at}: ${m[0]}`);
@@ -75,7 +75,7 @@ export function checkLast(press: Press): Finale {
   const said = (l: Line): Set<Id> => {
     const ids = new Set<Id>(l.events.flatMap((id) => [...w.events[id]!.who.map((x) => x.person), ...(typeof w.events[id]!.data['dead'] === 'number' ? [Number(w.events[id]!.data['dead'])] : [])]));
     // An insult can be an old story about somebody else. Whose it was is told with it.
-    for (const m of l.text.matchAll(/histoire[^.]*? (?:de |d’)([^,.]+)/g)) for (const p of w.people) if (m[1]!.endsWith(NAME(w, p.id))) ids.add(p.id);
+    for (const m of l.text.matchAll(/histoire[^.]*? (?:de |d’)([^,.]+)/g)) for (const p of w.people) if (m[1]!.includes(NAME(w, p.id))) ids.add(p.id);
     for (const c of w.customs) if (l.events.includes(c.event) || l.events.some((id) => w.events[id]!.type === 'custom-changed' && w.events[id]!.data['custom'] === c.id)) for (const m of [c.moral, ...c.was.map((x) => x.moral)]) if (m.figure?.person !== undefined) ids.add(m.figure.person);
     for (const id of l.versions) {
       const v = a.versions[id]!, c = v.claim;
