@@ -142,18 +142,12 @@ describe('a saved village', () => {
 });
 
 describe('the shelf', () => {
-  it('does not found a village again that was thrown out, and remembers that in the next visit', () => {
-    const box = new Box(), shelf = new Shelf(box), g = new Game({ seed: SEED, choices: [] }, clock);
-    shelf.founded(SEED);
-    shelf.write(g.saved(), 1, clock());
-    shelf.remove(shelf.last!);
-    expect(new Shelf(box).newest).toBe(SEED);
-    // An index from before there was such a number, or one written by an older edition.
-    box.setItem('village:shelf', '{"last":null,"entries":[]}');
-    expect(new Shelf(box).newest).toBe(0);
-    expect(new Shelf(box).mended).toBe(false);
-    shelf.sync();
-    expect(shelf.newest).toBe(SEED);
+  it('reads an index of an older edition, which had one more number in it', () => {
+    const box = new Box();
+    new Shelf(box).write(new Game({ seed: SEED, choices: [] }, clock).saved(), 1, clock());
+    box.setItem('village:shelf', JSON.stringify({ ...JSON.parse(box.getItem('village:shelf')!), newest: SEED }));
+    const shelf = new Shelf(box);
+    expect([shelf.mended, shelf.list().length, shelf.entry(shelf.last!)?.seed]).toEqual([false, 1, SEED]);
   });
   it('sees that everything has been cleared away in another tab', () => {
     const box = new Box(), shelf = new Shelf(box);

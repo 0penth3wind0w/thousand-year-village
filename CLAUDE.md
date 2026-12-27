@@ -157,7 +157,7 @@ known problems and DECISIONS.md for why things are as they are.
   answer), `visits.ts` (five questions, one villager for each century, kept in localStorage under `interview:visit:`; `add` for an answer, so that two tabs lose nothing).
 - `src/connect/`: the way to a provider. `base.ts` (address, model, settings, `DEFAULT_MODEL`), `keys.ts`, `ask.ts` (one question, streamed or
   not, with patience and a way to stop), `signin.ts` (OpenRouter, OAuth with PKCE), `trouble.ts` (what went wrong, and how to say it).
-- `src/web/`: the page. `index.html` (its words are put in by the build), `intro.ts` ("How to play"), `interview.ts` (the panel "Visit a villager"), `languages.ts` (the language menu), `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
+- `src/web/`: the page. `index.html` (its words are put in by the build), `intro.ts` ("How to play"), `founding.ts` (which village is founded next: a random one), `interview.ts` (the panel "Visit a villager"), `languages.ts` (the language menu), `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
   `cut.ts` (a woodcut as SVG), `sound.ts` (everything that can be heard, made from noise and sine waves), `paper.ts` (HTML), `finale.ts` (HTML of the finale), `shelf.ts` ("Your villages" and notices), `style.css` (one look per
   voice), `fonts.css` (the faces of the English and the French page), `cjk.css` (what Chinese and Japanese pages share). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/lang/`: the languages. `language.ts` (start here: what a language has to bring), `facts.ts` (what shared code hands over), `about.ts` and `all.ts` (the list),

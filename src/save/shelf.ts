@@ -72,8 +72,6 @@ export class Shelf {
   private newestRead: string | null = null;
   /** The index was gone or damaged, and has been made again from the villages themselves. */
   mended = false;
-  /** The highest number a village was founded under here, so that a village thrown out is not the next one to be founded. */
-  newest = 0;
 
   /** `null` when the browser gives no storage at all. */
   constructor(store: Store | null, lang: Code) {
@@ -90,7 +88,6 @@ export class Shelf {
           if (isObject(x) && Array.isArray(x['entries'])) {
             this.entries = entriesOf(x['entries']); bad = this.entries.length < x['entries'].length;
             this.newestRead = typeof x['last'] === 'string' ? x['last'] : null;
-            if (typeof x['newest'] === 'number') this.newest = x['newest'];
           } else bad = true;
         } catch { bad = true; }
       }
@@ -199,8 +196,6 @@ export class Shelf {
     this.newestRead = saved.id;
     return this.index() ? how : 'full';
   }
-  /** To be written with the village itself. */
-  founded(seed: number): void { this.newest = Math.max(this.newest, seed); }
   /** Remember where the reader is, without writing the whole village again. */
   turnTo(id: string, shown: number, now: number): void {
     this.sync();
@@ -237,10 +232,9 @@ export class Shelf {
       const there = entriesOf(x['entries']);
       this.entries = [...there, ...this.entries.filter((e) => !there.some((y) => y.id === e.id) && this.store!.getItem(GAME + e.id) !== null)];
       if (typeof x['last'] === 'string') this.newestRead = x['last'];
-      if (typeof x['newest'] === 'number') this.founded(x['newest']);
     } catch { /* what is known here has to do, and is written anew */ }
   }
-  private index(): boolean { return this.put(INDEX, JSON.stringify({ last: this.newestRead, newest: this.newest, entries: this.entries })); }
+  private index(): boolean { return this.put(INDEX, JSON.stringify({ last: this.newestRead, entries: this.entries })); }
 }
 /** Where the list is kept, for whoever wants to hear of a change to it. */
 export const SHELF_KEY = INDEX;

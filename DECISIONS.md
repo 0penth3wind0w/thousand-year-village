@@ -19,6 +19,18 @@ the only explanation was above the choice, six screens down on a phone.
 - **After a sign-in with OpenRouter it does not come by itself**, because the page then has something to say about the sign-in.
 - **That it was seen is kept under `village:intro`**, outside the saves, whose format is the same.
 
+## Any village, from the first on
+
+Everybody used to begin with village 33006, and "Begin another village" counted up from there, so that all players had the same villages in the same order. The owner wanted every one of them random.
+
+- **The number comes from the browser's own random numbers** (`src/web/founding.ts`), out of all 4,294,967,296. The engine is handed it as before.
+- **No list of good villages to begin with.** It would have brought back what was to go. Some begin more quietly than 33006 did.
+- **Two tabs opened in the same moment still found one village.** What one tab saves reaches the other too late, so a tab says its number for five seconds as the name of a lock (Web Locks), and the next one takes it.
+  Without locks (no https, very old browsers) they found two, and nothing is lost.
+- **A browser that keeps nothing** has the same village after a reload, since the page's own history remembers it. Changing the language in the introduction gives it another one there, before anything was read.
+- **The shelf no longer remembers the highest number founded.** It was only there so that counting up would not bring back a village that was thrown out.
+- **The browser checks begin with 33006 all the same** (`settled` in `src/cli/switch.ts`), or they would fail on one day and not on the next. `strangers` and `twins` there check the real thing.
+
 ## Plain words on the page itself
 
 The owner found lines of the introduction ("and you need not remember the names") that sounded as if a machine had written them, and asked for all such wording outside the story to go.
@@ -281,8 +293,8 @@ language.
 - **A save from another engine can be read but not continued**, since its history would be a different one. The same
   island can be founded again beside it.
 - **When storage is full or blocked the game goes on** and says that the address holds the whole game.
-- **The village an empty shelf begins with always has the same name inside** (`33006-first`, in every language), and not one made from the time. Two tabs opened in the same moment are two processes that hear of each other
-  too late, so asking first did not help. They founded two villages, and the list often lost one of them. With one name they write the same village, and the rule for two tabs on one village does the rest.
+- **The village an empty shelf begins with has a name inside that is made from its number** (such as `33006-first`), and not from the time. Two tabs opened in the same moment are two processes that hear of each other
+  too late, so asking first did not help. They founded two villages, and the list often lost one of them. With one name they write the same village, and the rule for two tabs on one village does the rest. (How they agree on the number is told under "Any village, from the first on".)
 - **Two tabs on one village** make a second copy instead of overwriting each other, but only where they went different ways.
   On the same road it stays one village, with the papers of both.
 - **What was printed after another choice can be read again.** "Go back to that" under the issue leads there. The Back button
@@ -356,7 +368,7 @@ language.
   offers ever change.
 - **The address holds the engine version**, and the page says so above the paper when it was another one. It
   opens the village anyway. Showing the old game would need the old builds, which belongs to saved games.
-- **Village 33006 is shown first.** Its first offer has a rubber duck, and its first issue is lively.
+- **Village 33006 is shown first.** Its first offer has a rubber duck, and its first issue is lively. (No longer: see "Any village, from the first on".)
 
 ## Repairs before Stage 5
 
