@@ -5,6 +5,7 @@ import type { Pen } from '../../../finale/pen.ts';
 import { customKind } from '../../../report/look.ts';
 import { mark, type Fact, type FactOf, type Facts } from '../../facts.ts';
 import type { Corrections, Kicker, Label, Part } from '../../language.ts';
+import { names as shown } from '../names.ts';
 import { num, PRONOUNS, quoted } from '../news/holes.ts';
 import { marked } from '../report/index.ts';
 import { signName } from '../report/marvels.ts';
@@ -60,7 +61,8 @@ function plain(name: string, x: Exclude<Fact, true>, p: Pen): string | undefined
   switch (x.is) {
     case 'person': return mark(x.id);
     case 'persons': return listed(x.ids.map(mark));
-    case 'given': case 'feast': case 'surname': return x.name;
+    case 'given': return shown.given(x.name);
+    case 'feast': case 'surname': return x.name;
     case 'family': return `the ${p.w.families[x.id]!.name} family`;
     case 'place': return p.w.places[x.id]!.name;
     case 'number': return num(x.n);

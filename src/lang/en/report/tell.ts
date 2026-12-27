@@ -3,7 +3,7 @@ import { BAD_DEEDS, GOOD_DEEDS } from '../../../engine/memory/claims.ts';
 import type { Because, Claim, Custom, Deed, Figure, Moral, TrueEvent, Version, Why, WorldState } from '../../../engine/types.ts';
 import { MARVEL_FAITH, marvelText, signName } from './marvels.ts';
 import { blowName, tellFound, thingName, turnText } from './things.ts';
-import { brief, capital, craftName, full, him, num, people, place, span, traitText } from './words.ts';
+import { brief, capital, craftName, first, full, him, num, people, place, span, traitText } from './words.ts';
 import { role } from '../../../report/look.ts';
 
 export const who = (w: WorldState, f: Figure | null, unknown = 'someone unknown'): string =>
@@ -251,11 +251,11 @@ const TURNS: Partial<Record<Claim['act'], string>> = {
   'took-for-poor': 'the thief became a friend of the poor', saved: 'the coward became a rescuer', abandoned: 'the rescuer became a coward', hoarded: 'the giver became a miser',
 };
 export function whyText(w: WorldState, v: Version, why: Why): string {
-  const t = w.people[v.teller]!.name;
+  const t = first(w, v.teller);
   switch (why.kind) {
     case 'trait': return `${t} was ${traitText(why.trait)}`;
     case 'grudge': return `${t} held a grudge against ${full(w, why.against)} over ${brief(w, w.events[why.event]!)}`;
-    case 'same-name': return `the two shared the name ${w.people[why.other]!.name}`;
+    case 'same-name': return `the two shared the name ${first(w, why.other)}`;
     case 'family': return `${full(w, why.person)} was of ${t}'s own family`;
     case 'omen': return 'people wanted to believe there had been a warning';
     case 'forbidden-name': return `${customName(w, w.customs[why.custom]!, v.year)} forbade speaking it`;

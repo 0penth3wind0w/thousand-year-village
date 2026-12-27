@@ -1,5 +1,6 @@
 /** Turning true events into plain sentences. Pure: never uses the generator. */
 import { CRAFTS } from '../../../engine/crafts.ts';
+import { names } from '../names.ts';
 import { customName, describeCustomEvent, storyClause } from './tell.ts';
 import { briefThing, describeThing, trueName } from './things.ts';
 import { role, roles } from '../../../report/look.ts';
@@ -9,13 +10,13 @@ export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 const ORDINALS = ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 
 export const p = (w: WorldState, id: Id): Person => w.people[id]!;
-export const first = (w: WorldState, id: Id): string => p(w, id).name;
+export const first = (w: WorldState, id: Id): string => names.given(p(w, id).name);
 /** Full name. Before `at`, the founder of a branch still carries the old family name. */
 export function full(w: WorldState, id: Id, at?: TrueEvent): string {
   const x = p(w, id);
   let f = w.families[x.family]!;
   if (at && f.founder === id && f.parent !== null && at.type !== 'house-split' && (at.year < f.founded || at.type.startsWith('inheritance'))) f = w.families[f.parent]!;
-  return `${x.name} ${f.name}${x.ord > 1 ? ` the ${ORDINALS[x.ord] ?? `${x.ord}${x.ord % 100 > 10 && x.ord % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][x.ord % 10] ?? 'th'}`}` : ''}`;
+  return `${names.given(x.name)} ${f.name}${x.ord > 1 ? ` the ${ORDINALS[x.ord] ?? `${x.ord}${x.ord % 100 > 10 && x.ord % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][x.ord % 10] ?? 'th'}`}` : ''}`;
 }
 export const family = (w: WorldState, id: Id): string => `the ${w.families[id]!.name} family`;
 export const place = (w: WorldState, id: Id | null): string => (id === null ? 'the village' : w.places[id]!.name);

@@ -64,8 +64,8 @@ export function checkFinale(press: Press, f: Finale): void {
     // An event without a short name is no reason worth giving.
     expect(l.text, at).not.toMatch(/what happened in year/);
     expect(l.text, at).not.toMatch(/people of them|\ba [aeio][a-z]|\ban [bcdfgjklmnpqrstvwxyz][a-z]|\b(?!had |that )(\w+) \1\b/);
-    // Number words and pronouns that lost their place at the head of a sentence. Somebody may be called One.
-    expect(l.people.reduce((t, id) => t.replaceAll(w.people[id]!.name, '-'), l.text), at).not.toMatch(/[a-z,] (One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|[A-Z][a-z]+teen|Twenty|Thirty|Forty|Fifty|Sixty|Seventy|Eighty|Ninety|Once|Twice|It|He|She|They) [a-z]/);
+    // Number words and pronouns that lost their place at the head of a sentence.
+    expect(l.text, at).not.toMatch(/[a-z,] (One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|[A-Z][a-z]+teen|Twenty|Thirty|Forty|Fifty|Sixty|Seventy|Eighty|Ninety|Once|Twice|It|He|She|They) [a-z]/);
     for (const id of l.events) expect(w.events[id], at).toBeDefined();
     for (const id of l.versions) expect(a.versions[id], at).toBeDefined();
     if (l.kind === 'true') {

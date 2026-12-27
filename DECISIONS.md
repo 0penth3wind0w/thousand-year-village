@@ -383,6 +383,9 @@ language.
 - **An obituary tells a deed in every language.** In Japanese and Chinese one bad deed in four was left out, because the sentence for it does not begin with whoever did it.
   Where a language cannot tell a marvel without the name, the next deed is told.
 - **Quotes inside a quoted headline are single ones.**
+- **Nobody is called One, Her or None, or in French Une, Les or Son.** The engine makes names out of sounds, and now and then they are words. The engine keeps such a name, so no history
+  changes, and `given` in `names.ts` of the language gives it an ending the engine never makes (`respell.ts`): One is Onet, Her is Herot. A village that was saved before
+  keeps the old name in the issues it has, and has the new one in those still to come. Family names stay, since they always have a first name or "the ... family" around them.
 
 **What gets printed**
 - **3 to 5 stories means the lead and 2 to 4 others.** Small items are not counted. The fourth

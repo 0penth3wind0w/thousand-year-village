@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { LANGUAGES, languageOf, wayTo } from '../src/lang/all.ts';
 import { EVERY } from '../src/lang/every.ts';
 import { gapsIn, lacks } from '../src/lang/lacks.ts';
+import { finaleOf } from '../src/finale/index.ts';
+import { checkBynames, checkNames } from './lang/names.ts';
 import { GAP, unfinished } from '../src/lang/missing.ts';
 import { offer, readChoices } from '../src/news/offer.ts';
 import { playGame, playWorld, type Choose } from '../src/news/play.ts';
@@ -185,3 +187,18 @@ describe('what a model answers', () => {
   });
 });
 describe('gaps', () => { it('are never something that a language would write itself', () => { for (const L of [EVERY.en]) for (const x of Object.values(L.news.bank).flat()) expect(x).not.toMatch(GAP); }); });
+describe('a name that is a word', () => {
+  it('is written another way in English and French, and is still nobody else\'s', () => {
+    checkNames(EVERY.en.names, /^[A-Z][a-z]+$/); checkBynames(EVERY.en.names);
+    expect(['One', 'Her', 'None', 'Zern', 'Hope'].map(EVERY.en.names.given)).toEqual(['Onet', 'Herot', 'Nonet', 'Zern', 'Hope']);
+    expect(['Une', 'Son', 'Zern'].map(EVERY.fr.names.given)).toEqual(['Unet', 'Sonot', 'Zern']);
+  });
+  it('is written so wherever English names somebody', () => {
+    // Drecede told it about somebody the engine calls One.
+    const { press } = playGame(138127, EVERY.en), w = press.world, one = w.people.find((p) => p.name === 'One')!;
+    const all = JSON.stringify([press.issues, finaleOf(press, EVERY.en)]);
+    expect(one).toBeDefined();
+    expect(all).toMatch(/\bOnet\b/);
+    expect(all).not.toMatch(new RegExp(`\\bOne ${w.families[one.family]!.name}\\b|\\babout One\\b|\\bfrom One\\b`));
+  }, 20_000);
+});

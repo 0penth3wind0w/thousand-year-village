@@ -56,7 +56,7 @@ Do not translate. Read the English line, close it, and write what a dry village 
 Nothing agrees with the reader: no "vous êtes sûr", no "vous serez déçus". Whoever plays may be a woman.
 
 ## Names
-- People, families, the village and the island keep their English letters. No accents are added.
+- People, families, the village and the island keep their English letters. No accents are added. A first name that is a French word gets another ending (`given` in `names.ts`): Une is Unet, Son is Sonot.
 - "the Second" is II, behind the family: Mahosk Reirnun II. A byname stands last, with its article: Jon Reirnun le Marcheur, Ororia Reirnun la Vive.
 - Places, sicknesses, heirlooms and food are translated in `names.ts`, with their gender. A place has a small noun and a capital on what tells it apart:
   la source Claire, le débarcadère aux Mouettes. Two are plural: les hauts-fonds, les sillons. A well is "le puits", where people gossip. "La source" is a place on the map. A stone somebody set up is "la pierre dressée au champ Long".

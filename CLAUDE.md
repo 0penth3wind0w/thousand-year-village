@@ -153,6 +153,7 @@ known problems and DECISIONS.md for why things are as they are.
   `cut.ts` (a woodcut as SVG), `sound.ts` (everything that can be heard, made from noise and sine waves), `paper.ts` (HTML), `finale.ts` (HTML of the finale), `shelf.ts` ("Your villages" and notices), `style.css` (one look per
   voice), `fonts.css` (the faces of the English and the French page), `cjk.css` (what Chinese and Japanese pages share). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/lang/`: the languages. `language.ts` (start here: what a language has to bring), `facts.ts` (what shared code hands over), `about.ts` and `all.ts` (the list),
+  `respell.ts` (another ending for a name that is a word),
   `every.ts` (all of them, for `src/cli`, the build and the tests), `missing.ts` (gaps), `acts.ts` (what a rule asks for, found by the English words the engine keeps),
   `lacks.ts` (what a language still lacks), `width.ts` (how much room a text takes). In each folder: `about.ts`, `index.ts`, `names.ts`, `objects.ts` (English has these in `src/engine/objects.ts`), `words.ts` (how words bend, count and join; English has it in `report/`), `report/`, `news/holes.ts` and
   `news/bank/`, `finale/`, `talk/`, `ui.ts` (the page itself), `page.css` (fonts).

@@ -11,7 +11,7 @@ import type { News } from '../../language.ts';
 import { MARVEL_FAITH, signName } from '../report/marvels.ts';
 import { customName, moralText, storyClause, tell } from '../report/tell.ts';
 import { blowName } from '../report/things.ts';
-import { craftName } from '../report/words.ts';
+import { craftName, first } from '../report/words.ts';
 
 const ONES = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
@@ -87,7 +87,7 @@ export function story(v: Village, c: Claim): string {
   // The full account of an object runs to several sentences. This is the short of it.
   if (c.lore && !c.marvel) return `${c.who?.person !== undefined ? plainName(v, c.who.person) : c.who?.family !== undefined ? familyOf(v, c.who.family) : 'somebody'} found the ${readingAs(v.w, c.lore.thing, c.lore.reading).name}${c.place === null ? '' : ` at ${v.w.places[c.place]!.name}`}`;
   const text = storyClause(v.w, { ...c, because: null }).replace(/\b\d+\b/g, (n) => num(Number(n)));
-  const names = [c.who, c.to].flatMap((f) => (f?.person !== undefined ? [v.w.people[f.person]!.name] : [])).concat(c.place === null ? [] : [v.w.places[c.place]!.name.split(' ')[0]!]);
+  const names = [c.who, c.to].flatMap((f) => (f?.person !== undefined ? [first(v.w, f.person)] : [])).concat(c.place === null ? [] : [v.w.places[c.place]!.name.split(' ')[0]!]);
   return names.includes(text.split(' ')[0]!) ? text : text.charAt(0).toLowerCase() + text.slice(1);
 }
 /** What a custom was called in a year, and today if none is given. */
