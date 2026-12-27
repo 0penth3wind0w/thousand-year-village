@@ -19,6 +19,21 @@ the only explanation was above the choice, six screens down on a phone.
 - **After a sign-in with OpenRouter it does not come by itself**, because the page then has something to say about the sign-in.
 - **That it was seen is kept under `village:intro`**, outside the saves, whose format is the same.
 
+## One village in every language
+
+Until now each language made a village of its own out of the same island, because an issue is kept word for word and a save had room for one language. The owner found the same village three times
+on the list, and expected one. The three could also part: a century played in French was missing in English.
+
+- **One save with the papers of every language it was read in**, and not three saves shown as one line. What was left, how far it has come and when it began can then be there only once, and cannot disagree.
+- **A paper is still printed once and never again.** A language prints what it lacks when somebody reads the village there. That takes a moment, as it did before.
+- **Doubled villages are put together by themselves**, if one went the same way as the other and no further. The one that came furthest counts. If they went different ways, they are two lives and stay two.
+  When there is no room to do it, both stay as they are, and the next visit tries again.
+- **The language is not on the list any more**, except for a village of an older engine that the page cannot show. That one opens on the page of a language it has.
+- **"Go back to that" also offers a road that was taken in another language.** It is printed when somebody goes there.
+- **A tab that is behind still adds its papers** to a village that went on in another tab, since they may be the only ones in that language.
+- **The Back button can bring back a page from before the village went on in another language.** It then loads the village anew, or the next choice would have split it.
+- **A visit still belongs to the language it was made in.** What a villager said cannot be translated, and the questions were paid for. All of them go when the village is thrown out.
+
 ## Languages: the menu
 
 The owner asked for one place to set the language, also for languages that come later.
@@ -26,6 +41,7 @@ The owner asked for one place to set the language, also for languages that come 
 - **A list of links, not a selection box.** A box would change the page while somebody still moves through it with the arrow keys, and it cannot be opened in a new tab.
 - **The village comes along.** Before, the other page opened its own latest, which looked as if the village was lost. A printed issue still keeps its language, so what comes along is the history, printed once more, as a village of its own.
   Coming back goes on with the one that was there, and does not make a third. If something else was left meanwhile, it is another life and gets its own place, like any other.
+  (Since then it is one village in every language, see above.)
 - **It is saved at once if it was saved before.** The reader brought it, so it is no stranger's link. The page is told through sessionStorage, for one address and once, because the address itself must never change what is saved.
 - **Only the bare address follows the choice.** A link shows a village as it was sent, and a village from the list is read in its own language. The language of the browser is not asked. The request was for a setting, and a guess can come later.
 
@@ -257,7 +273,7 @@ language.
 - **A save from another engine can be read but not continued**, since its history would be a different one. The same
   island can be founded again beside it.
 - **When storage is full or blocked the game goes on** and says that the address holds the whole game.
-- **The village an empty shelf begins with always has the same name inside** (`33006-en`), and not one made from the time. Two tabs opened in the same moment are two processes that hear of each other
+- **The village an empty shelf begins with always has the same name inside** (`33006-first`, in every language), and not one made from the time. Two tabs opened in the same moment are two processes that hear of each other
   too late, so asking first did not help. They founded two villages, and the list often lost one of them. With one name they write the same village, and the rule for two tabs on one village does the rest.
 - **Two tabs on one village** make a second copy instead of overwriting each other, but only where they went different ways.
   On the same road it stays one village, with the papers of both.

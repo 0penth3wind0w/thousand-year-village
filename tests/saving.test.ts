@@ -200,7 +200,7 @@ describe('the shelf', () => {
     }
     const cut = unpack(text.slice(0, 5000));
     expect(cut.kind === 'damaged' && cut.entry?.seed).toBe(SEED);
-    expect(unpack(`${checksum('{"format":3}')}\n{"format":3}`).kind).toBe('later');
+    expect(unpack(`${checksum('{"format":4}')}\n{"format":4}`).kind).toBe('later');
     // A language that this edition has not got: nothing is wrong with it.
     expect(unpack(pack({ ...whole, lang: 'xx' as Saved['lang'] })).kind).toBe('later');
   });

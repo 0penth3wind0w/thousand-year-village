@@ -109,7 +109,7 @@ export const ui = {
   shelf: {
     title: 'Your villages', kept: 'They are kept in this browser, and nowhere else.', empty: 'There is nothing here yet.', blocked: 'This browser does not let the game keep anything. The address of the page holds the whole game, so keep that.',
     begin: 'Begin another village', unnamed: (seed: number) => `Village ${seed}`, unreadable: 'A village that cannot be read',
-    /** Follows the name of the village. `begun` is a moment. `language` is given where there is more than one. `which` is made by `apart`. */
+    /** Follows the name of the village. `begun` is a moment. `language` is given for a village of an older edition that has no papers in this one. `which` is made by `apart`. */
     line: (e: { seed: number; year: number; of: number; done: boolean; begun: number | null; other: boolean; language: string | null; which: string; here: boolean }) =>
       `, village ${e.seed}. ${e.done ? 'Played to the end' : e.year === 0 ? 'Not a paper printed yet' : `Year ${e.year} of ${e.of}`}${e.begun === null ? '' : `, begun ${new Date(e.begun).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`}${e.other ? ', printed by another edition' : ''}${e.language === null ? '' : `, in ${e.language}`}${e.which && `, ${e.which}`}.${e.here ? ' It is the one on this page.' : ''}`,
     broken: (here: boolean) => `. The saved copy is damaged.${here ? ' It is the one on this page.' : ''}`,

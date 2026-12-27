@@ -45,7 +45,7 @@ const visit = async (name: string, viewport: { width: number; height: number }):
   const pick = async (word: string): Promise<void> => { await p.click('#languages summary'); await p.click(`#languages a:text-is("${word}")`); };
   const change = async (word: string, path: string): Promise<void> => { await pick(word); await p.waitForURL((u: URL) => u.pathname === `/${path}`); await printed(); };
   const here = async (): Promise<string> => { const u = new URL(p.url()); return u.pathname + u.search.replace(/&engine=[\d.]+/, ''); };
-  const shelf = async (): Promise<string[]> => (await p.evaluate(() => JSON.parse(localStorage.getItem('village:shelf') ?? '{"entries":[]}').entries)).map((e: Any) => `${e.lang} ${e.seed} ${e.choices}`).sort();
+  const shelf = async (): Promise<string[]> => (await p.evaluate(() => JSON.parse(localStorage.getItem('village:shelf') ?? '{"entries":[]}').entries)).map((e: Any) => `${e.seed} ${e.choices}`).sort();
   const picture = async (what: string): Promise<void> => { if (pictures) await p.screenshot({ path: join(pictures, `${name}-${what}.png`) }); };
   const wide = async (): Promise<number> => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
@@ -72,29 +72,31 @@ const visit = async (name: string, viewport: { width: number; height: number }):
 
   await change('繁體中文', 'zh-hant/');
   is(`${name}: the village comes along`, await here(), `/zh-hant/${mine.slice(1)}&lang=zh-hant`);
-  is(`${name}: it is saved, and says nothing of a link`, [await shelf(), await p.locator('#notes aside').count()], [[`en 33006 ${left}`, `zh-hant 33006 ${left}`], 0]);
+  is(`${name}: it is still the only one on the shelf, and says nothing of a link`, [await shelf(), await p.locator('#shelf li').count(), await p.locator('#notes aside').count()], [[`33006 ${left}`], 1, 0]);
   await picture('chinese');
   await p.reload(); await printed();
-  is(`${name}: and is still there after a reload`, [await p.locator('#notes aside').count(), (await shelf()).length], [0, 2]);
+  is(`${name}: and is still there after a reload`, [await p.locator('#notes aside').count(), (await shelf()).length], [0, 1]);
   await p.click('#next'); await p.click('.leave button[type="submit"], .leave .buttons button >> nth=-1'); await printed();
   const on = new URL(p.url()).searchParams.get('left');
   await change('English', '');
-  is(`${name}: back again it goes on with the same one`, [await here(), await shelf(), await p.locator('#notes aside').count()], [`/?seed=33006&left=${on}&century=4`, [`en 33006 ${on}`, `zh-hant 33006 ${on}`], 0]);
+  is(`${name}: back again it goes on with the same one`, [await here(), await shelf(), await p.locator('#notes aside').count()], [`/?seed=33006&left=${on}&century=4`, [`33006 ${on}`], 0]);
   await change('繁體中文', 'zh-hant/');
-  is(`${name}: and there is still one in each language`, await shelf(), [`en 33006 ${on}`, `zh-hant 33006 ${on}`]);
+  is(`${name}: and there is still only one`, await shelf(), [`33006 ${on}`]);
+  // An English page as it was left, from before the village went on in Chinese.
+  await p.goBack(); await p.waitForURL((u: URL) => u.pathname === '/'); await printed();
+  is(`${name}: the Back button finds the village as far as it has come`, [await shelf(), await p.locator('#notes aside').count(), await p.locator('#shelf li').innerText().then((x: string) => /Year (\d+)/.exec(x)?.[1])], [[`33006 ${on}`], 0, '400']);
+  await go('zh-hant/');
 
   await go('');
   is(`${name}: the address of the game remembers the choice`, (await here()).startsWith('/zh-hant/'), true);
   await go(GAME);
   is(`${name}: a link opens in its own language`, [(await here()).startsWith('/?'), await p.locator('#note-visit').count()], [true, 1]);
   await change('繁體中文', 'zh-hant/');
-  is(`${name}: a link that was not kept is not saved elsewhere either`, [await p.locator('#note-visit').count(), (await shelf()).length], [1, 2]);
-  // An English village from the shelf, for somebody who has chosen Chinese.
-  await p.locator('#shelf li', { hasText: 'English' }).locator('button').first().click();
-  await p.waitForURL((u: URL) => u.pathname === '/'); await printed();
-  is(`${name}: a village opened from the shelf is read in its own language`, (await here()).startsWith('/?seed=33006'), true);
-  await p.reload(); await printed();
-  is(`${name}: also after a reload`, (await here()).startsWith('/?seed=33006'), true);
+  is(`${name}: a link that was not kept is not saved elsewhere either`, [await p.locator('#note-visit').count(), (await shelf()).length], [1, 1]);
+  // The village from the shelf, on the Chinese page, although it began in English.
+  await p.locator('#shelf li button').first().click();
+  await p.waitForFunction(() => !location.search.includes('duck')); await printed();
+  is(`${name}: a village opened from the shelf is read in the language of the page`, (await here()).startsWith(`/zh-hant/?seed=33006&left=${on}`), true);
   // Without leaving the page, the current language can be made the one for next time.
   await pick('English');
   await go('');
@@ -138,16 +140,16 @@ const corners = async (): Promise<void> => {
   await p.click('#note-visit button');
   is('the button that was pressed is gone, and the focus is on the shelf', await p.evaluate(() => document.activeElement!.id), 'shelf-title');
   const said: string[] = await p.locator('#shelf li button').evaluateAll((b: Element[]) => b.map((x) => x.getAttribute('aria-label')));
-  is('no two buttons on the shelf are called the same', [said.length, new Set(said).size], [6, 6]);
+  is('no two buttons on the shelf are called the same', [said.length, new Set(said).size], [4, 4]);
   await context.close();
 };
 /** A browser with nothing in it yet, and two tabs at the same moment. Neither can know of the other. */
 const twins = async (): Promise<void> => {
-  for (const path of ['', '', '', 'fr/', 'fr/']) {
+  for (const [path, second] of [['', ''], ['', ''], ['fr/', 'fr/'], ['', 'fr/'], ['ja/', '']] as const) {
     const context = await browser.newContext(), tabs: Any[] = await Promise.all([context.newPage(), context.newPage()]);
-    await Promise.all(tabs.map(async (p) => { await p.goto(HOME + path); await paper(p); }));
+    await Promise.all(tabs.map(async (p, i) => { await p.goto(HOME + (i === 0 ? path : second)); await paper(p); }));
     const kept = await tabs[0].evaluate(() => [JSON.parse(localStorage.getItem('village:shelf')!).entries.length, Object.keys(localStorage).filter((k) => k.startsWith('village:game:')).length]);
-    is(`two tabs opened at once on /${path} found one village`, kept, [1, 1]);
+    is(`two tabs opened at once on /${path} and /${second} found one village`, kept, [1, 1]);
     await context.close();
   }
 };

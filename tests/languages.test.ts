@@ -121,25 +121,93 @@ class Box implements Store {
 let time = 1_000_000;
 const begin = (seed: number, L: (typeof ALL)[number]): Game => { const g = new Game({ seed, choices: [] }, () => ++time, L); while (g.busy) g.step(50); return g; };
 describe('a saved village', () => {
-  it('keeps the language it was founded in, on a shelf that all languages share', () => {
-    const box = new Box(), en = begin(73001, EVERY.en), fr = begin(73001, EVERY.fr);
-    new Shelf(box, 'en').write(en.saved(), 1, ++time); new Shelf(box, 'fr').write(fr.saved(), 1, ++time);
-    for (const code of ['en', 'fr', 'ja'] as const) expect(new Shelf(box, code).list().map((e) => e.lang).sort()).toEqual(['en', 'fr']);
-    // Each page opens its own, although the seed is the same.
-    expect(new Shelf(box, 'en').find(73001, en.book.engine, '')!.id).toBe(en.book.id);
-    expect(new Shelf(box, 'fr').find(73001, en.book.engine, '')!.id).toBe(fr.book.id);
-    expect(new Shelf(box, 'ja').find(73001, en.book.engine, '')).toBeNull();
-    expect(new Shelf(box, 'ja').last).toBeNull();
-    // The names are kept as the engine has them, so that any page can write them its own way.
-    expect(fr.saved().village).toBe(en.saved().village);
+  const go = (g: Game): Game => { while (g.busy) g.step(50); return g; };
+  const open = (box: Store, L: (typeof ALL)[number], id: string): Game => { const f = new Shelf(box, L.about.code).read(id); if (f.kind !== 'saved') throw new Error(f.kind); return new Game(f.saved, () => ++time, L); };
+  /** As the editions wrote it that made another village of it in each language. */
+  const old = (box: Store, g: Game, id: string, choices: string, played: number): void => {
+    const { also: _, ...body } = JSON.parse(pack({ ...g.saved(), id, choices: readChoices(choices, 9) }).split('\n').slice(1).join('\n')) as Record<string, unknown>, text = JSON.stringify({ ...body, format: 2 });
+    box.setItem(`village:game:${id}`, `${checksum(text)}\n${text}`);
+    const x = JSON.parse(box.getItem('village:shelf') ?? '{"newest":0,"entries":[]}') as { entries: object[] };
+    x.entries.push({ id, seed: g.seed, engine: g.book.engine, lang: g.L.about.code, choices, village: g.book.village, started: played, played, shown: 1, printed: 1, done: false });
+    box.setItem('village:shelf', JSON.stringify({ ...x, last: id }));
+  };
+  it('is one village in every language, goes on in any of them, and keeps every paper as it was printed', () => {
+    const box = new Box(), en = begin(73001, EVERY.en), id = en.book.id;
+    new Shelf(box, 'en').write(en.saved(), 1, ++time);
+    for (const code of ['en', 'fr', 'ja'] as const) expect([new Shelf(box, code).last, new Shelf(box, code).find(73001, en.book.engine, '')?.id]).toEqual([id, id]);
+    const was = JSON.stringify(en.issue(1)), fr = open(box, EVERY.fr, id);
+    // Nothing is printed in French yet, and then the same century is.
+    expect([fr.printed, fr.busy]).toEqual([0, true]);
+    go(fr); fr.play([null]); go(fr);
+    expect(new Shelf(box, 'fr').write(fr.saved(), 2, ++time)).toBe('saved');
+    expect(new Shelf(box, 'ja').list().map((e) => [e.id, e.choices, e.printed, e.langs!.sort()])).toEqual([[id, '-', 2, ['en', 'fr']]]);
+    const back = go(open(box, EVERY.en, id));
+    expect([back.choices, back.printed, JSON.stringify(back.issue(1))]).toEqual([[null], 2, was]);
+    expect(back.issue(2)!.paper.voice).toBe(fr.issue(2)!.paper.voice);
+    expect(JSON.stringify(back.issue(2))).not.toBe(JSON.stringify(fr.issue(2)));
+    new Shelf(box, 'en').write(back.saved(), 2, ++time);
+    expect(JSON.stringify(open(box, EVERY.fr, id).issue(2))).toBe(JSON.stringify(fr.issue(2)));
     expect(() => new Game(fr.saved(), () => ++time, EVERY.en)).toThrow(/another language/);
   });
-  it('is found by the page of its language when the reader comes back from another one, further on or not', () => {
+  it('offers a road that was taken in another language', () => {
+    const box = new Box(), en = begin(73008, EVERY.en);
+    en.play([null]); go(en); en.play([{ object: 'duck', place: 0 }]); go(en);
+    new Shelf(box, 'en').write(en.saved(), 2, ++time);
+    const fr = go(open(box, EVERY.fr, en.book.id));
+    expect(fr.others(1)).toEqual([[null]]);
+    fr.play([null]); go(fr);
+    expect(fr.issue(2)).not.toBeNull();
+  });
+  it('stays one village when two tabs read it in two languages at once', () => {
+    const box = new Box(), en = begin(73009, EVERY.en), one = new Shelf(box, 'en'), id = en.book.id;
+    one.write(en.saved(), 1, ++time);
+    const fr = go(open(box, EVERY.fr, id)), two = new Shelf(box, 'fr'), put = (g: Game, s: Shelf, n: number): string => { const x = g.saved(), how = s.write(x, n, ++time); g.book.rev = x.rev; return how; };
+    en.play([null]); go(en);
+    expect(put(en, one, 2)).toBe('saved');
+    // The French tab has not come as far, and brings only its papers.
+    expect(put(fr, two, 1)).toBe('saved');
+    expect(one.moved(id, en.book.rev)).toBe(true);
+    const list = new Shelf(box, 'ja').list();
+    expect(list.map((e) => [e.id, e.choices, e.shown, [...e.langs!].sort()])).toEqual([[id, '-', 2, ['en', 'fr']]]);
+    expect(open(box, EVERY.fr, id).printed).toBe(1);
+    expect(open(box, EVERY.en, id).printed).toBe(2);
+  });
+  it('is put together if it was one village for each language before, and nothing is lost', () => {
+    const box = new Box(), en = begin(73010, EVERY.en), fr = begin(73010, EVERY.fr), ja = begin(73010, EVERY.ja), other = begin(73011, EVERY.ja);
+    old(box, other, 'o', '', 5); old(box, fr, 'f', 'duck.4,-', 30); old(box, ja, 'j', 'key.1', 20); old(box, en, 'e', 'duck.4', 10);
+    const s = new Shelf(box, 'en'), rows = (x: Shelf): unknown => x.list().map((e) => [e.id, e.choices, e.played]);
+    // The Japanese one went another way, so it is another life.
+    expect(rows(s)).toEqual([['f', 'duck.4,-', 30], ['j', 'key.1', 20], ['o', '', 5]]);
+    expect([s.last, s.mended, box.getItem('village:game:e')]).toEqual(['f', false, null]);
+    const words = (g: Game): string => JSON.stringify(g.saved().pages['']!.issue);
+    expect(words(open(box, EVERY.en, 'f'))).toBe(words(en));
+    expect(words(open(box, EVERY.fr, 'f'))).toBe(words(fr));
+    expect(rows(new Shelf(box, 'ja'))).toEqual(rows(s));
+  });
+  it('is put together in a full browser as well, or else both stay as they were', () => {
+    const en = begin(73010, EVERY.en), fr = begin(73010, EVERY.fr);
+    for (const [spare, left] of [[2000, 1], [-20_000, 2]] as const) {
+      const box = new Box();
+      old(box, en, 'e', '', 10); old(box, fr, 'f', '', 30);
+      const all = [...box.map].reduce((n, [k, v]) => n + k.length + v.length, 0), set = box.setItem.bind(box);
+      box.setItem = (k, v) => { if ([...box.map].reduce((n, [a, b]) => n + (a === k ? 0 : a.length + b.length), 0) + k.length + v.length > all + spare && k.startsWith('village:game:') && !(box.map.size < 3 && left === 2 && v.includes('"format":2'))) throw new Error('QuotaExceededError'); set(k, v); };
+      const s = new Shelf(box, 'en');
+      expect(s.list()).toHaveLength(left);
+      for (const e of s.list()) expect(s.read(e.id).kind).toBe('saved');
+    }
+  });
+  it('of an older edition is only read in the languages it has papers in', () => {
+    const box = new Box(), en = begin(73012, EVERY.en), s = { ...en.saved(), engine: '0.0.1' };
+    new Shelf(box, 'en').write(s, 1, ++time);
+    expect(new Shelf(box, 'en').last).toBe(s.id);
+    const fr = new Shelf(box, 'fr');
+    expect([fr.last, fr.list().length, fr.readable(fr.list()[0]!), fr.find(73012, '0.0.1', '')]).toEqual([null, 1, false, null]);
+  });
+  it('is found again by what was left in it, further on or not', () => {
     const box = new Box(), page = new Shelf(box, 'en'), engine = begin(73006, EVERY.en).book.engine, all = readChoices('duck.4,-,ball.8', 9);
     for (const [id, n] of [['none', 0], ['two', 2]] as const) page.write({ ...begin(73006, EVERY.en).saved(), id, choices: all.slice(0, n) }, 1, ++time);
     page.write({ ...begin(73006, EVERY.en).saved(), id: 'other', choices: readChoices('duck.4,-,clock.1', 9) }, 1, ++time);
-    new Shelf(box, 'fr').write({ ...begin(73006, EVERY.fr).saved(), id: 'fr', choices: all }, 1, ++time);
-    // Another life of the island is never taken for it, and neither is one in another language.
+    // Another life of the island is never taken for it.
     expect(page.find(73006, engine, 'duck.4,-,ball.8')).toBeNull();
     expect(page.behind(73006, engine, all)!.id).toBe('two');
     expect(page.behind(73006, engine, all.slice(0, 1))!.id).toBe('none');
@@ -147,13 +215,13 @@ describe('a saved village', () => {
     expect(page.behind(73007, engine, all)).toBeNull();
   });
   it('is the one that was opened last, when another page looks for it', () => {
-    // Two lives of one island that began alike, and a village in English that this must not disturb.
+    // Two lives of one island that began alike, and a third village.
     const box = new Box(), page = new Shelf(box, 'en'), en = begin(73004, EVERY.en), one = begin(73005, EVERY.fr).saved(), two = { ...begin(73005, EVERY.fr).saved(), id: 'two' };
     new Shelf(box, 'fr').write(one, 1, ++time); new Shelf(box, 'fr').write(two, 1, ++time); page.write(en.saved(), 1, ++time);
     for (const id of [one.id, two.id, one.id]) {
       page.turnTo(id, 1, ++time);
       expect(new Shelf(box, 'fr').find(73005, one.engine, '')!.id).toBe(id);
-      expect(page.last).toBe(en.book.id);
+      expect(page.last).toBe(id);
     }
   });
   it('takes its visits along when it is thrown out from the page of another language', () => {

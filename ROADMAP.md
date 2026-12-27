@@ -4,6 +4,12 @@ Done: Stage 1 (simulation), Stage 2 (memory and distortion), Stage 3 (the newspa
 player leaves), Stage 5a (saving, the map and the finale), Stage 5b (publishing, art and sound) and Stage 6 (visits to villagers, with an
 optional language model). The game is online, in four languages. Next: the real-day timer.
 
+## One village in every language
+
+Changing the language no longer makes a second village. A save (format 3) holds one history and the papers of every language it was read in, and villages that were doubled are put together
+(engine 0.11.0, no history or paper changed). Reasons are in DECISIONS.md. Checked with villages made by the edition before it, in three languages.
+**Known:** whoever changes the language in the middle of a visit finds no visit there, and can knock again. The visit is still there in the first language.
+
 ## "How to play"
 
 One page about the game, before the first paper and behind a button above every paper, in all four languages. No history, paper or save changed (engine 0.11.0). Reasons are in DECISIONS.md.

@@ -92,9 +92,11 @@ known problems and DECISIONS.md for why things are as they are.
 - No language imports another one. `Ui` in `language.ts` takes its shape from English as a type only.
 - A name is shown by `Names` alone, always the same, and no two become one. Saves and the engine hold the English form.
 - A missing text is a gap (`⟦fr: slot⟧`), never English. `finished: true` in a language's `about.ts` makes the tests demand all of it.
-- A village keeps the language it was founded in (`lang` in the save, format 2). Format 1 is English. English links and pages stay as they are, others carry `&lang=`.
-- Changing the language prints the same history once more on the page of that language, as a village of its own (one for each language, found again by `Shelf.behind`). The one it came from stays as it was.
-- The menu is made from `LANGUAGES`. Never name a language in `src/web`. Only the bare address of the game follows the reader's choice (`village:language` in localStorage). An address that says which village keeps its own language.
+- A village is the same village in every language: one history, one save, one line under "Your villages". The save (format 3) has the papers of the language it was last read in
+  (`lang`, `pages`) and those of the others (`also`). Formats 1 (English only) and 2 (one language each) are still read. English links and pages stay as they are, others carry `&lang=`.
+- Changing the language opens the same village on the page of that language. What was not printed there yet is printed then, and no paper of any language is ever printed again.
+  Villages from before that, one for each language, are put together by `Shelf.join` when they went the same way. A village of an older engine can only be read in the languages it has.
+- The menu is made from `LANGUAGES`. Never name a language in `src/web`. Only the bare address of the game follows the reader's choice (`village:language` in localStorage). An address that says which village opens in the language it names.
 - Every language keeps the secret of the objects with its own list of forbidden words in `tests/lang/<code>/rules.ts`.
 - The sentences of the English game stay word for word as they are unless the owner asks for a change: no rewording for taste. A plain mistake in the code, which makes
   the paper or the finale leave out, repeat or mix up what it was meant to print, may be mended without asking, in all languages at once, even though new issues then
