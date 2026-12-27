@@ -3,7 +3,7 @@ import { BAD_DEEDS, GOOD_DEEDS } from '../../../engine/memory/claims.ts';
 import type { Because, Claim, Custom, Deed, Figure, Moral, TrueEvent, Version, Why, WorldState } from '../../../engine/types.ts';
 import { MARVEL_FAITH, marvelText, signName } from './marvels.ts';
 import { blowName, tellFound, thingName, turnText } from './things.ts';
-import { brief, capital, craftName, full, him, num, people, place, span, traitText } from './words.ts';
+import { brief, capital, craftName, first, full, him, num, people, place, span, traitText } from './words.ts';
 import { role } from '../../../report/look.ts';
 
 export const who = (w: WorldState, f: Figure | null, unknown = 'someone unknown'): string =>
@@ -131,9 +131,8 @@ export function moralText(w: WorldState, m: Moral): string {
 /** The custom's name in a given year, since a feast can change whom it honors. */
 export function customName(w: WorldState, c: Custom, year = c.begun): string {
   const m = c.was.find((x) => year <= x.until)?.moral ?? c.moral;
-  const act = w.versions[c.founding]!.claim.act;
   if (c.kind === 'religion') {
-    const claim = w.versions[c.founding]!.claim;
+    const claim = w.versions[c.founding]!.claim, { act } = claim;
     const f = m.kind === 'honor' ? m.figure! : claim.because?.who ?? claim.who;
     if (claim.lore) return `the Faith of ${thingName(w, claim.lore.thing, claim.lore.reading)}`;
     if (claim.marvel) return `the Faith of ${MARVEL_FAITH[claim.marvel] ?? 'the Old Story'}`;
@@ -151,7 +150,7 @@ export function customName(w: WorldState, c: Custom, year = c.begun): string {
     case 'forgive-debts': return 'the law of forgotten debts';
     case 'welcome-strangers': return 'the law of the open door';
     case 'honor': return `the Feast of ${who(w, m.figure!)}`;
-    case 'remember': return `the Day of the ${{ storm: 'Storm', drowned: 'Drowned', starved: 'Hungry', 'failed-harvest': 'Empty Fields', plague: 'Sick', sign: 'Sign', buried: 'Buried' }[act as string] ?? 'Dead'}`;
+    case 'remember': return `the Day of the ${{ storm: 'Storm', drowned: 'Drowned', starved: 'Hungry', 'failed-harvest': 'Empty Fields', plague: 'Sick', sign: 'Sign', buried: 'Buried' }[w.versions[c.founding]!.claim.act as string] ?? 'Dead'}`;
     case 'keep-peace': return 'the Day of Peace';
     case 'offering': return `the Giving Back at ${place(w, m.place!)}`;
     case 'keep-fire': return `the law of the night fire at ${place(w, m.place!)}`;
@@ -252,11 +251,11 @@ const TURNS: Partial<Record<Claim['act'], string>> = {
   'took-for-poor': 'the thief became a friend of the poor', saved: 'the coward became a rescuer', abandoned: 'the rescuer became a coward', hoarded: 'the giver became a miser',
 };
 export function whyText(w: WorldState, v: Version, why: Why): string {
-  const t = w.people[v.teller]!.name;
+  const t = first(w, v.teller);
   switch (why.kind) {
     case 'trait': return `${t} was ${traitText(why.trait)}`;
     case 'grudge': return `${t} held a grudge against ${full(w, why.against)} over ${brief(w, w.events[why.event]!)}`;
-    case 'same-name': return `the two shared the name ${w.people[why.other]!.name}`;
+    case 'same-name': return `the two shared the name ${first(w, why.other)}`;
     case 'family': return `${full(w, why.person)} was of ${t}'s own family`;
     case 'omen': return 'people wanted to believe there had been a warning';
     case 'forbidden-name': return `${customName(w, w.customs[why.custom]!, v.year)} forbade speaking it`;

@@ -122,6 +122,7 @@ export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
   // It stands in the paper's own name, where nobody is named in full.
   faith: (v, c) => faith(v.w, c).replace(MARK, (_, id: string) => names.given(v.w.people[Number(id)]!.name)),
   join: (sentences) => sentences.join(''),
+  sentences: (text) => (text.match(/[^。！？]+[。！？]+/g) ?? []).map((x) => x.replace(/^[」』）]+/, '')),
   title: (text) => text,
   keepsTitle: (title, faithName) => !/(見證|明燈)$/.test(title) || (faithName !== undefined && title.includes(faithName)),
   mentions: (text, x) => text.includes(x),

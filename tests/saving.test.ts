@@ -56,6 +56,39 @@ describe('a saved village', () => {
     expect(g.finale).toEqual(whole.pages[road(old, 10)]!.finale);
     expect(g.others(4).map((x) => x.length)).toEqual([4]);
   });
+  const look = (g: Game, n: number): unknown => { let w = null; while (!w) w = g.look(n, 50); return JSON.parse(JSON.stringify(w)); };
+  it('shows the people of the road that was taken, and not of one that was left', () => {
+    // One that was played just now: a finished village out of a save does not live its history again.
+    const g = new Game({ seed: SEED, choices: whole.choices.slice(0, 5) }, clock), other = [...whole.choices.slice(0, 2), whole.choices[2] === null ? { object: 'duck', place: 1 } : null, null];
+    run(g);
+    for (const n of [2, 3, 4, 5]) look(g, n);
+    g.play(other);
+    run(g);
+    const fresh = new Game({ seed: SEED, choices: other }, clock);
+    run(fresh);
+    for (const n of [3, 4, 5]) expect(look(g, n), String(n)).toEqual(look(fresh, n));
+  });
+  it('can turn from one century to an earlier one before the first was ready', () => {
+    const read = (): Game => new Game(again(whole), clock), g = read();
+    expect(g.look(6, 350)).toBeNull();
+    for (let i = 0; i < 6; i++) expect(g.look(6, 50)).toBeNull();
+    expect(look(g, 2)).toEqual(look(read(), 2));
+  });
+  it('does not call an issue new that was there before', () => {
+    const half = again({ ...whole, choices: whole.choices.slice(0, 2), pages: Object.fromEntries([1, 2].map((n) => [road(whole.choices, n), whole.pages[road(whole.choices, n)]!])) });
+    const g = new Game(half, clock);
+    let fresh = 0;
+    while (g.busy) if (g.step(25)) fresh++;
+    expect(fresh).toBe(1);
+  });
+  it('offers no road whose papers are gone', () => {
+    const g = new Game(again(whole), clock), old = [...g.choices];
+    g.play([...old.slice(0, 3), old[3] === null ? { object: 'duck', place: 1 } : null]);
+    expect(g.others(4)).toEqual([old]);
+    delete g.book.pages[road(old, 7)];
+    // It goes as far as there are papers for all of it.
+    expect(g.others(4)).toEqual([old.slice(0, 5)]);
+  });
   it('goes on where it stopped, with the archive as it was and not as it would be printed today', () => {
     const half = again({ ...whole, choices: whole.choices.slice(0, 4), pages: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [road(whole.choices, n), whole.pages[road(whole.choices, n)]!])) });
     // An older edition had another sentence here.
@@ -143,6 +176,8 @@ describe('the shelf', () => {
     expect(new Shelf(box).last).toBe('1-a');
     t.remove('1-a');
     expect(new Shelf(box).list().map((e) => e.seed)).toEqual([2]);
+    // The one that is left is the one to open next.
+    expect(t.last).toBe('2-a');
   });
   it('finds a village for a link only if it was lived along those choices', () => {
     const s = new Shelf(new Box());
@@ -166,6 +201,8 @@ describe('the shelf', () => {
     const cut = unpack(text.slice(0, 5000));
     expect(cut.kind === 'damaged' && cut.entry?.seed).toBe(SEED);
     expect(unpack(`${checksum('{"format":3}')}\n{"format":3}`).kind).toBe('later');
+    // A language that this edition has not got: nothing is wrong with it.
+    expect(unpack(pack({ ...whole, lang: 'xx' as Saved['lang'] })).kind).toBe('later');
   });
   it('makes its index again when that is lost', () => {
     const box = new Box(), s = new Shelf(box);

@@ -69,14 +69,14 @@ export const LEGEND_LINES = {
   'became.punished': [`In year {y} the village turned on {v} because of it.`], 'became.story': [`Nobody made a rule out of it. It was told in the evenings, and that was all.`, `No feast, no law, nobody driven out. It was a story, and people liked it.`, `Nothing ever came of it. It was only told.`, `It never became anything but a story, which is the best that can happen to one.`],
 
   // ---------- how it began ----------
-  'began.same': [`The same.`, `No change.`], 'began.lost': [`Nobody could say.`, `By now nobody knew.`],
+  'began.lost': [`Nobody could say.`, `By now nobody knew.`],
   'began.true': [`They were {count} people, {origin}, and {l} led them. They came ashore at {place}, and that was that.`, `{count} people came ashore at {place}, behind {l}. They were people {origin}. They had not chosen the island. It was in the way.`, `{l} brought {count} people ashore at {place}. They were people {origin}, and nobody had a better idea than to stay.`, `{count} people led by {l}, {origin}. They landed at {place}, and stayed because there was nothing else to do.`],
   'began.close': [`{count} people got out of the water there, one after the other. That is not how anybody tells it.`, `Nobody on the island knows that it was {count}.`, `They had been tired and wet, and some of them had been sick. It is never in the story.`, `All of it was done by ordinary people, in one afternoon, with the wrong tools.`],
 
   // ---------- rules ----------
   // When the reason changed, and the rule with it
   'rule.then': [`Then the story changed, and from year {y}, for {span}, {rule}.`, `In year {y} it became another rule. For {span} after that {rule}.`], 'rule.then-now': [`Then the story changed, and since year {y} it has been held that {must}.`, `In year {y} it became another rule. Since then {must}.`],
-  'rule.for': [`For {span} {rule}.`, `From year {y} to year {y2} {rule}.`, `{rule}, from year {y} to year {y2}.`], 'rule.still': [`Since year {y} it has been held that {must}.`, `To this day, and since year {y}, {must}.`], 'rule.faith': [`From year {y} it was a faith, with a keeper. It lasted {span}.`], 'rule.faith-still': [`Since year {y} it has been a faith, with a keeper.`],
+  'rule.for': [`For {span} {rule}.`, `From year {y} to year {y2} {rule}.`, `{rule}, from year {y} to year {y2}.`], 'rule.still': [`Since year {y} it has been held that {must}.`, `To this day, and since year {y}, {must}.`],
   'rule.broken': [`It was broken {times} that anybody noticed.`], 'rule.champion': [`It was {p} who saw to it.`, `{p} was behind it.`, `It was the idea of {p}.`, `{p} had asked for it, more than once.`, `It was {p} who would not let it rest.`],
   'rule.after': [`Nobody was made any safer by it, and nobody has to know.`, `As rules go it did little harm.`, `It is not a bad rule. It is only about something else.`, `They kept it very carefully.`, `It had the great advantage of being easy to check.`, `Somebody always asked why, and somebody always had an answer.`],
   'rule.exact': [`Nobody had got it wrong. It does happen.`, `For once the reason they gave was the true one.`, `The paper gave that as the reason, and it was right.`],

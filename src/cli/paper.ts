@@ -5,14 +5,14 @@
  * another language, with a mark where a line is missing.
  */
 import { objectKind } from '../engine/objects.ts';
-import { offer, readChoices, seedChoice, writeChoices } from '../news/offer.ts';
+import { offer, seedChoice, writeChoices } from '../news/offer.ts';
 import { playGame } from '../news/play.ts';
-import { ISSUES } from '../news/press.ts';
 import { issueText } from '../news/text.ts';
 import { args } from './args.ts';
 import { chosenLanguage } from './lang.ts';
+import { leftBehind } from './left.ts';
 
-const L = chosenLanguage(), at = process.argv.indexOf('--left'), left = at < 0 ? null : readChoices(process.argv.splice(at, 2)[1] ?? '', ISSUES - 1);
+const L = chosenLanguage(), left = leftBehind();
 const { seed, issue, notes, objects, offers } = args({ seed: 42, issue: 0, notes: 0, objects: 0, offers: 0 });
 const shown: string[] = [];
 const { press, choices } = playGame(seed, L, (w, n) => {

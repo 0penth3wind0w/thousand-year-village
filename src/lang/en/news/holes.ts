@@ -11,7 +11,7 @@ import type { News } from '../../language.ts';
 import { MARVEL_FAITH, signName } from '../report/marvels.ts';
 import { customName, moralText, storyClause, tell } from '../report/tell.ts';
 import { blowName } from '../report/things.ts';
-import { craftName } from '../report/words.ts';
+import { craftName, first } from '../report/words.ts';
 
 const ONES = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
@@ -87,7 +87,7 @@ export function story(v: Village, c: Claim): string {
   // The full account of an object runs to several sentences. This is the short of it.
   if (c.lore && !c.marvel) return `${c.who?.person !== undefined ? plainName(v, c.who.person) : c.who?.family !== undefined ? familyOf(v, c.who.family) : 'somebody'} found the ${readingAs(v.w, c.lore.thing, c.lore.reading).name}${c.place === null ? '' : ` at ${v.w.places[c.place]!.name}`}`;
   const text = storyClause(v.w, { ...c, because: null }).replace(/\b\d+\b/g, (n) => num(Number(n)));
-  const names = [c.who, c.to].flatMap((f) => (f?.person !== undefined ? [v.w.people[f.person]!.name] : [])).concat(c.place === null ? [] : [v.w.places[c.place]!.name.split(' ')[0]!]);
+  const names = [c.who, c.to].flatMap((f) => (f?.person !== undefined ? [first(v.w, f.person)] : [])).concat(c.place === null ? [] : [v.w.places[c.place]!.name.split(' ')[0]!]);
   return names.includes(text.split(' ')[0]!) ? text : text.charAt(0).toLowerCase() + text.slice(1);
 }
 /** What a custom was called in a year, and today if none is given. */
@@ -141,7 +141,7 @@ function plain(name: string, x: Exclude<Fact, true>, v: Village): string | undef
     case 'rule': return spelled(x, moralText(v.w, x.moral));
     case 'custom': return custom(v, v.w.customs[x.id]!, x.year, x.as);
     case 'over': return x.kind !== null ? `over the ${nameOf(x.kind, x.reading!)}` : OVER[x.what];
-    case 'headline': return x.bare ? x.text.replace(/[\u201c\u201d]/g, '') : x.text;
+    case 'headline': return x.bare ? x.text.replace(/[\u201c\u201d]/g, '') : quoted(x.text);
   }
 }
 
@@ -195,6 +195,9 @@ function echoes(a: string, b: string): boolean {
   return [...y].filter((q) => x.has(q)).length >= 0.6 * Math.min(x.size, y.size);
 }
 
+/** A headline inside quotation marks. The ones it has itself become single. */
+export const quoted = (headline: string): string => headline.replace(/\u201c/g, '\u2018').replace(/\u201d/g, '\u2019');
+
 export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
   hole, story, custom, echoes, finish: tidy,
   faith(v, c) {
@@ -202,9 +205,11 @@ export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
     return marvel && !lore ? MARVEL_FAITH[marvel]! : custom(v, c, c.begun, null).replace('the Faith of ', '');
   },
   join: (sentences) => sentences.join(' '),
-  uses: (text, words) => text.includes(words.replace(/'/g, '\u2019')) || text.includes(words),
-  title: (text) => text.replace(/^the /, 'The '),
-  keepsTitle: (title, faith) => !/ of the /.test(title) || (faith !== undefined && title.includes(faith)),
+  sentences: (text) => (text.match(/[^.!?]+[.!?]+/g) ?? []).map((x) => x.replace(/^[^\p{L}\p{N}\u0001]+/u, '')),
+  // A villager called Skinda is no Skin. "A yellow ribbon" may begin a sentence.
+  uses: (text, words) => new RegExp(`(?:^|\\P{L})${words.replace(/^[a-z]/, (c) => `[${c}${c.toUpperCase()}]`).replace(/'/g, "['\u2019]")}(?!\\p{L})`, 'u').test(text),
+  title: (text) => text.replace(/^the /, 'The ').replace(/'/g, '\u2019'),
+  keepsTitle: (title, faith) => !/ of the /.test(title) || (faith !== undefined && title.replace(/\u2019/g, "'").includes(faith)),
   mentions: (text, words) => new RegExp(`\\b${words}\\b`, 'i').test(text),
-  cites: (text, headline) => ((text.match(/\u201c[^\u201d]+\u201d/g) ?? []) as string[]).includes(`\u201c${headline}\u201d`),
+  cites: (text, headline) => text.includes(`\u201c${quoted(headline)}\u201d`),
 };

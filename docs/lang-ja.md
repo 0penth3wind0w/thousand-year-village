@@ -1,6 +1,6 @@
 # Japanese (ja)
 
-**Finished.** Every line exists, as many as in English, slot by slot. The page offers Japanese in its menu and saves. What follows is for whoever changes a line or adds one. The steps, the files and the
+**Finished.** Every line exists, as many as in English, slot by slot (`ev.exile` has one more). The page offers Japanese in its menu and saves. What follows is for whoever changes a line or adds one. The steps, the files and the
 commands are in CLAUDE.md under "Translating a language". Decisions about Japanese go here, at the end, and not into DECISIONS.md. What a native reader should look at first is the last part.
 
 The sample (village 910071, `--left cube.7`, issue 2, `--who 25`) sets the tone. Read it first:

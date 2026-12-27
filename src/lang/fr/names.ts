@@ -1,10 +1,11 @@
 /**
  * Names in French. People, families, the village and the island keep the letters the engine gives them: a French reader reads them
- * as they are, and no two can become one. Everything that means something is translated: places, sicknesses, heirlooms, food.
+ * as they are, but for a few that are words, and no two can become one. Everything that means something is translated: places, sicknesses, heirlooms, food.
  */
 import { OBJECTS } from '../../engine/objects.ts';
 import type { Byname, Names, NAMING } from '../language.ts';
 import { gap } from '../missing.ts';
+import { respell } from '../respell.ts';
 import { READINGS } from './objects.ts';
 import { after, bare, capital, spaced } from './words.ts';
 
@@ -73,9 +74,12 @@ export const isFeminine = (kind: string, reading: string): boolean => { const r 
 export const nameOf = (kind: string, reading: string): string => spaced(READINGS[kind]?.[reading]?.name ?? gap('fr', `reading.${kind}.${reading}`));
 
 const same = (name: string): string => name;
+/** "Une a tué Son" ne se lit pas. */
+const given = respell('Une Les Des Mon Ton Son Mes Tes Ses Nos Vos Tel Pas Par Sur Non Ici Mari Sire Dame Dire '
+  + 'Mis Mal Bon Bas Dur Dure Gros Grand Grande Petite Vide Vite Demi Fini Finir Facile Chose Choses Chacun Chacune Selon Sera Fera Dira Verra Venir Tenir Rire Lire Dis Dise Dites');
 export const names: Names = {
-  full: (given, family, ord, by, sex) => `${given} ${family}${ord > 1 ? ` ${roman(ord)}` : ''}${by ? ` ${byname(by, sex === 'f')}` : ''}`,
-  given: same, family: same, village: same, island: same,
+  full: (first, family, ord, by, sex) => `${given(first)} ${family}${ord > 1 ? ` ${roman(ord)}` : ''}${by ? ` ${byname(by, sex === 'f')}` : ''}`,
+  given, family: same, village: same, island: same,
   place: (name) => capital(placeNoun(name).word), sickness: (name) => withArticle(sicknessNoun(name)), item: (name) => withArticle(itemNoun(name)), food: (name) => FOOD[name] ?? gap('fr', `food.${name}`),
   reading: (kind, reading) => bare(nameOf(kind, reading)),
 };

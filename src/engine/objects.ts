@@ -1,7 +1,7 @@
 /**
  * The things a player can leave behind. What an object really does is fixed here, and so are the
  * ways it can be misread. Which reading wins depends on who finds it, where, and in what sort of year.
- * How the paper describes it lives in src/news/bank/objects.
+ * How the paper describes it lives in src/lang/<code>/news/bank/objects.
  */
 import type { Trait } from './types.ts';
 

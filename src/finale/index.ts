@@ -32,7 +32,7 @@ export function finaleOf(o: Over, L: Language): Finale {
   const all = p.archive.printed, right = all.filter((x) => judge(p, x) === 'right').length, things = all.filter((x) => x.thing !== undefined).length, wrong = all.length - right - things;
   const opening = some(
     p.say('voice', over === null ? 'open' : 'open.over'), p.say('paper', right > 1 ? 'tally' : right === 1 ? 'tally.right-one' : 'tally.right-none', { all: count(all.length), right: count(right) }),
-    things > 1 ? p.say('paper', 'tally.things', { things: count(things) }) : things === 1 ? p.say('paper', 'tally.thing-one') : null, wrong > 0 ? p.say('paper', wrong > 1 ? 'tally.wrong' : 'tally.wrong-one', { wrong: count(wrong) }) : null, p.say('voice', 'open.you'),
+    things > 1 ? p.say('paper', 'tally.things', { things: count(things) }) : things === 1 ? p.say('paper', 'tally.thing-one') : null, wrong > 0 ? p.say('paper', wrong > 1 ? 'tally.wrong' : 'tally.wrong-one', { wrong: count(wrong) }) : right > 1 ? p.say('voice', 'tally.none') : null, p.say('voice', 'open.you'),
   );
 
   // ---------- what you left ----------
@@ -42,7 +42,7 @@ export function finaleOf(o: Over, L: Language): Finale {
     const entries = facts.map((f) => thingEntry(p, f, best.has(f)));
     const [long, short] = [entries.filter((e) => !e.brief), entries.filter((e) => e.brief)];
     sections.push({ id: 'things', title: parts.things, intro: some(facts.length === 1 ? p.say('paper', 'things.one') : p.say('paper', 'things.intro', { n: count(facts.length) })), entries: long });
-    if (short.length > 0) sections.push({ id: 'things-rest', title: parts[long.length > 0 ? 'things-rest' : 'things-little'], intro: [], entries: short });
+    if (short.length > 0) sections.push({ id: 'things-rest', title: parts[long.length > 0 ? 'things-rest' : 'things-little'], intro: long.length > 0 ? some(p.say('voice', 'things.rest')) : [], entries: short });
     marks.push(...facts.flatMap((f) => thingMarks(p, f)));
   }
 

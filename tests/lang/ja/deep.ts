@@ -20,7 +20,7 @@ const has = (w: WorldState, text: string, id: Id): boolean => new RegExp(`${NAME
  * those are here that were never right in thirty villages.
  */
 export const FILLED = new RegExp([
-  '[{}\\u0001\\u0002]|undefined|null|NaN|\\[object', 'をを|をが|がを|はを|にを(?!つけ)|(?<!おい)でを|のを の|のにの', '(?<=[ァ-ヴー一-龠])(?:にに|がが|のの|はは|とと(?!も)|へへ)', 'ですである|(?<!な)たである|だだ(?!け)',
+  '[{}\\u0001\\u0002]|undefined|null|NaN|\\[object', 'をを|をが|がを|はを|にを(?!つけ)|(?<!おい)でを|のを の|のにの', '(?<=[ァ-ヴー一-龠])(?:にに|がが|のの|はは|とと(?!も)|へへ)', 'ですである|(?<!な)たである|(?<!ま)だだ(?!け)',
   '年年|年の年|日の日|日日(?!頃)|人人|歳歳|歳の歳|島島|村村|さんさん|家家|家の家', '[、。：]{2}|「」|『』|（）|、」', '[〇一二三四五六七八九十百千]+(?:人|頭|艘|軒|年|歳|個|匹)(?:人|つ(?!け|い|か|く)|頭|艘|軒|個|匹)(?!前|口|目|数)', '一人の人', '\\d{5,}', 'うにう|うにに|ないない|からから|ことこと',
 ].join('|'), 'u');
 export function checkPaper(seed: number, objects = true): { press: Press; issues: Issue[] } {

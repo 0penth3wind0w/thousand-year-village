@@ -4,7 +4,7 @@
 What a native reader should look at first is at the end.
 
 For whoever writes the French game. The steps, the files and the commands are in CLAUDE.md under "Translating a language". Decisions about
-French go here, at the end, and not into DECISIONS.md, because three languages are written at the same time.
+French go here, at the end, and not into DECISIONS.md, because three languages were written at the same time.
 
 The sample (village 910071, `--left cube.7`, issue 2, `--who 25`) sets the tone. Read it first:
 `npm run paper -- --seed 910071 --left cube.7 --issue 2 --lang fr`.
@@ -41,7 +41,7 @@ Do not translate. Read the English line, close it, and write what a dry village 
 | Corrections (last page) | Rectifications |
 | visitor, a visit, the reader | la personne de passage, une visite, vous |
 | leave (an object), find | laisser, trouver |
-| your village, new village | votre village, un nouveau village |
+| your village, another village | votre village, un autre village |
 
 ## Tu and vous
 | who speaks | to whom | |
@@ -56,7 +56,7 @@ Do not translate. Read the English line, close it, and write what a dry village 
 Nothing agrees with the reader: no "vous êtes sûr", no "vous serez déçus". Whoever plays may be a woman.
 
 ## Names
-- People, families, the village and the island keep their English letters. No accents are added.
+- People, families, the village and the island keep their English letters. No accents are added. A first name that is a French word gets another ending (`given` in `names.ts`): Une is Unet, Son is Sonot.
 - "the Second" is II, behind the family: Mahosk Reirnun II. A byname stands last, with its article: Jon Reirnun le Marcheur, Ororia Reirnun la Vive.
 - Places, sicknesses, heirlooms and food are translated in `names.ts`, with their gender. A place has a small noun and a capital on what tells it apart:
   la source Claire, le débarcadère aux Mouettes. Two are plural: les hauts-fonds, les sillons. A well is "le puits", where people gossip. "La source" is a place on the map. A stone somebody set up is "la pierre dressée au champ Long".
@@ -151,7 +151,7 @@ for one object and one reading the noun of the line decides (C'est une aile. Ell
 Jokes and turns of phrase that were made up here, and that no French reader has read yet:
 1. Passe maintenant à son tour, comme il disait, devant quelqu'un de plus pressé. (an obituary)
 2. Rencontre au cap des Tempêtes : A, B, et un seul retour (a headline about a killing)
-3. Il y a une chaise de trop, un chapeau de trop: does the obituary still say clearly who died?
+3. Il y a un chapeau de trop à l'entrée. (an obituary: does it still say clearly who died?)
 4. « Sa famille, personne ne l'a choisie. Il y en a seulement qui osent le dire. »
 5. A fait toutes les voix, et toutes les voix étaient des Krikow. (a contest for the chair)
 6. N'importe qui ne vient pas.

@@ -1,5 +1,6 @@
 /** Turning true events into plain sentences. Pure: never uses the generator. */
 import { CRAFTS } from '../../../engine/crafts.ts';
+import { names } from '../names.ts';
 import { customName, describeCustomEvent, storyClause } from './tell.ts';
 import { briefThing, describeThing, trueName } from './things.ts';
 import { role, roles } from '../../../report/look.ts';
@@ -9,13 +10,13 @@ export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 const ORDINALS = ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 
 export const p = (w: WorldState, id: Id): Person => w.people[id]!;
-export const first = (w: WorldState, id: Id): string => p(w, id).name;
+export const first = (w: WorldState, id: Id): string => names.given(p(w, id).name);
 /** Full name. Before `at`, the founder of a branch still carries the old family name. */
 export function full(w: WorldState, id: Id, at?: TrueEvent): string {
   const x = p(w, id);
   let f = w.families[x.family]!;
   if (at && f.founder === id && f.parent !== null && at.type !== 'house-split' && (at.year < f.founded || at.type.startsWith('inheritance'))) f = w.families[f.parent]!;
-  return `${x.name} ${f.name}${x.ord > 1 ? ` the ${ORDINALS[x.ord] ?? `${x.ord}${x.ord % 100 > 10 && x.ord % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][x.ord % 10] ?? 'th'}`}` : ''}`;
+  return `${names.given(x.name)} ${f.name}${x.ord > 1 ? ` the ${ORDINALS[x.ord] ?? `${x.ord}${x.ord % 100 > 10 && x.ord % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][x.ord % 10] ?? 'th'}`}` : ''}`;
 }
 export const family = (w: WorldState, id: Id): string => `the ${w.families[id]!.name} family`;
 export const place = (w: WorldState, id: Id | null): string => (id === null ? 'the village' : w.places[id]!.name);
@@ -167,7 +168,8 @@ function taunt(w: WorldState, e: TrueEvent, form: 'past' | 'ing'): string {
   switch (e.data['about']) {
     case 'old-shame': {
       const c = e.causes.find((y) => y.kind === 'belief');
-      const old = c && c.kind === 'belief' ? w.versions[c.version]!.claim : null;
+      // The finale has only the stories that were in print.
+      const old = c && c.kind === 'belief' ? w.versions[c.version]?.claim : null;
       const who = old ? (old.who?.person !== undefined ? full(w, old.who.person) : null) : null;
       if (old?.who?.person === role(e, 'target')) return `${mocked} ${x} over ${his(w, role(e, 'target'))} own old disgrace`;
       return who ? `${mocked} ${x} over the old story of ${who}` : `${mocked} ${x} over an old story`;
@@ -207,8 +209,8 @@ function secretText(w: WorldState, e: TrueEvent): string {
   }
 }
 
-/** A short noun phrase for use after "because of". */
-export function brief(w: WorldState, e: TrueEvent): string {
+/** A short noun phrase for use after "because of". Nothing for a few small events that have none. */
+export function short(w: WorldState, e: TrueEvent): string | null {
   const n = (r: string): string => { const id = role(e, r); return id === null ? 'someone' : full(w, id, e); };
   const y = `in year ${e.year}`;
   switch (e.type) {
@@ -288,9 +290,11 @@ export function brief(w: WorldState, e: TrueEvent): string {
     case 'input': return `what was left at ${place(w, e.place)} ${y}`;
     case 'find': case 'thing-woke': case 'thing-quarrel': case 'thing-given': case 'thing-copied': case 'thing-end': return briefThing(w, e);
     case 'feud-end': return `the end of the ${e.data['a']}-${e.data['b']} feud ${y}`;
-    default: return `what happened ${y}`;
+    default: return null;
   }
 }
+/** The same for the reports, which would rather be vague than leave a hole. */
+export const brief = (w: WorldState, e: TrueEvent): string => short(w, e) ?? `what happened in year ${e.year}`;
 
 const CONDITIONS: Record<string, string> = {
   hunger: 'hunger', plenty: 'a good store of food', crowding: 'too many people for the land', 'cold-years': 'cold years', 'warm-years': 'warm years',

@@ -72,7 +72,7 @@ export function checkLast(press: Press): Finale {
   const said = (l: Line): Set<Id> => {
     const ids = new Set<Id>(l.events.flatMap((id) => [...w.events[id]!.who.map((x) => x.person), ...(typeof w.events[id]!.data['dead'] === 'number' ? [Number(w.events[id]!.data['dead'])] : [])]));
     // An insult can be an old story about somebody else. Whose it was is told with it.
-    for (const m of l.text.matchAll(/拿([^，。]+?)的老故事笑/g)) for (const p of w.people) if (m[1]!.endsWith(NAME(w, p.id))) ids.add(p.id);
+    for (const m of l.text.matchAll(/拿([^，。]+?)的老故事笑/g)) for (const p of w.people) if (m[1]!.replace(/(?:[二三四五六七八九]|[二三四五六七八九]?十[一二三四五六七八九]?)世$/u, '').endsWith(NAME(w, p.id))) ids.add(p.id);
     for (const c of w.customs) if (l.events.includes(c.event) || l.events.some((id) => w.events[id]!.type === 'custom-changed' && w.events[id]!.data['custom'] === c.id)) for (const m of [c.moral, ...c.was.map((x) => x.moral)]) if (m.figure?.person !== undefined) ids.add(m.figure.person);
     for (const id of l.versions) {
       const v = a.versions[id]!, c = v.claim;

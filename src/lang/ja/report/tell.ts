@@ -133,10 +133,15 @@ export function tell(w: WorldState, c: Claim): string {
 }
 /** The same as a clause: "...という話". */
 export const story = (w: WorldState, c: Claim): string => (c.lore && !c.marvel ? found(w, c) : clause(w, c));
-/** What somebody did, without saying who. Only if the story begins with them. */
+/** What somebody did, without saying who. They need not come first: 「借りを返せない誰それから、（この人が）畑を取り上げた」. */
 export function deed(w: WorldState, c: Claim, id: number): string | undefined {
-  const text = story(w, c), start = `${mark(id)}が`;
-  return text.startsWith(start) ? text.slice(start.length).replace(/^、/, '') : undefined;
+  const a = mark(id), text = story(w, c).replace(`本当のことを言った${a}が、`, '本当のことを言って、');
+  if (!text.includes(a)) return text.startsWith('本当のことを言って、') ? text : undefined;
+  for (const start of [`${a}が、`, `${a}が`, `${a}には、`]) {
+    const at = text.indexOf(start);
+    if (at === 0 || (at > 0 && text[at - 1] === '、')) return text.slice(0, at) + text.slice(at + start.length);
+  }
+  return undefined;
 }
 
 /** Habits that have to do with no object, by the words the engine has for them. In the dictionary form, like those of the objects. */

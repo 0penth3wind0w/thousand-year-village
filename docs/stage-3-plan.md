@@ -1,5 +1,7 @@
 # Stage 3 plan: the newspaper
 
+The plan as it was written before the stage was built. Files have moved since: CLAUDE.md says where things are now.
+
 State at the start: engine 0.9.0, 39 tests pass, 100 of 100 villages survive (seeds 1-100),
 12 legends read and in good shape. The engine needs no repair, so Stage 3 leaves it alone.
 

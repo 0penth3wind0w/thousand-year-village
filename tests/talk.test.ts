@@ -7,7 +7,7 @@ import { pack, unpack, type Store } from '../src/save/shelf.ts';
 import { road, type Saved } from '../src/save/pages.ts';
 import { mayBeAsked, OF_AGE, type Card } from '../src/talk/card.ts';
 import { QUESTIONS, type Visit } from '../src/talk/visits.ts';
-import { atHome, cardOf, character, Game, messagesFor, MOOD, openers, playGame, profileOf, TOPIC, TRAIT, visitKey, Visits, WANT } from './en.ts';
+import { atHome, cardOf, character, full, Game, messagesFor, MOOD, openers, playGame, profileOf, TOPIC, TRAIT, visitKey, Visits, WANT } from './en.ts';
 
 class Box implements Store {
   map = new Map<string, string>(); shut = false;
@@ -144,6 +144,33 @@ describe('the request', () => {
     expect(m.map((x) => x.role)).toEqual(['system', 'user', 'assistant', 'user']);
     expect(m[0]!.content).toBe(character(c)); expect(m[0]!.content).not.toContain('France');
     expect(m[3]!.content).toBe(evil);
+  });
+});
+
+describe('whom somebody would like to marry', () => {
+  // Hardly any village has such a pair, and none was ever found with the two the same, so no number of seeds would notice.
+  const w = playWorld(42, 200), year = 200, grown = w.alive.map((id) => w.people[id]!).filter((p) => year - p.born >= OF_AGE);
+  const wish = (change: (w: WorldState, p: WorldState['people'][number], loved: WorldState['people'][number]) => void): { request: string; whom: string | null } => {
+    const c = structuredClone(w), p = c.people[grown[0]!.id]!, loved = c.people[grown.find((x) => x.family !== p.family)!.id]!;
+    p.spouse = null; p.secret = { kind: 'doubt' }; p.want = { kind: 'love', person: loved.id, since: 190 }; p.memory = []; p.grudges = []; c.elder = null;
+    change(c, p, loved);
+    const card = cardOf(c, p.id, year, { name: 'The Morning Stone', voice: 'plain', editor: null }), text = character(card);
+    return { request: text.slice(text.indexOf('What you want most')).split('\n')[0]!, whom: card.want.whom };
+  };
+  it('is said when there is nothing to hide', () => { const x = wish(() => {}); expect(x.whom).not.toBeNull(); expect(x.request).toContain(x.whom); });
+  it('is not said when that is the secret itself', () => { expect(wish((_, p, loved) => { p.secret = { kind: 'love', person: loved.id }; }).whom).toBeNull(); });
+  it('is not said of somebody who is not of age', () => { expect(wish((_, __, loved) => { loved.born = year - OF_AGE + 1; }).whom).toBeNull(); });
+  it('is not said by somebody who is married', () => { expect(wish((c, p) => { p.spouse = c.people.find((x) => x.id !== p.id && c.alive.includes(x.id))!.id; }).whom).toBeNull(); });
+  it('is not said of the dead', () => { expect(wish((_, __, loved) => { loved.died = 199; }).whom).toBeNull(); });
+});
+
+describe('grudges', () => {
+  it('are told of four people at most, the heaviest, and only while they are there', () => {
+    const w = structuredClone(playWorld(42, 200)), [p, ...others] = w.alive.map((id) => w.people[id]!).filter((x) => 200 - x.born >= OF_AGE), name = (i: number): string => full(w, others[i]!.id);
+    p!.grudges = [1, 7, 3, 5, 2, 6].map((weight, i) => ({ against: others[i]!.id, weight, event: 0, year: 190 }));
+    others[1]!.died = 199;
+    const c = cardOf(w, p!.id, 200, { name: 'The Morning Stone', voice: 'plain', editor: null });
+    expect(c.grudges.map((g) => [g.against, g.how])).toEqual([[name(5), 'deep'], [name(3), 'firm'], [name(2), 'firm'], [name(4), 'small']]);
   });
 });
 

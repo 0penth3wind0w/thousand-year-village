@@ -14,19 +14,19 @@ The owner asked for one place to set the language, also for languages that come 
 - **Only the bare address follows the choice.** A link shows a village as it was sent, and a village from the list is read in its own language. The language of the browser is not asked. The request was for a setting, and a guess can come later.
 
 - **A language may say where a line in large letters is broken** (`pieces` in `language.ts`, asked by `large` in `src/web/paper.ts`). Chinese has no spaces, and its headlines were broken inside words and names. The page puts a `wbr` between
-  the pieces, which is not seen, read out or copied. English and French have no `pieces`, and their pages are built as before. Japanese does it with `word-break: auto-phrase`, which Chrome has for Japanese only.
-- **No lookbehind (`(?<=`, `(?<!`) in anything the page loads.** Safari before 16.4 stops at it, and the French page would have stayed empty there. A test looks for it in every finished language. The Japanese last page still has one.
+  the pieces, which is not seen, read out or copied. English and French have no `pieces`, and their pages are built as before. Japanese has them too, between phrases. Its mottoes, notices and other short lines use `word-break: auto-phrase`, which Chrome has for Japanese only.
+- **No lookbehind (`(?<=`, `(?<!`) in anything the page loads.** Safari before 16.4 stops at it, and the French page would have stayed empty there. A test looks for it in every finished language.
 
 ## Languages: the foundation
 
-The owner asked for the ground under French, Traditional Chinese for Taiwan and Japanese, and one sample of each. The rest is translated later, one session for each
-language, at the same time.
+The owner asked for the ground under French, Traditional Chinese for Taiwan and Japanese, and one sample of each. The rest was translated afterwards, one session for each
+language.
 
 **How it is cut**
 - **Shared code hands over facts, a language writes the sentence.** A story knows who, where and how many (`src/lang/facts.ts`), and which slot it wants. What is an article, a plural,
   a pronoun or a quotation mark is known in `src/lang/<code>` alone. A layer that translated finished English sentences would have kept English word order for ever.
 - **There is no default language in shared code.** The language is an argument everywhere, so forgetting it is a type error and not an English word.
-- **Each language has its own forms for a hole.** French has `{de place}` and `{a:né|née}`, Chinese `{他 a}`, Japanese none, because its particles stand in the line.
+- **Each language has its own forms for a hole.** French has `{de place}` and `{a:né|née}`, Chinese `{他 a}`. Japanese bends only what a rule asks for, `{act:て}`, because its particles stand in the line.
 - **English stays the measure.** Its page texts are a type for the others, and `npm run lacks` compares with it. Only the type is imported, so that no English word gets into another page.
 - **What a rule asks for stays English in the engine** ("whistle by the sea"), since it is part of the world and the engine must not change. A language looks it up (`src/lang/acts.ts`).
 - **The three developer reports stay English.** No player sees them.
@@ -39,7 +39,7 @@ language, at the same time.
 **Names**
 - **French keeps the letters.** They can be read, and no two names can become one.
 - **Japanese writes them in katakana, Chinese in characters, by sound**, with tables made so that every name the engine can make comes out different. The tests go through all of them. Chinese takes one character
-  for a syllable, which makes long names: four or five characters are odd but readable, and shorter ones would have made two people one.
+  for a syllable, so most names have two or three. The first table wrote nearly every letter, and names of four or five characters could not be followed.
 - **Saves keep the engine's names.** Only the display is translated, so a table could be corrected later without touching a save, except in issues already printed.
 
 **Pages and saves**
@@ -217,6 +217,11 @@ language, at the same time.
   a player who left nothing with what was not found.
 - **A slander of the elder counts as wrong in the finale's sum**, although the paper only says that people are asking. It is always made up,
   and further down the finale says so. It changed two numbers in English finales printed from then on. Saved ones stay as they are.
+- **The finale looks for names as they are printed** (`uses`), so "the Sun's Thumb" with its curly apostrophe is found. It had said "Not a word" about centuries that named it.
+- **"Not a word" means that no story named it either.** In most villages some object was named only in the story of something else, and the finale denied it. There is a line for that now (`passing`).
+- **Every line of the finale is asked for by some code**, and a test holds it to that. Five had been written in every language and never used: a copy made of wood, a killer the
+  paper left out, a killer who was thanked for something else, a paper without a mistake, and the heading of the shorter entries. Four more were taken away: three had been replaced
+  by others, and one (a child who has always lived with the thing) needed so much to be true that it came up about once in twenty villages.
 - **The finale can be read again and is saved** with the issues. It was printed once, like them.
 - **For a village that died out it opens after the last issue there was.** Ten blank pages first would be cruel.
 
@@ -236,6 +241,8 @@ language, at the same time.
 - **A save from another engine can be read but not continued**, since its history would be a different one. The same
   island can be founded again beside it.
 - **When storage is full or blocked the game goes on** and says that the address holds the whole game.
+- **The village an empty shelf begins with always has the same name inside** (`33006-en`), and not one made from the time. Two tabs opened in the same moment are two processes that hear of each other
+  too late, so asking first did not help. They founded two villages, and the list often lost one of them. With one name they write the same village, and the rule for two tabs on one village does the rest.
 - **Two tabs on one village** make a second copy instead of overwriting each other, but only where they went different ways.
   On the same road it stays one village, with the papers of both.
 - **What was printed after another choice can be read again.** "Go back to that" under the issue leads there. The Back button
@@ -366,6 +373,19 @@ language, at the same time.
   printed once they come out, and an event told differently from the truth is left out of the
   chain of causes, so cause and effect cannot give the truth away.
 - **Forgotten events are not printed.** A feud whose cause is forgotten says so.
+- **A feud tells of its fights**, up to four in the lead and two elsewhere. From the first newspaper on it never had: the press marks the events of a story as used
+  before it is written, and the feud then looked for unused ones among its own. "Each house has a list of what the other did" is now only for fights that nobody remembers as they were.
+- **A broken rule is told once in an issue.** When the lead mentions it, it is no story of its own further down.
+- **Mistakes like these two may be mended in English as well.** The rule that the English game stays word for word had kept them in. It is there to protect the sentences, not the mistakes
+  (decided when they were found). The sentences are the same as before. Villages opened from an address read differently in these places, and issues in a save stay as they were printed.
+- **An issue does not repeat itself.** A line with a sentence that is already in the issue is passed over while there is another, and an old headline is quoted once, by the first story that needs it.
+- **A namesake costs nobody an obituary.** Whoever is called "Ira Drarrand" had none if "Ira Drarrand the Second" was in the news. A name counts as printed only when it is not part of a longer one (`isNamed`).
+- **An obituary tells a deed in every language.** In Japanese and Chinese one bad deed in four was left out, because the sentence for it does not begin with whoever did it.
+  Where a language cannot tell a marvel without the name, the next deed is told.
+- **Quotes inside a quoted headline are single ones.**
+- **Nobody is called One, Her or None, or in French Une, Les or Son.** The engine makes names out of sounds, and now and then they are words. The engine keeps such a name, so no history
+  changes, and `given` in `names.ts` of the language gives it an ending the engine never makes (`respell.ts`): One is Onet, Her is Herot. A village that was saved before
+  keeps the old name in the issues it has, and has the new one in those still to come. Family names stay, since they always have a first name or "the ... family" around them.
 
 **What gets printed**
 - **3 to 5 stories means the lead and 2 to 4 others.** Small items are not counted. The fourth

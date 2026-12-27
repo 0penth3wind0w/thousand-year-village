@@ -131,8 +131,13 @@ export function tell(w: WorldState, c: Claim): string {
 }
 /** The same as a clause. */
 export const story = (w: WorldState, c: Claim): string => (c.lore && !c.marvel ? found(w, c) : clause(w, c));
-/** What somebody did, without saying who. Only if the story begins with them. */
+/** What somebody did, without saying who. It follows 他 or stands alone, so the three stories that begin with something else are turned around. */
 export function deed(w: WorldState, c: Claim, id: number): string | undefined {
+  if (c.who?.person === id && !c.marvel && !c.lore) {
+    if (c.act === 'founded') return `帶著${people(c.count ?? 0)}${c.place === null ? '' : `在${placeOf(w, c.place)}`}上岸，建了這個村子`;
+    if (c.act === 'seized' && c.thing !== 'stones') return `趁${who(w, c.to)}還不出債，拿走了${goods(c.thing ?? 'land')}`;
+    if (c.act === 'hoarded') return '在別人挨餓的時候藏著糧食';
+  }
   const text = story(w, c), start = mark(id);
   // "Zern and two others drowned" has no part that is Zern's alone.
   return text.startsWith(start) && !/^(?:和|找到的)/.test(text.slice(start.length)) ? text.slice(start.length) : undefined;

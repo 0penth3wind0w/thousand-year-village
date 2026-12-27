@@ -40,7 +40,6 @@ export const END_LINES = {
     '{c} a {cage} ans. En remontant {une n} {n#génération|générations}, on arrive {à f}, qui est {f:descendu|descendue} d’un bateau {à place}, au premier printemps.',
   ],
   'last.ignorant': ['Personne ne le lui a dit. Il n’y a personne qui le pourrait.', '{il c} n’a jamais entendu ce nom.', '{il c} n’en sait rien, et il n’existe aucun endroit où {il c} pourrait l’apprendre.'],
-  'last.child-has': ['{c} l’a sous les yeux depuis toujours, cette chose.'],
   'last.rule': ['Demain, comme tous les jours, chacun là-bas devra {act}. On le fera comme il faut, et la conscience tranquille. Vous êtes la seule personne à savoir à quoi cela sert.', 'Demain matin, il faudra {act}, comme toujours.{?always} Demandez pourquoi à n’importe qui, et vous aurez une bonne réponse. L’autre, c’est vous qui l’avez.'],
   'last.rule-gone': ['Là-bas, il faut toujours {act}. {it} n’existe plus depuis l’an {gy}. Personne n’y a vu une raison d’arrêter.', '{it} n’existe plus depuis l’an {gy}, et pourtant il faut toujours {act}. On le fera demain. Vous êtes la seule personne à savoir ce que c’était.'],
   'last.ban': ['Ce soir encore, là-bas, défense {de act}. Les enfants qui demandent pourquoi auront une réponse. Vous auriez pu leur en donner une autre.'],

@@ -1,10 +1,10 @@
 # Traditional Chinese for Taiwan (zh-Hant)
 
-**Finished.** Every line exists (6,501 in the paper, the last page and the visits, as many as in English, slot by slot), the page offers it, and it saves. What follows is for whoever
+**Finished.** Every line exists, as many as in English, slot by slot, the page offers it, and it saves. What follows is for whoever
 changes or adds a line. What a native reader should look at first is at the end.
 
 For whoever writes the Chinese game. The steps, the files and the commands are in CLAUDE.md under "Translating a language". Decisions about
-Chinese go here, at the end, and not into DECISIONS.md, because three languages are written at the same time.
+Chinese go here, at the end, and not into DECISIONS.md, because three languages were written at the same time.
 
 The sample (village 910071, `--left cube.7`, issue 2, `--who 25`) sets the tone. Read it first:
 `npm run paper -- --seed 910071 --left cube.7 --issue 2 --lang zh-hant`.
@@ -79,7 +79,7 @@ A line is skipped when one of its holes has no value. That is how it is kept fro
 - `{over}` is 為了一筆債 or 挨了一頓打以後: it opens a clause and has a comma after it.
 - `{craft}` is something one does: 結網, 養山羊, 把水煮開. 會{craft}, {craft}的本事, 教人{craft}. Never 一個{craft}. `{tool}` is the thing: 網子, 犁. `{first}` follows the name: {a}{first} is 某某織出一張圍得住整群魚的網.
 - `{origin}` is a clause of its own, 船在礁石上撞散了: put it between commas. `{slur}` follows the elder's name: 偷藏糧食. `{omen}` is a noun: 拖著尾巴的星星. `{sign}` is a sentence without its full stop. `{deed}` is what somebody did, and follows their name.
-- `{story}` is a clause: 雷韋殺了羅波勒特. `{act}` follows 不可以, 人人都要 or 全村: 打了噴嚏不說對不起. `{rule}` is a whole sentence without its full stop. `{custom}` is a name: 空位之夜, 開門的規矩, 不可以在海邊吹口哨的規矩.
+- `{story}` is a clause: 瑞魏殺了羅柏爾特. `{act}` follows 不可以, 人人都要 or 全村: 打了噴嚏不說對不起. `{rule}` is a whole sentence without its full stop. `{custom}` is a name: 空位之夜, 開門的規矩, 不可以在海邊吹口哨的規矩.
 - `{crime}` is 殺人, 偷竊: 以{crime}的罪名. `{how}` is a noun: 霜害, 乾旱. `{blow}` too: 疫病, 風暴. `{pest}` is 老鼠 or 發霉. `{use}` follows 拿它來: 裝蛋, 擋門.
 - `{name}` is the village's name for a thing, `{gloss}` what it is: 那是{gloss}. `{short}` is a description that follows 那是 as well.
 

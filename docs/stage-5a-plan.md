@@ -1,5 +1,7 @@
 # Stage 5a: saving, the map and the finale
 
+The plan as it was written before the stage was built. Files have moved since: CLAUDE.md says where things are now.
+
 Stage 5 was split. 5a is this. 5b is art, sound and publishing.
 
 ## The finale is a corrections column

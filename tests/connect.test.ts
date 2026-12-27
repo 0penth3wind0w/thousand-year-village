@@ -63,6 +63,9 @@ describe('a question', () => {
     expect(f.calls[0]!.url).toBe('http://localhost:11434/v1/chat/completions');
     expect(f.calls[0]!.init.headers).toEqual({ 'Content-Type': 'application/json' });
     expect(JSON.parse(String(f.calls[0]!.init.body))).toEqual({ model: 'llama', messages: [{ role: 'user', content: 'Who are you?' }], stream: true, max_tokens: 2000 });
+    // Whatever else hangs on a message stays here.
+    const note = { role: 'user' as const, content: 'Who are you?', secret: 'murder' };
+    expect(requestBody({ base: OPENROUTER, model: 'other/model', messages: [note], whole: true })['messages']).toEqual([{ role: 'user', content: 'Who are you?' }]);
     expect(requestBody({ base: OPENROUTER, model: 'other/model', messages: [], whole: true })).toEqual({ model: 'other/model', messages: [], stream: false, max_completion_tokens: 2000 });
     for (const [at, name] of [['https://eu.api.openai.com/v1', 'max_completion_tokens'], ['https://x.openai.azure.com/openai/v1', 'max_completion_tokens'], ['https://api.groq.com/openai/v1', 'max_tokens'], ['https://api.openai.com.example/v1', 'max_tokens']] as const) expect(requestBody({ base: at, model: 'm', messages: [], whole: false }), at).toHaveProperty(name);
   });
@@ -96,6 +99,16 @@ describe('an answer', () => {
     // At other addresses all of it may turn out to have been thoughts.
     expect(await ask(base({ base: HOME, model: 'r1', fetch: stream([...goats, chunk('</think>Aye.', 'stop')]) }))).toEqual({ text: 'Aye.', end: 'whole', failure: null });
     expect(await ask(base({ base: HOME, model: 'm', fetch: stream([...goats, chunk('', 'stop')]) }))).toMatchObject({ end: 'cut', failure: null });
+  });
+  it('is not read for ever when it says nothing, and only goes on', async () => {
+    let sent = 0;
+    const f = stream([]), endless = (async (url: string, init: RequestInit) => {
+      await f(url, init);
+      return new Response(new ReadableStream<Uint8Array>({ pull(c) { if (sent >= 5_000_000) c.close(); else { sent += 100_000; c.enqueue(new TextEncoder().encode(`: ${' '.repeat(99_997)}\n`)); } } }, { highWaterMark: 0 }), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }) as unknown as typeof fetch;
+    await ask(base({ fetch: endless }));
+    expect(sent).toBeLessThan(1_500_000);
+    expect(f.aborted()).toBe(true);
   });
   it('can be stopped, and what was heard stays', async () => {
     const stop = new AbortController(), f = stream([chunk('Well, '), chunk('it began')], 'hang');
@@ -202,6 +215,9 @@ describe('what goes wrong', () => {
       const all = JSON.stringify(r) + explain(r.failure!, whereOf(OPENROUTER, 'm', true, ''));
       expect(all).not.toMatch(/0123|sk-or|x{40}/);
     }
+    // Keys of small providers look like nothing in particular.
+    expect(redact('No such key: tulip-7. Try another.', 'tulip-7')).toBe('No such key: [key]. Try another.');
+    expect(redact('Got Bearer tulip7 instead', null)).toBe('Got [key] instead');
     expect(redact('a \u202e b\u0000c', null)).toBe('a b c');
     expect(redact(`No ${'Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf'} and ${'y'.repeat(40)}`, null, 'Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf')).toBe('No Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf and [key]');
     expect(classify(418, { error: { message: 'word '.repeat(100) } }, null).detail.length).toBeLessThanOrEqual(201);

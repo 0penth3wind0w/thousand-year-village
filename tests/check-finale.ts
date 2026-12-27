@@ -6,12 +6,15 @@ import { type Choose } from '../src/news/play.ts';
 import type { Press } from '../src/news/press.ts';
 import { objectKind } from '../src/engine/objects.ts';
 import type { Id } from '../src/engine/types.ts';
-import { finaleOf, playGame } from './en.ts';
+import type { Issue } from '../src/news/types.ts';
+import { en, finaleOf, LINES, playGame } from './en.ts';
 
 export function finaleFor(seed: number, choose?: Choose): { press: Press; f: Finale } {
   const { press } = playGame(seed, choose);
   return { press, f: finaleOf(press) };
 }
+
+const QUIET: readonly string[] = LINES['silence']!, allOf = (i: Issue): string => [...i.stories.flatMap((y) => [y.headline, ...y.paragraphs]), ...i.items.flatMap((y) => y.lines)].join(' ');
 
 export function checkFinale(press: Press, f: Finale): void {
   const w = press.world, a = press.archive, lines = allLines(f);
@@ -33,18 +36,33 @@ export function checkFinale(press: Press, f: Finale): void {
     if (!t) continue;
     const names = objectKind(t.kind)!.readings.map((r) => r.name), papers = press.issues.flatMap((i) => (i?.items ?? []).flatMap((y) => y.lines)).join(' ');
     const stories = press.issues.flatMap((i) => (i?.stories ?? []).flatMap((y) => [y.headline, ...y.paragraphs])).join(' ');
-    if (/Never named/.test(x.kicker)) for (const n of names) expect(papers.includes(n), `seed ${w.seed}: ${n}, ${x.kicker}`).toBe(false);
-    if (/Never named|small print/.test(x.kicker)) for (const n of names) expect(stories.includes(n), `seed ${w.seed}: ${n}, ${x.kicker}`).toBe(false);
+    if (/Never named/.test(x.kicker)) for (const n of names) expect(en.news.uses(papers, n), `seed ${w.seed}: ${n}, ${x.kicker}`).toBe(false);
+    if (/Never named|small print/.test(x.kicker)) for (const n of names) expect(en.news.uses(stories, n), `seed ${w.seed}: ${n}, ${x.kicker}`).toBe(false);
+    // And what was in print is not said to have been passed over.
+    for (const b of x.blocks) if (b.type === 'rows') for (const row of b.rows) if (row.headline === null && row.lines.some((l) => QUIET.includes(l.text))) {
+      for (const i of press.issues) if (i && i.year >= row.from && i.year <= row.to) expect(names.some((n) => en.news.uses(allOf(i), n)), `seed ${w.seed}: ${names[0]}, ${i.year}`).toBe(false);
+    }
     if (/Only in the small print/.test(x.kicker)) expect(a.printed.some((y) => y.thing === t.id), `seed ${w.seed}: ${x.kicker}`).toBe(false);
     // Holy is only what a faith was about, and not what got the blame in its story.
     for (const b of x.blocks) if (b.type === 'text') for (const l of b.lines) if (/\bfaith about it|\bholy for|\bIt was holy/.test(l.text)) {
       expect(w.customs.some((c) => c.kind === 'religion' && (c.moral.thing === t.id || a.versions[c.founding]?.claim.lore?.thing === t.id)), `seed ${w.seed}: ${l.text}`).toBe(true);
     }
   }
+  for (const x of f.sections.flatMap((y) => y.entries)) for (const b of x.blocks) if (b.type === 'text') for (const l of b.lines) {
+    const at = `seed ${w.seed}: ${l.text}`;
+    // A name was left out only if it was in no story about it.
+    if (LINES['murder.asked']!.includes(l.text as never)) {
+      const killing = b.lines.flatMap((y) => y.events).find((id) => w.events[id]!.type === 'murder')!;
+      expect(a.printed.filter((y) => y.roots.includes(killing) && y.version !== null && a.versions[y.version]!.claim.who !== null), at).toEqual([]);
+    }
+    if (/as a good neighbor/.test(l.text)) expect(['fed', 'saved', 'taught', 'made-peace', 'took-for-poor', 'guarded'], at).toContain(a.versions[l.versions[0]!]!.claim.act);
+  }
   for (const l of lines) {
     const at = `seed ${w.seed}: ${l.text}`;
     expect(l.text, at).not.toMatch(/undefined|null|NaN|[{}\u0001\u0002\u2014]| {2}|\.\.| \./);
     expect(l.text, at).toMatch(/^[\u201cA-Z\d]/);
+    // An event without a short name is no reason worth giving.
+    expect(l.text, at).not.toMatch(/what happened in year/);
     expect(l.text, at).not.toMatch(/people of them|\ba [aeio][a-z]|\ban [bcdfgjklmnpqrstvwxyz][a-z]|\b(?!had |that )(\w+) \1\b/);
     // Number words and pronouns that lost their place at the head of a sentence.
     expect(l.text, at).not.toMatch(/[a-z,] (One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|[A-Z][a-z]+teen|Twenty|Thirty|Forty|Fifty|Sixty|Seventy|Eighty|Ninety|Once|Twice|It|He|She|They) [a-z]/);
@@ -67,6 +85,8 @@ export function checkFinale(press: Press, f: Finale): void {
     if (l.kind === 'retold') {
       const v = a.versions[l.versions[0]!]!;
       expect(v.change, at).not.toBeNull();
+      // What happened to an object later is news of it, and nobody's distortion.
+      expect(v.change!.op, at).not.toBe('sequel');
       expect(l.people, at).toContain(v.teller);
       expect(l.text.includes(`year ${v.year}`) || !/year \d/.test(l.text), at).toBe(true);
     }
@@ -85,6 +105,18 @@ export function checkFinale(press: Press, f: Finale): void {
     if (!t) continue;
     const name = objectKind(t.kind)!.name.replace("'", '\u2019'), body = e.blocks.flatMap((b) => (b.type === 'text' ? b.lines : b.type === 'rows' ? b.rows.flatMap((x) => x.lines) : [])).filter((l) => /was |is |to |of |for /.test(l.text)).map((l) => l.text).join(' ');
     expect(body.split(name).length - 1, `${w.seed} ${name}: ${body}`).toBeLessThanOrEqual(2);
+  }
+  // No remark is made twice in one entry. "A line in the small print" can be true of two years.
+  for (const e of f.sections.flatMap((s) => s.entries)) {
+    const texts = e.blocks.flatMap((b) => (b.type === 'text' ? b.lines : b.type === 'rows' ? b.rows.flatMap((x) => x.lines) : [])).filter((l) => l.kind === 'voice').map((l) => l.text);
+    expect(texts.filter((x, i) => texts.indexOf(x) !== i), `seed ${w.seed}: ${e.id}`).toEqual([]);
+  }
+  // Headlines that are called right told of no wonder, and of the one who truly did it.
+  for (const e of f.sections.flatMap((s) => s.entries)) if (e.id === 'heads-right') for (const b of e.blocks) if (b.type === 'rows') for (const row of b.rows) {
+    const x = a.printed.find((y) => y.year === row.from && row.headline?.includes(y.headline)), c = x && x.version !== null ? a.versions[x.version]!.claim : null, at = `seed ${w.seed}: ${row.headline}`;
+    expect(c, at).not.toBeNull();
+    expect(c!.marvel, at).toBeNull();
+    if (c!.who?.person !== undefined) expect(w.events[x!.roots[0]!]!.who.some((y) => y.person === c!.who!.person), at).toBe(true);
   }
   // Every object is there, once, by its true name, and every mark on the map leads somewhere.
   const entries = f.sections.flatMap((s) => s.entries), ids = entries.map((e) => e.id);

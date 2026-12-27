@@ -48,6 +48,7 @@ export const THING_LINES = {
   still: [`It had not changed.`, `It had not heard about any of this.`, `It was still {true}.`, `It was {true} the whole time.`, `It went on being {true}.`],
   silence: [`Not a word.`, `Nothing at all.`, `No mention.`, `The paper had other things to print.`, `Nobody brought it up.`],
   quiet: [`Small print, now and then.`, `A line here and there, at the back of the paper.`, `It came up now and then, among the notices.`],
+  passing: [`Named, in a story about something else.`, `Only in passing. The story was about something else.`, `It came up in the middle of another story.`],
   small: [`A line in the small print.`, `Mentioned, but not explained.`, `Something about it near the end, among the notices.`, `Only the small print.`, `A few words at the back of the paper.`],
 
   // ---------- what the village never put together ----------
@@ -62,7 +63,7 @@ export const THING_LINES = {
   again: [`It was found {n} times in all. {k} of the people who found it had no idea that it had ever been found before.`, `It was found, forgotten and found again: {n} times in all, and {k} of them for the first time, as far as anybody knew.`],
   'again.all': [`It was found {n} times in all, and each time for the first time, as far as anybody knew.`, `{n} {different} people found it, one after the other, and every one of them believed that they were the first.`],
   woke: [`It {woke} {n} times that anybody saw.`, `In all those years it {woke} {n} times. Somebody was frightened each time.`],
-  copy: [`In year {y} {p} made another one out of wood. The copy did nothing.`],
+  copy: [`In year {y} {p} made another one out of wood. The copy did nothing.`, `In year {y} {p} carved a likeness of it. That was only wood, and stayed so.`],
   squeezed: [`{p} knew something about {q}, and in year {y} this was the price of not saying it.`, `In year {y} {p} took it from {q}, as the price of keeping quiet.`],
   seized: [`{p} got it from {q} in year {y}, against a debt {gap} old.`, `In year {y} {p} took it from {q}, over a debt {gap} old.`],
   'blood.murder': [`In year {y} {p} killed {v}. Follow that back far enough and you come to {true}.`, `In year {y} {p} killed {v}. It had started with this.`, `{p} killed {v} in year {y}, and this is where that came from.`],

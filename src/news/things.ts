@@ -10,7 +10,7 @@ import type { Angle, Context } from './angles.ts';
 import { chainOf, sayEvent, speakerFacts, type Speakers } from './chain.ts';
 import { type Belief, standing, storyOfThing, type Village } from './known.ts';
 import type { Archive, Printed, Story } from './types.ts';
-import { ageOf, called, claimFacts, customFacts, figure, headline, only, person, readingFacts, sizeFacts, surname, thingCalled, year } from './vars.ts';
+import { ageOf, called, claimFacts, customFacts, figure, only, person, readingFacts, sameStory, sizeFacts, surname, thingCalled, year } from './vars.ts';
 import { type Desk, type Draft, hash } from './write.ts';
 
 type Line = string | null | undefined;
@@ -202,7 +202,7 @@ function writeThing(v: Village, d: Draft, ctx: Context, t: Thing, b: Belief, cus
   const p = ctx.speakers(() => true, `thing${t.id}`);
   const said = p ? (away ? null : d.say(`${slot}.quote`, { ...vars, ...speakerFacts(v, p) }, true)) ?? d.say(`quote.thing.${away ? 'gone' : mood}`, { ...vars, ...speakerFacts(v, p) }) : null;
   // A new find is news, even of a thing that was in these pages once under another name.
-  const back = before && !fresh ? d.say('link.same', { oldyear: year(before.year), oldhead: headline(before.headline) }) : null;
+  const back = before && !fresh ? sameStory(d, ctx.desk, before) : null;
   if (lead) { d.add(said); d.add(back, d.say('close.thing', vars)); }
   else d.add(said, back ?? (told === 0 ? d.say('close.thing', vars) : null));
   return { head, deck: heads[1] ?? null };

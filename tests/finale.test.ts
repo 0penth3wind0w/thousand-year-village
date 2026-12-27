@@ -2,12 +2,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { OBJECTS } from '../src/engine/objects.ts';
-import { finished } from '../src/finale/index.ts';
+import { allLines, finished } from '../src/finale/index.ts';
 import { openPress } from '../src/news/press.ts';
-import { faults } from '../src/finale/retold.ts';
+import { faults, step } from '../src/finale/retold.ts';
 import { judge } from '../src/finale/secrets.ts';
+import { factsOf } from '../src/finale/things.ts';
 import { checkFinale, finaleFor } from './check-finale.ts';
-import { finaleOf, LINES, MARVELS, nextIssue, Pen, TRUTHS } from './en.ts';
+import { en, finaleOf, LINES, MARVELS, nextIssue, Pen, TRUTHS } from './en.ts';
 
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : [join(dir, f.name)]));
 
@@ -58,6 +59,11 @@ describe('the finale', () => {
     expect(f.sections.some((s) => s.id === 'things')).toBe(true);
     expect(JSON.stringify(f.sections)).not.toMatch(/still going|To this day/);
   });
+  it('has headlines that were wrong beside those that were right', () => {
+    const ids = finaleFor(48003).f.sections.flatMap((x) => x.entries.map((e) => e.id));
+    expect(ids).toContain('heads-wrong');
+    expect(ids).toContain('heads-right');
+  });
   it('has something to say to a player who left nothing', () => {
     const { press, f } = finaleFor(48003, () => null);
     checkFinale(press, f);
@@ -84,4 +90,51 @@ describe('the finale', () => {
     const { press } = finaleFor(48002), p = new Pen(press.world, press.archive, press.issues);
     for (const v of Object.values(press.archive.versions)) if (v.parents.length === 0 && !v.claim.lore) expect(faults(p, v), String(v.id)).toEqual([]);
   });
+  it('does not count somebody who saw a thing on a visit among those who found it', () => {
+    const { press } = finaleFor(48002), p = new Pen(press.world, press.archive, press.issues);
+    const visits = press.world.events.filter((e) => e.type === 'find' && e.data['why'] === 'visiting');
+    expect(visits.length).toBeGreaterThan(0);
+    const finds = press.world.things.flatMap((t) => factsOf(p, t).finds);
+    expect(finds.length).toBeGreaterThan(0);
+    for (const e of visits) expect(finds).not.toContain(e);
+  });
+  it('blames nobody for a story that only went on', () => {
+    const { press } = finaleFor(48002), p = new Pen(press.world, press.archive, press.issues);
+    const later = Object.values(press.archive.versions).filter((v) => v.change?.op === 'sequel' && v.parents.some((x) => press.archive.versions[x]));
+    expect(later.length).toBeGreaterThan(0);
+    for (const v of later) expect(step(p, v), String(v.id)).toBeNull();
+  });
+});
+
+describe('the lines of the finale', () => {
+  const src = files('src/finale').map((f) => readFileSync(f, 'utf8')).join('\n'), begun = [...src.matchAll(/`([a-z][\w.-]*)\$\{/g)].map((m) => m[1]!);
+  it('are all asked for by some code', () => {
+    for (const slot of Object.keys(LINES)) expect(src.includes(`'${slot}'`) || begun.some((x) => slot.startsWith(x)), slot).toBe(true);
+  });
+  const text = (seed: number): string => { const { press, f } = finaleFor(seed); checkFinale(press, f); return allLines(f).map((l) => l.text).join('\n'); };
+  it('say when the paper left out a name it did not have', () => expect(text(124410)).toMatch(/This paper left the name out, because it did not have it|The paper could not say who it was/), 20_000);
+  it('are not repeated under the headlines', () => { const { press, f } = finaleFor(136023); checkFinale(press, f); }, 20_000);
+  // Here a story did have a name in it, and it was not the right one.
+  it('and do not say it otherwise', () => expect(text(134110)).toMatch(/It was Aca Laekar\.(?![^\n]*\n?.*(?:left the name out|could not say who))/), 20_000);
+  it('say when a killer was thanked for something else', () => expect(text(124407)).toMatch(/Chelaka is remembered, for something else/), 20_000);
+  it('introduce the shorter entries, and give no reason where there is no short name for one', () => {
+    const { press, f } = finaleFor(124407), w = press.world, elder = w.events.find((e) => e.type === 'elder')!, harvest = w.events.find((e) => e.type === 'harvest-failure')!;
+    expect(LINES['things.rest']).toContain(f.sections.find((s) => s.id === 'things-rest')!.intro[0]!.text);
+    expect(en.report.brief(w, elder)).toBeNull();
+    expect(en.report.brief(w, harvest)).toMatch(/failed harvest/);
+  }, 20_000);
+  it('tell of a copy', () => expect(text(129001)).toMatch(/Irka Mevar (carved a likeness|made another)/), 20_000);
+  it('know a name with an apostrophe when they see it in print', () => {
+    const { f } = finaleFor(112831), x = f.sections.flatMap((s) => s.entries).find((e) => /Sun.s Thumb/.test(e.kicker))!;
+    const rows = x.blocks.flatMap((b) => (b.type === 'rows' ? b.rows : [])), row = rows.find((r) => r.from <= 1000 && r.to >= 1000)!;
+    expect(row.lines.map((l) => l.text).join()).not.toMatch(new RegExp(LINES['silence']!.map((l) => l.replace(/\./g, '\\.')).join('|')));
+  }, 20_000);
+  it('do not say that a thing was passed over when another story named it', () => {
+    const { f } = finaleFor(500001), x = f.sections.flatMap((s) => s.entries).find((e) => /Round Cricket/.test(e.kicker))!, rows = x.blocks.flatMap((b) => (b.type === 'rows' ? b.rows : []));
+    expect(LINES['passing']).toContain(rows.at(-1)!.lines[0]!.text);
+  }, 20_000);
+  it('and the paper write a name with a curly apostrophe', () => {
+    const { press, f } = finaleFor(112831);
+    expect(f.sections.flatMap((s) => s.entries.map((e) => e.kicker)).concat(f.marks.map((m) => m.says), press.issues.map((i) => i?.paper.name ?? '')).join()).not.toMatch(/'/);
+  }, 20_000);
 });

@@ -5,6 +5,14 @@ import { READINGS } from '../../../src/lang/ja/objects.ts';
 import { HABIT } from '../../../src/lang/ja/report/tell.ts';
 import { finish, form } from '../../../src/lang/ja/words.ts';
 import { playGame } from '../../../src/news/play.ts';
+import { FILLED } from './deep.ts';
+
+describe('what is taken for a slip in ja', () => {
+  it('is a word that got in twice, and not a word that looks like it', () => {
+    expect('去年だだった。').toMatch(FILLED);
+    expect('もう終わったかと訊いたので、まだだと答えたという。').not.toMatch(FILLED);
+  });
+});
 
 describe('numbers and headlines in ja', () => {
   it('are not found inside larger ones', () => {
