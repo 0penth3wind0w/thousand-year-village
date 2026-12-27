@@ -48,13 +48,24 @@ export function checkFinale(press: Press, f: Finale): void {
       expect(w.customs.some((c) => c.kind === 'religion' && (c.moral.thing === t.id || a.versions[c.founding]?.claim.lore?.thing === t.id)), `seed ${w.seed}: ${l.text}`).toBe(true);
     }
   }
+  for (const x of f.sections.flatMap((y) => y.entries)) for (const b of x.blocks) if (b.type === 'text') for (const l of b.lines) {
+    const at = `seed ${w.seed}: ${l.text}`;
+    // A name was left out only if it was in no story about it.
+    if (LINES['murder.asked']!.includes(l.text as never)) {
+      const killing = b.lines.flatMap((y) => y.events).find((id) => w.events[id]!.type === 'murder')!;
+      expect(a.printed.filter((y) => y.roots.includes(killing) && y.version !== null && a.versions[y.version]!.claim.who !== null), at).toEqual([]);
+    }
+    if (/as a good neighbor/.test(l.text)) expect(['fed', 'saved', 'taught', 'made-peace', 'took-for-poor', 'guarded'], at).toContain(a.versions[l.versions[0]!]!.claim.act);
+  }
   for (const l of lines) {
     const at = `seed ${w.seed}: ${l.text}`;
     expect(l.text, at).not.toMatch(/undefined|null|NaN|[{}\u0001\u0002\u2014]| {2}|\.\.| \./);
     expect(l.text, at).toMatch(/^[\u201cA-Z\d]/);
+    // An event without a short name is no reason worth giving.
+    expect(l.text, at).not.toMatch(/what happened in year/);
     expect(l.text, at).not.toMatch(/people of them|\ba [aeio][a-z]|\ban [bcdfgjklmnpqrstvwxyz][a-z]|\b(?!had |that )(\w+) \1\b/);
-    // Number words and pronouns that lost their place at the head of a sentence.
-    expect(l.text, at).not.toMatch(/[a-z,] (One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|[A-Z][a-z]+teen|Twenty|Thirty|Forty|Fifty|Sixty|Seventy|Eighty|Ninety|Once|Twice|It|He|She|They) [a-z]/);
+    // Number words and pronouns that lost their place at the head of a sentence. Somebody may be called One.
+    expect(l.people.reduce((t, id) => t.replaceAll(w.people[id]!.name, '-'), l.text), at).not.toMatch(/[a-z,] (One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|[A-Z][a-z]+teen|Twenty|Thirty|Forty|Fifty|Sixty|Seventy|Eighty|Ninety|Once|Twice|It|He|She|They) [a-z]/);
     for (const id of l.events) expect(w.events[id], at).toBeDefined();
     for (const id of l.versions) expect(a.versions[id], at).toBeDefined();
     if (l.kind === 'true') {

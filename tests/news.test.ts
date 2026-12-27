@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, runThrough } from '../src/engine/index.ts';
 import type { Claim, TrueEvent, WorldState } from '../src/engine/types.ts';
-import { playWorld } from '../src/news/play.ts';
+import { playGame as play, playWorld } from '../src/news/play.ts';
 import { ISSUES, newArchive, openPress } from '../src/news/press.ts';
 import { variety } from '../src/news/variety.ts';
 import { holes } from '../src/lang/facts.ts';
@@ -220,12 +220,19 @@ describe('an obituary', () => {
       expect(said, at).not.toContain(`\u0001${a!.id}\u0002`);
     }
   });
+  it('says where it has a deed from', () => {
+    const notes = playGame(127001).press.issues.flatMap((i) => i?.items ?? []).filter((x) => x.kind === 'obituary' && x.fragments.some((y) => y.startsWith('obit.deed')));
+    expect(notes.length).toBeGreaterThan(0);
+    for (const x of notes) expect(x.sources.some((y) => y.kind === 'belief'), x.lines.join(' ')).toBe(true);
+  }, 20_000);
 });
 
-describe('one issue', () => {
-  it.each([[114009, 500], [114018, 500]])('%i of year %i has no two notes that open with the same sentence', (seed, year) => {
-    const i = playGame(seed).press.issues.find((x) => x?.year === year)!, first = i.items.flatMap((x) => x.lines).concat(i.stories.flatMap((s) => s.paragraphs)).map((t) => en.news.opening(t)).filter((t) => t !== undefined);
-    expect(new Set(first).size, first.join(' / ')).toBe(first.length);
+describe('an issue that repeats nothing', () => {
+  it.each([[EVERY.en, 114009, 500], [EVERY.en, 114018, 500], [EVERY.ja, 135007, 800], [EVERY.ja, 114214, 300]] as const)('has no sentence of one note in another: case %#', (L, seed, year) => {
+    const i = play(seed, L).press.issues.find((x) => x?.year === year)!, notes = i.items.flatMap((x) => x.lines).concat(i.stories.flatMap((s) => s.paragraphs));
+    // A word or two may come again.
+    const all = notes.flatMap((t) => [...new Set(L.news.sentences(t))]).filter((x) => x.length > (L.about.code === 'ja' ? 8 : 24));
+    expect(all.filter((x, n) => all.indexOf(x) !== n)).toEqual([]);
   }, 20_000);
   it('quotes an old headline once', () => {
     const { issues } = playGame(132022).press;

@@ -301,6 +301,7 @@ Saving:
 
 Languages:
 - No native reader has read the French, the Chinese or the Japanese.
+- Now and then the generator calls somebody "One", which reads oddly in English. Another name would be another history, so it has to wait for the next engine.
 - The festive masthead face (Rye) has no Ÿ. The browser takes another face for that letter.
 - French names of places are long. On about one island in twenty-five two of them still touch on the map. The list below the map has them all.
 - Changing the language leaves a village on the list for each language it was read in. Visits do not come along. A village of an older engine cannot come along at all: the other page opens the reader's latest there.

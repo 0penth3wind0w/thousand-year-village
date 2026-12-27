@@ -378,7 +378,7 @@ language.
 - **A broken rule is told once in an issue.** When the lead mentions it, it is no story of its own further down.
 - **Mistakes like these two may be mended in English as well.** The rule that the English game stays word for word had kept them in. It is there to protect the sentences, not the mistakes
   (decided when they were found). The sentences are the same as before. Villages opened from an address read differently in these places, and issues in a save stay as they were printed.
-- **An issue does not repeat itself.** No two notes open with the same sentence, and an old headline is quoted once, by the first story that needs it.
+- **An issue does not repeat itself.** A line with a sentence that is already in the issue is passed over while there is another, and an old headline is quoted once, by the first story that needs it.
 - **A namesake costs nobody an obituary.** Whoever is called "Ira Drarrand" had none if "Ira Drarrand the Second" was in the news. A name counts as printed only when it is not part of a longer one (`isNamed`).
 - **An obituary tells a deed in every language.** In Japanese and Chinese one bad deed in four was left out, because the sentence for it does not begin with whoever did it.
   Where a language cannot tell a marvel without the name, the next deed is told.

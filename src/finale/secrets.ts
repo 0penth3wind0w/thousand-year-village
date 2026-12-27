@@ -153,7 +153,8 @@ export function headlines(p: Pen, taken: ReadonlySet<Id>): { wrong: Entry | null
     if (seen.has(String(o.v.thread))) continue;
     seen.add(String(o.v.thread));
     const lines = wrongLines(p, o.v, o.f);
-    if (lines.length === 0) continue;
+    // The same joke twice in one list is no joke, and there are others to choose from.
+    if (lines.length === 0 || bad.some((y) => y.lines[0]!.text === lines[0]!.text)) continue;
     for (const y of o.f) used[y] = (used[y] ?? 0) + 1;
     bad.push({ from: o.x.year, to: o.x.year, headline: p.L.finale.quoted(o.x.headline), lines });
   }

@@ -120,7 +120,7 @@ export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
   faith: (v, c) => faith(v.w, c).replace(MARK, (_, id: string) => names.given(v.w.people[Number(id)]!.name)),
   // A quote that stands alone is closed before the next sentence, or the two would run into each other.
   join: (sentences) => sentences.map((x, i) => (i < sentences.length - 1 && x.endsWith('」') ? `${x}。` : x)).join(''),
-  opening: (text) => /^.+?[。！？](?=.)/.exec(text)?.[0],
+  sentences: (text) => (text.match(/[^。！？]+[。！？]+/g) ?? []).map((x) => x.replace(/^[」』）]+/, '')),
   title: (text) => text,
   keepsTitle: (title, faithName) => !/の(あかし|しるべ)$/.test(title) || (faithName !== undefined && title.includes(faithName)),
   mentions: (text, x) => text.includes(x),

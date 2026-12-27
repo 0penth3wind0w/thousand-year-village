@@ -8,7 +8,7 @@ import { faults, step } from '../src/finale/retold.ts';
 import { judge } from '../src/finale/secrets.ts';
 import { factsOf } from '../src/finale/things.ts';
 import { checkFinale, finaleFor } from './check-finale.ts';
-import { finaleOf, LINES, MARVELS, nextIssue, Pen, TRUTHS } from './en.ts';
+import { en, finaleOf, LINES, MARVELS, nextIssue, Pen, TRUTHS } from './en.ts';
 
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : [join(dir, f.name)]));
 
@@ -113,7 +113,16 @@ describe('the lines of the finale', () => {
   });
   const text = (seed: number): string => { const { press, f } = finaleFor(seed); checkFinale(press, f); return allLines(f).map((l) => l.text).join('\n'); };
   it('say when the paper left out a name it did not have', () => expect(text(124410)).toMatch(/This paper left the name out, because it did not have it|The paper could not say who it was/), 20_000);
+  it('are not repeated under the headlines', () => { const { press, f } = finaleFor(136023); checkFinale(press, f); }, 20_000);
+  // Here a story did have a name in it, and it was not the right one.
+  it('and do not say it otherwise', () => expect(text(134110)).toMatch(/It was Aca Laekar\.(?![^\n]*\n?.*(?:left the name out|could not say who))/), 20_000);
   it('say when a killer was thanked for something else', () => expect(text(124407)).toMatch(/Chelaka is remembered, for something else/), 20_000);
+  it('introduce the shorter entries, and give no reason where there is no short name for one', () => {
+    const { press, f } = finaleFor(124407), w = press.world, elder = w.events.find((e) => e.type === 'elder')!, harvest = w.events.find((e) => e.type === 'harvest-failure')!;
+    expect(LINES['things.rest']).toContain(f.sections.find((s) => s.id === 'things-rest')!.intro[0]!.text);
+    expect(en.report.brief(w, elder)).toBeNull();
+    expect(en.report.brief(w, harvest)).toMatch(/failed harvest/);
+  }, 20_000);
   it('tell of a copy', () => expect(text(129001)).toMatch(/Irka Mevar (carved a likeness|made another)/), 20_000);
   it('know a name with an apostrophe when they see it in print', () => {
     const { f } = finaleFor(112831), x = f.sections.flatMap((s) => s.entries).find((e) => /Sun.s Thumb/.test(e.kicker))!;

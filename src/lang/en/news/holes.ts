@@ -205,11 +205,11 @@ export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
     return marvel && !lore ? MARVEL_FAITH[marvel]! : custom(v, c, c.begun, null).replace('the Faith of ', '');
   },
   join: (sentences) => sentences.join(' '),
-  opening: (text) => /^.+?[.!?](?= )/.exec(text)?.[0],
+  sentences: (text) => (text.match(/[^.!?]+[.!?]+/g) ?? []).map((x) => x.replace(/^[^\p{L}\p{N}\u0001]+/u, '')),
   // A villager called Skinda is no Skin. "A yellow ribbon" may begin a sentence.
   uses: (text, words) => new RegExp(`(?:^|\\P{L})${words.replace(/^[a-z]/, (c) => `[${c}${c.toUpperCase()}]`).replace(/'/g, "['\u2019]")}(?!\\p{L})`, 'u').test(text),
-  title: (text) => text.replace(/^the /, 'The '),
-  keepsTitle: (title, faith) => !/ of the /.test(title) || (faith !== undefined && title.includes(faith)),
+  title: (text) => text.replace(/^the /, 'The ').replace(/'/g, '\u2019'),
+  keepsTitle: (title, faith) => !/ of the /.test(title) || (faith !== undefined && title.replace(/\u2019/g, "'").includes(faith)),
   mentions: (text, words) => new RegExp(`\\b${words}\\b`, 'i').test(text),
   cites: (text, headline) => text.includes(`\u201c${quoted(headline)}\u201d`),
 };
