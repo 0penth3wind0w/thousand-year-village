@@ -7,15 +7,16 @@
 import { DEFAULT_MODEL, OPENROUTER } from '../connect/base.ts';
 import { requestBody } from '../connect/ask.ts';
 import { EVERY } from '../lang/every.ts';
-import { readChoices, seedChoice } from '../news/offer.ts';
+import { seedChoice } from '../news/offer.ts';
 import { leave } from '../news/play.ts';
 import { ISSUES, nextIssue, openPress, YEARS_PER_ISSUE } from '../news/press.ts';
 import { atHome, cardOf } from '../talk/card.ts';
 import { messagesFor } from '../talk/prompt.ts';
 import { args } from './args.ts';
 import { chosenLanguage } from './lang.ts';
+import { leftBehind } from './left.ts';
 
-const L = chosenLanguage(), at = process.argv.indexOf('--left'), left = at < 0 ? null : readChoices(process.argv.splice(at, 2)[1] ?? '', ISSUES - 1);
+const L = chosenLanguage(), left = leftBehind();
 const { seed, issue, who, objects } = args({ seed: 42, issue: 3, who: 1, objects: 1 });
 const press = openPress(seed);
 for (let n = 1; n <= Math.min(issue, ISSUES); n++) {

@@ -147,6 +147,23 @@ describe('the request', () => {
   });
 });
 
+describe('whom somebody would like to marry', () => {
+  // Hardly any village has such a pair, and none was ever found with the two the same, so no number of seeds would notice.
+  const w = playWorld(42, 200), year = 200, grown = w.alive.map((id) => w.people[id]!).filter((p) => year - p.born >= OF_AGE);
+  const wish = (change: (w: WorldState, p: WorldState['people'][number], loved: WorldState['people'][number]) => void): { request: string; whom: string | null } => {
+    const c = structuredClone(w), p = c.people[grown[0]!.id]!, loved = c.people[grown.find((x) => x.family !== p.family)!.id]!;
+    p.spouse = null; p.secret = { kind: 'doubt' }; p.want = { kind: 'love', person: loved.id, since: 190 }; p.memory = []; p.grudges = []; c.elder = null;
+    change(c, p, loved);
+    const card = cardOf(c, p.id, year, { name: 'The Morning Stone', voice: 'plain', editor: null }), text = character(card);
+    return { request: text.slice(text.indexOf('What you want most')).split('\n')[0]!, whom: card.want.whom };
+  };
+  it('is said when there is nothing to hide', () => { const x = wish(() => {}); expect(x.whom).not.toBeNull(); expect(x.request).toContain(x.whom); });
+  it('is not said when that is the secret itself', () => { expect(wish((_, p, loved) => { p.secret = { kind: 'love', person: loved.id }; }).whom).toBeNull(); });
+  it('is not said of somebody who is not of age', () => { expect(wish((_, __, loved) => { loved.born = year - OF_AGE + 1; }).whom).toBeNull(); });
+  it('is not said by somebody who is married', () => { expect(wish((c, p) => { p.spouse = c.people.find((x) => x.id !== p.id && c.alive.includes(x.id))!.id; }).whom).toBeNull(); });
+  it('is not said of the dead', () => { expect(wish((_, __, loved) => { loved.died = 199; }).whom).toBeNull(); });
+});
+
 describe('visits on the device', () => {
   const some = (): Visit => { const { world: w } = played.press, id = w.alive.find((x) => w.census.length - w.people[x]!.born > 30)!; return { who: id, card: cardOf(w, id, w.census.length, { name: 'The Stone', voice: 'plain', editor: null }), talk: [{ q: 'Who?', a: 'Me.', end: 'whole' }] }; };
   it('are kept for each century of each road, and go with their village', () => {

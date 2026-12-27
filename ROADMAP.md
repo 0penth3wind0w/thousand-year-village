@@ -298,7 +298,6 @@ Saving:
   and renaming the repository or the account would lose everybody's. Only the address of a game can be carried over.
 - Safari may delete what a site has saved after seven days of use in which nobody has opened that site. This matters for the timer.
 - GitHub lets browsers keep the page for about ten minutes, so a new edition can arrive a little late.
-- Two tabs that are opened at the same moment in a browser without any village can still found two.
 
 Languages:
 - No native reader has read the French, the Chinese or the Japanese.

@@ -134,7 +134,17 @@ const corners = async (): Promise<void> => {
   is('no two buttons on the shelf are called the same', [said.length, new Set(said).size], [6, 6]);
   await context.close();
 };
-await Promise.all([bars(), corners(), visit('phone', { width: 390, height: 844 }), visit('desk', { width: 1360, height: 900 }), visit('small', { width: 320, height: 640 }), visit('later', { width: 800, height: 900 })]).catch((e: Error) => bad.push(e.message));
+/** A browser with nothing in it yet, and two tabs at the same moment. Neither can know of the other. */
+const twins = async (): Promise<void> => {
+  for (const path of ['', '', '', 'fr/', 'fr/']) {
+    const context = await browser.newContext(), tabs: Any[] = await Promise.all([context.newPage(), context.newPage()]);
+    await Promise.all(tabs.map(async (p) => { await p.goto(HOME + path); await p.waitForSelector('#paper[aria-busy="false"]', { timeout: 60_000 }); }));
+    const kept = await tabs[0].evaluate(() => [JSON.parse(localStorage.getItem('village:shelf')!).entries.length, Object.keys(localStorage).filter((k) => k.startsWith('village:game:')).length]);
+    is(`two tabs opened at once on /${path} found one village`, kept, [1, 1]);
+    await context.close();
+  }
+};
+await Promise.all([bars(), corners(), twins(), visit('phone', { width: 390, height: 844 }), visit('desk', { width: 1360, height: 900 }), visit('small', { width: 320, height: 640 }), visit('later', { width: 800, height: 900 })]).catch((e: Error) => bad.push(e.message));
 await browser.close();
 server.close();
 console.log(`${good} as they should be, ${bad.length} not`);

@@ -106,6 +106,8 @@ function begin(): void {
     // A link never takes anything from the reader's own villages, and never becomes one of them by itself.
     // Unless the reader brought it: then it is as much theirs here as it was there.
     kept = !entry && (a.seed === null || along);
+    // The one an empty shelf begins with always has the same name. Two tabs opened in one moment cannot know of each other yet, and this way they found one village.
+    if (kept && a.seed === null) game.book.id = `${game.seed}-${L.about.code}`;
     if (kept) shelf.founded(game.seed);
     shown = a.century ?? Math.min(ISSUES, a.choices.length + 1);
   }

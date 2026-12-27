@@ -120,7 +120,7 @@ export function noGhosts(w: WorldState, issue: Issue): void {
 export const MODERN: Record<string, RegExp> = {
   umbrella: /umbrella|parasol/i, mirror: /\bmirrors?\b|looking[- ]glass/i, clock: /clock|\balarm/i, shoe: /\bshoes?\b|sneaker/i, globe: /globe/i, duck: /\bducks?\b|bath toy/i, glasses: /\bglasses\b|spectacles|\blens/i,
   whistle: /\bwhistles?\b(?! by the sea)|referee/i, lens: /magnif|\blens/i, musicbox: /music(al)?[- ]box/i, bear: /\bteddy|\b(a|the|toy) bears?\b/i, cards: /\bcards?\b/i, ball: /bowling/i, gnome: /gnome/i, teeth: /denture|false teeth/i,
-  colander: /colander|sieve|strainer/i, key: /\bkeys?\b/i, cone: /\bcones?\b|traffic/i, compass: /compass/i, cube: /\bcubes?\b|puzzle|rubik/i, photo: /photo/i, sign: /stop sign|traffic|octagon/i, suitcase: /suitcase|luggage/i,
+  colander: /colander|sieve|strainer/i, key: /\bkeys?\b/i, cone: /\bcones?\b|traffic/i, compass: /compass/i, cube: /\bcubes?\b|puzzle|\brubik/i, photo: /photo/i, sign: /stop sign|traffic|octagon/i, suitcase: /suitcase|luggage/i,
   phone: /phone|\bscreen|battery/i, tape: /\btape\b|\brulers?\b/i, cushion: /whoopee|cushion|rubber/i, flower: /plastic|artificial/i, plunger: /plunger|toilet/i,
 };
 export function noModernNames(issue: Issue): void {
@@ -161,14 +161,14 @@ export function noSecrets(w: WorldState, issue: Issue): void {
   for (const e of cited) expect(hidden(e), `${issue.year}: ${e.type} ${e.id}`).toBe(false);
 
   // A sentence that names a hidden killer beside the victim must come from a version people tell.
-  const text = issueText(issue).replace(/\s+/g, ' ');
+  const sentences = pieces(issue).flatMap((p) => p.lines).flatMap((l) => l.split(/(?<=[.!?])\s/));
   for (const e of w.events) {
     if (e.type !== 'murder' || !e.data['hidden'] || issue.year - e.year > 100) continue;
     const killer = e.who.find((x) => x.role === 'killer')!.person, victim = e.who.find((x) => x.role === 'victim')!.person;
     const said = [...told].some((v) => { const c = w.versions[v]!.claim; return c.act === 'killed' && [c.who?.person, c.to?.person].includes(killer) && [c.who?.person, c.to?.person].includes(victim); })
       || w.events.some((x) => x.type === 'secret-out' && x.data['secret'] === 'murder' && x.year <= issue.year && x.who.some((q) => q.person === killer));
     if (said) continue;
-    for (const line of text.split(/(?<=[.!?])\s/)) {
+    for (const line of sentences) {
       if (line.includes(fullNames(w, killer)) && line.includes(fullNames(w, victim))) expect(line, `${issue.year}: names a hidden killer`).not.toMatch(/kill/i);
     }
   }

@@ -74,7 +74,8 @@ export function checkTalk(seed: number): Seen {
       // Whom a secret is about is not in what they want, nor in what they avoid.
       if (s.kind === 'affair' && s.person !== undefined) for (const v of own) if (v.claim.act === 'betrayed' && [v.claim.who?.person, v.claim.to?.person].includes(s.person)) expect(told.has(tell(w, v.claim)), at).toBe(false);
       const text = character(c), part = (from: string, to: string): string => text.slice(text.indexOf(from), text.indexOf(to));
-      const avoids = part('WHAT YOU DO NOT DISCUSS', 'HOW TO ANSWER'), wants = part('What you want most', 'HOW YOU TALK');
+      // Who came in the same boat is known to everybody, and is said whether or not it is also whom the secret is about.
+      const avoids = part('WHAT YOU DO NOT DISCUSS', 'HOW TO ANSWER'), wants = part('What you want most', 'HOW YOU TALK').replace(/^- You came to the island over the sea, together with .*$/m, '');
       // Whom somebody wants to get even with is among the grudges in any case.
       if (s.person !== undefined) for (const x of p.want.kind === 'revenge' ? [avoids] : [avoids, wants]) expect(x, at).not.toContain(full(w, s.person));
       if (s.place !== undefined) expect(avoids, at).not.toContain(w.places[s.place]!.name);

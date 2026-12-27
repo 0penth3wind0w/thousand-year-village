@@ -68,7 +68,7 @@ function alive(p: Pen, facts: readonly Life[]): Finale['ending'] {
     if (t.state === 'held') { const h = p.w.households[t.holder!]; if (h) second.push(...some(p.say('true', 'last.held', { ...vars, ...p.who('k', h.head) }, cite))); }
     else if (t.state === 'common') second.push(...some(p.say('true', t.place === null ? 'last.elder' : 'last.stands', vars, cite)));
     else if (t.state !== 'gone') second.push(...some(p.say('true', 'last.ground', vars, cite)));
-    else second.push(...some(p.say('voice', facts.every((f) => f.t.state === 'gone') ? 'last.gone' : 'last.gone')));
+    else second.push(...some(p.say('voice', 'last.gone')));
   }
   if (facts.length === 0) {
     const child = first.length > 0 ? p.person(first[0]!.people.at(-1)!) : null;

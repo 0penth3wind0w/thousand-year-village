@@ -1,5 +1,5 @@
 /** What a story says, and how a true event becomes a first account. */
-import { isHere, person } from '../core.ts';
+import { person } from '../core.ts';
 import type { Act, Claim, Deed, Figure, Id, Moral, TrueEvent, Turn, TurnKind, Version, WorldState } from '../types.ts';
 
 export const BAD: ReadonlySet<Act> = new Set<Act>(['stole', 'killed', 'burned', 'seized', 'betrayed', 'hoarded', 'abandoned', 'broke-taboo']);
@@ -129,4 +129,3 @@ export function appeal(w: WorldState, v: Version): number {
 }
 export const inStory = (w: WorldState, family: Id, c: Claim): boolean =>
   familyOf(w, c.who) === family || familyOf(w, c.to) === family || familyOf(w, c.because?.who) === family;
-export const hereNow = (w: WorldState, f: Figure | null): boolean => f?.person !== undefined && isHere(person(w, f.person));
