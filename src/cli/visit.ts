@@ -196,7 +196,7 @@ async function wholeVisit(name: string, size: { width: number; height: number })
   await p.reload(); await p.waitForSelector('.talk');
   await r.says(/You have two questions left/); r.ok('three answers after a reload', await p.locator('.talk > li').count() === 3);
   await r.use(r.local, 'whole'); await r.ask('And then?'); await r.says(/You have one question left/);
-  await r.ask('And after that?'); await r.says(/That was the fifth question/);
+  await r.ask('And after that?'); await r.says(/That was your fifth and last question/);
   r.ok('no sixth question', !await r.has('#visit-question'));
   await r.shot('6-done'); await r.wide('the whole talk');
   await r.settings(); r.ok('the key can still be forgotten', await r.has('#visit-forget'));
@@ -220,12 +220,12 @@ async function troubles(): Promise<void> {
   await r.settings(); await p.fill('#visit-key', KEY); await p.click('#visit-use');
   await r.use(r.local, 'key'); await r.ask('Again?'); await r.says(/did not accept the key/, '.trouble');
   r.ok('the key is not shown', !(await p.content()).includes(KEY));
-  await r.settings(); await p.click('#visit-forget'); await r.says(/The key is forgotten here/);
+  await r.settings(); await p.click('#visit-forget'); await r.says(/The key has been removed from this browser/);
   r.ok('forgotten', !JSON.stringify([await r.store('localStorage'), await r.store('sessionStorage')]).includes(KEY));
-  await r.use(r.local, 'silent'); await r.ask('Hello?'); await p.waitForSelector('#visit-stop'); await p.click('#visit-stop'); await r.says(/has not been counted/, '.trouble');
+  await r.use(r.local, 'silent'); await r.ask('Hello?'); await p.waitForSelector('#visit-stop'); await p.click('#visit-stop'); await r.says(/does not count/, '.trouble');
   // Leaving the paper in the middle of an answer, and coming back to it.
   await r.use(r.local, 'endless'); await r.ask('How did it begin?'); await r.says(/It began when/);
-  await p.click('.turn button >> nth=0'); await r.says(/You may call on one person in year 300/);
+  await p.click('.turn button >> nth=0'); await r.says(/You may visit one person in year 300/);
   await p.goBack(); await r.says(/It began when/); await p.click('#visit-stop'); await r.says(/You stopped the answer here/); await r.says(/You have four questions left/);
   await r.use('http://127.0.0.1:9/v1', 'any'); await r.ask('Anybody?'); await r.says(/could not get through to 127\.0\.0\.1:9/, '.trouble');
   await r.use('https://provider.example/v1', 'any'); r.stray = [];
@@ -282,7 +282,7 @@ async function tabs(): Promise<void> {
 async function elsewhere(): Promise<void> {
   // On this computer, through a server: Ollama needs nothing special.
   const r = await Reader.come('localhost', { width: 1280, height: 900 }, `http://localhost:${port}/${GAME}`);
-  await r.knock(); await r.use(`http://localhost:${port}/v1`, 'whole'); await r.says(/lets in pages from this computer without further ado/); await r.ask('Well?'); await r.says(/I was not there/);
+  await r.knock(); await r.use(`http://localhost:${port}/v1`, 'whole'); await r.says(/accepts pages from this computer by default/); await r.ask('Well?'); await r.says(/I was not there/);
   await r.end();
   // Only with the keyboard.
   const k = await Reader.come('keyboard', { width: 1280, height: 900 }), p = k.page;
@@ -338,7 +338,7 @@ async function hurry(): Promise<void> {
   await one.getByRole('button', { name: /^Throw out/ }).first().click(); await one.getByRole('button', { name: 'Throw it out' }).click();
   await one.waitForTimeout(300);
   r.ok('its visits are gone, and stay gone', !Object.keys(await r.store('localStorage')).some((k) => k.startsWith('interview:visit:')));
-  await r.says(/You may call on one person/);
+  await r.says(/You may visit one person/);
   await r.end();
 
   // Two looks at once, in a village that has to live again.

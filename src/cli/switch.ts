@@ -31,6 +31,14 @@ const paper = async (p: Any): Promise<void> => {
   if (await p.locator('#intro').isVisible()) await p.click('#intro-close');
   await p.waitForSelector('#paper[aria-busy="false"]', { timeout: 60_000 });
 };
+/** A new village can be any. Here it is one that is known, or a check would fail on one day and not on the next. `strangers` and `twins` have it as it is. */
+const settled = async (context: Any): Promise<Any> => {
+  await context.addInitScript(() => {
+    const real = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = (<T extends ArrayBufferView | null>(box: T): T => { if (box instanceof Uint32Array && box.length === 1) { box[0] = 33006; return box; } return real(box as Uint8Array<ArrayBuffer>) as unknown as T; }) as typeof crypto.getRandomValues;
+  });
+  return context;
+};
 let good = 0;
 const bad: string[] = [];
 const is = (what: string, seen: unknown, want: unknown): void => { if (JSON.stringify(seen) === JSON.stringify(want)) good++; else bad.push(`${what}: ${JSON.stringify(seen)} instead of ${JSON.stringify(want)}`); };
@@ -38,7 +46,7 @@ const { chromium } = createRequire(import.meta.url)('playwright') as Any;
 const browser: Any = await chromium.launch();
 
 const visit = async (name: string, viewport: { width: number; height: number }): Promise<void> => {
-  const context = await browser.newContext({ viewport, bypassCSP: name === 'later' }), p: Any = await context.newPage(), noise: string[] = [];
+  const context = await settled(await browser.newContext({ viewport, bypassCSP: name === 'later' })), p: Any = await context.newPage(), noise: string[] = [];
   p.on('pageerror', (e: Error) => noise.push(e.message));
   const printed = async (): Promise<void> => { await p.waitForSelector('#paper[aria-busy="false"]', { timeout: 60_000 }); };
   const go = async (to: string): Promise<void> => { await p.goto(HOME + to); await paper(p); };
@@ -63,6 +71,12 @@ const visit = async (name: string, viewport: { width: number; height: number }):
   for (let i = 0; i < 2; i++) { await p.click('#next'); await p.click('.leave button[type="submit"], .leave .buttons button >> nth=-1'); await printed(); }
   const mine = await here(), left = new URL(p.url()).searchParams.get('left');
   await p.click('#languages summary'); await picture('open');
+  // A device without a 明體 would show the Chinese name in 黑體.
+  is(`${name}: the Chinese name has its face with it`, await p.evaluate(async () => {
+    const a = [...document.querySelectorAll('#languages li a')].find((x) => x.textContent === '繁體中文')!, face = getComputedStyle(a).fontFamily.split(',')[0]!;
+    await document.fonts.ready;
+    return [face.replaceAll('"', ''), (await document.fonts.load(`16px ${face}`, a.textContent!)).length > 0];
+  }), ['Noto Serif TC', true]);
   is(`${name}: the list fits`, await wide(), 0);
   is(`${name}: the list is on the page`, await p.evaluate(() => { const r = document.querySelector('#languages ul')!.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), true);
   await p.keyboard.press('Escape');
@@ -126,7 +140,7 @@ const bars = async (): Promise<void> => {
 };
 /** What may not become a village, and two villages that only their language tells apart. */
 const corners = async (): Promise<void> => {
-  const context = await browser.newContext(), p: Any = await context.newPage();
+  const context = await settled(await browser.newContext()), p: Any = await context.newPage();
   const go = async (to: string): Promise<void> => { await p.goto(HOME + to); await p.waitForSelector('#paper[aria-busy="false"]', { timeout: 60_000 }); };
   const choices = async (): Promise<string[]> => (await p.evaluate(() => JSON.parse(localStorage.getItem('village:shelf') ?? '{"entries":[]}').entries)).map((e: Any) => e.choices);
   await go('?seed=abc&left=duck.4,key.3');
@@ -143,19 +157,46 @@ const corners = async (): Promise<void> => {
   is('no two buttons on the shelf are called the same', [said.length, new Set(said).size], [4, 4]);
   await context.close();
 };
+const seedOf = (p: Any): string => new URL(p.url()).searchParams.get('seed') ?? 'none';
+/** Everybody gets a village of their own, and keeps it. */
+const strangers = async (): Promise<void> => {
+  const seeds: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const context = await browser.newContext(), p: Any = await context.newPage(), ready = (): Promise<void> => p.waitForSelector('#paper[aria-busy="false"]', { timeout: 60_000 });
+    if (i === 2) await p.addInitScript(() => { for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { get() { throw new DOMException('no', 'SecurityError'); } }); });
+    const map = async (): Promise<string> => { await p.waitForSelector('#intro-close'); return p.innerHTML('#intro svg'); };
+    await p.goto(HOME); const was = await map();
+    await p.reload(); is(`stranger ${i}: a reload of the introduction keeps the village`, await map() === was, true);
+    if (i === 1) {
+      await p.click('#languages summary'); await p.click('#languages a:text-is("Français")'); await p.waitForURL((u: URL) => u.pathname === '/fr/'); await map();
+      await p.click('#languages summary'); await p.click('#languages a:text-is("English")'); await p.waitForURL((u: URL) => u.pathname === '/');
+      is('so does a change of the language, there and back', await map() === was, true);
+    }
+    await p.click('#intro-close'); await ready();
+    const mine = seedOf(p); seeds.push(mine);
+    await p.reload(); await ready();
+    is(`stranger ${i}: and so does a reload of the paper`, seedOf(p), mine);
+    if (i === 2) { await context.close(); continue; }
+    const tab: Any = await context.newPage(); await tab.goto(HOME); await paper(tab);
+    is(`stranger ${i}: a second tab, later, has the same village`, seedOf(tab), mine);
+    await p.locator('#shelf button').last().click(); await p.waitForFunction((x: string) => new URLSearchParams(location.search).get('seed') !== x, mine); await ready(); seeds.push(seedOf(p));
+    await context.close();
+  }
+  is(`all these villages are different: ${seeds.join(' ')}`, new Set(seeds).size, seeds.length);
+};
 /** A browser with nothing in it yet, and two tabs at the same moment. Neither can know of the other. */
 const twins = async (): Promise<void> => {
   for (const [path, second] of [['', ''], ['', ''], ['fr/', 'fr/'], ['', 'fr/'], ['ja/', '']] as const) {
     const context = await browser.newContext(), tabs: Any[] = await Promise.all([context.newPage(), context.newPage()]);
     await Promise.all(tabs.map(async (p, i) => { await p.goto(HOME + (i === 0 ? path : second)); await paper(p); }));
     const kept = await tabs[0].evaluate(() => [JSON.parse(localStorage.getItem('village:shelf')!).entries.length, Object.keys(localStorage).filter((k) => k.startsWith('village:game:')).length]);
-    is(`two tabs opened at once on /${path} and /${second} found one village`, kept, [1, 1]);
+    is(`two tabs opened at once on /${path} and /${second} found one village`, [...kept, new Set(tabs.map(seedOf)).size], [1, 1, 1]);
     await context.close();
   }
 };
 /** "How to play", before the first paper and in the middle of a game. */
 const primer = async (name: string, viewport: { width: number; height: number }): Promise<void> => {
-  const context = await browser.newContext({ viewport }), p: Any = await context.newPage(), noise: string[] = [];
+  const context = await settled(await browser.newContext({ viewport })), p: Any = await context.newPage(), noise: string[] = [];
   p.on('pageerror', (e: Error) => noise.push(e.message));
   /** What is on the page, the address without the engine, and where the focus is. */
   const seen = async (): Promise<unknown[]> => p.evaluate(() => {
@@ -236,13 +277,13 @@ const primer = async (name: string, viewport: { width: number; height: number })
   const strict = await browser.newContext({ viewport }), s: Any = await strict.newPage();
   await s.addInitScript(() => { for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { get() { throw new DOMException('no', 'SecurityError'); } }); });
   await s.goto(HOME); await s.waitForSelector('#intro-close');
-  is(`${name}, how to play: it promises no saving where there is none`, [/saves itself/.test(await s.innerText('#intro')), await s.locator('#notes').isVisible()], [false, false]);
+  is(`${name}, how to play: it promises no saving where there is none`, [/progress is saved/.test(await s.innerText('#intro')), await s.locator('#notes').isVisible()], [false, false]);
   await s.click('#languages summary'); await s.click('#languages a:text-is("日本語")'); await s.waitForURL((u: URL) => u.pathname === '/ja/'); await s.waitForSelector('#intro-close');
   await s.click('#intro-close'); await s.waitForSelector('#paper[aria-busy="false"]', { timeout: 60_000 });
   is(`${name}, how to play: and the note about it comes with the paper`, await s.locator('#note-blocked').isVisible(), true);
   await strict.close();
 };
-await Promise.all([primer('phone', { width: 390, height: 844 }), primer('small', { width: 320, height: 640 }), primer('desk', { width: 1280, height: 800 }), bars(), corners(), twins(), visit('phone', { width: 390, height: 844 }), visit('desk', { width: 1360, height: 900 }), visit('small', { width: 320, height: 640 }), visit('later', { width: 800, height: 900 })]).catch((e: Error) => bad.push(e.message));
+await Promise.all([primer('phone', { width: 390, height: 844 }), primer('small', { width: 320, height: 640 }), primer('desk', { width: 1280, height: 800 }), bars(), corners(), strangers(), twins(), visit('phone', { width: 390, height: 844 }), visit('desk', { width: 1360, height: 900 }), visit('small', { width: 320, height: 640 }), visit('later', { width: 800, height: 900 })]).catch((e: Error) => bad.push(e.message));
 await browser.close();
 server.close();
 console.log(`${good} as they should be, ${bad.length} not`);

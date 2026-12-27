@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { cutFont, FONTS } from './cut-fonts.ts';
 import type { Code } from './src/lang/about.ts';
-import { languageOf } from './src/lang/all.ts';
+import { LANGUAGES, languageOf } from './src/lang/all.ts';
 import { EVERY } from './src/lang/every.ts';
 import type { Language } from './src/lang/language.ts';
 
@@ -46,13 +46,23 @@ const oneFile = (code: Code): Plugin => ({
       else throw new Error(`Do not know how to fold in ${name}`);
       delete bundle[name];
     }
-    const face = CUT[code], large = Object.values(CUT).map(([name]) => name);
+    const face = CUT[code], large = Object.values(CUT).map(([name]) => name), brought = face ? [face[0]] : readdirSync(FONTS).filter((f) => !large.includes(f) && html.includes('data:font/'));
     if (face) {
       const [name, family, script] = face, css = await cutFont(name, family, script, html);
       html = html.replace('<style>', () => `<style>${css}`);
     }
+    // The language menu shows every language's own name. A page with Latin faces has none for a Chinese one, and a device may have only a 黑體,
+    // so the few characters of the name come along. The Japanese page brings no face: it asks the device for a 明朝, which has them.
+    const latin = !face && html.includes('data:font/');
+    for (const { tag, name: own, ...x } of LANGUAGES) {
+      const other = !latin || !x.finished ? undefined : CUT[x.code];
+      if (!other) continue;
+      const [name, family, script] = other, css = await cutFont(name, family, script, own, [400]);
+      html = html.replace('<style>', () => `<style>${css}`).replace('</style>', () => `.languages [lang="${tag}"]{font-family:'${family}',var(--text)}</style>`);
+      brought.push(name);
+    }
     page.source = html;
-    if (html.includes('data:font/')) this.emitFile({ type: 'asset', fileName: 'fonts.txt', source: (face ? [face[0]] : readdirSync(FONTS).filter((f) => !large.includes(f))).map((f) => `${f}\n\n${readFileSync(new URL(`${f}/LICENSE`, FONTS), 'utf8').trim()}\n`).join(`\n${'='.repeat(80)}\n\n`) });
+    if (html.includes('data:font/')) this.emitFile({ type: 'asset', fileName: 'fonts.txt', source: brought.map((f) => `${f}\n\n${readFileSync(new URL(`${f}/LICENSE`, FONTS), 'utf8').trim()}\n`).join(`\n${'='.repeat(80)}\n\n`) });
   },
 });
 

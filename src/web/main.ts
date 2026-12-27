@@ -17,12 +17,11 @@ import { blankSheet, layPaper, unprintedSheet, waitingSheet } from './paper.ts';
 import { cameAlong, chosen, layLanguages } from './languages.ts';
 import { layShelf, note, unnote, villageOf } from './shelf.ts';
 import { setDown, Sound, type Mood } from './sound.ts';
+import { anySeed, firstSeed, LAST_SEED } from './founding.ts';
 import { Interviews } from './interview.ts';
 
 // Before anything reads the address: OpenRouter may just have sent the reader back to it.
 const interviews = new Interviews(L, L.about.finished), T = L.ui, N = T.notes;
-/** `LAST_SEED` is the largest an address may ask for. */
-const DEFAULT_SEED = 33006, LAST_SEED = 4294967295;
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const sheet = $('paper'), previous = $<HTMLButtonElement>('previous'), next = $<HTMLButtonElement>('next'), where = $('where'), skip = $<HTMLButtonElement>('skip'), intro = $('intro'), how = $<HTMLButtonElement>('how'), sound = new Sound();
 
@@ -94,6 +93,11 @@ const along = cameAlong() && L.about.finished;
 /** What the page is about. `kept` is false for a village that came by a link: it goes on the shelf when the reader goes on with it. */
 if (!L.about.finished) $('shelf').hidden = true;
 let game!: Game, kept!: boolean, shown = 1;
+/** The village that an empty shelf begins with. Where nothing can be kept, the page itself still knows its own after a reload. */
+const first = address().seed !== null || shelf.last !== null ? null
+  : Number((shelf.blocked && /^(\d+)-first$/.exec((history.state as { id?: string } | null)?.id ?? '')?.[1]) || await firstSeed());
+// Another tab may have founded it meanwhile.
+if (first !== null) shelf.sync();
 begin();
 /** Why "How to play" is open, if it is. A new page opens it again if it was open before the page was loaded. */
 let reading: Reading | null = ((x: unknown) => (isReading(x) ? x : null))((history.state as { intro?: unknown } | null)?.intro) ?? (newcomer() ? 'first' : null);
@@ -112,13 +116,12 @@ function begin(): void {
   if (shelf.mended) note('mended', N.mended);
   if (entry && take(entry, a)) return;
   if (!entry || !game) {
-    game = fresh(a.seed ?? DEFAULT_SEED, a.choices);
+    game = fresh(a.seed ?? first ?? anySeed(), a.choices);
     // A link never takes anything from the reader's own villages, and never becomes one of them by itself.
     // Unless the reader brought it: then it is as much theirs here as it was there.
     kept = !entry && (a.seed === null || along);
-    // The one an empty shelf begins with always has the same name, in every language. Two tabs opened in one moment cannot know of each other yet, and this way they found one village.
+    // The one an empty shelf begins with has a name made from its number alone. Two tabs opened in one moment have agreed on the number, and this way they found one village.
     if (kept && a.seed === null) game.book.id = `${game.seed}-first`;
-    if (kept) shelf.founded(game.seed);
     shown = a.century ?? Math.min(ISSUES, a.choices.length + 1);
   }
   if (!entry && other) note('edition', N.otherEdition);
@@ -200,10 +203,7 @@ function start(seed: number): void {
 }
 function another(): void {
   const have = new Set(shelf.list().map((e) => e.seed));
-  let seed = Math.max(DEFAULT_SEED, shelf.newest + 1);
-  while (have.has(seed) || seed === game.seed || seed > LAST_SEED) seed = seed >= LAST_SEED ? DEFAULT_SEED : seed + 1;
-  shelf.founded(seed);
-  start(seed);
+  start(anySeed((seed) => have.has(seed) || seed === game.seed));
 }
 
 // ---------- saving ----------
@@ -461,8 +461,8 @@ drawShelf();
 // It is the same village on the other page, with the same history. What has not been printed there yet is printed then, and what was printed here stays.
 // A village of an older edition cannot be printed again by this one. Unless it has papers there, that page begins with the reader's latest.
 layLanguages($('languages'), L, (to) => {
-  // From the introduction before the first paper it is the introduction there, also in a browser that keeps nothing.
-  const search = (game.frozen && !game.book.also[to.code]) || (reading === 'first' && game.seed === DEFAULT_SEED && game.choices.length === 0) ? `?lang=${to.code}` : link(shown, to);
+  // From the introduction before the first paper it is the introduction there, with the same village. A browser that keeps nothing gets another one, but nobody has read of the first yet.
+  const search = (game.frozen && !game.book.also[to.code]) || (reading === 'first' && game.choices.length === 0) ? `?lang=${to.code}` : link(shown, to);
   return { href: pageOf(to, search), along: kept && !game.frozen && !shelf.blocked ? search : null };
 });
 // After the list itself has heard the click, and unless it was for a new tab or for the language that is there already.

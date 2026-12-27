@@ -158,7 +158,7 @@ their own in the very next issue, 36 more had one that asks what the thing is, a
 the small print. About two thirds of all objects get a story at some time.
 
 Games worth reading (`npm run paper -- --seed 33006 --left ...`, or the same in the address):
-- 33006, shown first, `duck.4,teeth.4,compass.8,ball.4,sign.0,cards.5,shoe.6,cushion.1,phone.4`: a
+- 33006, which everybody once began with, `duck.4,teeth.4,compass.8,ball.4,sign.0,cards.5,shoe.6,cushion.1,phone.4`: a
   duck that saw something and will not say what becomes a net marker with a feast for its finder,
   and a hundred years later nobody will give half a sack of barley for it. A bowling ball is there
   before the island is.
