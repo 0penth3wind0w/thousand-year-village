@@ -130,6 +130,21 @@ describe('one issue', () => {
     printIssue(w, a, 3);
     expect(a.printed.filter((x) => x.thing === t.id).map((x) => x.id)).toEqual([`faith-${faith.id}`]);
   });
+  it('tells of the fights of a feud, unless nobody remembers them as they were', () => {
+    let told = 0;
+    for (const seed of [3, 42]) {
+      const press = openPress(seed);
+      for (let issue = nextIssue(press); issue; issue = press.issues.length < ISSUES ? nextIssue(press) : null) for (const s of issue.stories) if (s.id.startsWith('feud-')) {
+        const [start, ...fights] = press.archive.printed.find((x) => x.issue === issue!.number && x.id === s.id)!.roots;
+        const cited = new Set(s.sources.map((x) => (x.kind === 'event' ? x.event : x.kind === 'belief' ? press.world.versions[x.version]?.roots[0] : undefined)));
+        expect(cited.has(start)).toBe(true);
+        if (fights.length === 0) continue;
+        told++;
+        expect(fights.some((x) => cited.has(x)), `seed ${seed}, ${issue.year}: ${s.id}`).toBe(true);
+      }
+    }
+    expect(told).toBeGreaterThan(1);
+  }, 20_000);
   /** Nobody ever found out who did it. With `one`, a single person still talks of it, or it would have a story of its own. */
   const unsolved = (w: WorldState, e: TrueEvent, one: boolean): void => {
     expect(e.type).toBe('murder');

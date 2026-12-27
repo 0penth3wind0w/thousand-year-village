@@ -164,11 +164,11 @@ function noTwice(w: WorldState, issue: Issue, a: Archive): void {
   }
   // Nor may a feud have a murder for its own that nobody has solved: that would say which families it was between.
   for (const x of here) if (x.kind === 'feud') expect(x.roots.filter((r) => w.events[r]!.type === 'murder' && w.events[r]!.data['hidden']), `${issue.year}: ${x.id}`).toEqual([]);
-  // What a story has mentioned is no longer news further down. A broken taboo still can be: see the known problems in ROADMAP.md.
+  // What a story has mentioned is no longer news further down.
   const told = new Set<Id>();
   for (const s of issue.stories) {
     const roots = here.find((x) => x.id === s.id)!.roots;
-    expect(roots.filter((r) => told.has(r) && w.events[r]!.type !== 'taboo-broken'), `${issue.year}: ${s.id} had been told already`).toEqual([]);
+    expect(roots.filter((r) => told.has(r)), `${issue.year}: ${s.id} had been told already`).toEqual([]);
     for (const r of [...roots, ...s.sources.flatMap((x) => (x.kind === 'event' ? [x.event] : []))]) told.add(r);
   }
 }

@@ -278,11 +278,6 @@ Stories:
 - About 220 of 1,539 slots were not printed in 100 villages. Most are for deeds that seldom become
   legends.
 - Villages still have quiet stretches of up to about 35 years.
-- **A story about a feud never tells of its fights.** In 20 villages 25 of 34 had some to tell, and all of them said something like "Each house has a list of
-  what the other did". `printIssue` takes over all events of a story before it is written, and `writeFeud` then looks for fights that are not taken yet. Mending it takes a few
-  lines (hand `writeFeud` what was taken before its own events were) and changes printed issues in every language, so it waits for the owner.
-- About one issue in fifty tells of the same broken taboo twice: in a line under the story behind the rule, and further down as a story of its own
-  (seed 2, year 300, nothing left). `sayBroken` in `src/news/angles.ts` does not take the event over with `ctx.use`. Mending it changes printed English issues, so it waits for the owner.
 
 The finale:
 - Four remarks per object and one to three lines per kind of change: somebody who plays five games will meet

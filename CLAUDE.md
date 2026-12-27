@@ -92,7 +92,9 @@ known problems and DECISIONS.md for why things are as they are.
 - Changing the language prints the same history once more on the page of that language, as a village of its own (one for each language, found again by `Shelf.behind`). The one it came from stays as it was.
 - The menu is made from `LANGUAGES`. Never name a language in `src/web`. Only the bare address of the game follows the reader's choice (`village:language` in localStorage). An address that says which village keeps its own language.
 - Every language keeps the secret of the objects with its own list of forbidden words in `tests/lang/<code>/rules.ts`.
-- The English game stays word for word the same unless the owner asks for a change.
+- The sentences of the English game stay word for word as they are unless the owner asks for a change: no rewording for taste. A plain mistake in the code, which makes
+  the paper or the finale leave out, repeat or mix up what it was meant to print, may be mended without asking, in all languages at once, even though new issues then
+  read differently. Read the result in every language, say so to the owner with a before and an after, and note it in DECISIONS.md. Issues that are already printed never change.
 - Fragments are hand-written whole sentences with specific details and dry humor. No generic
   fantasy prose and no em dashes. Never state a fact the world does not hold (a number of
   dead, who was there); small harmless details are fine.

@@ -368,6 +368,11 @@ language.
   printed once they come out, and an event told differently from the truth is left out of the
   chain of causes, so cause and effect cannot give the truth away.
 - **Forgotten events are not printed.** A feud whose cause is forgotten says so.
+- **A feud tells of its fights**, up to four in the lead and two elsewhere. From the first newspaper on it never had: the press marks the events of a story as used
+  before it is written, and the feud then looked for unused ones among its own. "Each house has a list of what the other did" is now only for fights that nobody remembers as they were.
+- **A broken rule is told once in an issue.** When the lead mentions it, it is no story of its own further down.
+- **Mistakes like these two may be mended in English as well.** The rule that the English game stays word for word had kept them in. It is there to protect the sentences, not the mistakes
+  (decided when they were found). The sentences are the same as before. Villages opened from an address read differently in these places, and issues in a save stay as they were printed.
 
 **What gets printed**
 - **3 to 5 stories means the lead and 2 to 4 others.** Small items are not counted. The fourth

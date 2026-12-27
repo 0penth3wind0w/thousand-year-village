@@ -319,7 +319,7 @@ function writeBelief(v: Village, d: Draft, ctx: Context, plan: BeliefPlan): { he
       : custom.begun >= v.from ? (ctx.lead ? sayBegins(v, d, custom, mv) : null) : d.say('rule.kept', mv));
     told++;
   }
-  if (custom && ctx.lead) d.add(sayBroken(v, d, custom));
+  if (custom && ctx.lead) d.add(sayBroken(v, d, ctx, custom));
   if (rival && (ctx.lead || told < 2)) d.add(sayRival(v, d, ctx, rival, vars));
 
   const topic = plan.asCustom ? 'custom' : isNew && !tale ? plan.topic : 'legend';
@@ -358,11 +358,11 @@ const sayBegins = (v: Village, d: Draft, c: Custom, vars: Facts): string | null 
   }
   return c.begun >= v.from ? d.say(c.kind === 'holiday' && c.id % 2 === 0 ? ['rule.begins-feast', 'rule.begins'] : 'rule.begins', vars) : d.say('rule.kept', vars);
 };
-function sayBroken(v: Village, d: Draft, c: Custom): string | null {
+function sayBroken(v: Village, d: Draft, ctx: Context, c: Custom): string | null {
   const e = v.w.events.filter((x) => x.type === 'taboo-broken' && x.data['custom'] === c.id && x.year >= v.from && standing(v, x) === 'known').at(-1);
-  if (!e) return null;
+  if (!e || ctx.taken.has(e.id)) return null;
   const t = d.say(e.data['hungry'] ? 'rule.broken-hungry' : 'rule.broken', eventFacts(v, e));
-  if (t) d.cite({ kind: 'event', event: e.id });
+  if (t) { d.cite({ kind: 'event', event: e.id }); ctx.use(e); }
   return t;
 }
 
@@ -423,7 +423,8 @@ function writeFeud(v: Village, d: Draft, ctx: Context, f: FeudTale, before: Arch
   const chain = chainOf(v, f.start, ctx.taken, { before: 2, after: 0 });
   const first = chain.before.map((e, i) => { ctx.use(e); return sayEvent(v, d, e, chain.before[i - 1], i > 1); }).filter((x): x is string => x !== null);
   d.add(d.say(first.length > 0 ? 'feud.origin' : 'feud.origin-lost'), ...first);
-  const fights = fewNames(f.start, [...f.fights].filter((e) => !ctx.taken.has(e.id) && !chain.before.includes(e)).sort((x, y) => y.weight - x.weight || x.id - y.id).slice(0, ctx.lead ? 4 : 2).sort((x, y) => x.id - y.id), 7);
+  // `taken` holds these already, as the story's own. A feud with a fight that was told further up is not written at all.
+  const fights = fewNames(f.start, f.fights.filter((e) => !chain.before.includes(e)).sort((x, y) => y.weight - x.weight || x.id - y.id).slice(0, ctx.lead ? 4 : 2).sort((x, y) => x.id - y.id), 7);
   const said = fights.map((e, i) => { ctx.use(e); return sayEvent(v, d, e, fights[i - 1], i > 1); }).filter((x): x is string => x !== null);
   if (said.length > 0) d.add(d.say('chain.after'), ...said);
   else if (f.deaths > 1) d.add(d.say('feud.fights-lost'));
