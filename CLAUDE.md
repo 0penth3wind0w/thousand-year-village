@@ -101,6 +101,8 @@ known problems and DECISIONS.md for why things are as they are.
 - The sentences of the English game stay word for word as they are unless the owner asks for a change: no rewording for taste. A plain mistake in the code, which makes
   the paper or the finale leave out, repeat or mix up what it was meant to print, may be mended without asking, in all languages at once, even though new issues then
   read differently. Read the result in every language, say so to the owner with a before and an after, and note it in DECISIONS.md. Issues that are already printed never change.
+- The page's own words (`ui.ts`: buttons, notes, errors, the introduction, the shelf, the connection) are plain. Say what happened and what to do, then stop: no jokes, no comforting last sentence,
+  no "and nowhere else". The humor belongs to the paper, the finale and the lines about objects and places.
 - Fragments are hand-written whole sentences with specific details and dry humor. No generic
   fantasy prose and no em dashes. Never state a fact the world does not hold (a number of
   dead, who was there); small harmless details are fine.

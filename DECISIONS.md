@@ -19,6 +19,12 @@ the only explanation was above the choice, six screens down on a phone.
 - **After a sign-in with OpenRouter it does not come by itself**, because the page then has something to say about the sign-in.
 - **That it was seen is kept under `village:intro`**, outside the saves, whose format is the same.
 
+## Plain words on the page itself
+
+The owner found lines of the introduction ("and you need not remember the names") that sounded as if a machine had written them, and asked for all such wording outside the story to go.
+The page had taken over the voice of the paper: a plain message, and then a clever or comforting sentence that told nobody anything. About 45 texts in `ui.ts` were made plain in each language.
+What a reader needs to know stayed: where a key goes, what costs money, what is saved and what is lost. The paper, the finale, the profiles and the hints about objects and places are story, and were not touched.
+
 ## One village in every language
 
 Until now each language made a village of its own out of the same island, because an issue is kept word for word and a save had room for one language. The owner found the same village three times
