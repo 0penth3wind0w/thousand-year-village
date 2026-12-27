@@ -42,6 +42,8 @@ The owner asked for one place to set the language, also for languages that come 
 - **The village comes along.** Before, the other page opened its own latest, which looked as if the village was lost. A printed issue still keeps its language, so what comes along is the history, printed once more, as a village of its own.
   Coming back goes on with the one that was there, and does not make a third. If something else was left meanwhile, it is another life and gets its own place, like any other.
   (Since then it is one village in every language, see above.)
+- **The Chinese name brings its own face to the English and the French page**, four characters and 3 KB. A device without a 明體 showed it in 黑體 beside the serif names of the others. The build does it for every
+  finished language in `CUT`. 日本語 is left to the device, and so is the Japanese page: both were in 明朝 where the owner looked.
 - **It is saved at once if it was saved before.** The reader brought it, so it is no stranger's link. The page is told through sessionStorage, for one address and once, because the address itself must never change what is saved.
 - **Only the bare address follows the choice.** A link shows a village as it was sent, and a village from the list is read in its own language. The language of the browser is not asked. The request was for a setting, and a guess can come later.
 

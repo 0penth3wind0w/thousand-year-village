@@ -63,6 +63,12 @@ const visit = async (name: string, viewport: { width: number; height: number }):
   for (let i = 0; i < 2; i++) { await p.click('#next'); await p.click('.leave button[type="submit"], .leave .buttons button >> nth=-1'); await printed(); }
   const mine = await here(), left = new URL(p.url()).searchParams.get('left');
   await p.click('#languages summary'); await picture('open');
+  // A device without a 明體 would show the Chinese name in 黑體.
+  is(`${name}: the Chinese name has its face with it`, await p.evaluate(async () => {
+    const a = [...document.querySelectorAll('#languages li a')].find((x) => x.textContent === '繁體中文')!, face = getComputedStyle(a).fontFamily.split(',')[0]!;
+    await document.fonts.ready;
+    return [face.replaceAll('"', ''), (await document.fonts.load(`16px ${face}`, a.textContent!)).length > 0];
+  }), ['Noto Serif TC', true]);
   is(`${name}: the list fits`, await wide(), 0);
   is(`${name}: the list is on the page`, await p.evaluate(() => { const r = document.querySelector('#languages ul')!.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), true);
   await p.keyboard.press('Escape');
