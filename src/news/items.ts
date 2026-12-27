@@ -7,7 +7,7 @@ import type { Item, ItemKind, Paper, Source, Story } from './types.ts';
 import { thingNotes, thingQuestions } from './things.ts';
 import { mark, type Facts } from '../lang/facts.ts';
 import { ageOf, claimFacts, count, customFact, customFacts, eventFacts, figure, headline, moralFacts, only, person, surname, year, years } from './vars.ts';
-import { type Desk, Draft, hash, nameAll } from './write.ts';
+import { type Desk, Draft, hash, isNamed, nameAll } from './write.ts';
 
 type Line = string | null | undefined;
 
@@ -131,27 +131,35 @@ export function writeItems(v: Village, desk: Desk, stories: Story[], paper: Pape
 /** Those the village would have missed most lately, whom no story here already buries. */
 function theDead(v: Village, desk: Desk, stories: Story[]): Person[] {
   const text = stories.flatMap((s) => [s.headline, ...s.paragraphs]).join(' ');
-  const scored = v.w.people.filter((p) => p.died !== null && p.died > v.year - 45 && p.died - p.born >= 16 && !desk.archive.buried.includes(p.id) && p.id !== v.editor.id && !text.includes(nameAll(v, [mark(p.id)])[0]!))
-    .map((p) => ({ p, s: deathOf(v, p).weight + (deedOf(v, p) ? 1.6 : 0) + hash(v.w.seed, p.id) / 4294967296 + (v.year - p.died! < 12 ? 0.4 : 0) }));
+  const names = v.w.people.map((p) => nameAll(v, [mark(p.id)])[0]!);
+  const scored = v.w.people.filter((p) => p.died !== null && p.died > v.year - 45 && p.died - p.born >= 16 && !desk.archive.buried.includes(p.id) && p.id !== v.editor.id && !isNamed(text, names[p.id]!, names))
+    .map((p) => ({ p, s: deathOf(v, p).weight + (deedsOf(v, p).length > 0 ? 1.6 : 0) + hash(v.w.seed, p.id) / 4294967296 + (v.year - p.died! < 12 ? 0.4 : 0) }));
   const out = scored.sort((a, b) => b.s - a.s || a.p.id - b.p.id).slice(0, 3).map((x) => x.p);
   desk.archive.buried.push(...out.map((p) => p.id));
   return out;
 }
 const deathOf = (v: Village, p: Person): TrueEvent => v.w.events.findLast((e) => e.type === 'death' && e.who[0]!.person === p.id)!;
 /** A believed deed of this person, for the notice of their death. */
-const deedOf = (v: Village, p: Person): Belief | null => [...v.beliefs.values()].filter((b) => b.version.claim.who?.person === p.id && (GOOD.has(b.version.claim.act) || BAD.has(b.version.claim.act)) && b.share > 0.1).sort((a, b) => b.share - a.share || a.thread - b.thread)[0] ?? null;
+const deedsOf = (v: Village, p: Person): Belief[] => [...v.beliefs.values()].filter((b) => b.version.claim.who?.person === p.id && (GOOD.has(b.version.claim.act) || BAD.has(b.version.claim.act)) && b.share > 0.1).sort((a, b) => b.share - a.share || a.thread - b.thread);
 
 function obituary(v: Village, d: Draft, p: Person): Line {
-  const e = deathOf(v, p), kids = childrenOf(v, p).filter((c) => c.died === null || c.died > p.died!).length, deed = deedOf(v, p);
+  const e = deathOf(v, p), kids = childrenOf(v, p).filter((c) => c.died === null || c.died > p.died!).length;
   d.cite({ kind: 'event', event: e.id });
-  if (deed) d.cite({ kind: 'belief', version: deed.version.id });
   const who: Facts = { d: person(p.id) };
   const wasElder = v.w.events.some((x) => ['elder', 'elder-contest'].includes(x.type) && x.who[0]!.person === p.id);
   const trait = p.traits[hash(v.w.seed, p.id, 'obit') % 3]!;
+  // Not every language can say every marvel without the name. Then the next deed will do.
+  const remembered = (): string | null => {
+    for (const { version: { id, claim } } of deedsOf(v, p)) {
+      const line = d.say(BAD.has(claim.act) ? 'obit.deed-bad' : 'obit.deed-good', { ...who, deed: { is: 'deed', claim, person: p.id } });
+      if (line) { d.cite({ kind: 'belief', version: id }); return line; }
+    }
+    return null;
+  };
   return d.join([
     d.say('obit.open', { ...who, dage: { is: 'age', n: p.died! - p.born }, let: only(true, e.data['how'] !== 'executed') }),
     d.say(e.causes.some((c) => c.kind === 'event' && v.w.events[c.event]!.type === 'feat') ? 'obit.how-feat' : `obit.how-${e.data['how']}`, who), d.say(`obit.trait-${trait}`, who),
-    deed ? d.say(BAD.has(deed.version.claim.act) ? 'obit.deed-bad' : 'obit.deed-good', { ...who, deed: { is: 'deed', claim: deed.version.claim, person: p.id } }) : wasElder && hash(p.id, 'elder') % 3 > 0 ? d.say('obit.elder', who) : null,
+    remembered() ?? (wasElder && hash(p.id, 'elder') % 3 > 0 ? d.say('obit.elder', who) : null),
     hash(p.id, 'kin') % 3 > 0 ? (kids > 0 ? d.say(kids === 1 ? 'obit.kin-one' : 'obit.kin', { ...who, children: { is: 'children', n: kids } }) : d.say('obit.nokin', who)) : null,
   ]);
 }

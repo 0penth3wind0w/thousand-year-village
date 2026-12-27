@@ -51,6 +51,7 @@ export const THING_LINES = {
   still: ['La chose, elle, n’avait pas changé.', 'La chose n’avait pas été mise au courant.', 'C’était toujours {true}.', 'Pendant tout ce temps, c’était {true}.', 'Cela continuait d’être {true}.'],
   silence: ['Pas un mot.', 'Rien du tout.', 'Silence.', 'Le journal avait autre chose à imprimer.', 'Personne n’en a parlé.'],
   quiet: ['Des petits caractères, de temps en temps.', 'Une ligne par-ci par-là, en dernière page.', 'On en parlait à l’occasion, parmi les avis.'],
+  passing: ['Un nom, dans une histoire qui parlait d’autre chose.', 'Seulement en passant. L’article portait sur autre chose.', 'On en a parlé au milieu d’une autre histoire.'],
   small: ['Une ligne dans les petites annonces.', 'On en parle, sans rien expliquer.', 'Quelque chose vers la fin, parmi les avis.', 'Rien que les petits caractères.', 'Quelques mots en dernière page.'],
 
   // ---------- what the village never put together ----------
@@ -65,7 +66,7 @@ export const THING_LINES = {
   again: ['En tout, on est tombé dessus {une n} fois. Dans {k} de ces cas, personne ne se doutait que cela était déjà arrivé.', 'La chose a été trouvée, oubliée et retrouvée : {une n} fois en tout, dont {une k} pour la première fois, à ce que chacun croyait.'],
   'again.all': ['En tout, on est tombé dessus {une n} fois, et chaque fois pour la première fois, à ce que chacun croyait.', '{une n} personnes différentes sont tombées dessus l’une après l’autre, et chacune a cru être la première.{?different}'],
   woke: ['Cela est arrivé {une n} fois devant témoins : {woke}.', '{woke}. En tout, {une n} fois. Chaque fois, quelqu’un a eu peur.'],
-  copy: ['En l’an {y}, {p} en a fait une copie en bois. La copie n’a rien fait du tout.'],
+  copy: ['En l’an {y}, {p} en a fait une copie en bois. La copie n’a rien fait du tout.', '{p} a taillé la même chose dans du bois, en l’an {y}. C’est resté du bois.'],
   squeezed: ['{p} savait quelque chose sur {q} et, en l’an {y}, tel a été le prix de son silence.', 'En l’an {y}, {p} a pris la chose {à q}, en échange de son silence.'],
   seized: ['{p} a reçu la chose {de q} en l’an {y}, contre une dette vieille de {gap}.', 'En l’an {y}, {p} a pris la chose {à q}, pour une dette vieille de {gap}.'],
   'blood.murder': ['En l’an {y}, {p} a tué {v}. En remontant assez loin, on arrive {à true}.', 'En l’an {y}, {p} a tué {v}. C’est avec cette chose que tout avait commencé.', '{p} a tué {v} en l’an {y}, et voilà d’où c’est parti.'],

@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, runThrough } from '../src/engine/index.ts';
-import type { TrueEvent, WorldState } from '../src/engine/types.ts';
+import type { Claim, TrueEvent, WorldState } from '../src/engine/types.ts';
 import { playWorld } from '../src/news/play.ts';
 import { ISSUES, newArchive, openPress } from '../src/news/press.ts';
 import { variety } from '../src/news/variety.ts';
 import { holes } from '../src/lang/facts.ts';
+import { isNamed } from '../src/news/write.ts';
+import { EVERY } from '../src/lang/every.ts';
+import type { Language } from '../src/lang/language.ts';
+import type { Village } from '../src/news/known.ts';
 import { noModernNames, noSecrets } from './check-paper.ts';
-import { advance, BANK, nextIssue, printAll, printIssue } from './en.ts';
+import { advance, BANK, en, nextIssue, playGame, printAll, printIssue } from './en.ts';
 
 describe('the newspaper', () => {
   it('prints the same ten issues for the same seed', () => {
@@ -183,4 +187,51 @@ it('the check for modern names finds one, and lets a villager be called Tape', (
   w.people[0]!.name = 'Tape';
   expect(says('Who killed Tape Nouskow?')).not.toThrow();
   expect(says('Tape found an umbrella.')).toThrow(/names the umbrella/);
+});
+
+describe('names in print', () => {
+  it('are found as they are printed, and only as whole words', () => {
+    expect(en.news.uses('It costs nothing to keep the Sun\u2019s Thumb covered.', "the Sun's Thumb")).toBe(true);
+    expect(en.news.uses('The Sun\u2019s Thumb is gone.', "the Sun's Thumb")).toBe(true);
+    expect(en.news.uses('A villager called Skinda was seen.', 'the Skin')).toBe(false);
+    expect(en.news.uses('A villager called Skinda was seen.', 'Skin')).toBe(false);
+  });
+  it('are not found inside the name of somebody else', () => {
+    const all = ['Ira Drarrand', 'Ira Drarrand the Second'];
+    expect(isNamed('Ira Drarrand the Second came home.', all[0]!, all)).toBe(false);
+    expect(isNamed('Ira Drarrand the Second came home, and Ira Drarrand did not.', all[0]!, all)).toBe(true);
+    expect(isNamed('Ira Drarrand the Second came home.', all[1]!, all)).toBe(true);
+  });
+  it('stand between single quotes in a headline that is quoted', () => {
+    const { issues } = playGame(112813).press, issue = issues.find((i) => i?.stories.some((s) => s.paragraphs.some((p) => /\u201c[^\u201d]*\u2018/.test(p))));
+    expect(issue).toBeDefined();
+    for (const i of issues) for (const s of i?.stories ?? []) for (const p of s.paragraphs) expect(p).not.toMatch(/\u201c[^\u201d]*\u201c/);
+  }, 20_000);
+});
+
+describe('an obituary', () => {
+  // In Japanese and Chinese these deeds do not begin with whoever did them.
+  it('has room for every bad deed in every language', () => {
+    const w = createWorld(1), [a, b] = w.people, at = { act: 'seized', who: { person: a!.id }, to: { person: b!.id }, place: null, thing: 'land', count: null, because: null, moral: null, marvel: null } as unknown as Claim;
+    const deed = (L: Language, c: Partial<Claim>): string | null | undefined => L.news.hole('deed', { deed: { is: 'deed', claim: { ...at, ...c }, person: a!.id } }, { w, L } as unknown as Village);
+    for (const L of Object.values(EVERY)) for (const c of [{}, { thing: 'stones' }, { act: 'hoarded', to: null }, { act: 'betrayed' }, { act: 'betrayed', to: null }, { act: 'founded', to: null, count: 20 }] as Partial<Claim>[]) {
+      const said = deed(L, c), at = `${L.about.code} ${JSON.stringify(c)}: ${said}`;
+      expect(said, at).toBeTruthy();
+      expect(said, at).not.toContain(`\u0001${a!.id}\u0002`);
+    }
+  });
+});
+
+describe('one issue', () => {
+  it.each([[114009, 500], [114018, 500]])('%i of year %i has no two notes that open with the same sentence', (seed, year) => {
+    const i = playGame(seed).press.issues.find((x) => x?.year === year)!, first = i.items.flatMap((x) => x.lines).concat(i.stories.flatMap((s) => s.paragraphs)).map((t) => en.news.opening(t)).filter((t) => t !== undefined);
+    expect(new Set(first).size, first.join(' / ')).toBe(first.length);
+  }, 20_000);
+  it('quotes an old headline once', () => {
+    const { issues } = playGame(132022).press;
+    for (const i of issues) {
+      const text = (i?.stories ?? []).map((s) => s.paragraphs.join(' ')).join(' ');
+      for (const old of issues) for (const s of old && i && old.year < i.year ? old.stories : []) if (en.news.cites(text, s.headline)) expect(text.split(s.headline.replace(/\u201c/g, '\u2018').replace(/\u201d/g, '\u2019')).length, `${i!.year}: ${s.headline}`).toBe(2);
+    }
+  }, 20_000);
 });

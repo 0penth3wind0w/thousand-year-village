@@ -6,12 +6,15 @@ import { type Choose } from '../src/news/play.ts';
 import type { Press } from '../src/news/press.ts';
 import { objectKind } from '../src/engine/objects.ts';
 import type { Id } from '../src/engine/types.ts';
-import { finaleOf, playGame } from './en.ts';
+import type { Issue } from '../src/news/types.ts';
+import { en, finaleOf, LINES, playGame } from './en.ts';
 
 export function finaleFor(seed: number, choose?: Choose): { press: Press; f: Finale } {
   const { press } = playGame(seed, choose);
   return { press, f: finaleOf(press) };
 }
+
+const QUIET: readonly string[] = LINES['silence']!, allOf = (i: Issue): string => [...i.stories.flatMap((y) => [y.headline, ...y.paragraphs]), ...i.items.flatMap((y) => y.lines)].join(' ');
 
 export function checkFinale(press: Press, f: Finale): void {
   const w = press.world, a = press.archive, lines = allLines(f);
@@ -33,8 +36,12 @@ export function checkFinale(press: Press, f: Finale): void {
     if (!t) continue;
     const names = objectKind(t.kind)!.readings.map((r) => r.name), papers = press.issues.flatMap((i) => (i?.items ?? []).flatMap((y) => y.lines)).join(' ');
     const stories = press.issues.flatMap((i) => (i?.stories ?? []).flatMap((y) => [y.headline, ...y.paragraphs])).join(' ');
-    if (/Never named/.test(x.kicker)) for (const n of names) expect(papers.includes(n), `seed ${w.seed}: ${n}, ${x.kicker}`).toBe(false);
-    if (/Never named|small print/.test(x.kicker)) for (const n of names) expect(stories.includes(n), `seed ${w.seed}: ${n}, ${x.kicker}`).toBe(false);
+    if (/Never named/.test(x.kicker)) for (const n of names) expect(en.news.uses(papers, n), `seed ${w.seed}: ${n}, ${x.kicker}`).toBe(false);
+    if (/Never named|small print/.test(x.kicker)) for (const n of names) expect(en.news.uses(stories, n), `seed ${w.seed}: ${n}, ${x.kicker}`).toBe(false);
+    // And what was in print is not said to have been passed over.
+    for (const b of x.blocks) if (b.type === 'rows') for (const row of b.rows) if (row.headline === null && row.lines.some((l) => QUIET.includes(l.text))) {
+      for (const i of press.issues) if (i && i.year >= row.from && i.year <= row.to) expect(names.some((n) => en.news.uses(allOf(i), n)), `seed ${w.seed}: ${names[0]}, ${i.year}`).toBe(false);
+    }
     if (/Only in the small print/.test(x.kicker)) expect(a.printed.some((y) => y.thing === t.id), `seed ${w.seed}: ${x.kicker}`).toBe(false);
     // Holy is only what a faith was about, and not what got the blame in its story.
     for (const b of x.blocks) if (b.type === 'text') for (const l of b.lines) if (/\bfaith about it|\bholy for|\bIt was holy/.test(l.text)) {

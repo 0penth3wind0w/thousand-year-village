@@ -104,7 +104,7 @@ export const ui = {
     broken: (here: boolean) => `. The saved copy is damaged.${here ? ' It is the one on this page.' : ''}`,
     /** The same village with another life, told apart by what was left: an object, nothing (null), or a year it has not come past. */
     apart: (what: readonly { year: number; left: { kind: string; place: string | null } | null | 'unread' }[]) => `the one ${what.map(({ year, left: x }) =>
-      x === 'unread' ? `that has not come past year ${year}` : x ? `with ${objectKind(x.kind)!.name} left ${x.place === null ? '' : `at ${x.place} `}in year ${year}` : `with nothing left in year ${year}`).join(' and ')}`,
+      x === 'unread' ? `that has not come past year ${year}` : x ? `with ${object(x.kind)} left ${x.place === null ? '' : `at ${x.place} `}in year ${year}` : `with nothing left in year ${year}`).join(' and ')}`,
     open: 'Open', copy: 'Copy the address', throwOut: 'Throw out', sure: (village: string) => `Throw out ${village} for good?`, yes: 'Throw it out', no: 'Keep it',
     /** Read out instead of the words on the button. */
     /** `which` and `tongue` may be empty: what was left there, and the language, if another village has the same name. */

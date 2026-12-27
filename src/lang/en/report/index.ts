@@ -5,7 +5,7 @@ import { mark } from '../../facts.ts';
 import type { Report } from '../../language.ts';
 import { num } from '../news/holes.ts';
 import { tell } from './tell.ts';
-import { brief, describe, full } from './words.ts';
+import { describe, full, short } from './words.ts';
 
 /** The reports write names out. Turn those of the people concerned back into marks. */
 export function marked(w: WorldState, text: string, ids: readonly Id[], at?: TrueEvent): string {
@@ -26,6 +26,6 @@ export const report: Report = {
     if (e.type === 'secret-out' && e.data['secret'] === 'child' && role(e, 'father') !== null) return `It came out that ${mark(role(e, 'other')!)}, the child of ${mark(role(e, 'keeper')!)}, was really the child of ${mark(role(e, 'father')!)}.`;
     return marked(w, spell(describe(w, e)), everyone(e), e);
   },
-  brief: (w, e) => marked(w, brief(w, e), everyone(e), e),
+  brief(w, e) { const text = short(w, e); return text === null ? null : marked(w, text, everyone(e), e); },
   belief: (w, c) => marked(w, spell(tell(w, c)), inClaim(c)),
 };

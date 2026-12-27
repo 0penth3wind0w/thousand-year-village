@@ -67,6 +67,8 @@ export interface News {
   echoes(a: string, b: string): boolean;
   /** Does a finished text use this name of a thing, or this short description? */
   uses(text: string, words: string): boolean;
+  /** The first sentence of a line that goes on after it, or nothing if it is all one sentence. */
+  opening(text: string): string | undefined;
   /** Has this old headline been quoted in the text? */
   cites(text: string, headline: string): boolean;
 }

@@ -321,10 +321,6 @@ export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
   ],
 
   // ---------- how it began ----------
-  'began.same': [
-    `一樣。`,
-    `沒有變。`,
-  ],
   'began.lost': [
     `沒有人說得上來。`,
     `到這時候，已經沒有人知道了。`,
@@ -361,8 +357,6 @@ export const LEGEND_LINES: Readonly<Record<string, readonly string[]>> = {
     `從{y}年起，{must}。`,
     `從{y}年到今天，{must}。`,
   ],
-  'rule.faith': [`從{y}年起，它是一個信仰，有專人守著，前後{span}。`],
-  'rule.faith-still': [`從{y}年起，它就是一個信仰，有專人守著。`],
   'rule.broken': [`破了規矩又給人看見的，有{times}。`],
   'rule.champion': [
     `一手促成的是{p}。`,

@@ -4,7 +4,8 @@ import { objectKind } from '../engine/objects.ts';
 import type { Claim, Custom, Figure, Id, Moral, Person, TrueEvent } from '../engine/types.ts';
 import type { Called, Fact, FactOf, Facts, Moment } from '../lang/facts.ts';
 import { storyOfThing, type Village } from './known.ts';
-import { hash } from './write.ts';
+import type { Printed } from './types.ts';
+import { type Desk, type Draft, hash } from './write.ts';
 
 export const person = (id: Id): FactOf<'person'> => ({ is: 'person', id });
 export const surname = (v: Village, family: Id): FactOf<'surname'> => ({ is: 'surname', name: v.w.families[family]!.name });
@@ -191,4 +192,11 @@ export function eventFacts(v: Village, e: TrueEvent, from?: TrueEvent, again = f
     custom: custom && customFact(custom, e.year),
     last: lists['last'] ? person(lists['last'][0]!) : lists['last-knower'] ? person(lists['last-knower'][0]!) : undefined,
   };
+}
+
+/** What was said of it before, unless another story in this issue has quoted that. */
+export function sameStory(d: Draft, desk: Desk, before: Printed): string | null {
+  if (desk.quoted.has(before.headline)) return null;
+  desk.quoted.add(before.headline);
+  return d.say('link.same', { oldyear: year(before.year), oldhead: headline(before.headline) });
 }

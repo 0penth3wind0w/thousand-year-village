@@ -5,7 +5,7 @@ import type { Pen } from '../../../finale/pen.ts';
 import { customKind } from '../../../report/look.ts';
 import { mark, type Fact, type FactOf, type Facts } from '../../facts.ts';
 import type { Corrections, Kicker, Label, Part } from '../../language.ts';
-import { num, PRONOUNS } from '../news/holes.ts';
+import { num, PRONOUNS, quoted } from '../news/holes.ts';
 import { marked } from '../report/index.ts';
 import { signName } from '../report/marvels.ts';
 import { customName, moralText } from '../report/tell.ts';
@@ -111,7 +111,6 @@ function hole(name: string, f: Facts, p: Pen): string | null | undefined {
 const parts: Record<Part, string> = {
   things: 'What you left', 'things-rest': 'And also', 'things-little': 'What nobody made much of', legends: 'What they believed', began: 'How it began', rules: 'Rules', secrets: 'Never found out', heads: 'Headlines',
 };
-const quoted = (headline: string): string => headline.replace(/[\u201c\u201d]/g, '\u2019');
 const NEVER = 'Never in the paper';
 function names(x: Extract<Kicker, { is: 'left' }>['names']): string {
   switch (x) {
@@ -147,13 +146,16 @@ function label(l: Label, p: Pen): string {
   }
 }
 
+const curly = (text: string): string => text.replace(/'/g, '\u2019');
 export const LINES = { ...THING_LINES, ...LEGEND_LINES, ...SECRET_LINES, ...END_LINES };
 export const finale: Corrections = {
-  lines: LINES, objects: TRUTHS, marvels: MARVELS, parts, hole, kicker, label, quoted,
+  lines: LINES, objects: TRUTHS, marvels: MARVELS, parts, hole, quoted,
+  // Names of objects are written with a straight apostrophe, and printed with a curly one.
+  kicker: (k, p) => curly(kicker(k, p)), label: (l, p) => curly(label(l, p)),
   page: { title: 'Corrections', happened: (y) => `What happened, year ${y}`, told: (y) => `What was told, year ${y}`, years: (from, to) => (from === to ? `${from}` : `${from} to ${to}`) },
   // A value that opens a sentence gets a capital.
   write: (line, value) => line.replace(/(^|[.?!] )?\{([^{}]+)\}/g, (_, start: string | undefined, h: string) => { const x = value(h); return start === undefined ? x : start + capital(x); }).replace(/\banother (?:an?|one) /g, 'another '),
   custom: (p, c) => { const f = c.moral.figure?.person; return `${capital(marked(p.w, customName(p.w, c), f === undefined ? [] : [f]))}.`; },
-  counts: (headline, n) => headline.toLowerCase().includes(`${num(n)} `),
+  counts: (headline, n) => new RegExp(`(?:^|[^\\w-])${num(n)}(?![\\w-])`, 'i').test(headline),
   ofPaper: (above, lines) => /\u201c|\bpaper\b/i.test([above, ...lines].join(' ').replace(NEVER, '')),
 };

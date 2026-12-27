@@ -4,6 +4,7 @@ import type { Id, TrueEvent, Version } from '../engine/types.ts';
 import type { Printed } from '../news/types.ts';
 import type { Fact, Facts } from '../lang/facts.ts';
 import { count, only, person, year, years } from '../news/vars.ts';
+import { isNamed } from '../news/write.ts';
 import { causeOf, truth } from './legends.ts';
 import { about, chainOf, type Fault, faults, strangers, trueCount, trueWho, turnedTitle } from './retold.ts';
 import type { Entry, Line, MapMark } from './types.ts';
@@ -12,6 +13,9 @@ import { type Pen, r, some, text } from './pen.ts';
 interface Secret { kind: string; s: number; people: Id[]; entry: (id: string) => { entry: Entry; place: Id | null; says: string } | null }
 const goods = (e: TrueEvent): Fact => ({ is: 'goods', what: String(e.data['what']) });
 const leadsTo = (e: TrueEvent, id: Id): boolean => e.causes.some((c) => c.kind === 'event' && c.event === id);
+
+/** What a neighbor is thanked for. */
+const NEIGHBORLY: ReadonlySet<string> = new Set(['fed', 'saved', 'taught', 'made-peace', 'took-for-poor', 'guarded']);
 
 export function secrets(p: Pen, letters: string[], most: number): { entries: Entry[]; marks: MapMark[] } {
   const w = p.w, opts: Secret[] = [], printed = (id: Id): Printed | undefined => p.archive.printed.find((x) => x.roots.includes(id));
@@ -25,18 +29,23 @@ export function secrets(p: Pen, letters: string[], most: number): { entries: Ent
       const story = paper && p.version(paper.version), blamed = story ? strangers(p, story).find((s) => s.bad)?.id : undefined;
       const death = w.events.findLast((y) => y.type === 'death' && y.who[0]!.person === k), obit = death && p.issues.find((i) => i?.items.some((it) => it.kind === 'obituary' && it.sources.some((s) => s.kind === 'event' && s.event === death.id)));
       const cause = causeOf(p, e);
+      // Not one of the stories about it had a name in it. And the one who did it may have been in print for something else.
+      const nameless = paper && p.issues.every((i) => (i?.stories ?? []).every((y) => y.sources.every((z) => { const c = z.kind === 'belief' ? p.version(z.version) : null; return !c?.roots.includes(e.id) || c.claim.who === null; })));
+      const thanked = Object.values(p.archive.versions).findLast((y) => y.claim.who?.person === k && NEIGHBORLY.has(y.claim.act));
       opts.push({
-        kind: 'murder', people: [k, v], s: 3 + (paper ? 2.4 : 0) + (saw ? 1.6 : 0) + (elder ? 2.2 : 0) + (blamed !== undefined ? 2.5 : 0) + (obit ? 2 : 0) + (cause ? 0.6 : 0) + Math.min(1, gap / 50),
+        kind: 'murder', people: [k, v], s: 3 + (paper ? 2.4 : 0) + (saw ? 1.6 : 0) + (elder ? 2.2 : 0) + (blamed !== undefined ? 2.5 : 0) + (obit ? 2 : 0) + (cause ? 0.6 : 0) + (thanked ? 1 : 0) + Math.min(1, gap / 50),
         entry: (id) => {
           const vars: Facts = { ...p.who('k', k, e.year), ...p.who('v', v, e.year), y: year(e.year), place: p.place(e.place) }, cite = { events: [e] };
           const entry = make(id, p.kicker(paper ? { is: 'headline', year: paper.year, text: paper.headline } : { is: 'unprinted', year: e.year }), p.say('true', 'murder.title', vars, cite),
             p.say('true', 'murder.did', vars, cite), cause && p.say('true', 'murder.why', { cause: cause.text }, { events: [e, cause.event] }),
+            nameless ? p.say('paper', 'murder.asked') : null,
             blamed !== undefined ? p.say('true', 'murder.blamed', { x: person(blamed) }, { events: [e], versions: [story!], not: blamed }) : null,
             saw ? p.say('true', 'murder.saw', { ...vars, s: person(r(saw, 'blackmailer')!) }, { events: [e, saw] }) : null,
             elder ? p.say('true', 'murder.elder', { ...vars, ey: year(elder.year) }, { events: [elder] }) : null,
             x.died !== null && death ? p.say('true', gap > 3 ? 'murder.lived' : 'murder.soon', { ...vars, gap: years(gap), dage: { is: 'age', n: x.died - x.born }, dy: year(x.died) }, { events: [e, death] })
               : x.left !== null ? p.say('true', 'murder.gone', { ...vars, dy: year(x.left) }, { events: w.events.filter((y) => ['departure', 'exile'].includes(y.type) && y.year === x.left && y.who.some((z) => z.person === k)) }) : p.say('true', 'murder.now', { ...vars, kage2: { is: 'age', n: p.now - x.born } }, cite),
-            obit ? p.say('paper', 'murder.obituary', { ...vars, oy: year(obit.year) }) : null);
+            obit ? p.say('paper', 'murder.obituary', { ...vars, oy: year(obit.year) }) : null,
+            thanked ? p.say('told', 'murder.praised', { k: person(k) }, { versions: [thanked] }) : null);
           return entry && { entry, place: e.place, says: p.label({ is: 'killed', person: v }) };
         },
       });
@@ -168,7 +177,8 @@ export function headlines(p: Pen, taken: ReadonlySet<Id>): { wrong: Entry | null
 
 /** The faults that can be seen in the headline itself. "Fifteen people dead of hunger" is right, whatever stood below it. */
 function inHeadline(p: Pen, x: Printed): Fault[] {
-  const v = p.version(x.version)!, c = v.claim, f = faults(p, v), has = (id: Id | undefined): boolean => id !== undefined && x.headline.includes(p.L.names.given(p.person(id).name));
+  const v = p.version(x.version)!, c = v.claim, f = faults(p, v), given = (id: Id): string => p.L.names.given(p.person(id).name);
+  const has = (id: Id | undefined): boolean => id !== undefined && isNamed(x.headline, given(id), [...p.w.people.map((y) => given(y.id)), ...p.w.families.map((y) => p.L.names.family(y.name))]);
   return f.filter((y) => y === 'marvel' || y === 'turned' ? true : y === 'count' ? c.count !== null && p.L.finale.counts(x.headline, c.count)
     : y === 'swap' || y === 'reversed' ? has(c.who?.person) : y === 'blame' || y === 'ended' ? has(c.because?.who.person) || has(c.act === 'plague' ? c.to?.person : undefined) : false);
 }

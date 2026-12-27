@@ -151,6 +151,7 @@ export const grammar: Omit<News, 'bank' | 'hints' | 'spots'> = {
   // It stands in the paper's own name, where nobody is named in full.
   faith: (v, c) => faith(v.w, c).replace(MARK, (_, id: string) => names.given(v.w.people[Number(id)]!.name)),
   join: (sentences) => sentences.join(' '),
+  opening: (text) => /^.+?[.!?](?= )/.exec(text)?.[0],
   title: capital,
 // Only these names have a faith in them: see `paper.name@pious`.
   keepsTitle: (title, faithName) => !/^(Le Témoin|La Lampe) |[ \u00a0]: une lecture$/.test(title) || (faithName !== undefined && [faithName, after('de', faithName)].some((x) => title.toLowerCase().includes(x.toLowerCase()))),

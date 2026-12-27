@@ -131,9 +131,8 @@ export function moralText(w: WorldState, m: Moral): string {
 /** The custom's name in a given year, since a feast can change whom it honors. */
 export function customName(w: WorldState, c: Custom, year = c.begun): string {
   const m = c.was.find((x) => year <= x.until)?.moral ?? c.moral;
-  const act = w.versions[c.founding]!.claim.act;
   if (c.kind === 'religion') {
-    const claim = w.versions[c.founding]!.claim;
+    const claim = w.versions[c.founding]!.claim, { act } = claim;
     const f = m.kind === 'honor' ? m.figure! : claim.because?.who ?? claim.who;
     if (claim.lore) return `the Faith of ${thingName(w, claim.lore.thing, claim.lore.reading)}`;
     if (claim.marvel) return `the Faith of ${MARVEL_FAITH[claim.marvel] ?? 'the Old Story'}`;
@@ -151,7 +150,7 @@ export function customName(w: WorldState, c: Custom, year = c.begun): string {
     case 'forgive-debts': return 'the law of forgotten debts';
     case 'welcome-strangers': return 'the law of the open door';
     case 'honor': return `the Feast of ${who(w, m.figure!)}`;
-    case 'remember': return `the Day of the ${{ storm: 'Storm', drowned: 'Drowned', starved: 'Hungry', 'failed-harvest': 'Empty Fields', plague: 'Sick', sign: 'Sign', buried: 'Buried' }[act as string] ?? 'Dead'}`;
+    case 'remember': return `the Day of the ${{ storm: 'Storm', drowned: 'Drowned', starved: 'Hungry', 'failed-harvest': 'Empty Fields', plague: 'Sick', sign: 'Sign', buried: 'Buried' }[w.versions[c.founding]!.claim.act as string] ?? 'Dead'}`;
     case 'keep-peace': return 'the Day of Peace';
     case 'offering': return `the Giving Back at ${place(w, m.place!)}`;
     case 'keep-fire': return `the law of the night fire at ${place(w, m.place!)}`;

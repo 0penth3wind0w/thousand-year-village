@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { OBJECTS } from '../src/engine/objects.ts';
-import { finished } from '../src/finale/index.ts';
+import { allLines, finished } from '../src/finale/index.ts';
 import { openPress } from '../src/news/press.ts';
 import { faults, step } from '../src/finale/retold.ts';
 import { judge } from '../src/finale/secrets.ts';
@@ -104,4 +104,28 @@ describe('the finale', () => {
     expect(later.length).toBeGreaterThan(0);
     for (const v of later) expect(step(p, v), String(v.id)).toBeNull();
   });
+});
+
+describe('the lines of the finale', () => {
+  const src = files('src/finale').map((f) => readFileSync(f, 'utf8')).join('\n'), begun = [...src.matchAll(/`([a-z][\w.-]*)\$\{/g)].map((m) => m[1]!);
+  it('are all asked for by some code', () => {
+    for (const slot of Object.keys(LINES)) expect(src.includes(`'${slot}'`) || begun.some((x) => slot.startsWith(x)), slot).toBe(true);
+  });
+  const text = (seed: number): string => { const { press, f } = finaleFor(seed); checkFinale(press, f); return allLines(f).map((l) => l.text).join('\n'); };
+  it('say when the paper left out a name it did not have', () => expect(text(124410)).toMatch(/This paper left the name out, because it did not have it|The paper could not say who it was/), 20_000);
+  it('say when a killer was thanked for something else', () => expect(text(124407)).toMatch(/Chelaka is remembered, for something else/), 20_000);
+  it('tell of a copy', () => expect(text(129001)).toMatch(/Irka Mevar (carved a likeness|made another)/), 20_000);
+  it('know a name with an apostrophe when they see it in print', () => {
+    const { f } = finaleFor(112831), x = f.sections.flatMap((s) => s.entries).find((e) => /Sun.s Thumb/.test(e.kicker))!;
+    const rows = x.blocks.flatMap((b) => (b.type === 'rows' ? b.rows : [])), row = rows.find((r) => r.from <= 1000 && r.to >= 1000)!;
+    expect(row.lines.map((l) => l.text).join()).not.toMatch(new RegExp(LINES['silence']!.map((l) => l.replace(/\./g, '\\.')).join('|')));
+  }, 20_000);
+  it('do not say that a thing was passed over when another story named it', () => {
+    const { f } = finaleFor(500001), x = f.sections.flatMap((s) => s.entries).find((e) => /Round Cricket/.test(e.kicker))!, rows = x.blocks.flatMap((b) => (b.type === 'rows' ? b.rows : []));
+    expect(LINES['passing']).toContain(rows.at(-1)!.lines[0]!.text);
+  }, 20_000);
+  it('and the paper write a name with a curly apostrophe', () => {
+    const { press, f } = finaleFor(112831);
+    expect(f.sections.flatMap((s) => s.entries.map((e) => e.kicker)).concat(f.marks.map((m) => m.says), press.issues.map((i) => i?.paper.name ?? '')).join()).not.toMatch(/'/);
+  }, 20_000);
 });

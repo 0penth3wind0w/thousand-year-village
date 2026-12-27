@@ -40,7 +40,6 @@ export const END_LINES = {
     `{c} is {cage}. Go back {n} generations and you come to {f}, who climbed out of a boat at {place} in the first spring.`,
   ],
   'last.ignorant': [`Nobody has told {chim}. There is nobody who could.`, `{che} has never heard the name.`, `{che} does not know that, and there is nowhere {che} could look it up.`],
-  'last.child-has': [`{c} has seen it every day of {chis} life.`],
   'last.rule': [`Tomorrow, as on every day, everyone there will {act}. They will do it properly, and with a clear conscience. You are the only one who knows what it is for.`, `In the morning everyone will {act}, as they {always} have. Ask any of them why, and you will get a good answer. You have the other one.`],
   'last.rule-gone': [`It is still held there that everyone must {act}. {it} has been gone since year {gy}. Nobody has taken that for a reason to stop.`, `{it} has been gone since year {gy}, and still everyone there must {act}. They will do it tomorrow. You are the only one who knows what it was.`],
   'last.ban': [`Tonight nobody there will {act}. Children who ask why not will be told. You could have told them something else.`],

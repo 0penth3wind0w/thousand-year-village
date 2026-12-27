@@ -217,6 +217,11 @@ language.
   a player who left nothing with what was not found.
 - **A slander of the elder counts as wrong in the finale's sum**, although the paper only says that people are asking. It is always made up,
   and further down the finale says so. It changed two numbers in English finales printed from then on. Saved ones stay as they are.
+- **The finale looks for names as they are printed** (`uses`), so "the Sun's Thumb" with its curly apostrophe is found. It had said "Not a word" about centuries that named it.
+- **"Not a word" means that no story named it either.** In most villages some object was named only in the story of something else, and the finale denied it. There is a line for that now (`passing`).
+- **Every line of the finale is asked for by some code**, and a test holds it to that. Five had been written in every language and never used: a copy made of wood, a killer the
+  paper left out, a killer who was thanked for something else, a paper without a mistake, and the heading of the shorter entries. Four more were taken away: three had been replaced
+  by others, and one (a child who has always lived with the thing) needed so much to be true that it came up about once in twenty villages.
 - **The finale can be read again and is saved** with the issues. It was printed once, like them.
 - **For a village that died out it opens after the last issue there was.** Ten blank pages first would be cruel.
 
@@ -373,6 +378,11 @@ language.
 - **A broken rule is told once in an issue.** When the lead mentions it, it is no story of its own further down.
 - **Mistakes like these two may be mended in English as well.** The rule that the English game stays word for word had kept them in. It is there to protect the sentences, not the mistakes
   (decided when they were found). The sentences are the same as before. Villages opened from an address read differently in these places, and issues in a save stay as they were printed.
+- **An issue does not repeat itself.** No two notes open with the same sentence, and an old headline is quoted once, by the first story that needs it.
+- **A namesake costs nobody an obituary.** Whoever is called "Ira Drarrand" had none if "Ira Drarrand the Second" was in the news. A name counts as printed only when it is not part of a longer one (`isNamed`).
+- **An obituary tells a deed in every language.** In Japanese and Chinese one bad deed in four was left out, because the sentence for it does not begin with whoever did it.
+  Where a language cannot tell a marvel without the name, the next deed is told.
+- **Quotes inside a quoted headline are single ones.**
 
 **What gets printed**
 - **3 to 5 stories means the lead and 2 to 4 others.** Small items are not counted. The fourth

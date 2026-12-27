@@ -66,11 +66,14 @@ export function factsOf(p: Pen, t: Thing): Life {
   return { t, left, issue: Math.floor(left.year / 100), life, finds, first, printed, customs, blood, score };
 }
 
+const calledBy = (p: Pen, f: Life): string[] => objectKind(f.t.kind)!.readings.map((x) => p.L.names.reading(f.t.kind, x.key));
+/** Named in a story of this issue, whatever that is about. */
+const inPassing = (issue: Issue | null, f: Life, p: Pen): boolean => { const names = calledBy(p, f); return !!issue?.stories.some((y) => [y.headline, ...y.paragraphs].some((l) => names.some((n) => p.L.news.uses(l, n)))); };
 /** Something about it in an issue, apart from the stories. */
 function inSmallPrint(issue: Issue | null, f: Life, p: Pen): boolean {
   if (!issue) return false;
-  const names = objectKind(f.t.kind)!.readings.map((x) => p.L.names.reading(f.t.kind, x.key)), looks = p.L.news.bank[`thing.${f.t.kind}.short`] ?? [], own = new Set(f.life.map((e) => e.id));
-  return issue.items.some((x) => x.lines.some((l) => names.some((n) => l.includes(n)) || looks.some((s) => p.L.news.uses(l, s)))
+  const names = calledBy(p, f), looks = p.L.news.bank[`thing.${f.t.kind}.short`] ?? [], own = new Set(f.life.map((e) => e.id));
+  return issue.items.some((x) => x.lines.some((l) => names.some((n) => p.L.news.uses(l, n)) || looks.some((s) => p.L.news.uses(l, s)))
     || x.sources.some((s) => (s.kind === 'event' && own.has(s.event)) || (s.kind === 'belief' && p.version(s.version)?.claim.lore?.thing === f.t.id)));
 }
 
@@ -135,15 +138,15 @@ function credit(p: Pen, f: Life, v: Version): Line | null {
 
 function rows(p: Pen, f: Life): Row[] {
   const out: Row[] = [], t = f.t, met = { credit: new Set<string>(), marvel: new Set<string>(), brought: false, mate: false };
-  let quiet: 'small' | 'silence' | 'quiet' = 'silence';
+  let quiet: 'passing' | 'small' | 'silence' | 'quiet' = 'silence';
   for (let n = f.issue + 1; n <= p.issues.length; n++) {
     const year = n * 100, issue = p.issues[n - 1]!;
     if (!issue) break;
     const story = f.printed.find((x) => x.issue === n), v = p.version(story?.version ?? null);
     if (!story) {
-      const last = out.at(-1), now = inSmallPrint(issue, f, p) ? 'small' : 'silence';
+      const last = out.at(-1), now = inPassing(issue, f, p) ? 'passing' : inSmallPrint(issue, f, p) ? 'small' : 'silence';
       // Quiet centuries in a row are one line.
-      if (last?.headline === null) { last.to = year; if (quiet !== now) quiet = 'quiet'; last.lines = some(p.say('paper', quiet)); continue; }
+      if (last?.headline === null && (quiet === 'passing') === (now === 'passing')) { last.to = year; if (quiet !== now) quiet = 'quiet'; last.lines = some(p.say('paper', quiet)); continue; }
       quiet = now;
       out.push({ from: year, to: year, headline: null, lines: some(p.say('paper', quiet)) });
       continue;
@@ -339,6 +342,8 @@ function also(p: Pen, f: Life, most: number): Dated[] {
   if (f.finds.length > 3 && fresh > 1) opts.push({ s: 3.4 + f.finds.length * 0.12, line: () => [p.say('true', fresh === f.finds.length ? 'again.all' : 'again', { n: number(f.finds.length), k: number(fresh), different: only(true, new Set(f.finds.map((e) => e.who[0]!.person)).size === f.finds.length) }, { events: f.finds })] });
   const woke = life.filter((e) => e.type === 'thing-woke');
   if (woke.length > 2) opts.push({ s: 3 + woke.length * 0.08, line: () => [p.say('true', 'woke', { woke: { is: 'woke', kind: t.kind }, n: number(woke.length) }, { events: woke })] });
+  const copy = life.find((e) => e.type === 'thing-copied');
+  if (copy) opts.push({ s: 3.2, line: () => [p.say('true', 'copy', { p: nth(copy, 'maker'), y: inYear(copy.year) }, { events: [copy] })] });
   const price = life.find((e) => e.type === 'blackmail');
   if (price) opts.push({ s: 5.2, line: () => [p.say('true', 'squeezed', { p: nth(price, 'blackmailer'), q: nth(price, 'squeezed'), y: inYear(price.year) }, { events: [price] })] });
   const debt = life.find((e) => e.type === 'seizure');
@@ -391,9 +396,9 @@ function names(p: Pen, f: Life): Extract<Kicker, { is: 'left' }>['names'] {
   const all = [...new Set(f.printed.flatMap((x) => (x.lore ? [x.lore.name] : [])))];
   if (all.length > 0) return all;
   if (!f.first) return 'not-found';
-  const called = objectKind(f.t.kind)!.readings.map((x) => p.L.names.reading(f.t.kind, x.key)), has = (lines: readonly string[]): boolean => lines.some((l) => called.some((n) => l.includes(n)));
+  const called = calledBy(p, f), has = (lines: readonly string[]): boolean => lines.some((l) => called.some((n) => p.L.news.uses(l, n)));
   // Its own story may only have asked what it was.
-  if (p.issues.some((x) => x?.stories.some((y) => has([y.headline, ...y.paragraphs])))) return 'in-passing';
+  if (p.issues.some((x) => inPassing(x, f, p))) return 'in-passing';
   if (p.issues.some((x) => x?.items.some((y) => has(y.lines)))) return f.printed.length > 0 ? 'named-in-small-print' : 'only-small-print';
   return f.printed.length === 0 && p.issues.some((x) => inSmallPrint(x, f, p)) ? 'only-small-print' : 'never-named';
 }

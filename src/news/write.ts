@@ -50,11 +50,22 @@ export function nameAll(v: Named, texts: string[]): string[] {
   })));
 }
 
+/** Is this name in the text, and not only as a part of a longer one? "Ira Drarrand" is not mentioned where "Ira Drarrand the Second" is. */
+export function isNamed(text: string, name: string, others: readonly string[]): boolean {
+  let rest = text;
+  if (rest.includes(name)) for (const o of others) if (o.length > name.length && o.includes(name)) rest = rest.replaceAll(o, '\n');
+  return rest.includes(name);
+}
+
 export interface Fragment { id: string; text: string }
 
 /** Everything one issue needs while it is being written. */
 export class Desk {
   readonly v: Village; readonly archive: Archive; readonly issue: number; readonly voice: Voice; readonly common: Facts;
+  /** First sentences this issue has already. Two lines may share one: "No one may whistle." */
+  private readonly opened = new Set<string>();
+  /** Old headlines this issue has quoted. Once is enough. */
+  readonly quoted = new Set<string>();
   constructor(v: Village, archive: Archive, issue: number, voice: Voice, common: Facts) {
     this.v = v; this.archive = archive; this.issue = issue; this.voice = voice; this.common = common;
   }
@@ -82,13 +93,15 @@ export class Desk {
           // Fragments that name a cause or a person say more than ones that fit anything.
           const said = Math.min(3, new Set(holes(texts[i]!).filter((h) => !h.startsWith('?'))).size) * 0.06 + (slot.includes('@') ? 0.35 : 0);
           const own = i % 3 === this.v.w.seed % 3 ? 0 : 1.2;
-          const score = times * 10 + own + (last === this.issue ? 100 : last > 0 ? 6 / (this.issue - last + 1) : 0) + chance - said;
+          const score = times * 10 + own + (last === this.issue ? 100 : this.opened.has(L.news.opening(text) ?? '') ? 25 : last > 0 ? 6 / (this.issue - last + 1) : 0) + chance - said;
           if (score < bestScore) { bestScore = score; best = { id, text }; }
         }
       }
       if (best) {
         const old = this.archive.used[best.id];
         this.archive.used[best.id] = [this.issue, (old?.[1] ?? 0) + 1];
+        const open = L.news.opening(best.text);
+        if (open) this.opened.add(open);
         return best;
       }
     }

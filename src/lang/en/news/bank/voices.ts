@@ -3,7 +3,7 @@ import type { Bank } from '../../../../news/types.ts';
 
 export const VOICES: Bank = {
   'paper.name@plain': [`The {village} Notice`, `The {village} Post`, `The Landing Board`, `The {village} Plain Dealer`, `Word from {village}`],
-  'paper.name@pious': [`The Witness of {faith}`, `The {village} Lantern of {faith}`, `The Keeper's Hour`, `{faith}: A Reading`],
+  'paper.name@pious': [`The Witness of {faith}`, `The {village} Lantern of {faith}`, `The Keeper’s Hour`, `{faith}: A Reading`],
   'paper.name@fearful': [`The {village} Warning`, `The Careful Neighbor`, `The Night Watch`, `The {village} Lookout`],
   'paper.name@legal': [`The {village} Rule and Record`, `The Standing Order`, `The {village} Register`, `The Fair Copy`],
   'paper.name@festive': [`The {village} Long Table`, `The Feast-Day Post`, `The {village} Gala`, `The Second Helping`],

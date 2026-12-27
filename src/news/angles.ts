@@ -5,7 +5,7 @@ import { chainOf, fewNames, sayAfter, sayBefore, sayEvent, speakerFacts, type Sp
 import { sayKilling, sayToll } from './facts.ts';
 import { activeCustoms, type Belief, familiesOf, slur, standing, type Village } from './known.ts';
 import type { Archive, PrintedLore, Story, Voice } from './types.ts';
-import { ageOf, claimFacts, count, customFact, customFacts, eventFacts, figure, headline, moralFacts, only, person, ruleFact, surname, thingCalled, when, year, years } from './vars.ts';
+import { ageOf, claimFacts, count, customFact, customFacts, eventFacts, figure, headline, moralFacts, only, person, ruleFact, sameStory, surname, thingCalled, when, year, years } from './vars.ts';
 import { thingAngles } from './things.ts';
 import { type Desk, Draft, hash, nameAll } from './write.ts';
 
@@ -254,13 +254,14 @@ function close(d: Draft, v: Village, topic: string, vars: Facts, salt: string, m
 function link(d: Draft, ctx: Context, before: Archive['printed'][number] | undefined): string | null {
   const open = before && ctx.desk.archive.open.find((o) => o.id === before.id);
   if (open && hash(open.id, open.year) % 2 === 0) return d.say('link.promised', { oldyear: year(open.year) });
-  return before ? d.say('link.same', { oldyear: year(before.year), oldhead: headline(before.headline) }) : null;
+  return before ? sameStory(d, ctx.desk, before) : null;
 }
 /** Failing the same story, an earlier one about the same family. */
 function familyLink(d: Draft, v: Village, ctx: Context, families: Id[], id: string): string | null {
-  const p = ctx.desk.archive.printed.filter((x) => x.id !== id && x.issue < ctx.desk.issue && x.issue >= ctx.desk.issue - 3 && x.families.some((f) => families.includes(f))).at(-1);
+  const p = ctx.desk.archive.printed.filter((x) => x.id !== id && x.issue < ctx.desk.issue && x.issue >= ctx.desk.issue - 3 && !ctx.desk.quoted.has(x.headline) && x.families.some((f) => families.includes(f))).at(-1);
   if (!p) return null;
   const fam = p.families.find((f) => families.includes(f))!;
+  ctx.desk.quoted.add(p.headline);
   return d.say('link.families', { linkfam: surname(v, fam), oldyear: year(p.year), oldhead: headline(p.headline) });
 }
 
