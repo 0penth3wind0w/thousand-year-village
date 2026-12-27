@@ -63,6 +63,9 @@ describe('a question', () => {
     expect(f.calls[0]!.url).toBe('http://localhost:11434/v1/chat/completions');
     expect(f.calls[0]!.init.headers).toEqual({ 'Content-Type': 'application/json' });
     expect(JSON.parse(String(f.calls[0]!.init.body))).toEqual({ model: 'llama', messages: [{ role: 'user', content: 'Who are you?' }], stream: true, max_tokens: 2000 });
+    // Whatever else hangs on a message stays here.
+    const note = { role: 'user' as const, content: 'Who are you?', secret: 'murder' };
+    expect(requestBody({ base: OPENROUTER, model: 'other/model', messages: [note], whole: true })['messages']).toEqual([{ role: 'user', content: 'Who are you?' }]);
     expect(requestBody({ base: OPENROUTER, model: 'other/model', messages: [], whole: true })).toEqual({ model: 'other/model', messages: [], stream: false, max_completion_tokens: 2000 });
     for (const [at, name] of [['https://eu.api.openai.com/v1', 'max_completion_tokens'], ['https://x.openai.azure.com/openai/v1', 'max_completion_tokens'], ['https://api.groq.com/openai/v1', 'max_tokens'], ['https://api.openai.com.example/v1', 'max_tokens']] as const) expect(requestBody({ base: at, model: 'm', messages: [], whole: false }), at).toHaveProperty(name);
   });

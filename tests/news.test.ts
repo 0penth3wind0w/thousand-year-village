@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, runThrough } from '../src/engine/index.ts';
-import type { TrueEvent } from '../src/engine/types.ts';
+import type { TrueEvent, WorldState } from '../src/engine/types.ts';
+import { playWorld } from '../src/news/play.ts';
 import { ISSUES, newArchive, openPress } from '../src/news/press.ts';
 import { variety } from '../src/news/variety.ts';
 import { holes } from '../src/lang/facts.ts';
-import { noSecrets } from './check-paper.ts';
+import { noModernNames, noSecrets } from './check-paper.ts';
 import { advance, BANK, nextIssue, printAll, printIssue } from './en.ts';
 
 describe('the newspaper', () => {
@@ -105,4 +106,66 @@ describe('the newspaper', () => {
       }
     }
   });
+});
+
+/** The village as it stood when this issue was printed. */
+const villageAt = (seed: number, issue: number): WorldState => { let w: WorldState | null = null; playWorld(seed, issue * 100, undefined, (x, n) => { if (n === issue) w = structuredClone(x); }); return w!; };
+/** These cases are too rare to wait for, so each is arranged. Every one of them goes wrong when the line that prevents it is taken away. */
+describe('one issue', () => {
+  it('has a wonder once, even if it is told of three disasters', () => {
+    const w = villageAt(7, 3), a = newArchive(), held = new Set(w.alive.flatMap((id) => w.people[id]!.memory.map((m) => m.version)));
+    const same = [...held].map((id) => w.versions[id]!).filter((v) => ['plague', 'storm'].includes(v.claim.act));
+    for (const v of same) v.claim.marvel = 'bell';
+    expect(new Set(same.map((v) => v.thread)).size).toBeGreaterThan(1);
+    printIssue(w, a, 3);
+    expect(a.printed.filter((x) => x.version !== null && a.versions[x.version]!.claim.marvel === 'bell')).toHaveLength(1);
+  });
+  it('has an object once, even if there is a faith about it and nobody knows its story any more', () => {
+    const w = villageAt(22, 3), a = newArchive(), faith = w.customs.find((c) => c.kind === 'religion' && c.ended === null && w.versions[c.story]!.claim.lore)!;
+    const t = w.things[w.versions[faith.story]!.claim.lore!.thing]!;
+    for (const id of w.alive) w.people[id]!.memory = w.people[id]!.memory.filter((m) => w.versions[m.version]!.claim.lore?.thing !== t.id);
+    // It stands where everybody can see it, and is new.
+    Object.assign(t, { state: 'common', hidden: null, holder: null, place: 0 });
+    w.events[t.left]!.year = 201;
+    printIssue(w, a, 3);
+    expect(a.printed.filter((x) => x.thing === t.id).map((x) => x.id)).toEqual([`faith-${faith.id}`]);
+  });
+  /** Nobody ever found out who did it. With `one`, a single person still talks of it, or it would have a story of its own. */
+  const unsolved = (w: WorldState, e: TrueEvent, one: boolean): void => {
+    expect(e.type).toBe('murder');
+    e.data['hidden'] = 1;
+    const threads = new Set<number>();
+    for (const v of Object.values(w.versions)) if (v.roots[0] === e.id && v.claim.act === 'killed') { Object.assign(v.claim, { who: null, marvel: null }); threads.add(v.thread); }
+    let left = one ? 1 : Infinity;
+    for (const id of w.alive) { const p = w.people[id]!; p.memory = p.memory.filter((m) => !threads.has(m.thread) || (w.year - p.born >= 20 && left-- > 0)); }
+  };
+  const feudOf = (w: WorldState, e: TrueEvent): string => `feud-${e.who.map((x) => w.people[x.person]!.family).sort((a, b) => a - b).join('-')}`;
+  it('does not count a murder that nobody has solved among the fights of a feud', () => {
+    const roots = (hide: boolean): number[] => {
+      const w = villageAt(11, 1), e = w.events[527]!, a = newArchive();
+      if (hide) unsolved(w, e, true);
+      printIssue(w, a, 1);
+      return a.printed.find((x) => x.id === feudOf(w, e))!.roots;
+    };
+    expect(roots(false)).toContain(527);
+    expect(roots(true)).not.toContain(527);
+  });
+  it('does not say that two houses are at it again because of a murder that nobody has solved', () => {
+    const w = villageAt(13, 2), e = w.events[1452]!;
+    for (const x of w.events) if (x.type === 'murder' && x.year > 100) unsolved(w, x, false);
+    const feud = printIssue(w, newArchive(), 2)!.stories.find((s) => s.id === feudOf(w, e))!;
+    expect(feud).toBeDefined();
+    expect(feud.sources.some((s) => (s.kind === 'event' ? s.event === e.id : s.kind === 'belief' && w.versions[s.version]!.roots[0] === e.id))).toBe(false);
+  });
+});
+
+it('the check for modern names finds one, and lets a villager be called Tape', () => {
+  const w = villageAt(42, 1), issue = printIssue(w, newArchive(), 1)!;
+  const says = (line: string): (() => void) => () => noModernNames(w, { ...issue, stories: [{ ...issue.stories[0]!, paragraphs: [line] }, ...issue.stories.slice(1)] });
+  expect(says('Nobody spoke.')).not.toThrow();
+  for (const x of ['It was an umbrella.', 'Umbrella, they said.', 'They found a tape in the field.', 'The dog had the rubber duck.']) expect(says(x), x).toThrow(/names the/);
+  expect(says('Who killed Tape Nouskow?')).toThrow(/names the tape/);
+  w.people[0]!.name = 'Tape';
+  expect(says('Who killed Tape Nouskow?')).not.toThrow();
+  expect(says('Tape found an umbrella.')).toThrow(/names the umbrella/);
 });

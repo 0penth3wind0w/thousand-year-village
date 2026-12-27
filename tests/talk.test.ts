@@ -7,7 +7,7 @@ import { pack, unpack, type Store } from '../src/save/shelf.ts';
 import { road, type Saved } from '../src/save/pages.ts';
 import { mayBeAsked, OF_AGE, type Card } from '../src/talk/card.ts';
 import { QUESTIONS, type Visit } from '../src/talk/visits.ts';
-import { atHome, cardOf, character, Game, messagesFor, MOOD, openers, playGame, profileOf, TOPIC, TRAIT, visitKey, Visits, WANT } from './en.ts';
+import { atHome, cardOf, character, full, Game, messagesFor, MOOD, openers, playGame, profileOf, TOPIC, TRAIT, visitKey, Visits, WANT } from './en.ts';
 
 class Box implements Store {
   map = new Map<string, string>(); shut = false;
@@ -162,6 +162,16 @@ describe('whom somebody would like to marry', () => {
   it('is not said of somebody who is not of age', () => { expect(wish((_, __, loved) => { loved.born = year - OF_AGE + 1; }).whom).toBeNull(); });
   it('is not said by somebody who is married', () => { expect(wish((c, p) => { p.spouse = c.people.find((x) => x.id !== p.id && c.alive.includes(x.id))!.id; }).whom).toBeNull(); });
   it('is not said of the dead', () => { expect(wish((_, __, loved) => { loved.died = 199; }).whom).toBeNull(); });
+});
+
+describe('grudges', () => {
+  it('are told of four people at most, the heaviest, and only while they are there', () => {
+    const w = structuredClone(playWorld(42, 200)), [p, ...others] = w.alive.map((id) => w.people[id]!).filter((x) => 200 - x.born >= OF_AGE), name = (i: number): string => full(w, others[i]!.id);
+    p!.grudges = [1, 7, 3, 5, 2, 6].map((weight, i) => ({ against: others[i]!.id, weight, event: 0, year: 190 }));
+    others[1]!.died = 199;
+    const c = cardOf(w, p!.id, 200, { name: 'The Morning Stone', voice: 'plain', editor: null });
+    expect(c.grudges.map((g) => [g.against, g.how])).toEqual([[name(5), 'deep'], [name(3), 'firm'], [name(2), 'firm'], [name(4), 'small']]);
+  });
 });
 
 describe('visits on the device', () => {

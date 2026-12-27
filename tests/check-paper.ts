@@ -52,8 +52,8 @@ export function checkSeed(seed: number, objects = false): void {
     // Nothing may tell the reader which version is true.
     expect(text).not.toMatch(/\b(in truth|in fact|the truth is|actually|really happened|false story|is untrue|the real (story|killer|thief|father)|myth|legend has it)\b/i);
     noSecrets(w, issue);
-    noTwice(issue, archive);
-    noModernNames(issue);
+    noTwice(w, issue, archive);
+    noModernNames(w, issue);
     noFinders(w, issue);
     noLateDates(issue);
     noGhosts(w, issue);
@@ -124,8 +124,10 @@ export const MODERN: Record<string, RegExp> = {
   colander: /colander|sieve|strainer/i, key: /\bkeys?\b/i, cone: /\bcones?\b|traffic/i, compass: /compass/i, cube: /\bcubes?\b|puzzle|\brubik/i, photo: /photo/i, sign: /stop sign|traffic|octagon/i, suitcase: /suitcase|luggage/i,
   phone: /phone|\bscreen|battery/i, tape: /\btape\b|\brulers?\b/i, cushion: /whoopee|cushion|rubber/i, flower: /plastic|artificial/i, plunger: /plunger|toilet/i,
 };
-export function noModernNames(issue: Issue): void {
-  const text = issueText(issue).replace(/\s+/g, ' ');
+export function noModernNames(w: WorldState, issue: Issue): void {
+  // A villager may well be called Tape, or Brubik.
+  const names = new Set([...w.people.map((p) => p.name), ...w.families.map((f) => f.name)]);
+  const text = issueText(issue).replace(/\s+/g, ' ').replace(/\p{L}+/gu, (x) => (names.has(x) ? '' : x));
   for (const [id, word] of Object.entries(MODERN)) expect(text, `${issue.year}: names the ${id}`).not.toMatch(word);
 }
 
@@ -154,11 +156,20 @@ export function noFinders(w: WorldState, issue: Issue): void {
 
 /** Things the engine knows and the village does not. */
 /** One matter, one story and one speaker at a time: no two stories of an issue share any of them. */
-function noTwice(issue: Issue, a: Archive): void {
+function noTwice(w: WorldState, issue: Issue, a: Archive): void {
   const here = a.printed.filter((x) => x.issue === issue.number), claims = here.flatMap((x) => (x.version === null ? [] : [a.versions[x.version]!]));
   const said = issue.stories.flatMap((s) => s.paragraphs.flatMap((l) => [...l.matchAll(/\u201d (?:says|said) ([A-Z]\S+ [A-Z][a-z\u2019']+)/g)].map((m) => m[1]!)));
   for (const [what, xs] of Object.entries<(string | number)[]>({ story: claims.map((v) => v.thread), wonder: claims.flatMap((v) => v.claim.marvel ?? []), object: here.flatMap((x) => x.thing ?? []), speaker: said })) {
     expect(xs.filter((x, i) => xs.indexOf(x) !== i), `${issue.year}: the same ${what} twice`).toEqual([]);
+  }
+  // Nor may a feud have a murder for its own that nobody has solved: that would say which families it was between.
+  for (const x of here) if (x.kind === 'feud') expect(x.roots.filter((r) => w.events[r]!.type === 'murder' && w.events[r]!.data['hidden']), `${issue.year}: ${x.id}`).toEqual([]);
+  // What a story has mentioned is no longer news further down. A broken taboo still can be: see the known problems in ROADMAP.md.
+  const told = new Set<Id>();
+  for (const s of issue.stories) {
+    const roots = here.find((x) => x.id === s.id)!.roots;
+    expect(roots.filter((r) => told.has(r) && w.events[r]!.type !== 'taboo-broken'), `${issue.year}: ${s.id} had been told already`).toEqual([]);
+    for (const r of [...roots, ...s.sources.flatMap((x) => (x.kind === 'event' ? [x.event] : []))]) told.add(r);
   }
 }
 export function noSecrets(w: WorldState, issue: Issue): void {

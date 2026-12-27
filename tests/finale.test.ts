@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { OBJECTS } from '../src/engine/objects.ts';
 import { finished } from '../src/finale/index.ts';
 import { openPress } from '../src/news/press.ts';
-import { faults } from '../src/finale/retold.ts';
+import { faults, step } from '../src/finale/retold.ts';
 import { judge } from '../src/finale/secrets.ts';
+import { factsOf } from '../src/finale/things.ts';
 import { checkFinale, finaleFor } from './check-finale.ts';
 import { finaleOf, LINES, MARVELS, nextIssue, Pen, TRUTHS } from './en.ts';
 
@@ -88,5 +89,19 @@ describe('the finale', () => {
   it('finds no fault with a first account of anything', () => {
     const { press } = finaleFor(48002), p = new Pen(press.world, press.archive, press.issues);
     for (const v of Object.values(press.archive.versions)) if (v.parents.length === 0 && !v.claim.lore) expect(faults(p, v), String(v.id)).toEqual([]);
+  });
+  it('does not count somebody who saw a thing on a visit among those who found it', () => {
+    const { press } = finaleFor(48002), p = new Pen(press.world, press.archive, press.issues);
+    const visits = press.world.events.filter((e) => e.type === 'find' && e.data['why'] === 'visiting');
+    expect(visits.length).toBeGreaterThan(0);
+    const finds = press.world.things.flatMap((t) => factsOf(p, t).finds);
+    expect(finds.length).toBeGreaterThan(0);
+    for (const e of visits) expect(finds).not.toContain(e);
+  });
+  it('blames nobody for a story that only went on', () => {
+    const { press } = finaleFor(48002), p = new Pen(press.world, press.archive, press.issues);
+    const later = Object.values(press.archive.versions).filter((v) => v.change?.op === 'sequel' && v.parents.some((x) => press.archive.versions[x]));
+    expect(later.length).toBeGreaterThan(0);
+    for (const v of later) expect(step(p, v), String(v.id)).toBeNull();
   });
 });

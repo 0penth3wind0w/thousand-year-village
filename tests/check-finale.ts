@@ -88,6 +88,11 @@ export function checkFinale(press: Press, f: Finale): void {
     const name = objectKind(t.kind)!.name.replace("'", '\u2019'), body = e.blocks.flatMap((b) => (b.type === 'text' ? b.lines : b.type === 'rows' ? b.rows.flatMap((x) => x.lines) : [])).filter((l) => /was |is |to |of |for /.test(l.text)).map((l) => l.text).join(' ');
     expect(body.split(name).length - 1, `${w.seed} ${name}: ${body}`).toBeLessThanOrEqual(2);
   }
+  // No remark is made twice in one entry. "A line in the small print" can be true of two years.
+  for (const e of f.sections.flatMap((s) => s.entries)) {
+    const texts = e.blocks.flatMap((b) => (b.type === 'text' ? b.lines : b.type === 'rows' ? b.rows.flatMap((x) => x.lines) : [])).filter((l) => l.kind === 'voice').map((l) => l.text);
+    expect(texts.filter((x, i) => texts.indexOf(x) !== i), `seed ${w.seed}: ${e.id}`).toEqual([]);
+  }
   // Headlines that are called right told of no wonder, and of the one who truly did it.
   for (const e of f.sections.flatMap((s) => s.entries)) if (e.id === 'heads-right') for (const b of e.blocks) if (b.type === 'rows') for (const row of b.rows) {
     const x = a.printed.find((y) => y.year === row.from && row.headline?.includes(y.headline)), c = x && x.version !== null ? a.versions[x.version]!.claim : null, at = `seed ${w.seed}: ${row.headline}`;
