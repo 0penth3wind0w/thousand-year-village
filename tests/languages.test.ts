@@ -5,7 +5,12 @@ import { LANGUAGES, languageOf, wayTo } from '../src/lang/all.ts';
 import { EVERY } from '../src/lang/every.ts';
 import { gapsIn, lacks } from '../src/lang/lacks.ts';
 import { finaleOf } from '../src/finale/index.ts';
+import { MODERN } from './check-paper.ts';
+import { rules as fr } from './lang/fr/rules.ts';
+import { rules as ja } from './lang/ja/rules.ts';
 import { checkBynames, checkNames } from './lang/names.ts';
+import type { Rules } from './lang/rules.ts';
+import { rules as zh } from './lang/zh-hant/rules.ts';
 import { GAP, unfinished } from '../src/lang/missing.ts';
 import { offer, readChoices } from '../src/news/offer.ts';
 import { playGame, playWorld, type Choose } from '../src/news/play.ts';
@@ -28,6 +33,17 @@ describe('the list of languages', () => {
   });
   it('leads from every page to every other', () => {
     for (const a of LANGUAGES) for (const b of LANGUAGES) expect(new URL(wayTo(a, b, false), `https://example.org/game/${a.path}`).href).toBe(`https://example.org/game/${b.path}`);
+  });
+});
+
+describe('the introduction', () => {
+  const lists: Record<string, Rules['modern']> = { en: MODERN, fr: fr.modern, 'zh-hant': zh.modern, ja: ja.modern };
+  for (const L of ALL) it(`in ${L.about.code} names no object, and does not say what the last page is for`, () => {
+    const { steps, map: _, ...rest } = L.ui.intro, text = [L.ui.page.how, ...Object.values(rest), ...steps.flatMap((s) => [s.title, s.text])].join('\n');
+    expect(steps.length).toBe(3);
+    for (const [id, word] of Object.entries(lists[L.about.code]!)) expect(text, id).not.toMatch(word);
+    expect(text).not.toContain(L.finale.page.title);
+    expect(text).not.toMatch(/\u2014|truth|truly|vraiment|vérité|真相|真正|本当|真実/i);
   });
 });
 

@@ -159,3 +159,4 @@ None of this was read by a Japanese reader yet. Doubtful on purpose, in this ord
 3. Dry lines that may be too short to be understood: 「正義の話として語る。誰の正義かと訊くと、天気の話になる。」, 「静けさの寸法が、この村に合わなかった」
 4. Names of papers: 『従前のとおり』, 『守り人のひととき』, 『えこひいきなし』.
 5. The joint 「村をあげて{act}」, and how often これ opens a sentence in the stories about an object.
+6. The page "How to play" (`intro` in `ui.ts`), which everybody reads first. Is it clear, and is this still funny: 書いているのは村の人たちですが、ほとんどはその場にいませんでした。

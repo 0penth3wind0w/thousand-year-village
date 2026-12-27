@@ -17,12 +17,22 @@ const ollama = (origin: string): string => (/^(null$|file:)/.test(origin) ? 'フ
 
 export const ui: Ui = {
   page: {
-    title: TITLE,
+    title: TITLE, how: '遊び方',
     description: '島の村、千年、新聞が十号。百年ごとに、わたしたちの世界の物を一つ置いてきて、村の人がそれを何だと思うかを読むゲームです。',
     skip: '選ぶところへ進む', wait: '新聞を刷っています。', centuries: '世紀', previous: '前へ', next: '次へ', sound: '音',
     noscript: 'この新聞はページ自身が書くので、JavaScriptが必要です。',
   },
   languages: { heading: '言語', unfinished: 'この言語はまだ作りかけです。足りないところには印が付いています。ここでしたことは保存されません。' },
+  intro: {
+    opening: '二十人が、ある島に上がったばかりです。その人たちの村を、これから千年にわたって見ていきます。',
+    steps: [
+      { title: '新聞を読む', text: '村では百年に一度、新聞を刷ります。書いているのは村の人たちですが、ほとんどはその場にいませんでした。' },
+      { title: '物を一つ置いてくる', text: '新聞を読み終えるたびに、わたしたちの世界のありふれた物を一つ、島に置いてくることができます。それが何なのか、島の人は誰も知りません。' },
+      { title: '何だと思われたかを見る', text: '次の新聞が出るのは百年後です。そのころには誰かが見つけて、何に使う物なのかも決まっているかもしれません。' },
+    ],
+    ending: '村がそれまで続けば、新聞は十号まで出ます。そのあとに一面だけ、島で書かれたものではない面があります。勝ち負けはなく、名前を覚える必要もありません。',
+    saves: 'ゲームはこのブラウザーに自動で保存されます。', map: (island: string) => `${island}島の地図。`, begin: '最初の新聞を読む', back: '新聞に戻る',
+  },
   turn: {
     lastPage: '最後の面', century: (n: number, of: number) => `第${n}世紀（全${of}世紀）`,
     toYear: (year: number) => `：${year}年`, choose: '選ぶ', whatToLeave: '：何を置いていくか', toCorrections: '：訂正',

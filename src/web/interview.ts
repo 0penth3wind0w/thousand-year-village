@@ -66,12 +66,15 @@ export class Interviews {
   /** There was no panel yet to say it in. */
   private announce = false;
 
+  /** The reader has just come from a sign-in, and the panel has something to say about it. */
+  readonly returned: boolean;
   /** `keeps` is false on the page of an unfinished language, which leaves no visits behind. */
   constructor(L: Language, keeps: boolean) {
     this.L = L;
     this.visits = new Visits(keeps ? this.device : null, L);
     this.keys.keepOnly(this.settings.base);
     this.back = comeBack(location.search, this.tab, history.state);
+    this.returned = this.back.kind !== 'none';
     if (this.back.kind !== 'none') {
       // The code leaves the address at once, and the page is again where the reader left it.
       const p = this.back.pending;

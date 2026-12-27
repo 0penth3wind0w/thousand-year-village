@@ -3,6 +3,22 @@
 Choices made without the owner, and why. Newest stage first. Decisions about the engine
 (Stages 1 and 2) are in ROADMAP.md under "Key decisions and why".
 
+## "How to play": a page before the first paper
+
+A player said that the game starts directly and is hard to understand: the first thing to see was a headline about people nobody knows, the name of the game stood nowhere on the page, and
+the only explanation was above the choice, six screens down on a phone.
+
+- **One page and no tutorial.** Hints that pop up over the paper would explain it at the moment when it should be read.
+- **It hints at the last page and does not say what is on it.** That the papers were wrong is the best surprise of the game. A test looks for words like "truly" in every language.
+- **It names no object**, although "such as a rubber duck" would explain much. What there is to leave is seen when it is chosen.
+- **It says "if the village lasts that long"**, since some die out before the tenth paper.
+- **Somebody who comes by a link sees the paper they were sent**, and not a page in front of it. The button is above it.
+- **The address stays the bare one while it is open for the first time.** Whoever passes it on means the game, and the next one should see the page as well.
+- **It stands beside the paper and not in its place.** The paper goes on being printed behind it, and half a question to a villager is still there afterward.
+- **It is a step in the history of the browser**, so the Back button of a phone leads out of it. Its own button does the same, and leaves nothing behind.
+- **After a sign-in with OpenRouter it does not come by itself**, because the page then has something to say about the sign-in.
+- **That it was seen is kept under `village:intro`**, outside the saves, whose format is the same.
+
 ## Languages: the menu
 
 The owner asked for one place to set the language, also for languages that come later.

@@ -164,3 +164,4 @@ Jokes and turns of phrase that were made up here, and that no French reader has 
 13. Encore une Assiette, Le Juste Milieu, Le Fond de Marmite as names of papers
 14. Dans une prière et entre villageois on se tutoie, l'ancien compris: does that sound right in an old village?
 15. Le Carré, la Vive, le Matinal, la Colérique, le Compteur and the other bynames, which stand often
+16. The page "How to play" (`intro` in `ui.ts`), which everybody reads first. Is it clear, and is this still funny: Le village en imprime un tous les cent ans. Il est écrit par les villageois, dont la plupart n’y étaient pas.

@@ -18,6 +18,7 @@ npm run build
 
 Then open `dist/index.html` in a browser. It is one file and needs no server.
 
+- "How to play" comes before your first paper, and the button at the top opens it again.
 - Read the issue, choose an object and a place at the bottom, or leave nothing. Tab, arrow keys,
   Space and Enter are enough.
 - Previous and Next, or the left and right arrow keys, move between centuries already printed.

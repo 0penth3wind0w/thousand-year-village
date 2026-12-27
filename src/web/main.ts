@@ -12,6 +12,7 @@ import { begins, road } from '../save/pages.ts';
 import { Shelf, SHELF_KEY, type Entry, type Store } from '../save/shelf.ts';
 import { choicePanel, closing } from './choice.ts';
 import { layFinale } from './finale.ts';
+import { isReading, layIntro, remember, seen, takeOver, wasOpen, type Reading } from './intro.ts';
 import { blankSheet, layPaper, unprintedSheet, waitingSheet } from './paper.ts';
 import { cameAlong, chosen, layLanguages } from './languages.ts';
 import { layShelf, note, unnote, villageOf } from './shelf.ts';
@@ -23,7 +24,7 @@ const interviews = new Interviews(L, L.about.finished), T = L.ui, N = T.notes;
 /** `LAST_SEED` is the largest an address may ask for. */
 const DEFAULT_SEED = 33006, LAST_SEED = 4294967295;
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
-const sheet = $('paper'), previous = $<HTMLButtonElement>('previous'), next = $<HTMLButtonElement>('next'), where = $('where'), skip = $<HTMLButtonElement>('skip'), sound = new Sound();
+const sheet = $('paper'), previous = $<HTMLButtonElement>('previous'), next = $<HTMLButtonElement>('next'), where = $('where'), skip = $<HTMLButtonElement>('skip'), intro = $('intro'), how = $<HTMLButtonElement>('how'), sound = new Sound();
 
 // ---------- the address ----------
 
@@ -51,7 +52,9 @@ const link = (n: number, to: About = L.about): string => `?seed=${game.seed}${ga
 /** Some browsers refuse this for a page opened straight from a file. The paper still turns. */
 function mark(n: number, anew: boolean): void {
   names.add(kept ? game.book.id : null);
-  try { history[anew ? 'pushState' : 'replaceState']({ id: kept ? game.book.id : null }, '', link(n)); } catch { /* the address stays as it was */ }
+  const state = { id: kept ? game.book.id : null, ...(reading ? { intro: reading } : {}) };
+  // Whoever passes on the address of the introduction means the game, and not this village.
+  try { history[anew ? 'pushState' : 'replaceState'](state, '', reading === 'first' ? location.pathname : link(n)); } catch { /* the address stays as it was */ }
 }
 /** What the village on this page has been called on the shelf. A copy gets a new name, and the Back button still knows the old one. Null: it was a link that is on no shelf. */
 const names = new Set<string | null>();
@@ -92,6 +95,13 @@ const along = cameAlong() && L.about.finished;
 if (!L.about.finished) $('shelf').hidden = true;
 let game!: Game, kept!: boolean, shown = 1;
 begin();
+/** Why "How to play" is open, if it is. A new page opens it again if it was open before the page was loaded. */
+let reading: Reading | null = ((x: unknown) => (isReading(x) ? x : null))((history.state as { intro?: unknown } | null)?.intro) ?? (newcomer() ? 'first' : null);
+/** Somebody who came to the game itself, not to a village they were sent, and who has never left anything anywhere. */
+function newcomer(): boolean {
+  const a = address();
+  return !a.broken && !interviews.returned && (a.seed === null || along) && !seen() && game.choices.length === 0 && shelf.list().every((e) => e.choices === '');
+}
 // Every village has its own places, so this can only be seen when there is one. The engine takes the shore then.
 if (address().seed !== null && address().choices.some((c) => c && !game.book.places[c.place])) note('address', N.misread);
 function begin(): void {
@@ -257,20 +267,25 @@ function within(n: number): number {
   if (n === FINALE) return game.finale || game.busy ? FINALE : Math.max(1, Math.min(game.end, game.printed));
   return Math.max(1, Math.min(n, game.end, game.frozen ? game.printed : game.choices.length + 1));
 }
+/** What belongs to the whole page and not to the sheet: its look, its title, the way to the choice. `show` makes it anew. */
+let dress = (): void => {};
 function show(n: number, moved: boolean): void {
   shown = n = within(n);
   const last = n === FINALE, year = Math.min(n, game.end) * YEARS_PER_ISSUE, page = last ? null : game.page(n), issue = page?.issue ?? null, finale = last ? game.finale : null, nothing = game.frozen && !page && !finale;
   const mood: Mood = last ? 'truth' : issue?.paper.voice ?? 'plain';
-  document.body.dataset['voice'] = mood;
   sound.follow(mood);
   const toEnd = (): void => turnTo(FINALE);
   sheet.replaceChildren(...(finale ? layFinale(finale, game) : issue ? layPaper(issue, game.seed, L, [interviews.panel(game, n), choicePanel(game, n, (c) => choose(n, c), toEnd, (cs) => choose(n, cs[n - 1]!, cs))]) : page ? blankSheet(year, L, closing(game, toEnd)) : nothing ? unprintedSheet(year, L) : waitingSheet(year, L)));
   sheet.setAttribute('aria-busy', String(!page && !finale && !nothing));
-  document.title = finale ? T.turn.finaleTitle(game.village) : issue ? T.turn.issueTitle(issue.paper.name, year) : T.turn.yearTitle(year);
   where.textContent = last ? T.turn.lastPage : T.turn.century(n, ISSUES);
   previous.disabled = n === 1;
   const open = page !== null && !game.frozen && !game.answered(n);
-  skip.hidden = !open;
+  dress = () => {
+    document.body.dataset['voice'] = reading ? 'plain' : mood;
+    document.title = reading ? T.page.title : finale ? T.turn.finaleTitle(game.village) : issue ? T.turn.issueTitle(issue.paper.name, year) : T.turn.yearTitle(year);
+    skip.hidden = !open || reading !== null;
+  };
+  dress();
   next.disabled = last || !page || (n >= game.end && !game.finale) || (game.frozen && n >= game.printed && !game.finale);
   label(previous, T.page.previous, n === 1 ? '' : T.turn.toYear(last ? year : year - YEARS_PER_ISSUE));
   if (open) label(next, T.turn.choose, T.turn.whatToLeave);
@@ -280,6 +295,47 @@ function show(n: number, moved: boolean): void {
     $('name').focus({ preventScroll: true });
   }
 }
+/** Either the introduction is on the page or the paper with everything around it, which is only hidden and goes on as it was. */
+function lay(): void {
+  const off = reading !== null;
+  for (const id of ['paper', 'turn', 'shelf', 'notes']) $(id).hidden = off || (id === 'shelf' && !L.about.finished);
+  how.hidden = off;
+  intro.hidden = !off;
+  intro.replaceChildren(...(off ? layIntro(game, { begins: reading === 'first' && shown === 1 && game.choices.length === 0, saves: kept && !shelf.blocked, close: closeIntro }) : []));
+  dress();
+}
+/** Where the reader was in the paper when they asked. */
+let from = 0;
+function openIntro(why: Reading): void {
+  if (reading === null) from = scrollY;
+  reading = why;
+  lay();
+  scrollTo(0, 0);
+  $('intro-name').focus({ preventScroll: true });
+}
+/** Back to the same place in the same paper, or on to the first one. */
+function leaveIntro(): void {
+  const asked = reading === 'asked';
+  reading = null;
+  lay();
+  scrollTo(0, asked ? from : 0);
+  (asked ? how : $('name')).focus({ preventScroll: true });
+}
+function closeIntro(): void {
+  remember();
+  // It was opened from this page, so the way out is the way back. Otherwise the Back button would lead into it again.
+  if ((history.state as { intro?: unknown } | null)?.intro === 'asked') { history.back(); return; }
+  leaveIntro();
+  mark(shown, true);
+}
+function ask(): void {
+  // The browser notes with the page that is left how far down it was, so that one has to be left before anything moves.
+  from = scrollY;
+  reading = 'asked';
+  mark(shown, true);
+  openIntro('asked');
+}
+how.addEventListener('click', ask);
 function turnTo(n: number): void {
   mark(n, true);
   show(n, true);
@@ -292,6 +348,7 @@ function toChoice(): void {
   title?.focus({ preventScroll: true });
 }
 function turn(by: number): void {
+  if (reading) return;
   if ((by < 0 && previous.disabled) || (by > 0 && next.disabled)) return;
   // The next hundred years cannot begin before the player has chosen. The way on is the choice.
   if (by > 0 && !game.answered(shown)) {
@@ -329,9 +386,17 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') turn(1);
 });
 addEventListener('popstate', (e) => {
-  const to = address(), id = (e.state as { id?: string } | null)?.id ?? null;
+  const state = e.state as { id?: string; intro?: unknown } | null, id = state?.id ?? null;
+  // The introduction is about no village in particular, and the paper behind it stays where it is.
+  if (isReading(state?.intro) && names.has(id)) { openIntro(state.intro); return; }
+  const to = address();
   // The same island can be another game: a link beside the reader's own village. Then the page begins again, and no save is touched.
   if (to.seed !== game.seed || !names.has(id)) { location.reload(); return; }
+  if (reading) {
+    const same = begins(to.choices, game.choices) && within(to.century ?? 1) === shown;
+    leaveIntro();
+    if (same) return;
+  }
   // Going back to an earlier paper of the same road does not undo what was left after it.
   if (!begins(to.choices, game.choices)) { game.play(to.choices); put(); }
   show(to.century ?? 1, true);
@@ -362,7 +427,7 @@ function work(): void {
       show(shown, here);
       // Whoever has gone somewhere else meanwhile is told, and left there.
       const there = sheet.getAttribute('aria-busy') === 'false';
-      $('said').textContent = here || !there ? '' : shown === FINALE ? T.turn.lastPrinted : T.turn.yearPrinted(Math.min(shown, game.end) * YEARS_PER_ISSUE);
+      $('said').textContent = here || !there || reading ? '' : shown === FINALE ? T.turn.lastPrinted : T.turn.yearPrinted(Math.min(shown, game.end) * YEARS_PER_ISSUE);
       mark(shown, false);
       sound.play('press');
     }
@@ -385,6 +450,9 @@ again.port1.onmessage = work;
 
 show(shown, false);
 mark(shown, false);
+how.hidden = false;
+if (reading) lay();
+else if (wasOpen()) ask();
 interviews.goOn();
 // Looking at a village does not write it again. Another tab may have it open.
 if (kept && shelf.entry(game.book.id)) shelf.turnTo(game.book.id, shown, now());
@@ -393,9 +461,12 @@ drawShelf();
 // A printed issue keeps its language. The same history is printed once more on the other page, up to the same century, and what was printed here stays.
 // A village of an older edition cannot be printed again by this one, so that page begins with the reader's latest there.
 layLanguages($('languages'), L, (to) => {
-  const search = game.frozen ? `?lang=${to.code}` : link(shown, to);
+  // From the introduction before the first paper it is the introduction there, also in a browser that keeps nothing.
+  const search = game.frozen || (reading === 'first' && game.seed === DEFAULT_SEED && game.choices.length === 0) ? `?lang=${to.code}` : link(shown, to);
   return { href: pageOf(to, search), along: kept && !game.frozen && !shelf.blocked ? search : null };
 });
+// After the list itself has heard the click, and unless it was for a new tab or for the language that is there already.
+$('languages').addEventListener('click', (e) => { if (reading === 'asked' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && (e.target as Element).closest('a')) takeOver(); });
 print();
 /** Another tab, or the page of another language, may have changed the shelf. */
 function sharedShelf(): void {

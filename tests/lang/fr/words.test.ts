@@ -14,7 +14,7 @@ const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((x)
 function page(): string[] {
   const out: string[] = [], u = L.ui, where: Where = { host: 'openrouter.ai', model: 'un/modèle', own: true, local: false, hasKey: true, origin: 'https://example.com' };
   const add = (x: unknown): void => { if (typeof x === 'string') out.push(x); else if (Array.isArray(x)) x.forEach(add); else if (typeof x === 'object' && x !== null) Object.values(x).forEach(add); };
-  add([u.page, u.languages, u.corrections, u.choice, u.connection, u.visit, u.notes, u.shelf, u.paper, u.turn, u.map]);
+  add([u.page, u.languages, u.intro, u.intro.map('Baile'), u.corrections, u.choice, u.connection, u.visit, u.notes, u.shelf, u.paper, u.turn, u.map]);
   for (const v of ['Anse d’Ame', 'Baile']) {
     const n = u.notes, s = u.shelf, c = u.choice;
     add([n.offer(n.byLink, v), n.offer(n.byLink, null), n.backTo(v), n.otherLife(v), n.earlier(v, true), n.earlier(v, false), n.later(v), n.damaged(v, true), n.damaged(v, false), n.copyNotSaved(v), n.copied(v), n.full(v), n.thrownOut(v), n.thrownElsewhere(v), n.stuck(v)]);

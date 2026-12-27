@@ -14,10 +14,14 @@
 </head>
 <body>
 <button id="skip" class="skip" type="button" hidden>%skip%</button>
-<nav id="languages" class="languages" aria-label="%languages%" hidden></nav>
+<div class="top">
+  <button id="how" type="button" hidden>%how%</button>
+  <nav id="languages" class="languages" aria-label="%languages%" hidden></nav>
+</div>
+<main id="intro" class="sheet primer" hidden></main>
 <div id="notes" aria-live="polite"></div>
 <main id="paper" class="sheet" aria-busy="true"><p class="wait">%wait%</p></main>
-<nav class="turn" aria-label="%centuries%">
+<nav id="turn" class="turn" aria-label="%centuries%">
   <button id="previous" type="button">%previous%</button>
   <div class="middle">
     <p id="where" aria-live="polite"></p>
