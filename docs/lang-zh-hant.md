@@ -168,3 +168,4 @@ Jokes and turns of phrase that were made up here, and that nobody in Taiwan has 
 13. 有幾年，大家得意這件事，比真的去開門還起勁。
 14. 最早蓋的那幾間，現在叫老房子了。 and the other short remarks on the number of people, which come back most often
 15. Bynames that stand often: 板臉, 抬下巴, 瘦竹竿, 早起鳥, 沙色頭
+16. The page "How to play" (`intro` in `ui.ts`), which everybody reads first. Is it clear, and is this still funny: 寫的都是村裡的人，事情發生的時候多半不在場。

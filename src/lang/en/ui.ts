@@ -20,13 +20,24 @@ const ollama = (origin: string): string => (/^(null$|file:)/.test(origin) ? 'Oll
 export const ui = {
   /** What stands in the page before any of the script has run. */
   page: {
-    title: TITLE,
+    title: TITLE, how: 'How to play',
     description: 'An island village, a thousand years, ten newspapers. Leave one object from our world behind each century, and read what they make of it.',
     skip: 'Go to the choice', wait: 'The paper is being printed.', centuries: 'Centuries', previous: 'Previous', next: 'Next', sound: 'Sound',
     noscript: 'This paper is written by the page itself, so it needs JavaScript.',
   },
   /** The language link. The names of the languages stand beside it, each in its own words. */
   languages: { heading: 'Language', unfinished: 'This language is not finished. What is missing is marked. Nothing you do here is saved.' },
+  /** The page before the first paper. It names no object, and says of the last page only that it was not written on the island. */
+  intro: {
+    opening: 'Twenty people have just landed on an island. You will follow their village for a thousand years.',
+    steps: [
+      { title: 'Read the paper', text: 'The village prints one every hundred years. It is written by the villagers, most of whom were not there.' },
+      { title: 'Leave one thing behind', text: 'After each paper you may leave an ordinary thing from our world on the island. Nobody there will know what it is.' },
+      { title: 'See what they make of it', text: 'The next paper comes out a hundred years later. By then they may have found it, and decided what it is for.' },
+    ],
+    ending: 'There are ten papers, if the village lasts that long, and one last page that was not written on the island. There is nothing to win, and you need not remember the names.',
+    saves: 'The game saves itself in this browser.', map: (island: string) => `Map of ${island}.`, begin: 'Read the first paper', back: 'Back to the paper',
+  },
 
   turn: {
     lastPage: 'The last page', century: (n: number, of: number) => `Century ${n}\u00a0of\u00a0${of}`,
@@ -98,7 +109,7 @@ export const ui = {
   shelf: {
     title: 'Your villages', kept: 'They are kept in this browser, and nowhere else.', empty: 'There is nothing here yet.', blocked: 'This browser does not let the game keep anything. The address of the page holds the whole game, so keep that.',
     begin: 'Begin another village', unnamed: (seed: number) => `Village ${seed}`, unreadable: 'A village that cannot be read',
-    /** Follows the name of the village. `begun` is a moment. `language` is given where there is more than one. `which` is made by `apart`. */
+    /** Follows the name of the village. `begun` is a moment. `language` is given for a village of an older edition that has no papers in this one. `which` is made by `apart`. */
     line: (e: { seed: number; year: number; of: number; done: boolean; begun: number | null; other: boolean; language: string | null; which: string; here: boolean }) =>
       `, village ${e.seed}. ${e.done ? 'Played to the end' : e.year === 0 ? 'Not a paper printed yet' : `Year ${e.year} of ${e.of}`}${e.begun === null ? '' : `, begun ${new Date(e.begun).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`}${e.other ? ', printed by another edition' : ''}${e.language === null ? '' : `, in ${e.language}`}${e.which && `, ${e.which}`}.${e.here ? ' It is the one on this page.' : ''}`,
     broken: (here: boolean) => `. The saved copy is damaged.${here ? ' It is the one on this page.' : ''}`,

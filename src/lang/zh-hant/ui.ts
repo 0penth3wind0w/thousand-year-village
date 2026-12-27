@@ -18,12 +18,22 @@ const ollama = (origin: string): string => (/^(null$|file:)/.test(origin) ? '用
 
 export const ui: Ui = {
   page: {
-    title: TITLE,
+    title: TITLE, how: '怎麼玩',
     description: '一座島上的村子，一千年，十份報紙。每過一百年，留下一樣我們這個世界的東西，看看村裡的人把它當成什麼。',
     skip: '跳到選擇的地方', wait: '報紙正在印。', centuries: '世紀', previous: '上一頁', next: '下一頁', sound: '聲音',
     noscript: '這份報紙是網頁自己寫出來的，所以需要 JavaScript。',
   },
   languages: { heading: '語言', unfinished: '這個語言還沒有做完，缺的地方都有標記。你在這裡做的事不會儲存。' },
+  intro: {
+    opening: '二十個人剛剛登上一座島。你會看著他們的村子過完一千年。',
+    steps: [
+      { title: '讀報紙', text: '村子每一百年印一份報紙。寫的都是村裡的人，事情發生的時候多半不在場。' },
+      { title: '留下一樣東西', text: '每讀完一份報紙，你可以在島上留下一樣我們這個世界的普通東西。島上沒有人會知道那是什麼。' },
+      { title: '看他們把它當成什麼', text: '下一份報紙要等一百年後才出。到那時候，他們也許已經找到它，也想好它是做什麼用的了。' },
+    ],
+    ending: '村子撐得下去的話，報紙一共有十份。最後還有一頁，不是在島上寫的。這裡沒有輸贏，人名也不用記。',
+    saves: '遊戲會自動儲存在這個瀏覽器裡。', map: (island: string) => `${island}島的地圖。`, begin: '讀第一份報紙', back: '回到報紙',
+  },
   turn: {
     lastPage: '最後一頁', century: (n: number, of: number) => `第${n}個世紀，共${of}個`,
     toYear: (year: number) => `：${year}年`, choose: '選擇', whatToLeave: '：要留下什麼', toCorrections: '：更正',

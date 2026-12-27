@@ -24,12 +24,12 @@ export interface Page {
 }
 export type Spot = Pick<Place, 'id' | 'name' | 'kind'>;
 export interface Saved {
-  /** 1 had no `lang`, and was always in English. */
-  format: 2;
+  /** 1 had no `lang`, and was always in English. 2 had no `also`: a village was in one language, and the same one in another was a second village. */
+  format: 3;
   /** Goes up by one with each writing, so that a second tab is noticed. */
   rev: number;
   id: string; seed: number; engine: string; choices: Choice[];
-  /** What its papers are written in. A village keeps the language it was founded in. */
+  /** The language it was last read in, which is the one of `pages`. The history is the same in all of them. */
   lang: Code;
   /** The names as the engine has them. `Names` in the language says how they are written. */
   village: string; island: string; places: Spot[];
@@ -37,6 +37,28 @@ export interface Saved {
   started: number; zone: string;
   /** By road: what was left before that issue, as text. Pages of a road not taken any more stay as well. */
   pages: Record<string, Page>;
+  /** What was printed in the other languages. What is missing in one of them is printed there when somebody reads it. */
+  also: Partial<Record<Code, Record<string, Page>>>;
+}
+
+/** Everything that was printed of a village, by language. */
+export const papersOf = (s: Pick<Saved, 'lang' | 'pages' | 'also'>): [Code, Record<string, Page>][] => [[s.lang, s.pages], ...(Object.entries(s.also) as [Code, Record<string, Page>][])];
+/** The same village for a page in this language. */
+export function inLanguage(s: Saved, lang: Code): Saved {
+  if (s.lang === lang) return s;
+  const { [lang]: pages = {}, ...rest } = s.also;
+  return { ...s, lang, pages, also: { ...rest, ...(Object.keys(s.pages).length > 0 ? { [s.lang]: s.pages } : {}) } };
+}
+/** Put in what was printed of the same village elsewhere. Where both have an issue, `over` says that the other one counts. True if anything came in. */
+export function addPapers(s: Saved, from: Saved, over = false): boolean {
+  let any = false;
+  for (const [code, pages] of papersOf(from)) for (const [k, page] of Object.entries(pages)) {
+    const mine = code === s.lang ? s.pages : (s.also[code] ??= {});
+    if (mine[k] && !over) continue;
+    any ||= !mine[k];
+    mine[k] = page;
+  }
+  return any;
 }
 
 /** The road to issue `n`: everything that was left before it. */

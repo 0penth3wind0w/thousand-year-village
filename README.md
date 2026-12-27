@@ -18,6 +18,7 @@ npm run build
 
 Then open `dist/index.html` in a browser. It is one file and needs no server.
 
+- "How to play" comes before your first paper, and the button at the top opens it again.
 - Read the issue, choose an object and a place at the bottom, or leave nothing. Tab, arrow keys,
   Space and Enter are enough.
 - Previous and Next, or the left and right arrow keys, move between centuries already printed.
@@ -25,7 +26,7 @@ Then open `dist/index.html` in a browser. It is one file and needs no server.
   as they were, and "Go back to that" under the issue returns to the old game.
 - Choose the place in the list or on the map.
 - The game saves itself in the browser. Close the page, come back, and it goes on where you were. Under the paper is a
-  list of your villages. Starting another one keeps the ones you have.
+  list of your villages. Starting another one keeps the ones you have. A village is the same in every language: change it at the top, and go on.
 - The address holds the whole game as well. "Copy the address" under "Your villages" copies it, to pass it on. Opening somebody's link does not touch your own
   villages: it is only kept if you leave something there, or press "Keep it". If the engine has changed since a link was
   made, the page says so.

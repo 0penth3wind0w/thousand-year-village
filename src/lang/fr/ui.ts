@@ -20,12 +20,22 @@ const ollama = (origin: string): string => (/^(null$|file:)/.test(origin) ? 'Oll
 
 export const ui: Ui = {
   page: {
-    title: TITLE,
+    title: TITLE, how: 'Comment jouer',
     description: 'Un village sur une île, mille ans, dix journaux. Laissez à chaque siècle un objet de notre monde, et lisez ce qu’ils en font.',
     skip: 'Aller au choix', wait: 'Le journal est sous presse.', centuries: 'Siècles', previous: 'Précédent', next: 'Suivant', sound: 'Son',
     noscript: 'Ce journal est écrit par la page elle-même\u00a0: il lui faut JavaScript.',
   },
   languages: { heading: 'Langue', unfinished: 'Cette langue n’est pas terminée. Ce qui manque est marqué. Rien de ce que vous faites ici n’est enregistré.' },
+  intro: {
+    opening: 'Vingt personnes viennent de débarquer sur une île. Vous allez suivre leur village pendant mille ans.',
+    steps: [
+      { title: 'Lisez le journal', text: 'Le village en imprime un tous les cent ans. Il est écrit par les villageois, dont la plupart n’y étaient pas.' },
+      { title: 'Laissez une chose', text: 'Après chaque journal, vous pouvez laisser sur l’île une chose ordinaire de notre monde. Personne là-bas ne saura ce que c’est.' },
+      { title: 'Voyez ce qu’ils en font', text: 'Le journal suivant paraît cent ans plus tard. Peut-être l’auront-ils trouvée d’ici là, et auront-ils décidé à quoi elle sert.' },
+    ],
+    ending: 'Il y a dix journaux, si le village tient jusque-là, et une dernière page qui n’a pas été écrite sur l’île. Il n’y a rien à gagner, et vous n’avez pas besoin de retenir les noms.',
+    saves: 'La partie s’enregistre toute seule dans ce navigateur.', map: (island: string) => `Carte ${after('de', island)}.`, begin: 'Lire le premier journal', back: 'Revenir au journal',
+  },
   turn: {
     lastPage: 'La dernière page', century: (n: number, of: number) => `Siècle ${n}${NB}sur${NB}${of}`,
     toYear: (year: number) => `${NB}: an ${year}`, choose: 'Choisir', whatToLeave: ' quoi laisser', toCorrections: `${NB}: rectifications`,

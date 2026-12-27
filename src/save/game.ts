@@ -13,7 +13,7 @@ import { leave } from '../news/play.ts';
 import { ISSUES, newArchive, printIssue, YEARS_PER_ISSUE } from '../news/press.ts';
 import type { Archive, Issue } from '../news/types.ts';
 import type { Language } from '../lang/language.ts';
-import { add, added, before, begins, road, type Page, type Saved, type Spot } from './pages.ts';
+import { add, added, before, begins, papersOf, road, type Page, type Saved, type Spot } from './pages.ts';
 
 /** The page after the last issue. */
 export const FINALE = ISSUES + 1;
@@ -36,7 +36,7 @@ export class Game {
   private readonly clock: () => number;
 
   constructor(from: Saved | { seed: number; choices: readonly Choice[]; zone?: string }, clock: () => number, L: Language) {
-    if ('pages' in from && from.lang !== L.about.code) throw new Error(`This village is kept in another language: ${from.lang}`);
+    if ('pages' in from && from.lang !== L.about.code) throw new Error(`These papers are in another language: ${from.lang}`);
     this.seed = from.seed;
     this.L = L;
     this.clock = clock;
@@ -44,7 +44,7 @@ export class Game {
     if ('pages' in from) { const { choices: _, ...book } = from; this.book = book; } else {
       const w = createWorld(from.seed), started = clock();
       this.world = w;
-      this.book = { format: 2, rev: 0, id: `${from.seed}-${started.toString(36)}`, seed: from.seed, engine: ENGINE_VERSION, lang: L.about.code, village: w.village, island: w.island, places: spots(w), started, zone: from.zone ?? '', pages: {} };
+      this.book = { format: 3, rev: 0, id: `${from.seed}-${started.toString(36)}`, seed: from.seed, engine: ENGINE_VERSION, lang: L.about.code, village: w.village, island: w.island, places: spots(w), started, zone: from.zone ?? '', pages: {}, also: {} };
     }
     this.frozen = this.book.engine !== ENGINE_VERSION;
   }
@@ -76,10 +76,11 @@ export class Game {
   /** The other roads from issue `n` that were taken before, each as far as its papers go. */
   others(n: number): Choice[][] {
     const now = writeChoices(this.choices.slice(0, n)), out = new Map<string, Choice[]>();
-    for (const k of Object.keys(this.book.pages)) {
+    // A road that was read in another language is printed in this one when somebody goes there. A village of an older edition cannot do that.
+    for (const pages of this.frozen ? [this.book.pages] : papersOf(this.book).map(([, x]) => x)) for (const k of Object.keys(pages)) {
       const cs = readChoices(k, ISSUES - 1);
       // A road is only as good as its papers: when room was short, the older ones may be gone.
-      if (cs.length < n || !begins(this.choices.slice(0, n - 1), cs) || writeChoices(cs.slice(0, n)) === now || cs.some((_, i) => !this.book.pages[road(cs, i + 1)])) continue;
+      if (cs.length < n || !begins(this.choices.slice(0, n - 1), cs) || writeChoices(cs.slice(0, n)) === now || cs.some((_, i) => !pages[road(cs, i + 1)])) continue;
       const first = writeChoices(cs.slice(0, n));
       if (cs.length > (out.get(first)?.length ?? 0)) out.set(first, cs);
     }
@@ -108,7 +109,9 @@ export class Game {
     if (this.year < due) return false;
     const key = road(this.choices, n + 1), had = this.book.pages[key];
     if (had && (had.finale || (n + 1 < ISSUES && had.over === null))) return false;
-    this.book.places = spots(w);
+    // Stones are set up in the course of time. Printed once more in another language, the history must not take away those that came later.
+    const now = spots(w), known = Object.values(this.book.also).some((x) => x[key]);
+    if (!known || now.length >= this.book.places.length) this.book.places = now;
     const archive = this.archive(n), was = before(archive), issue = had ? had.issue : printIssue(w, archive, n + 1, this.L), o = offer(w, n + 1);
     const page: Page = had ?? { issue, added: added(archive, was), at: this.clock(), over: w.over, offer: { objects: o.objects.map((x) => x.id), places: o.places.map((p) => p.id) } };
     this.book.pages[key] = page;

@@ -13,6 +13,8 @@ prints ten issues, takes nine choices on a map of the island, saves itself in th
 the true history beside the villagers' version. In each century the player may also visit one villager: a written profile, and, only for
 those who connect a language model of their own, up to five questions. That part is marked "Experimental". Every push to main that passes the checks goes online with GitHub Pages.
 
+**"How to play"** (`src/web/intro.ts`) is one page about the game. Somebody new sees it before the first paper, and a button above every paper opens it again.
+
 **The game can be read in four languages**, all of them finished: English, French (`fr`), Traditional Chinese for Taiwan (`zh-hant`) and Japanese (`ja`). The reader chooses
 in the menu at the top of every page (`src/web/languages.ts`). Another one is added as described in "Translating a language". Until it is finished it is
 online at its own address for testing, saves nothing, and nothing links to it.
@@ -57,6 +59,8 @@ known problems and DECISIONS.md for why things are as they are.
   people who were in them), `told` and `retold` (cite a belief), `paper` (what was printed), `voice` (a remark with no
   name and no year). `tests/check-finale.ts` holds it to that. Nothing of it may show before the last issue is printed.
 - The finale reads beliefs from `archive.versions`, never from `w.versions`, which drops old ones.
+- "How to play" names and shows no object, and says of the last page only that it was not written on the island. It comes by itself once, at the bare address, to somebody who
+  has never left anything. A link leads straight to its paper. While it is open the paper is only hidden, and has to be as it was afterward.
 - The island's shape comes from the seed with its own small generator, outside the engine. Before the finale the map
   shows place names and what the player left, and nothing else but ornament (trees, waves, north).
 - A save keeps every printed issue word for word. A saved issue is never printed again from the recipe. Opening a link
@@ -88,9 +92,11 @@ known problems and DECISIONS.md for why things are as they are.
 - No language imports another one. `Ui` in `language.ts` takes its shape from English as a type only.
 - A name is shown by `Names` alone, always the same, and no two become one. Saves and the engine hold the English form.
 - A missing text is a gap (`⟦fr: slot⟧`), never English. `finished: true` in a language's `about.ts` makes the tests demand all of it.
-- A village keeps the language it was founded in (`lang` in the save, format 2). Format 1 is English. English links and pages stay as they are, others carry `&lang=`.
-- Changing the language prints the same history once more on the page of that language, as a village of its own (one for each language, found again by `Shelf.behind`). The one it came from stays as it was.
-- The menu is made from `LANGUAGES`. Never name a language in `src/web`. Only the bare address of the game follows the reader's choice (`village:language` in localStorage). An address that says which village keeps its own language.
+- A village is the same village in every language: one history, one save, one line under "Your villages". The save (format 3) has the papers of the language it was last read in
+  (`lang`, `pages`) and those of the others (`also`). Formats 1 (English only) and 2 (one language each) are still read. English links and pages stay as they are, others carry `&lang=`.
+- Changing the language opens the same village on the page of that language. What was not printed there yet is printed then, and no paper of any language is ever printed again.
+  Villages from before that, one for each language, are put together by `Shelf.join` when they went the same way. A village of an older engine can only be read in the languages it has.
+- The menu is made from `LANGUAGES`. Never name a language in `src/web`. Only the bare address of the game follows the reader's choice (`village:language` in localStorage). An address that says which village opens in the language it names.
 - Every language keeps the secret of the objects with its own list of forbidden words in `tests/lang/<code>/rules.ts`.
 - The sentences of the English game stay word for word as they are unless the owner asks for a change: no rewording for taste. A plain mistake in the code, which makes
   the paper or the finale leave out, repeat or mix up what it was meant to print, may be mended without asking, in all languages at once, even though new issues then
@@ -149,7 +155,7 @@ known problems and DECISIONS.md for why things are as they are.
   answer), `visits.ts` (five questions, one villager for each century, kept in localStorage under `interview:visit:`; `add` for an answer, so that two tabs lose nothing).
 - `src/connect/`: the way to a provider. `base.ts` (address, model, settings, `DEFAULT_MODEL`), `keys.ts`, `ask.ts` (one question, streamed or
   not, with patience and a way to stop), `signin.ts` (OpenRouter, OAuth with PKCE), `trouble.ts` (what went wrong, and how to say it).
-- `src/web/`: the page. `index.html` (its words are put in by the build), `interview.ts` (the panel "Visit a villager"), `languages.ts` (the language menu), `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
+- `src/web/`: the page. `index.html` (its words are put in by the build), `intro.ts` ("How to play"), `interview.ts` (the panel "Visit a villager"), `languages.ts` (the language menu), `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
   `cut.ts` (a woodcut as SVG), `sound.ts` (everything that can be heard, made from noise and sine waves), `paper.ts` (HTML), `finale.ts` (HTML of the finale), `shelf.ts` ("Your villages" and notices), `style.css` (one look per
   voice), `fonts.css` (the faces of the English and the French page), `cjk.css` (what Chinese and Japanese pages share). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/lang/`: the languages. `language.ts` (start here: what a language has to bring), `facts.ts` (what shared code hands over), `about.ts` and `all.ts` (the list),
@@ -186,7 +192,7 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 - `npm run interview -- --seed 42 --issue 3 --who 1`: one villager's profile and the whole request a model would be sent. Sends nothing.
 - `npm run visit` (after `npm run build`): goes through visits in Chromium at the size of a phone and a desk, against a provider made up there,
   about 30 seconds. Needs Playwright. `--pictures dir` saves what it sees, `--page file` checks another build than `dist`.
-- `npm run switch` (after `npm run build`): changes the language in the finished pages in Chromium, at three sizes, about 15 seconds. It also measures the bar at the bottom on small phones in every finished language, and opens two tabs at once. `--pictures dir` as above.
+- `npm run switch` (after `npm run build`): changes the language in the finished pages in Chromium, at three sizes, about 15 seconds. It also goes through "How to play", measures the bar at the bottom on small phones in every finished language, and opens two tabs at once. `--pictures dir` as above.
 - `--lang fr` works with `paper`, `finale` and `interview`. `interview` takes `--left` as well, and `--who` is the same person in every language.
 - `npm run lacks -- --lang fr`: what the language still lacks, and which gaps a reader meets most (`--runs 10`, `--all 1`)
 - `npm run objects -- --runs 100`: what becomes of the objects, about a minute
@@ -223,7 +229,7 @@ under "Decisions" in `docs/lang-<code>.md`, tell the owner, and find a line that
    Then `objects/hints.ts`, which only the player reads, and may name the objects.
 7. `finale/bank/` (`things`, `legends`, `secrets`, `ends`, `objects`) and `finale/index.ts`. Mind the kinds of line in the rules above: they are the same in every language.
 8. `talk/bank.ts`, and what `profile.ts` and `prompt.ts` still lack. Read five requests as a model would.
-9. `ui.ts`: `notes`, `shelf`, `connection`, `wrongAddress`, `trouble`, `signInTrouble`. Dates with `toLocaleDateString` of your language.
+9. `ui.ts`: `intro`, `notes`, `shelf`, `connection`, `wrongAddress`, `trouble`, `signInTrouble`. Dates with `toLocaleDateString` of your language.
 10. When `lacks` finds nothing: take away every `unfinished(...)` and `Partial<...>`, so that TypeScript demands every part, and set `finished: true` in `about.ts`. That one word turns on
     the strict tests, saving, the place in the language menu of every page, and takes `noindex` away. It is all that changes for the other languages.
 11. Check: `npm run check`, `npm run build`, `npm run visit`, `npx vitest run tests/lang/<code>` (six whole games of its own), and `checkWhole` from `tests/lang/sample.ts` over a hundred new seeds
