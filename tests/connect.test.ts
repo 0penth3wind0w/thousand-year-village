@@ -97,6 +97,16 @@ describe('an answer', () => {
     expect(await ask(base({ base: HOME, model: 'r1', fetch: stream([...goats, chunk('</think>Aye.', 'stop')]) }))).toEqual({ text: 'Aye.', end: 'whole', failure: null });
     expect(await ask(base({ base: HOME, model: 'm', fetch: stream([...goats, chunk('', 'stop')]) }))).toMatchObject({ end: 'cut', failure: null });
   });
+  it('is not read for ever when it says nothing, and only goes on', async () => {
+    let sent = 0;
+    const f = stream([]), endless = (async (url: string, init: RequestInit) => {
+      await f(url, init);
+      return new Response(new ReadableStream<Uint8Array>({ pull(c) { if (sent >= 5_000_000) c.close(); else { sent += 100_000; c.enqueue(new TextEncoder().encode(`: ${' '.repeat(99_997)}\n`)); } } }, { highWaterMark: 0 }), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }) as unknown as typeof fetch;
+    await ask(base({ fetch: endless }));
+    expect(sent).toBeLessThan(1_500_000);
+    expect(f.aborted()).toBe(true);
+  });
   it('can be stopped, and what was heard stays', async () => {
     const stop = new AbortController(), f = stream([chunk('Well, '), chunk('it began')], 'hang');
     const r = await ask(base({ fetch: f, signal: stop.signal, heard: (t) => { if (t.includes('began')) stop.abort(); } }));
@@ -202,6 +212,9 @@ describe('what goes wrong', () => {
       const all = JSON.stringify(r) + explain(r.failure!, whereOf(OPENROUTER, 'm', true, ''));
       expect(all).not.toMatch(/0123|sk-or|x{40}/);
     }
+    // Keys of small providers look like nothing in particular.
+    expect(redact('No such key: tulip-7. Try another.', 'tulip-7')).toBe('No such key: [key]. Try another.');
+    expect(redact('Got Bearer tulip7 instead', null)).toBe('Got [key] instead');
     expect(redact('a \u202e b\u0000c', null)).toBe('a b c');
     expect(redact(`No ${'Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf'} and ${'y'.repeat(40)}`, null, 'Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf')).toBe('No Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf and [key]');
     expect(classify(418, { error: { message: 'word '.repeat(100) } }, null).detail.length).toBeLessThanOrEqual(201);

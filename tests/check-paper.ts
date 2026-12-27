@@ -32,7 +32,7 @@ const fullNames = (w: WorldState, id: Id): string => {
 };
 
 export function checkSeed(seed: number, objects = false): void {
-  const { issues, over } = follow(seed, objects, ({ issue, world: w }) => {
+  const { issues, over } = follow(seed, objects, ({ issue, world: w }, archive) => {
     expect(issue.stories.length).toBeGreaterThanOrEqual(3);
     expect(issue.stories.length).toBeLessThanOrEqual(5);
     expect(new Set(issue.stories.map((s) => s.id)).size).toBe(issue.stories.length);
@@ -52,6 +52,7 @@ export function checkSeed(seed: number, objects = false): void {
     // Nothing may tell the reader which version is true.
     expect(text).not.toMatch(/\b(in truth|in fact|the truth is|actually|really happened|false story|is untrue|the real (story|killer|thief|father)|myth|legend has it)\b/i);
     noSecrets(w, issue);
+    noTwice(issue, archive);
     noModernNames(issue);
     noFinders(w, issue);
     noLateDates(issue);
@@ -152,6 +153,14 @@ export function noFinders(w: WorldState, issue: Issue): void {
 }
 
 /** Things the engine knows and the village does not. */
+/** One matter, one story and one speaker at a time: no two stories of an issue share any of them. */
+function noTwice(issue: Issue, a: Archive): void {
+  const here = a.printed.filter((x) => x.issue === issue.number), claims = here.flatMap((x) => (x.version === null ? [] : [a.versions[x.version]!]));
+  const said = issue.stories.flatMap((s) => s.paragraphs.flatMap((l) => [...l.matchAll(/\u201d (?:says|said) ([A-Z]\S+ [A-Z][a-z\u2019']+)/g)].map((m) => m[1]!)));
+  for (const [what, xs] of Object.entries<(string | number)[]>({ story: claims.map((v) => v.thread), wonder: claims.flatMap((v) => v.claim.marvel ?? []), object: here.flatMap((x) => x.thing ?? []), speaker: said })) {
+    expect(xs.filter((x, i) => xs.indexOf(x) !== i), `${issue.year}: the same ${what} twice`).toEqual([]);
+  }
+}
 export function noSecrets(w: WorldState, issue: Issue): void {
   const told = new Set<Id>();
   for (const id of w.alive) for (const m of w.people[id]!.memory) told.add(m.version);
@@ -171,6 +180,11 @@ export function noSecrets(w: WorldState, issue: Issue): void {
     for (const line of sentences) {
       if (line.includes(fullNames(w, killer)) && line.includes(fullNames(w, victim))) expect(line, `${issue.year}: names a hidden killer`).not.toMatch(/kill/i);
     }
+  }
+  // To count it among the fights of a feud would say which family it was.
+  for (const s of issue.stories) if (s.id.startsWith('feud-')) for (const src of s.sources) {
+    const e = src.kind === 'event' ? w.events[src.event]! : src.kind === 'belief' ? w.events[w.versions[src.version]!.roots[0]!]! : null;
+    expect(e?.type === 'murder' && !!e.data['hidden'], `${issue.year}: ${s.id} counts a murder nobody has solved`).toBe(false);
   }
   // A liar who starts a slur is never cited as its author.
   for (const s of issue.stories) for (const src of s.sources) {

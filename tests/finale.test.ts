@@ -58,6 +58,11 @@ describe('the finale', () => {
     expect(f.sections.some((s) => s.id === 'things')).toBe(true);
     expect(JSON.stringify(f.sections)).not.toMatch(/still going|To this day/);
   });
+  it('has headlines that were wrong beside those that were right', () => {
+    const ids = finaleFor(48003).f.sections.flatMap((x) => x.entries.map((e) => e.id));
+    expect(ids).toContain('heads-wrong');
+    expect(ids).toContain('heads-right');
+  });
   it('has something to say to a player who left nothing', () => {
     const { press, f } = finaleFor(48003, () => null);
     checkFinale(press, f);

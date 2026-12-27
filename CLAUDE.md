@@ -41,7 +41,8 @@ known problems and DECISIONS.md for why things are as they are.
 - The paper prints what villagers believe. It never reveals the truth, never calls a story
   false, and never points out that two issues disagree. That is for the finale. `src/news` never imports `src/finale`.
 - Everything the paper prints goes through `survey` and `standing` in `src/news/known.ts`
-  and cites a belief, event, custom or person.
+  and cites a belief, event, custom or person. `tests/known.test.ts` asks `standing` about every event of several histories, since a leak there may not
+  reach print for a hundred villages.
 - An object is a true, ordinary thing. What it is taken for, and any power, exists only in a claim's
   `lore`. What villagers do with it follows from its properties in `objects.ts` and from who found it.
 - The village never hears what an object is. No line outside `news/bank/objects/hints.ts` (which
