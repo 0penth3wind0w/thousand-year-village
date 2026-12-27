@@ -1,5 +1,7 @@
 # Stage 4 plan: the object the player leaves
 
+The plan as it was written before the stage was built. Files have moved since: CLAUDE.md says where things are now.
+
 State at the start: engine 0.10.0, 57 tests pass, 100 of 100 villages survive (seeds 1-100),
 fragments reused in 0.3% of stories, 9% of lines met in the same village before.
 

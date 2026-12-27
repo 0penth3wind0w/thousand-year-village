@@ -1,7 +1,14 @@
 # Roadmap
 
 Done: Stage 1 (simulation), Stage 2 (memory and distortion), Stage 3 (the newspaper), Stage 4 (the object the
-player leaves), Stage 5a (saving, the map and the finale) and Stage 5b (publishing, art and sound). Next: the real-day timer.
+player leaves), Stage 5a (saving, the map and the finale), Stage 5b (publishing, art and sound) and Stage 6 (visits to villagers, with an
+optional language model). The game is online, in four languages. Next: the real-day timer.
+
+## Languages: Japanese
+
+Japanese is finished (`docs/lang-ja.md`): every line of the paper, the finale, the visits and the page. It is in the language menu, and it saves.
+The text was read against the English several times, and more than a dozen villages were read whole.
+**Not checked:** no native reader has read it, and no language model has answered in it. What to look at first is at the end of its document.
 
 ## Languages: French
 
@@ -12,15 +19,25 @@ Checked over several hundred villages, with the same histories and offers as in 
 ## Languages: Traditional Chinese, and a menu
 
 Traditional Chinese for Taiwan is finished (`docs/lang-zh-hant.md`). Every page has a language menu at the top, which offers each finished language by itself. The village on the page comes along, and the choice is remembered.
-**Not checked:** no native reader has read the Chinese. What to look at first is at the end of its document.
+**Not checked:** no native reader has read the Chinese, and no language model has answered in it. What to look at first is at the end of its document.
 
 ## Languages: the foundation (French, Traditional Chinese, Japanese)
 
 No history changed (engine 0.11.0), and the English game is word for word what it was. Every text a player can read is in `src/lang/<code>`. French, Traditional Chinese for Taiwan and Japanese have their names,
 grammar, page and one sample each: village 910071 with `--left cube.7`, issue 2, the visit to `--who 25`, and the cube in Corrections. Reasons are in DECISIONS.md.
 
-**Next for the languages:** Japanese, in a session of its own, as described in CLAUDE.md under "Translating a language".
-**Not checked:** no native reader has judged the samples, no real phone has shown the Chinese and Japanese fonts, and no language model has answered in them.
+All three have been finished since (see above). A further language is added as described in CLAUDE.md under "Translating a language".
+**Not checked:** no real phone has shown the Chinese and Japanese fonts.
+
+## Stage 6: visits to villagers
+
+No history changed (engine 0.11.0). Reasons are in DECISIONS.md, how to connect a model is in README.md.
+
+- **A visit.** In each century the player may call on one villager, nobody under 18, and reads a written profile. It needs no connection.
+- **Questions.** Whoever connects a language model of their own (OpenRouter, another provider, or a model on their own computer) can ask up to
+  five. The model is told only what is on a card of allowed fields. Nothing of it reaches the history, the papers, the finale or the saves.
+
+`npm run interview` prints a profile and a request, and `npm run visit` goes through visits in Chromium against a provider made up there.
 
 ## Stage 5b: publishing, art and sound
 
@@ -113,18 +130,18 @@ reasons in DECISIONS.md.
 | Object stories among all memories | 13% (highest village 16%) |
 | Customs about objects | 523 of 1,398 |
 
-`npm run variety` on seeds 35001-35100, never used before, after the repairs:
+`npm run variety` on seeds 35001-35100, measured again when all four languages were finished:
 
 | Measure | With objects | Nothing left |
 |---|---|---|
-| Issues with 3, 4 and 5 stories | 2, 161, 820 | 8, 282, 700 |
+| Issues with 3, 4 and 5 stories | 2, 163, 818 | 8, 290, 692 |
 | Kinds of story per village (median) | 22 | 21 |
-| Stories about objects | 18.7% (21.2% of leads) | none |
-| Fragments used again within a village, stories | 0.2% (worst 1.1%) | 0.2% (worst 1.1%) |
-| Story lines already met in the village before | 6.1% (worst 11.1%) | 7.9% (worst 14.1%) |
-| Words per issue | about 1,310 | about 1,120 |
+| Stories about objects | 18.9% (21.2% of leads) | none |
+| Fragments used again within a village, stories | 0.2% (worst 1.2%) | 0.2% (worst 1.0%) |
+| Story lines already met in the village before | 6.5% (worst 11.4%) | 8.4% (worst 14.0%) |
+| Words per issue | about 1,300 | about 1,110 |
 
-The bank holds 5,708 hand-written fragments. In 48 games, 197 of 376 objects found in time had a story of
+The bank holds 5,711 hand-written fragments. In 48 games, 197 of 376 objects found in time had a story of
 their own in the very next issue, 36 more had one that asks what the thing is, and the rest had a line in
 the small print. About two thirds of all objects get a story at some time.
 
@@ -189,7 +206,8 @@ Every legend traced back to a true event. Seeds already looked at, besides these
 43001-43200, 44001-44120, 44310, 45001-45024, 45101-45116, 46001-46060, 47001, 48001-48004, 49001-49040, 50001-50700,
 51001-51450, 52003-52058, 53001-53140, 54001-54108, 54201-54206, 54301-54316, 54401-54720, 55501-55510, 61000-61049, 62000-62049,
 63000-63049, 64000-64049. For Stage 5b: 70001-70040, 71001-71039, 72001-72035, 73001-73008, 74001-74008, 75001-75060, 76001-76014,
-77001-77260, 78001-78012, 78201-78285, 79001-79034, 80001-80545, 81001-81125, 82001-82003, 83001-83240, 84001-84500, 85001-85500, 87001-87450, 88001-88500. Use new ones next time.
+77001-77260, 78001-78012, 78201-78285, 79001-79034, 80001-80545, 81001-81125, 82001-82003, 83001-83240, 84001-84500, 85001-85500, 87001-87450, 88001-88500. In the tests and for the languages also 1203, 72051-72100,
+90210, 500001, 510029, 510038, 520028, 910071 and 912304. Use new ones next time.
 
 Good ones to read, without objects:
 - `npm run legend -- --seed 91001`: four drowned people followed a lamp down into the water. The ban
@@ -202,7 +220,7 @@ Histories change with the engine version, so all examples here only fit 0.11.0.
 
 ## Key decisions and why
 
-- **Beliefs are structured claims, not text.** Text is made only in `src/report`.
+- **Beliefs are structured claims, not text.** Text is made only in `src/lang`.
   This lets the engine compare, merge and act on beliefs, and keeps each change exact.
 - **One retelling changes one thing**, with recorded reasons, and each kind of change
   is limited per story. Without limits stories turned to noise.
@@ -243,7 +261,7 @@ Objects:
 - **An object left after issue 8 or 9 has little time.** It is found and argued over, and seldom becomes
   more. The finale gives it a few lines and says where it is.
 - About four in ten objects have no story of their own in the next issue, only a line, and a third never
-  get one. Half of all objects are forgotten, often because they broke, within about 60 years.
+  get one. A fifth of all objects are forgotten for good, and as many are no longer talked about after 100 years.
 - Four readings per object are recognized after a few games: the tape measure is always a snake, a
   tongue, a measurer or an arm. What happens to it still differs.
 - Some connecting lines are shared by all objects ("It was said in the better house's voice"). They
@@ -257,7 +275,7 @@ Stories:
 - A new lesson often has no link to the teller beyond a trait.
 - "Too many people for the land" is still the most common single cause of famine.
 - A chain of causes sometimes sets two events side by side that have little to do with each other.
-- About 230 of 1,539 slots were not printed in 100 villages. Most are for deeds that seldom become
+- About 220 of 1,539 slots were not printed in 100 villages. Most are for deeds that seldom become
   legends.
 - Villages still have quiet stretches of up to about 35 years.
 
@@ -283,7 +301,7 @@ Saving:
 - Two tabs that are opened at the same moment in a browser without any village can still found two.
 
 Languages:
-- Japanese is unfinished. Outside the sample most of what it prints is gaps, and the parts of the page about saving, connecting a model and errors are gaps too.
+- No native reader has read the French, the Chinese or the Japanese.
 - A name for an object that has an apostrophe in it is not found in English print by the finale, because the paper prints curly ones. It was so before there were languages, and changing it
   would change English finales.
 - The festive masthead face (Rye) has no Ÿ. The browser takes another face for that letter.
@@ -298,15 +316,16 @@ Technical:
 - Nothing clamps the number of people, so a rare seed could pass 200. The highest seen is 193.
 - An address says which engine it was made with, and the page warns when that was another one. It cannot
   show the old game: that needs the old builds. Addresses without `engine` are from 0.11.0 or before.
-- The page file is 1.3 MB (about 550 KB compressed), a quarter of it fonts. The Chinese one is 2.4 MB (about 1.4 MB compressed), more than half of it fonts.
-- A cloth is above about a quarter of all leads. There are three of them, which take turns.
+- The page file is 1.4 MB (about 580 KB compressed), a fifth of it fonts. The French one is 1.5 MB (630 KB), the Japanese one, without fonts, 1.3 MB (410 KB).
+  The Chinese one is 2.4 MB (about 1.4 MB compressed), more than half of it fonts.
+- A cloth is above about a fifth of all leads. There are three of them, which take turns.
 - On an iPhone the switch on the side that silences it may silence the game as well.
 - The state after each issue is kept in memory so that a choice can be changed: up to 6 MB each.
 
 ## What comes next
 
 ### Publishing
-- **Publishing: ready.** `.github/workflows/check.yml` puts `dist` online with GitHub Pages after every push to main that passes
+- **Publishing: done, the game is online.** `.github/workflows/check.yml` puts `dist` online with GitHub Pages after every push to main that passes
   the checks, at https://0penth3wind0w.github.io/thousand-year-village/. In the repository's settings the source under Pages
   has to be "GitHub Actions". Checked before the first publication: whole games to the last page in Chromium as a phone and in
   WebKitGTK (the engine of Safari), a village begun in the build before this one, and that a request to elsewhere is refused.
@@ -316,7 +335,7 @@ Technical:
   send a frozen village or an old link there. Saves belong to the whole site, so the old page finds the same ones. Until
   0.11.0 is replaced there is no older save that could need this.
 
-### After the first test version is online: the real-day timer
+### The real-day timer
 The owner left the choice open, and this is what was chosen (reasons in DECISIONS.md). It is not built.
 - When a village is founded the player picks **one paper a day** (the default) or **read at your own pace** (as it is now).
 - With one paper a day, "Choose again from here" goes. At your own pace it stays.
@@ -325,4 +344,4 @@ The owner left the choice open, and this is what was chosen (reasons in DECISION
 - To be decided then: at what moment the next day begins, and what happens to somebody who stays away for days.
 
 ## Out of scope for now
-Multiplayer, combat systems, villager chat, 3D.
+Multiplayer, combat systems, 3D.

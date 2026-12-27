@@ -13,12 +13,11 @@ prints ten issues, takes nine choices on a map of the island, saves itself in th
 the true history beside the villagers' version. In each century the player may also visit one villager: a written profile, and, only for
 those who connect a language model of their own, up to five questions. That part is marked "Experimental". Every push to main that passes the checks goes online with GitHub Pages.
 
-**The game can be read in other languages.** English, French (`fr`) and Traditional Chinese for Taiwan (`zh-hant`) are finished. Japanese (`ja`) is laid out: names,
-grammar, the page, and one short sample. The rest is translated one language at a time, see "Translating a language". An unfinished language is
-online at its own address (`/ja/`) for testing, saves nothing, and nothing links to it. The reader chooses the language in the menu at the top of every page (`src/web/languages.ts`).
+**The game can be read in four languages**, all of them finished: English, French (`fr`), Traditional Chinese for Taiwan (`zh-hant`) and Japanese (`ja`). The reader chooses
+in the menu at the top of every page (`src/web/languages.ts`). Another one is added as described in "Translating a language". Until it is finished it is
+online at its own address for testing, saves nothing, and nothing links to it.
 
-**Next is the real-day timer.** It is described in ROADMAP.md, which was left as it was in Stage 6: it does not mention the interviews,
-and its line that villager chat is out of scope is out of date. Do not build it until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
+**Next is the real-day timer.** It is described in ROADMAP.md. Do not build it until the owner asks. Prompts for a next session go in the chat, never in a file here. Read ROADMAP.md for
 known problems and DECISIONS.md for why things are as they are.
 
 ## Rules
@@ -147,13 +146,14 @@ known problems and DECISIONS.md for why things are as they are.
   answer), `visits.ts` (five questions, one villager for each century, kept in localStorage under `interview:visit:`; `add` for an answer, so that two tabs lose nothing).
 - `src/connect/`: the way to a provider. `base.ts` (address, model, settings, `DEFAULT_MODEL`), `keys.ts`, `ask.ts` (one question, streamed or
   not, with patience and a way to stop), `signin.ts` (OpenRouter, OAuth with PKCE), `trouble.ts` (what went wrong, and how to say it).
-- `src/web/`: the page. `interview.ts` (the panel "Visit a villager"), `languages.ts` (the language menu), `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
+- `src/web/`: the page. `index.html` (its words are put in by the build), `interview.ts` (the panel "Visit a villager"), `languages.ts` (the language menu), `main.ts` (address, buttons, what to say about saves), `choice.ts` (the form), `map.ts`,
   `cut.ts` (a woodcut as SVG), `sound.ts` (everything that can be heard, made from noise and sine waves), `paper.ts` (HTML), `finale.ts` (HTML of the finale), `shelf.ts` ("Your villages" and notices), `style.css` (one look per
-  voice). `vite.config.ts` puts everything into one file, `dist/index.html`.
+  voice), `fonts.css` (the faces of the English and the French page), `cjk.css` (what Chinese and Japanese pages share). `vite.config.ts` puts everything into one file, `dist/index.html`.
 - `src/lang/`: the languages. `language.ts` (start here: what a language has to bring), `facts.ts` (what shared code hands over), `about.ts` and `all.ts` (the list),
   `every.ts` (all of them, for `src/cli`, the build and the tests), `missing.ts` (gaps), `acts.ts` (what a rule asks for, found by the English words the engine keeps),
-  `lacks.ts` (what a language still lacks). In each folder: `about.ts`, `index.ts`, `names.ts`, `objects.ts` (English has these in `src/engine/objects.ts`), `words.ts`, `report/`, `news/holes.ts` and
+  `lacks.ts` (what a language still lacks), `width.ts` (how much room a text takes). In each folder: `about.ts`, `index.ts`, `names.ts`, `objects.ts` (English has these in `src/engine/objects.ts`), `words.ts` (how words bend, count and join; English has it in `report/`), `report/`, `news/holes.ts` and
   `news/bank/`, `finale/`, `talk/`, `ui.ts` (the page itself), `page.css` (fonts).
+  Chinese and Japanese also have `hanzi.ts` and `kana.ts` (names by sound), and `pieces.ts` (where a line in large letters may be broken).
 - `cut-fonts.ts`: cuts a face that is too large (Chinese) to the characters of the finished page. `CUT` in `vite.config.ts` says which language has one. Only the build does it, not `npm run dev`.
 - `src/cli/`: thin wrappers.
 - `docs/`: plans, and `lang-<code>.md` for each language: glossary, names, voices, style.
@@ -165,7 +165,7 @@ forbidden words in `tests/check-paper.ts`. The tests say what is missing. Then r
 needed in every finished language, and the readings in `src/lang/<code>/objects.ts`.
 
 To add an event type: `types.ts`, `emit` it in a system with its people and causes,
-word it in `words.ts` or `tell.ts`, and give it an account in `claims.ts` if people
+word it in `words.ts` or `tell.ts` (`report/events.ts` in the other languages), and give it an account in `claims.ts` if people
 should retell it. For the paper, add its lines to `news/bank/` of every finished language (`ev.*` when it is a cause or
 consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 
@@ -197,7 +197,9 @@ consequence, `new.*` and `old.*` for an account, `public.*` for public record).
 - `npm run check`: type check and tests
 
 ## Translating a language
-One session for one language. Three may run at the same time, so stay inside your own files. `<code>` is `fr`, `zh-hant` or `ja`.
+French, Traditional Chinese and Japanese were made this way and are finished. Below is how the next one is made. Whoever changes or adds a line in a finished one keeps to the same files, and to its `docs/lang-<code>.md`.
+
+One session for one language. Several may run at the same time, so stay inside your own files. `<code>` is the folder of the language, such as `fr`, `zh-hant` or `ja`.
 
 **Yours:** `src/lang/<code>/**`, `tests/lang/<code>/**`, `docs/lang-<code>.md`.
 **Not yours, even for a small repair:** everything else. Above all `src/engine`, `src/lang/*.ts`, `src/lang/en`, the other languages, `src/news`, `src/finale`, `src/talk`, `src/save`,
@@ -209,7 +211,7 @@ under "Decisions" in `docs/lang-<code>.md`, tell the owner, and find a line that
 2. `npm run lacks -- --lang <code>`: the list of what is missing. Run it after every step. `--all 1` names every slot.
 3. `objects.ts`: names, glosses, bans, duties and feasts of all 112 readings. They are quoted everywhere, so they come first. The finale looks for the names in print.
    Fill in `tests/lang/<code>/rules.ts` with every word that would give an object away.
-4. `report/tell.ts` and `report/index.ts`: beliefs, marvels, reasons, turns, rules, customs, faiths, then true events (`event`, `brief`). English is in `src/lang/en/report`. What a rule asks for arrives in English: `asked`
+4. `report/`: `tell.ts` and `marvels.ts` (beliefs, marvels, reasons, turns, rules, customs, faiths), `nouns.ts`, then `events.ts` (true events: `event`, `brief`). English is in `src/lang/en/report`. What a rule asks for arrives in English: `asked`
    in `src/lang/acts.ts` finds it for an object, and for the habits without one make a table with the English words of `HABITS` in `src/engine/memory/retell.ts` as keys.
 5. `news/holes.ts`: a word for every kind of fact in `facts.ts` that still ends in a gap.
 6. `news/bank/`: every slot, in the same files as in English: `voices`, `events`, `legends`, `customs`, `acts`, `facts`, `quotes`, `items`, then `objects/first`, `second`, `common`. A slot needs as many lines as in English, or issues repeat each other.
@@ -225,8 +227,9 @@ under "Decisions" in `docs/lang-<code>.md`, tell the owner, and find a line that
 
 Do not translate line by line. A line says a fact and is funny. Keep the fact, and be funny in your own language. Never copy an English line to get rid of a gap: a test compares them.
 
-To add a language that is not there yet: its code in `Code` (`about.ts`), one line each in `all.ts` and `every.ts`, `vite build --mode <code>` in the `pages` script of `package.json`, and the folders
-`src/lang/<code>` and `tests/lang/<code>`, begun like those of an unfinished one. The page needs no change.
+To add a language that is not there yet: its code in `Code` (`about.ts`), one line each in `all.ts` and `every.ts`, `vite build --mode <code>` in the `pages` script of `package.json`, the list
+in `tests/languages.test.ts`, the folders `src/lang/<code>` and `tests/lang/<code>`, and `docs/lang-<code>.md`. What is not written yet is wrapped in `unfinished(...)` (`missing.ts`). How the three began can be seen in
+commits c667a46 and 375aa27. The page needs no change.
 
 ## Working habits
 - After changing balance, run the batch on seeds 1-100 and on seeds never used for tuning, with and

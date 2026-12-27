@@ -61,11 +61,10 @@ give the key a low spending limit.
 
 ## Other languages
 
-The game is in English, French (français) and Traditional Chinese (繁體中文). Choose the language at the top of the page. The village you are reading comes along, and the game opens in that language next time. Each language keeps
+The game is in English, French (français), Traditional Chinese (繁體中文) and Japanese (日本語). Choose the language at the top of the page. The village you are reading comes along, and the game opens in that language next time. Each language keeps
 a village of its own in the list, so what was printed in the first one stays there.
 
-Japanese has begun: the page, the names and one short sample. It is not in the menu, and it saves nothing yet.
-After `npm run build` it is `dist/ja/index.html`. To see the sample, put
-`?seed=910071&left=cube.7,-,-,-,-,-,-,-,-&century=2` after that address. Elsewhere you will meet gaps such as `⟦ja: …⟧`: words that have not been written yet.
+Each language has a page of its own: `/fr/`, `/zh-hant/` and `/ja/` after the address of the game, and `dist/fr/index.html` and so on after `npm run build`.
+No native reader has checked the translations yet.
 
 CLAUDE.md explains the code, ROADMAP.md what is done and what is next, DECISIONS.md why.

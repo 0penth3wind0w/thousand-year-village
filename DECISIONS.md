@@ -14,19 +14,19 @@ The owner asked for one place to set the language, also for languages that come 
 - **Only the bare address follows the choice.** A link shows a village as it was sent, and a village from the list is read in its own language. The language of the browser is not asked. The request was for a setting, and a guess can come later.
 
 - **A language may say where a line in large letters is broken** (`pieces` in `language.ts`, asked by `large` in `src/web/paper.ts`). Chinese has no spaces, and its headlines were broken inside words and names. The page puts a `wbr` between
-  the pieces, which is not seen, read out or copied. English and French have no `pieces`, and their pages are built as before. Japanese does it with `word-break: auto-phrase`, which Chrome has for Japanese only.
-- **No lookbehind (`(?<=`, `(?<!`) in anything the page loads.** Safari before 16.4 stops at it, and the French page would have stayed empty there. A test looks for it in every finished language. The Japanese last page still has one.
+  the pieces, which is not seen, read out or copied. English and French have no `pieces`, and their pages are built as before. Japanese has them too, between phrases. Its mottoes, notices and other short lines use `word-break: auto-phrase`, which Chrome has for Japanese only.
+- **No lookbehind (`(?<=`, `(?<!`) in anything the page loads.** Safari before 16.4 stops at it, and the French page would have stayed empty there. A test looks for it in every finished language.
 
 ## Languages: the foundation
 
-The owner asked for the ground under French, Traditional Chinese for Taiwan and Japanese, and one sample of each. The rest is translated later, one session for each
-language, at the same time.
+The owner asked for the ground under French, Traditional Chinese for Taiwan and Japanese, and one sample of each. The rest was translated afterwards, one session for each
+language.
 
 **How it is cut**
 - **Shared code hands over facts, a language writes the sentence.** A story knows who, where and how many (`src/lang/facts.ts`), and which slot it wants. What is an article, a plural,
   a pronoun or a quotation mark is known in `src/lang/<code>` alone. A layer that translated finished English sentences would have kept English word order for ever.
 - **There is no default language in shared code.** The language is an argument everywhere, so forgetting it is a type error and not an English word.
-- **Each language has its own forms for a hole.** French has `{de place}` and `{a:né|née}`, Chinese `{他 a}`, Japanese none, because its particles stand in the line.
+- **Each language has its own forms for a hole.** French has `{de place}` and `{a:né|née}`, Chinese `{他 a}`. Japanese bends only what a rule asks for, `{act:て}`, because its particles stand in the line.
 - **English stays the measure.** Its page texts are a type for the others, and `npm run lacks` compares with it. Only the type is imported, so that no English word gets into another page.
 - **What a rule asks for stays English in the engine** ("whistle by the sea"), since it is part of the world and the engine must not change. A language looks it up (`src/lang/acts.ts`).
 - **The three developer reports stay English.** No player sees them.
@@ -39,7 +39,7 @@ language, at the same time.
 **Names**
 - **French keeps the letters.** They can be read, and no two names can become one.
 - **Japanese writes them in katakana, Chinese in characters, by sound**, with tables made so that every name the engine can make comes out different. The tests go through all of them. Chinese takes one character
-  for a syllable, which makes long names: four or five characters are odd but readable, and shorter ones would have made two people one.
+  for a syllable, so most names have two or three. The first table wrote nearly every letter, and names of four or five characters could not be followed.
 - **Saves keep the engine's names.** Only the display is translated, so a table could be corrected later without touching a save, except in issues already printed.
 
 **Pages and saves**
